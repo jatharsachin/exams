@@ -1,0 +1,191 @@
+// src/components/PrintableBlockReport.tsx
+"use client";
+
+import React from "react";
+import { GeneratedBlock } from "@/lib/seating-engine";
+import CollegeLogo from "./CollegeLogo";
+import SPPULogo from "./SPPULogo";
+
+interface Props {
+  block: GeneratedBlock;
+  sessionName: string;
+  examDate: string;
+  slot: string;
+  supervisorName?: string;
+  onClose: () => void;
+}
+
+export default function PrintableBlockReport({
+  block,
+  sessionName,
+  examDate,
+  slot,
+  supervisorName = "Prof. S. V. Gadhe",
+  onClose,
+}: Props) {
+  return (
+    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white text-black w-full max-w-4xl p-8 rounded shadow-2xl print:p-0 print:m-0 print:shadow-none font-sans text-xs">
+        {/* Print Bar Actions */}
+        <div className="flex justify-between items-center mb-6 pb-2 border-b border-gray-300 print:hidden">
+          <div className="font-bold text-sm text-gray-800">
+            Print Preview: Block #{block.blockNumber} ({block.roomNumber})
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => window.print()}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded font-semibold text-xs transition"
+            >
+              Print Report (Ctrl+P)
+            </button>
+            <button
+              onClick={onClose}
+              className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-1.5 rounded font-semibold text-xs transition"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+
+        {/* SPPU Official College Header */}
+        <div className="border-b-2 border-black pb-3 mb-4 flex items-center justify-between gap-4">
+          <div className="shrink-0">
+            <CollegeLogo size={62} />
+          </div>
+          <div className="text-center flex-1">
+            <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700">
+              Dnyaneshwar Gramonnati Mandal's
+            </p>
+            <h1 className="text-base font-black tracking-wide uppercase text-black">
+              Hon. Balasaheb Jadhav Arts, Commerce & Science College
+            </h1>
+            <p className="text-[11px] font-semibold text-gray-700">
+              Ale, Tal. Junnar, Dist. Pune - 412411 | Center Code: 0234 | PunCode: CAAP014250 | Estd: 1993
+            </p>
+            <p className="text-[11px] font-bold text-gray-900 mt-0.5 uppercase">
+              Savitribai Phule Pune University Examination - {sessionName}
+            </p>
+            <h2 className="text-xs font-black underline mt-1 tracking-wider uppercase">
+              JUNIOR SUPERVISOR'S REPORT & SEATING ATTENDANCE SHEET
+            </h2>
+          </div>
+          <div className="shrink-0">
+            <SPPULogo size={62} />
+          </div>
+        </div>
+
+        {/* Block & Meta Details Grid */}
+        <div className="grid grid-cols-4 gap-2 border border-black p-2 mb-3 bg-gray-50 text-[11px]">
+          <div>
+            <span className="font-bold">Date of Exam:</span> {examDate}
+          </div>
+          <div>
+            <span className="font-bold">Session / Slot:</span> {slot}
+          </div>
+          <div>
+            <span className="font-bold">Hall / Room No:</span> {block.roomNumber}
+          </div>
+          <div>
+            <span className="font-bold">Block Number:</span> #{block.blockNumber}
+          </div>
+          <div>
+            <span className="font-bold">Total Candidates:</span> {block.totalAllocated}
+          </div>
+          <div>
+            <span className="font-bold">Junior Supervisor:</span> {supervisorName}
+          </div>
+          <div className="col-span-2">
+            <span className="font-bold">Subjects in Block:</span>{" "}
+            {block.subjectSummary.map((s) => `${s.subjectCode} (${s.count})`).join(" | ")}
+          </div>
+        </div>
+
+        {/* Tabular Student Allocation List */}
+        <table className="w-full border-collapse border border-black text-[10px] mb-4">
+          <thead>
+            <tr className="bg-gray-200 text-black border-b border-black">
+              <th className="border border-black p-1 text-center w-10">Bench</th>
+              <th className="border border-black p-1 text-center w-10">Pos</th>
+              <th className="border border-black p-1 text-left w-24">Seat Number</th>
+              <th className="border border-black p-1 text-left">Candidate Name</th>
+              <th className="border border-black p-1 text-center w-20">Subject Code</th>
+              <th className="border border-black p-1 text-center w-28">Main Answer Book No.</th>
+              <th className="border border-black p-1 text-center w-24">Barcode Sticker</th>
+              <th className="border border-black p-1 text-center w-24">Candidate Sign</th>
+            </tr>
+          </thead>
+          <tbody>
+            {block.allocations.map((alloc, idx) => (
+              <tr key={idx} className="border-b border-gray-400">
+                <td className="border border-black p-1 text-center font-bold">
+                  {alloc.benchNumber}
+                </td>
+                <td className="border border-black p-1 text-center font-bold">
+                  {alloc.positionOnBench === 1 ? "L" : "R"}
+                </td>
+                <td className="border border-black p-1 font-bold tracking-wider">
+                  {alloc.seatNumber}
+                </td>
+                <td className="border border-black p-1 uppercase font-medium truncate max-w-[180px]">
+                  {alloc.studentName}
+                </td>
+                <td className="border border-black p-1 text-center font-semibold">
+                  {alloc.subjectCode}
+                </td>
+                <td className="border border-black p-1 text-center font-mono">
+                  {alloc.mainAnswerBookNum || "________________"}
+                </td>
+                <td className="border border-black p-1 text-center text-gray-400">
+                  [ Paste Here ]
+                </td>
+                <td className="border border-black p-1 text-center">
+                  {alloc.attendance === "ABSENT" ? (
+                    <span className="font-bold text-red-600">ABSENT</span>
+                  ) : (
+                    "______________"
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {/* Deadstock & Summary Balance in Report */}
+        <div className="border border-black p-2 mb-6 text-[10px]">
+          <div className="font-bold uppercase underline mb-1">
+            Stationery Account of Block #{block.blockNumber}:
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            <div>Total Answer Books Received: ________</div>
+            <div>Total Answer Books Used: ________</div>
+            <div>Total Supplements Used: ________</div>
+            <div>Unused / Returned Books: ________</div>
+            <div>Present Candidates: ________</div>
+            <div>Absent Candidates: ________</div>
+            <div>Hollow-Craft Pasted: [ YES / NO ]</div>
+            <div>Unfair Means / Malpractice: [ NONE / _____ ]</div>
+          </div>
+        </div>
+
+        {/* Signatures */}
+        <div className="grid grid-cols-3 gap-6 pt-6 text-center font-bold text-[11px]">
+          <div>
+            <div className="mb-8">_________________________________</div>
+            <div>Signature of Junior Supervisor</div>
+            <div className="text-[10px] font-normal text-gray-600">{supervisorName}</div>
+          </div>
+          <div>
+            <div className="mb-8">_________________________________</div>
+            <div>Senior Supervisor (Internal)</div>
+            <div className="text-[10px] font-normal text-gray-600">Verification & Sealing</div>
+          </div>
+          <div>
+            <div className="mb-8">_________________________________</div>
+            <div>College Examination Officer (CEO)</div>
+            <div className="text-[10px] font-normal text-gray-600">Hon. B. J. College, Ale</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

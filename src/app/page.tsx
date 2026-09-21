@@ -1,0 +1,1277 @@
+// src/app/page.tsx
+"use client";
+
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import {
+  Printer,
+  Sparkles,
+  AlertTriangle,
+  CheckCircle2,
+  FileSpreadsheet,
+  Package,
+  Award,
+} from "lucide-react";
+
+import {
+  SAMPLE_COURSES,
+  SAMPLE_SUBJECTS,
+  SAMPLE_ROOMS,
+  SAMPLE_STAFF,
+  SAMPLE_INVENTORY,
+  SAMPLE_DEPARTMENTS,
+  SAMPLE_CLASSES,
+  SPPU_DEFAULT_REMUNERATION_RATES,
+  SAMPLE_EXAM_TIMETABLE,
+  generateSampleDuties,
+  generateSampleStudents,
+  generateSamplePracticalMarks,
+  MasterDepartment,
+  MasterCourse,
+  MasterClass,
+  MasterSubject,
+  MasterStaff,
+  RemunerationRateMaster,
+  DutyAssignmentRecord,
+  ExamScheduleEntry,
+  InventoryRecord,
+  PracticalMarkRecord,
+  AcademicYearString,
+  UniversitySessionType,
+  DailySlotType,
+  ACADEMIC_YEARS,
+  EXAM_SESSIONS,
+  DAILY_SLOTS,
+  deduplicateCandidates,
+} from "@/lib/sample-data";
+
+import {
+  generateSeatingArrangement,
+  StudentCandidate,
+  ClassroomCapacity,
+  GeneratedBlock,
+} from "@/lib/seating-engine";
+
+import Sidebar, { NavItemKey } from "@/components/Sidebar";
+import TopNavbar from "@/components/TopNavbar";
+import DashboardView from "@/components/DashboardView";
+import ConfirmationModal, { ConfirmationVariant } from "@/components/ConfirmationModal";
+import UnifiedCrudModal, { FormFieldDef } from "@/components/UnifiedCrudModal";
+import MasterSettingsModal from "@/components/MasterSettingsModal";
+import DependencyBlockedModal from "@/components/DependencyBlockedModal";
+import {
+  checkStudentDependency,
+  DependencyCheckResult,
+  DependencyContext,
+} from "@/lib/dependency-checker";
+import StudentSeatFinderModal from "@/components/StudentSeatFinderModal";
+import BenchLayoutVisualizer from "@/components/BenchLayoutVisualizer";
+import PrintableBlockReport from "@/components/PrintableBlockReport";
+import CentralNoticeBoardReport from "@/components/CentralNoticeBoardReport";
+import PrintableCAPBundleSlip from "@/components/PrintableCAPBundleSlip";
+import PrintableRemunerationBill from "@/components/PrintableRemunerationBill";
+
+// Modular Section Components
+import SPPUImportSection from "@/components/sections/import/SPPUImportSection";
+import ExamTimetableSection from "@/components/sections/planning/ExamTimetableSection";
+import ClassWiseStudentsSection from "@/components/sections/planning/ClassWiseStudentsSection";
+import SeatingPlanningSection from "@/components/sections/planning/SeatingPlanningSection";
+import SupervisorRosterSection from "@/components/sections/planning/SupervisorRosterSection";
+import LiveAttendanceSection from "@/components/sections/conduction/LiveAttendanceSection";
+import InternalMarksSection from "@/components/sections/evaluation/InternalMarksSection";
+import PortalExportSection from "@/components/sections/evaluation/PortalExportSection";
+import StationeryAuditSection from "@/components/sections/audit/StationeryAuditSection";
+
+import {
+  persistDatabaseState,
+  loadDatabaseState,
+  exportDatabaseBackup,
+  importDatabaseBackup,
+} from "@/lib/storage-utils";
+
+import {
+  parseSPPUUpload,
+  exportSPPUMarksCSV,
+  downloadSPPUSampleTemplate,
+} from "@/lib/sppu-file-utils";
+
+export default function ModernSPPUTerminalApp() {
+  // Theme & Layout
+  const isDarkMode = true;
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  // Active Workflow Navigation (Default: Executive Dashboard)
+  const [activeNavKey, setActiveNavKey] = useState<NavItemKey>("dashboard");
+
+  // Academic Term & Slots (Starting from 2026-2027)
+  const [academicYear, setAcademicYear] = useState<AcademicYearString>("2026-2027");
+  const [examSession, setExamSession] = useState<UniversitySessionType>("WINTER_OCT_NOV");
+  const [examDate, setExamDate] = useState("2026-11-20");
+  const [slot, setSlot] = useState<DailySlotType>("MORNING (10:00 - 13:00)");
+
+  const sessionLabel =
+    examSession === "WINTER_OCT_NOV" ? "Winter Session (Oct/Nov)" : "Summer Session (Mar/Apr)";
+
+  // Candidates & Seating State
+  const [students, setStudents] = useState<StudentCandidate[]>(generateSampleStudents());
+  const [rooms, setRooms] = useState<ClassroomCapacity[]>(SAMPLE_ROOMS);
+  const [selectedBlockIdx, setSelectedBlockIdx] = useState<number>(0);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Institutional Masters State
+  const [departments, setDepartments] = useState<MasterDepartment[]>(SAMPLE_DEPARTMENTS);
+  const [courses, setCourses] = useState<MasterCourse[]>(SAMPLE_COURSES);
+  const [classes, setClasses] = useState<MasterClass[]>(SAMPLE_CLASSES);
+  const [subjects, setSubjects] = useState<MasterSubject[]>(SAMPLE_SUBJECTS);
+  const [staff, setStaff] = useState<MasterStaff[]>(SAMPLE_STAFF);
+  const [inventory, setInventory] = useState<InventoryRecord[]>(SAMPLE_INVENTORY);
+  const [practicalMarks, setPracticalMarks] = useState<PracticalMarkRecord[]>(
+    generateSamplePracticalMarks()
+  );
+  const [remunerationRates, setRemunerationRates] = useState<RemunerationRateMaster[]>(
+    SPPU_DEFAULT_REMUNERATION_RATES
+  );
+  const [dutyAssignments, setDutyAssignments] = useState<DutyAssignmentRecord[]>(
+    generateSampleDuties()
+  );
+  const [timetable, setTimetable] = useState<ExamScheduleEntry[]>(SAMPLE_EXAM_TIMETABLE);
+
+  // Save Status Flags for Visual Feedback
+  const [isLayoutSaved, setIsLayoutSaved] = useState(true);
+  const [isAttendanceSaved, setIsAttendanceSaved] = useState(true);
+  const [isMarksSaved, setIsMarksSaved] = useState(true);
+  const [isRosterSaved, setIsRosterSaved] = useState(true);
+  const [isInventorySaved, setIsInventorySaved] = useState(true);
+
+  // Toast Feedback State
+  const [integrityToast, setIntegrityToast] = useState<{
+    message: string;
+    type: "success" | "error" | "info";
+  } | null>(null);
+
+  const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
+    setIntegrityToast({ message, type });
+    setTimeout(() => setIntegrityToast(null), 4000);
+  };
+
+  // Confirmation Modal State
+  const [confirmDialog, setConfirmDialog] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    subMessage?: string;
+    confirmLabel?: string;
+    variant?: ConfirmationVariant;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    onConfirm: () => {},
+  });
+
+  const closeConfirmDialog = () => {
+    setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
+  };
+
+  // Modals Visibility
+  const [candidateModalOpen, setCandidateModalOpen] = useState(false);
+  const [candidateModalMode, setCandidateModalMode] = useState<"add" | "edit">("add");
+  const [selectedCandidate, setSelectedCandidate] = useState<StudentCandidate | null>(null);
+
+  const [markModalOpen, setMarkModalOpen] = useState(false);
+  const [markModalMode, setMarkModalMode] = useState<"add" | "edit">("add");
+  const [selectedMark, setSelectedMark] = useState<PracticalMarkRecord | null>(null);
+
+  const [printBlock, setPrintBlock] = useState<GeneratedBlock | null>(null);
+  const [showCentralNotice, setShowCentralNotice] = useState<boolean>(false);
+  const [showMasterSettings, setShowMasterSettings] = useState<boolean>(false);
+  const [showCAPBundleModal, setShowCAPBundleModal] = useState<boolean>(false);
+  const [showRemunerationModal, setShowRemunerationModal] = useState<boolean>(false);
+  const [showSeatFinderModal, setShowSeatFinderModal] = useState<boolean>(false);
+
+  // Referential Integrity Dependency Blocked Modal State
+  const [dependencyBlockedResult, setDependencyBlockedResult] = useState<DependencyCheckResult | null>(null);
+
+  // File Upload State
+  const backupFileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadMessage, setUploadMessage] = useState<string | null>(null);
+
+  // Dynamic Room Capacity Calculations
+  const totalClassroomCapacity = useMemo(() => {
+    return rooms.reduce((acc, r) => acc + r.benchCount * r.studentsPerBench, 0);
+  }, [rooms]);
+
+  const capacityShortfall = useMemo(() => {
+    return Math.max(0, students.length - totalClassroomCapacity);
+  }, [students.length, totalClassroomCapacity]);
+
+  // Load Database State on Mount
+  useEffect(() => {
+    async function hydrateStorage() {
+      try {
+        const saved = await loadDatabaseState();
+        if (saved) {
+          if (saved.departments?.length) setDepartments(saved.departments);
+          if (saved.courses?.length) setCourses(saved.courses);
+          if (saved.classes?.length) setClasses(saved.classes);
+          if (saved.students?.length) setStudents(saved.students);
+          if (saved.rooms?.length) setRooms(saved.rooms);
+          if (saved.subjects?.length) setSubjects(saved.subjects);
+          if (saved.staff?.length) setStaff(saved.staff);
+          if (saved.inventory?.length) setInventory(saved.inventory);
+          if (saved.practicalMarks?.length) setPracticalMarks(saved.practicalMarks);
+          if (saved.remunerationRates?.length) setRemunerationRates(saved.remunerationRates);
+          if (saved.dutyAssignments?.length) setDutyAssignments(saved.dutyAssignments);
+          if (saved.academicYear) setAcademicYear(saved.academicYear);
+          if (saved.examSession) setExamSession(saved.examSession);
+          if (saved.slot) setSlot(saved.slot);
+          if (saved.examDate) setExamDate(saved.examDate);
+        }
+      } catch (err) {
+        console.error("Storage hydration warning:", err);
+      }
+    }
+    hydrateStorage();
+  }, []);
+
+  // Auto-Persist Helper
+  const triggerDatabaseSave = async () => {
+    try {
+      await persistDatabaseState({
+        students,
+        rooms,
+        departments,
+        courses,
+        classes,
+        subjects,
+        staff,
+        inventory,
+        practicalMarks,
+        remunerationRates,
+        dutyAssignments,
+        academicYear,
+        examSession,
+        slot,
+        examDate,
+        lastSavedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.error("Error auto-saving state:", err);
+    }
+  };
+
+  // Seating Engine Calculation (Anti-Collusion Interleaving)
+  const seatingResult = useMemo(() => {
+    return generateSeatingArrangement(students, rooms, 30);
+  }, [students, rooms]);
+
+  const activeBlock = seatingResult.blocks[selectedBlockIdx] || seatingResult.blocks[0] || null;
+
+  // CONFIRMATION-WRAPPED HANDLERS
+  // 1. Change Academic Year
+  const handleRequestChangeAcademicYear = (newYear: AcademicYearString) => {
+    if (newYear === academicYear) return;
+    setConfirmDialog({
+      isOpen: true,
+      title: "Confirm Academic Year Switch",
+      message: `Are you sure you want to change the active institutional term to ${newYear}?`,
+      subMessage: "This will reload examination records for the selected academic year.",
+      confirmLabel: "Switch Academic Year",
+      variant: "warning",
+      onConfirm: () => {
+        setAcademicYear(newYear);
+        closeConfirmDialog();
+        showToast(`Academic Year switched to ${newYear}`, "success");
+      },
+    });
+  };
+
+  // 2. Change University Session (Winter / Summer)
+  const handleRequestChangeExamSession = (newSession: UniversitySessionType) => {
+    if (newSession === examSession) return;
+    const label =
+      newSession === "WINTER_OCT_NOV" ? "Winter Session (Oct/Nov)" : "Summer Session (Mar/Apr)";
+    setConfirmDialog({
+      isOpen: true,
+      title: "Confirm Examination Session Switch",
+      message: `Are you sure you want to switch session to ${label}?`,
+      subMessage: "Theory and practical schedules will adjust to the selected semester window.",
+      confirmLabel: "Switch Session",
+      variant: "warning",
+      onConfirm: () => {
+        setExamSession(newSession);
+        closeConfirmDialog();
+        showToast(`Exam Session switched to ${label}`, "success");
+      },
+    });
+  };
+
+  // Helper to build current context for referential integrity checks
+  const getDependencyContext = (): DependencyContext => ({
+    departments,
+    courses,
+    classes,
+    subjects,
+    rooms,
+    staff,
+    students,
+    practicalMarks,
+    blocks: seatingResult.blocks,
+  });
+
+  // 3. Delete Candidate Confirmation (Guarded by Referential Integrity)
+  const handleRequestDeleteCandidate = (cand: StudentCandidate) => {
+    // Check if marks or answer books depend on this candidate
+    const depCheck = checkStudentDependency(cand, getDependencyContext(), "delete");
+    if (depCheck.isBlocked) {
+      setDependencyBlockedResult(depCheck);
+      return;
+    }
+
+    setConfirmDialog({
+      isOpen: true,
+      title: "Confirm Candidate Removal",
+      message: `Are you sure you want to permanently delete candidate ${cand.studentName}?`,
+      subMessage: `Seat: ${cand.seatNumber} | PRN: ${cand.prnNumber} | Course: ${cand.courseCode}`,
+      confirmLabel: "Delete Candidate",
+      variant: "danger",
+      onConfirm: () => {
+        setStudents((prev) =>
+          prev.filter((s) => s.seatNumber !== cand.seatNumber && s.prnNumber !== cand.prnNumber)
+        );
+        closeConfirmDialog();
+        showToast(`Candidate ${cand.studentName} deleted successfully`, "info");
+      },
+    });
+  };
+
+  // 4. Delete Practical Mark Confirmation (Guarded by Lock Protection)
+  const handleRequestDeleteMark = (mark: PracticalMarkRecord) => {
+    if (mark.isLocked) {
+      setDependencyBlockedResult({
+        isBlocked: true,
+        action: "delete",
+        entityType: "Practical / Internal Mark Record",
+        entityName: `${mark.studentName} (Seat: ${mark.seatNo}, Subject: ${mark.subjectCode})`,
+        entityId: mark.seatNo,
+        reasons: [
+          "This marks record is officially LOCKED for SPPU University Portal submission.",
+          "Locked evaluation records cannot be deleted to maintain examination audit trails.",
+        ],
+        dependentItems: [
+          {
+            category: "Locked Continuous Evaluation Entry",
+            count: 1,
+            examples: [
+              `In-Sem: ${mark.internalTest}/15 | Practical/Viva: ${mark.practicalExam}/35 | Total: ${mark.total}/50`,
+            ],
+          },
+        ],
+        guidance:
+          "To delete or edit this evaluation mark, first unlock the record in the Continuous Internal Evaluation table.",
+      });
+      return;
+    }
+
+    setConfirmDialog({
+      isOpen: true,
+      title: "Confirm Marks Record Deletion",
+      message: `Delete internal continuous evaluation marks for ${mark.studentName}?`,
+      subMessage: `Seat: ${mark.seatNo} | PRN: ${mark.prnNumber} | Subject: ${mark.subjectCode}`,
+      confirmLabel: "Delete Record",
+      variant: "danger",
+      onConfirm: () => {
+        setPracticalMarks((prev) => prev.filter((m) => m.seatNo !== mark.seatNo));
+        closeConfirmDialog();
+        showToast(`Mark record for ${mark.studentName} deleted`, "info");
+      },
+    });
+  };
+
+  // File Upload Handler
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const { students: parsedStudents, duplicateCount } = parseSPPUUpload(buffer);
+      if (parsedStudents.length === 0) {
+        showToast("No valid student records found in file", "error");
+        return;
+      }
+
+      setStudents(parsedStudents);
+      setSelectedBlockIdx(0);
+      setUploadMessage(
+        `Successfully imported ${parsedStudents.length.toLocaleString()} candidates (${duplicateCount} duplicate entries removed).`
+      );
+      showToast(`Imported ${parsedStudents.length} verified records`, "success");
+      triggerDatabaseSave();
+    } catch (err: any) {
+      showToast(err.message || "Failed to parse file", "error");
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  // Attendance Toggle
+  const handleToggleAttendance = (registrationId: string) => {
+    setStudents((prev) =>
+      prev.map((s) => {
+        if (s.registrationId === registrationId) {
+          return {
+            ...s,
+            attendance: s.attendance === "PRESENT" ? "ABSENT" : "PRESENT",
+          };
+        }
+        return s;
+      })
+    );
+    setIsAttendanceSaved(false);
+    setIsLayoutSaved(false);
+  };
+
+  // Main Answer Book Barcode Assignment
+  const handleUpdateAnswerBookNumber = (registrationId: string, bookNo: string) => {
+    setStudents((prev) =>
+      prev.map((s) => {
+        if (s.registrationId === registrationId) {
+          return { ...s, mainAnswerBookNum: bookNo };
+        }
+        return s;
+      })
+    );
+    setIsAttendanceSaved(false);
+    setIsLayoutSaved(false);
+  };
+
+  // Practical Marks Entry Handlers
+  const handleMarkChange = (seatNo: string, field: "internalTest" | "practicalExam", val: number) => {
+    setPracticalMarks((prev) =>
+      prev.map((m) => {
+        if (m.seatNo === seatNo) {
+          const updated = { ...m, [field]: val };
+          updated.total = updated.internalTest + updated.practicalExam;
+          return updated;
+        }
+        return m;
+      })
+    );
+    setIsMarksSaved(false);
+  };
+
+  const handleToggleLock = (seatNo: string) => {
+    setPracticalMarks((prev) =>
+      prev.map((m) => {
+        if (m.seatNo === seatNo) {
+          return { ...m, isLocked: !m.isLocked };
+        }
+        return m;
+      })
+    );
+    setIsMarksSaved(false);
+  };
+
+  // EXPLICIT SAVE ACTION HANDLERS
+  const handleSaveSeatingLayout = async () => {
+    await triggerDatabaseSave();
+    setIsLayoutSaved(true);
+    showToast("Seating layout & block allocations saved to database", "success");
+  };
+
+  const handleSaveAttendance = async () => {
+    await triggerDatabaseSave();
+    setIsAttendanceSaved(true);
+    showToast("Candidate attendance & barcode numbers saved to database", "success");
+  };
+
+  const handleSaveMarks = async () => {
+    await triggerDatabaseSave();
+    setIsMarksSaved(true);
+    showToast("Internal evaluation marks saved to database", "success");
+  };
+
+  const handleSaveRoster = async () => {
+    await triggerDatabaseSave();
+    setIsRosterSaved(true);
+    showToast("Supervisor duty roster saved to database", "success");
+  };
+
+  const handleSaveInventory = async () => {
+    await triggerDatabaseSave();
+    setIsInventorySaved(true);
+    showToast("Answer book deadstock ledger saved to database", "success");
+  };
+
+  // Auto-Provision Classrooms
+  const handleAutoProvisionRooms = () => {
+    if (capacityShortfall <= 0) return;
+    const additionalBenchesNeeded = Math.ceil(capacityShortfall / 2);
+    const hallsToCreate = Math.ceil(additionalBenchesNeeded / 20);
+
+    const newHalls: ClassroomCapacity[] = [];
+    for (let i = 1; i <= hallsToCreate; i++) {
+      const roomNum = `Hall-${rooms.length + i}`;
+      newHalls.push({
+        id: `room-prov-${Date.now()}-${i}`,
+        roomNumber: roomNum,
+        benchCount: 20,
+        studentsPerBench: 2,
+      });
+    }
+
+    setRooms((prev) => [...prev, ...newHalls]);
+    showToast(`Auto-provisioned ${newHalls.length} halls (${newHalls.length * 40} seats)`, "success");
+  };
+
+  // Backup & Restore
+  const handleExportBackup = () => {
+    exportDatabaseBackup({
+      students,
+      rooms,
+      departments,
+      courses,
+      classes,
+      subjects,
+      staff,
+      inventory,
+      practicalMarks,
+      remunerationRates,
+      dutyAssignments,
+      examTimetable: timetable,
+      academicYear,
+      examSession,
+      slot,
+      examDate,
+      lastSavedAt: new Date().toISOString(),
+    });
+    showToast("Database backup downloaded successfully", "success");
+  };
+
+  const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const data = await importDatabaseBackup(file);
+      if (data.departments) setDepartments(data.departments);
+      if (data.courses) setCourses(data.courses);
+      if (data.classes) setClasses(data.classes);
+      if (data.students) setStudents(data.students);
+      if (data.rooms) setRooms(data.rooms);
+      if (data.subjects) setSubjects(data.subjects);
+      if (data.staff) setStaff(data.staff);
+      if (data.inventory) setInventory(data.inventory);
+      if (data.practicalMarks) setPracticalMarks(data.practicalMarks);
+      if (data.remunerationRates) setRemunerationRates(data.remunerationRates);
+      if (data.dutyAssignments) setDutyAssignments(data.dutyAssignments);
+      if (data.examTimetable) setTimetable(data.examTimetable);
+      if (data.academicYear) setAcademicYear(data.academicYear);
+      if (data.examSession) setExamSession(data.examSession);
+      if (data.slot) setSlot(data.slot);
+      if (data.examDate) setExamDate(data.examDate);
+
+      showToast("Database restored successfully from backup", "success");
+    } catch (err: any) {
+      showToast(err.message || "Failed to restore database", "error");
+    } finally {
+      if (backupFileInputRef.current) backupFileInputRef.current.value = "";
+    }
+  };
+
+  // Candidate Form Definitions
+  const candidateFormFields: FormFieldDef[] = [
+    { key: "seatNumber", label: "University Seat Number", type: "text", required: true, placeholder: "e.g. 10001" },
+    { key: "prnNumber", label: "10-Digit University PRN", type: "text", required: true, placeholder: "e.g. 1192100001" },
+    { key: "studentName", label: "Full Candidate Name", type: "text", required: true, placeholder: "e.g. DESHMUKH AARAV VIKRAM" },
+    {
+      key: "courseCode",
+      label: "Enrolled Course / Stream",
+      type: "select",
+      required: true,
+      options: courses.map((c) => ({ label: `${c.shortName} - ${c.name}`, value: c.shortName })),
+      defaultValue: courses[0]?.shortName || "TYBSc CS",
+    },
+    {
+      key: "subjectCode",
+      label: "Examination Subject / Paper",
+      type: "select",
+      required: true,
+      options: subjects.map((s) => ({ label: `${s.subjectCode} - ${s.name} (${s.componentType})`, value: s.subjectCode })),
+      defaultValue: subjects[0]?.subjectCode || "CS-351",
+    },
+    {
+      key: "attendance",
+      label: "Attendance Status",
+      type: "select",
+      required: true,
+      options: [
+        { value: "PRESENT", label: "✓ PRESENT (Appeared for Exam)" },
+        { value: "ABSENT", label: "✗ ABSENT (Candidate Not Appeared)" },
+        { value: "UNFAIR_MEANS", label: "⚠️ UNFAIR MEANS (Malpractice Case)" },
+      ],
+      defaultValue: "PRESENT",
+    },
+  ];
+
+  const handleCandidateSubmit = (formData: Record<string, any>) => {
+    const matchedSubject = subjects.find((s) => s.subjectCode === formData.subjectCode);
+    const subName = matchedSubject ? matchedSubject.name : (formData.subjectCode || "Standard Paper");
+
+    if (candidateModalMode === "add") {
+      const newCand: StudentCandidate = {
+        seatNumber: formData.seatNumber.trim().toUpperCase(),
+        prnNumber: formData.prnNumber.trim(),
+        studentName: formData.studentName.trim().toUpperCase(),
+        courseCode: formData.courseCode,
+        subjectCode: formData.subjectCode,
+        subjectName: subName,
+        registrationId: `reg-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        attendance: formData.attendance || "PRESENT",
+      };
+      const { clean } = deduplicateCandidates([...students, newCand]);
+      setStudents(clean);
+      showToast(`Added candidate ${newCand.studentName}`, "success");
+    } else if (candidateModalMode === "edit" && selectedCandidate) {
+      const seatChanged = formData.seatNumber.trim().toUpperCase() !== selectedCandidate.seatNumber.trim().toUpperCase();
+      const subjectChanged = formData.subjectCode.trim().toUpperCase() !== selectedCandidate.subjectCode.trim().toUpperCase();
+      const prnChanged = formData.prnNumber.trim() !== selectedCandidate.prnNumber.trim();
+
+      if (seatChanged || subjectChanged || prnChanged) {
+        const depCheck = checkStudentDependency(selectedCandidate, getDependencyContext(), "edit");
+        if (depCheck.isBlocked) {
+          setCandidateModalOpen(false);
+          setDependencyBlockedResult({
+            ...depCheck,
+            action: "edit",
+            guidance: `Cannot alter Seat Number, PRN, or Subject for candidate ${selectedCandidate.studentName} because continuous evaluation marks or answer books are already registered under this candidate. Reassign or remove marks first before modifying key examination identifiers.`,
+          });
+          return;
+        }
+      }
+
+      setStudents((prev) =>
+        prev.map((s) => {
+          if (s.registrationId === selectedCandidate.registrationId) {
+            return {
+              ...s,
+              seatNumber: formData.seatNumber.trim().toUpperCase(),
+              prnNumber: formData.prnNumber.trim(),
+              studentName: formData.studentName.trim().toUpperCase(),
+              courseCode: formData.courseCode,
+              subjectCode: formData.subjectCode,
+              subjectName: subName,
+              attendance: formData.attendance || s.attendance || "PRESENT",
+            };
+          }
+          return s;
+        })
+      );
+      showToast(`Updated candidate ${formData.studentName}`, "success");
+    }
+    setCandidateModalOpen(false);
+    setSelectedCandidate(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#090d13] text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
+      {/* 1. SIDEBAR NAVIGATION */}
+      <Sidebar
+        activeKey={activeNavKey}
+        onSelectKey={(key) => setActiveNavKey(key)}
+        isDarkMode={isDarkMode}
+        isOpen={sidebarOpen}
+        onToggleOpen={() => setSidebarOpen(!sidebarOpen)}
+        onOpenMasterSettings={() => setShowMasterSettings(true)}
+      />
+
+      {/* 2. MINIMALIST TOP NAVBAR */}
+      <TopNavbar
+        activeKey={activeNavKey}
+        sidebarOpen={sidebarOpen}
+        academicYear={academicYear}
+        onChangeAcademicYear={handleRequestChangeAcademicYear}
+        examSession={examSession}
+        onChangeExamSession={handleRequestChangeExamSession}
+        examDate={examDate}
+        onChangeExamDate={setExamDate}
+        slot={slot}
+        onChangeSlot={setSlot}
+        searchQuery={searchQuery}
+        onChangeSearch={setSearchQuery}
+        onOpenMasterSettings={() => setShowMasterSettings(true)}
+        totalCandidates={students.length}
+        onOpenSeatFinder={() => setShowSeatFinderModal(true)}
+        onExportBackup={handleExportBackup}
+        onImportBackup={() => backupFileInputRef.current?.click()}
+        isSaved={isLayoutSaved}
+      />
+
+      <input
+        ref={backupFileInputRef}
+        type="file"
+        accept=".json"
+        onChange={handleImportBackup}
+        className="hidden"
+      />
+
+      {/* 3. MAIN WORKFLOW CONTENT CANVAS */}
+      <main
+        className={`transition-all duration-300 p-4 space-y-4 ${
+          sidebarOpen ? "ml-72" : "ml-20"
+        }`}
+      >
+        {/* GLOBAL INTEGRITY NOTIFICATION TOAST */}
+        {integrityToast && (
+          <div
+            className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold flex items-center gap-2 animate-fadeIn ${
+              integrityToast.type === "error"
+                ? "bg-rose-950 text-rose-200 border-rose-600"
+                : integrityToast.type === "info"
+                ? "bg-cyan-950 text-cyan-200 border-cyan-600"
+                : "bg-emerald-950 text-emerald-200 border-emerald-600"
+            }`}
+          >
+            <CheckCircle2 size={16} className="shrink-0" />
+            <span>{integrityToast.message}</span>
+          </div>
+        )}
+
+        {/* ====================================================================
+            EXECUTIVE DASHBOARD (MAIN HUB)
+        ==================================================================== */}
+        {activeNavKey === "dashboard" && (
+          <DashboardView
+            students={students}
+            rooms={rooms}
+            blocks={seatingResult.blocks}
+            academicYear={academicYear}
+            examSession={examSession}
+            examDate={examDate}
+            slot={slot}
+            onNavigate={(key) => setActiveNavKey(key)}
+            onOpenSeatFinder={() => setShowSeatFinderModal(true)}
+            onOpenMasters={() => setShowMasterSettings(true)}
+            onExportBackup={handleExportBackup}
+            onImportBackup={() => backupFileInputRef.current?.click()}
+            onAutoProvisionRooms={handleAutoProvisionRooms}
+            onRequestChangeTerm={() =>
+              handleRequestChangeAcademicYear(
+                academicYear === "2026-2027" ? "2027-2028" : "2026-2027"
+              )
+            }
+            capacityShortfall={capacityShortfall}
+          />
+        )}
+
+        {/* WORKFLOW CAPACITY SHORTFALL ALERT (NON-DASHBOARD VIEWS) */}
+        {activeNavKey !== "dashboard" && capacityShortfall > 0 && (
+          <div className="p-4 rounded-xl border border-amber-500/50 bg-gradient-to-r from-amber-950/70 via-[#261505] to-amber-950/70 text-amber-200 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fadeIn">
+            <div className="flex items-start gap-3">
+              <AlertTriangle size={24} className="text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-extrabold text-sm text-white flex items-center gap-2">
+                  <span>Classroom Capacity Shortfall Alert</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold">
+                    {capacityShortfall.toLocaleString()} Students Need Seats
+                  </span>
+                </h3>
+                <p className="text-xs text-amber-300/90 mt-0.5">
+                  Total enrolled candidates: <strong>{students.length.toLocaleString()}</strong> |
+                  Available active room capacity:{" "}
+                  <strong>{totalClassroomCapacity.toLocaleString()} seats</strong> across{" "}
+                  {rooms.length} rooms.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleAutoProvisionRooms}
+              className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-black text-xs flex items-center gap-1.5 shadow-md transition"
+            >
+              <Sparkles size={14} /> Auto-Provision Halls
+            </button>
+          </div>
+        )}
+
+        {/* ====================================================================
+            WORKFLOW SECTION 1: SPPU UNIVERSITY SYNC
+        ==================================================================== */}
+        {activeNavKey === "import-hallticket" && (
+          <SPPUImportSection
+            fileInputRef={fileInputRef}
+            uploadMessage={uploadMessage}
+            onDismissUploadMessage={() => setUploadMessage(null)}
+            onFileUpload={handleFileUpload}
+            onDownloadSampleCSV={downloadSPPUSampleTemplate}
+            onDownloadSampleXLSX={downloadSPPUSampleTemplate}
+            onSwitchToPlanning={() => setActiveNavKey("planning-seating")}
+            totalCandidates={students.length}
+            isTemplateView={false}
+          />
+        )}
+
+        {activeNavKey === "import-templates" && (
+          <SPPUImportSection
+            fileInputRef={fileInputRef}
+            uploadMessage={uploadMessage}
+            onDismissUploadMessage={() => setUploadMessage(null)}
+            onFileUpload={handleFileUpload}
+            onDownloadSampleCSV={downloadSPPUSampleTemplate}
+            onDownloadSampleXLSX={downloadSPPUSampleTemplate}
+            onSwitchToPlanning={() => setActiveNavKey("planning-seating")}
+            totalCandidates={students.length}
+            isTemplateView={true}
+          />
+        )}
+
+        {/* ====================================================================
+            WORKFLOW SECTION 2: PLANNING & OPERATIONS
+        ==================================================================== */}
+        {activeNavKey === "planning-timetable" && (
+          <ExamTimetableSection
+            timetable={timetable}
+            onUpdateTimetable={setTimetable}
+            activeExamDate={examDate}
+            activeSlot={slot}
+            onSetActiveExamSession={(d, s) => {
+              setExamDate(d);
+              setSlot(s);
+              showToast(`Active session switched to ${d} (${s.startsWith("MORNING") ? "Morning" : "Afternoon"})`, "success");
+            }}
+            courses={courses}
+            classes={classes}
+            subjects={subjects}
+            academicYear={academicYear}
+            sessionName={sessionLabel}
+          />
+        )}
+
+        {activeNavKey === "planning-class-students" && (
+          <ClassWiseStudentsSection
+            classes={classes}
+            courses={courses}
+            subjects={subjects}
+            students={students}
+            onUpdateStudents={setStudents}
+            onOpenEditStudent={(cand) => {
+              setSelectedCandidate(cand);
+              setCandidateModalMode("edit");
+              setCandidateModalOpen(true);
+            }}
+            onRequestDeleteStudent={handleRequestDeleteCandidate}
+          />
+        )}
+
+        {activeNavKey === "planning-seating" && (
+          <SeatingPlanningSection
+            blocks={seatingResult.blocks}
+            selectedBlockIdx={selectedBlockIdx}
+            onSelectBlockIdx={setSelectedBlockIdx}
+            onOpenAddCandidate={() => {
+              setSelectedCandidate(null);
+              setCandidateModalMode("add");
+              setCandidateModalOpen(true);
+            }}
+            onOpenEditCandidate={(cand) => {
+              setSelectedCandidate(cand);
+              setCandidateModalMode("edit");
+              setCandidateModalOpen(true);
+            }}
+            onRequestDeleteCandidate={handleRequestDeleteCandidate}
+            onOpen2DMatrix={() => setActiveNavKey("planning-benches2d")}
+            onPrintBlock={(blk) => setPrintBlock(blk)}
+            onOpenCentralNotice={() => setShowCentralNotice(true)}
+            onToggleAttendance={handleToggleAttendance}
+            onUpdateAnswerBookNumber={handleUpdateAnswerBookNumber}
+            onSaveSeatingLayout={handleSaveSeatingLayout}
+            isLayoutSaved={isLayoutSaved}
+          />
+        )}
+
+        {activeNavKey === "planning-benches2d" && activeBlock && (
+          <div className="space-y-4 animate-fadeIn">
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => setActiveNavKey("planning-seating")}
+                className="px-3 py-1.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-cyan-300 font-bold text-xs border border-slate-700 transition"
+              >
+                ← Return to Table View
+              </button>
+            </div>
+            <BenchLayoutVisualizer
+              block={activeBlock}
+              isDarkMode={isDarkMode}
+              onToggleAttendance={handleToggleAttendance}
+            />
+          </div>
+        )}
+
+        {activeNavKey === "planning-supervisors" && (
+          <SupervisorRosterSection
+            staff={staff}
+            blocks={seatingResult.blocks}
+            remunerationRates={remunerationRates}
+            dutyAssignments={dutyAssignments}
+            onUpdateDutyAssignments={setDutyAssignments}
+            examDate={examDate}
+            slot={slot}
+            academicYear={academicYear}
+            sessionName={sessionLabel}
+            onOpenRemunerationBill={() => setShowRemunerationModal(true)}
+            onSaveRoster={handleSaveRoster}
+            isRosterSaved={isRosterSaved}
+          />
+        )}
+
+        {activeNavKey === "planning-noticeboard" && (
+          <div className="max-w-xl mx-auto p-6 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 text-center shadow-xl">
+            <Printer size={40} className="mx-auto text-indigo-400" />
+            <h2 className="text-base font-bold text-white">Central Entrance Notice Board Seating Chart</h2>
+            <p className="text-gray-400 text-xs">
+              Generates clean roll number and seating range poster for printing and display at college porch & notice boards.
+            </p>
+            <button
+              onClick={() => setShowCentralNotice(true)}
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-md transition"
+            >
+              <Printer size={15} />
+              <span>Open Notice Board Print Preview</span>
+            </button>
+          </div>
+        )}
+
+        {/* ====================================================================
+            WORKFLOW SECTION 3: CONDUCTION DAY OPERATIONS
+        ==================================================================== */}
+        {activeNavKey === "conduction-liveblocks" && (
+          <LiveAttendanceSection
+            blocks={seatingResult.blocks}
+            selectedBlockIdx={selectedBlockIdx}
+            onSelectBlockIdx={setSelectedBlockIdx}
+            onToggleAttendance={handleToggleAttendance}
+            onUpdateAnswerBookNumber={handleUpdateAnswerBookNumber}
+            onPrintBlockReport={(blk) => setPrintBlock(blk)}
+            onSaveAttendance={handleSaveAttendance}
+            isAttendanceSaved={isAttendanceSaved}
+          />
+        )}
+
+        {activeNavKey === "conduction-reports" && activeBlock && (
+          <div className="max-w-xl mx-auto p-6 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 text-center shadow-xl">
+            <Printer size={40} className="mx-auto text-emerald-400" />
+            <h2 className="text-base font-bold text-white">Junior Supervisor Report (SPPU Format)</h2>
+            <p className="text-gray-400 text-xs">
+              Generate official Junior Supervisor attendance sheet, answer book stationery balance, and sign-offs
+              for Block #{activeBlock.blockNumber} ({activeBlock.roomNumber}).
+            </p>
+            <button
+              onClick={() => setPrintBlock(activeBlock)}
+              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-md transition"
+            >
+              <Printer size={15} />
+              <span>Print Block #{activeBlock.blockNumber} Report</span>
+            </button>
+          </div>
+        )}
+
+        {activeNavKey === "conduction-cap-bundles" && (
+          <div className="max-w-xl mx-auto p-6 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 text-center shadow-xl">
+            <Package size={40} className="mx-auto text-teal-400" />
+            <h2 className="text-base font-bold text-white">SPPU CAP Center Bundle Packing Slips (Form-A)</h2>
+            <p className="text-gray-400 text-xs">
+              Generate official answer book packing slips for Central Assessment Programme with present/absent seat listings,
+              center details, and statutory signatures.
+            </p>
+            <button
+              onClick={() => setShowCAPBundleModal(true)}
+              className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-md transition"
+            >
+              <Printer size={15} />
+              <span>Open CAP Bundle Slip Generator</span>
+            </button>
+          </div>
+        )}
+
+        {/* ====================================================================
+            WORKFLOW SECTION 4: INTERNAL & PRACTICAL EXAMS
+        ==================================================================== */}
+        {activeNavKey === "evaluation-internal" && (
+          <InternalMarksSection
+            marks={practicalMarks}
+            onMarkChange={handleMarkChange}
+            onToggleLock={handleToggleLock}
+            onOpenAddMark={() => {
+              setSelectedMark(null);
+              setMarkModalMode("add");
+              setMarkModalOpen(true);
+            }}
+            onOpenEditMark={(m) => {
+              setSelectedMark(m);
+              setMarkModalMode("edit");
+              setMarkModalOpen(true);
+            }}
+            onRequestDeleteMark={handleRequestDeleteMark}
+            onExportSPPU={() => exportSPPUMarksCSV(practicalMarks)}
+            onSaveMarks={handleSaveMarks}
+            isMarksSaved={isMarksSaved}
+          />
+        )}
+
+        {activeNavKey === "evaluation-export" && (
+          <PortalExportSection
+            marks={practicalMarks}
+            onExportMarks={() => exportSPPUMarksCSV(practicalMarks)}
+          />
+        )}
+
+        {activeNavKey === "evaluation-remuneration" && (
+          <div className="max-w-xl mx-auto p-6 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 text-center shadow-xl">
+            <Award size={40} className="mx-auto text-amber-400" />
+            <h2 className="text-base font-bold text-white">Supervisory Staff Remuneration Bills (मानधन बिल)</h2>
+            <p className="text-gray-400 text-xs">
+              Auto-calculate duty allowances and generate signed remuneration payment vouchers as per Pune University approved rates.
+            </p>
+            <button
+              onClick={() => setShowRemunerationModal(true)}
+              className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-md transition"
+            >
+              <Printer size={15} />
+              <span>Open Staff Remuneration Statement</span>
+            </button>
+          </div>
+        )}
+
+        {/* ====================================================================
+            WORKFLOW SECTION 5: AUDITS & DEADSTOCK
+        ==================================================================== */}
+        {activeNavKey === "audit-deadstock" && (
+          <StationeryAuditSection
+            inventory={inventory}
+            onSaveInventory={handleSaveInventory}
+            isInventorySaved={isInventorySaved}
+          />
+        )}
+      </main>
+
+      {/* ====================================================================
+          MODAL DIALOGS & OVERLAYS
+      ==================================================================== */}
+      {/* 1. Universal Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmDialog.isOpen}
+        title={confirmDialog.title}
+        message={confirmDialog.message}
+        subMessage={confirmDialog.subMessage}
+        confirmLabel={confirmDialog.confirmLabel}
+        variant={confirmDialog.variant}
+        onConfirm={confirmDialog.onConfirm}
+        onCancel={closeConfirmDialog}
+      />
+
+      {/* 2. Candidate CRUD Modal */}
+      <UnifiedCrudModal
+        isOpen={candidateModalOpen}
+        mode={candidateModalMode}
+        title="Candidate Enrollment Record"
+        fields={candidateFormFields}
+        initialData={selectedCandidate || {}}
+        onSave={handleCandidateSubmit}
+        onClose={() => setCandidateModalOpen(false)}
+      />
+
+      {/* 3. Practical Marks CRUD Modal */}
+      <UnifiedCrudModal
+        isOpen={markModalOpen}
+        mode={markModalMode}
+        title="Internal Continuous Evaluation Mark"
+        fields={[
+          ...(markModalMode === "add" && students.length > 0
+            ? [
+                {
+                  key: "candidateSelector",
+                  label: "Select Enrolled Student (Auto-Fills Details)",
+                  type: "select" as const,
+                  options: [
+                    { value: "", label: "-- Choose from Enrolled Students --" },
+                    ...students.map((s) => ({
+                      value: s.seatNumber,
+                      label: `Seat ${s.seatNumber} - ${s.studentName} (${s.prnNumber})`,
+                    })),
+                  ],
+                  onChange: (val: any) => {
+                    const matched = students.find((s) => s.seatNumber === val);
+                    if (matched) {
+                      return {
+                        seatNo: matched.seatNumber,
+                        prnNumber: matched.prnNumber,
+                        studentName: matched.studentName,
+                        subjectCode: matched.subjectCode,
+                      };
+                    }
+                  },
+                },
+              ]
+            : []),
+          { key: "seatNo", label: "Seat Number", type: "text" as const, required: true },
+          { key: "prnNumber", label: "PRN Number", type: "text" as const, required: true },
+          { key: "studentName", label: "Candidate Name", type: "text" as const, required: true },
+          {
+            key: "batch",
+            label: "Laboratory / Practical Batch",
+            type: "select" as const,
+            required: true,
+            options: [
+              { value: "Batch B1", label: "Batch B1 (Roll 1 - 20)" },
+              { value: "Batch B2", label: "Batch B2 (Roll 21 - 40)" },
+              { value: "Batch B3", label: "Batch B3 (Roll 41 - 60)" },
+              { value: "Batch B4", label: "Batch B4 (Backlog / Repeater)" },
+              { value: "Regular All", label: "Regular All (Whole Class)" },
+            ],
+            defaultValue: "Batch B1",
+          },
+          {
+            key: "subjectCode",
+            label: "Examination Subject / Paper",
+            type: "select" as const,
+            required: true,
+            options: subjects.map((s) => ({
+              value: s.subjectCode,
+              label: `${s.subjectCode} - ${s.name} (${s.componentType})`,
+            })),
+            defaultValue: subjects[0]?.subjectCode || "CS-351",
+          },
+          { key: "internalTest", label: "In-Sem Test Marks (Max 15)", type: "number" as const, required: true },
+          { key: "practicalExam", label: "Practical/Viva Marks (Max 35)", type: "number" as const, required: true },
+        ]}
+        initialData={selectedMark || {}}
+        onSave={(formData: Record<string, any>) => {
+          if (markModalMode === "add") {
+            const newM: PracticalMarkRecord = {
+              seatNo: formData.seatNo.trim().toUpperCase(),
+              prnNumber: formData.prnNumber.trim(),
+              studentName: formData.studentName.trim().toUpperCase(),
+              batch: formData.batch.trim(),
+              subjectCode: formData.subjectCode.trim(),
+              internalTest: Number(formData.internalTest) || 0,
+              practicalExam: Number(formData.practicalExam) || 0,
+              total: (Number(formData.internalTest) || 0) + (Number(formData.practicalExam) || 0),
+              isLocked: false,
+            };
+            setPracticalMarks((prev) => [...prev.filter((m) => m.seatNo !== newM.seatNo), newM]);
+            showToast(`Added marks for ${newM.studentName}`, "success");
+          } else if (markModalMode === "edit" && selectedMark) {
+            setPracticalMarks((prev) =>
+              prev.map((m) => {
+                if (m.seatNo === selectedMark.seatNo) {
+                  const intVal = Number(formData.internalTest) || 0;
+                  const pracVal = Number(formData.practicalExam) || 0;
+                  return {
+                    ...m,
+                    internalTest: intVal,
+                    practicalExam: pracVal,
+                    total: intVal + pracVal,
+                    batch: formData.batch,
+                  };
+                }
+                return m;
+              })
+            );
+            showToast(`Updated marks for ${selectedMark.studentName}`, "success");
+          }
+          setMarkModalOpen(false);
+          setSelectedMark(null);
+        }}
+        onClose={() => setMarkModalOpen(false)}
+      />
+
+      {/* 4. One-Time Master Settings Modal */}
+      <MasterSettingsModal
+        isOpen={showMasterSettings}
+        onClose={() => setShowMasterSettings(false)}
+        departments={departments}
+        setDepartments={setDepartments}
+        courses={courses}
+        setCourses={setCourses}
+        classes={classes}
+        setClasses={setClasses}
+        subjects={subjects}
+        setSubjects={setSubjects}
+        rooms={rooms}
+        setRooms={setRooms}
+        staff={staff}
+        setStaff={setStaff}
+        students={students}
+        blocks={seatingResult.blocks}
+        practicalMarks={practicalMarks}
+        remunerationRates={remunerationRates}
+        setRemunerationRates={setRemunerationRates}
+      />
+
+      {/* 5. Entrance Seat Finder Kiosk */}
+      <StudentSeatFinderModal
+        isOpen={showSeatFinderModal}
+        onClose={() => setShowSeatFinderModal(false)}
+        blocks={seatingResult.blocks}
+        examDate={examDate}
+        slot={slot}
+      />
+
+      {/* 6. Printable Junior Supervisor Report Modal */}
+      {printBlock && (
+        <PrintableBlockReport
+          block={printBlock}
+          sessionName={sessionLabel}
+          examDate={examDate}
+          slot={slot}
+          onClose={() => setPrintBlock(null)}
+        />
+      )}
+
+      {/* 7. Central Notice Board Print Preview Modal */}
+      {showCentralNotice && (
+        <CentralNoticeBoardReport
+          blocks={seatingResult.blocks}
+          sessionName={sessionLabel}
+          examDate={examDate}
+          slot={slot}
+          onClose={() => setShowCentralNotice(false)}
+        />
+      )}
+
+      {/* 8. CAP Center Bundle Packing Slip Modal */}
+      {showCAPBundleModal && (
+        <PrintableCAPBundleSlip
+          blocks={seatingResult.blocks}
+          academicYear={academicYear}
+          sessionName={sessionLabel}
+          examDate={examDate}
+          slot={slot}
+          onClose={() => setShowCAPBundleModal(false)}
+        />
+      )}
+
+      {/* 9. Staff Honorarium Remuneration Modal */}
+      {showRemunerationModal && (
+        <PrintableRemunerationBill
+          staffList={staff}
+          dutyAssignments={dutyAssignments}
+          remunerationRates={remunerationRates}
+          academicYear={academicYear}
+          sessionName={sessionLabel}
+          examDate={examDate}
+          slot={slot}
+          onClose={() => setShowRemunerationModal(false)}
+        />
+      )}
+
+      {/* 10. Referential Integrity Dependency Blocked Modal */}
+      <DependencyBlockedModal
+        isOpen={!!dependencyBlockedResult}
+        result={dependencyBlockedResult}
+        onClose={() => setDependencyBlockedResult(null)}
+      />
+    </div>
+  );
+}

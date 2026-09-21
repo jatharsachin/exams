@@ -1,0 +1,172 @@
+# SPPU Examination Operations Terminal — Architectural Progress Log
+
+This log tracks all architectural decisions, feature implementations, bug fixes, and file modularization across the project lifecycle.
+
+---
+
+## [2026-09-21] Phase 1: Institutional Identity, 10,000+ Scale & Dark Theme
+- **Theme Standardization:** Standardized application on pure dark mode palette (`#090d13`, `#0b0f17`, `#111827`, `#1e293b`).
+- **Institutional Branding:** Integrated official crests for **Hon. Balasaheb Jadhav Arts, Commerce & Science College, Ale** (`CollegeLogo.tsx`) and **Savitribai Phule Pune University** (`SPPULogo.tsx`). Center Code `0234` and PUNCODE `CAAP014250`.
+- **IndexedDB & LocalStorage Resilience (`src/lib/storage-utils.ts`):** Implemented client-side storage capable of holding 10,000+ candidate records without UI lag, including full JSON database backup and restore.
+- **Form-A CAP Bundle Packing Slip (`src/components/PrintableCAPBundleSlip.tsx`):** SPPU CAP center dispatch packing slips with 25/30/40 script packing logic and absentee lists.
+- **Staff Duty Remuneration Voucher (`src/components/PrintableRemunerationBill.tsx`):** Configurable honorarium voucher for Jr. Supervisors, Sr. Supervisors, and Support staff.
+- **Porch Kiosk Lookup (`src/components/StudentSeatFinderModal.tsx`):** Fast candidate desk search by 10-digit PRN or Seat Number.
+
+---
+
+## [2026-09-21] Phase 2: Executive Dashboard & Minimal Top Navbar
+- **Executive Dashboard Hub (`src/components/DashboardView.tsx`):**
+  - Institutional trust credentials and NAAC accreditation banner.
+  - 4 quick-launch workflow cards (Sync, Planning, Conduction, CAP).
+  - 6 KPI metric counters (Enrolled, Blocks, Supervisors, Books, Seals, Term).
+  - Stream candidate distribution chart.
+- **Decluttered Top Navbar (`src/components/TopNavbar.tsx`):**
+  - Clean breadcrumbs with live status indicator.
+  - Daily essentials centered: Porch Kiosk search bar, Exam date picker, Morning vs. Afternoon slot toggle pill.
+  - Occasional items moved into `⚙️ Settings & Tools` dropdown (Academic Year, Session, Backup/Restore, Masters).
+
+---
+
+## [2026-09-21] Phase 3: Modular Architecture, Confirmations, 2026-27 AY & Save Visibility (Completed)
+- **Academic Year Reset:** Standardized Academic Years to start from `2026-2027` onwards (`2026-2027`, `2027-2028`, `2028-2029`, `2029-2030`). Older years removed.
+- **Universal Confirmation Dialog (`src/components/ConfirmationModal.tsx`):**
+  - Prompted on Academic Year change, Session switch, Student delete, and Marks record delete.
+- **Sidebar Simplification (`src/components/Sidebar.tsx`):**
+  - Removed step numbering ("01", "02", etc.) and all cluttering badge labels ("Upload", "Print", "CAP", etc.).
+- **Dashboard AY & Session Prominence (`src/components/DashboardView.tsx`):**
+  - Prominently displays active Academic Year (`2026-2027`) and University Session (`Winter (Oct/Nov)` / `Summer (Mar/Apr)`) in the hero section and status tiles.
+- **Explicit Save Buttons:**
+  - High-visibility "Save to Database" buttons added across Marks Entry, Attendance, and Seating Layout with visual status confirmation.
+- **Code Modularization (`src/components/sections/`):**
+  - Refactored `src/app/page.tsx` (reduced from 1740+ lines down to a clean coordinator) into decoupled section modules:
+    - `sections/import/SPPUImportSection.tsx`
+    - `sections/planning/SeatingPlanningSection.tsx`
+    - `sections/planning/SupervisorRosterSection.tsx`
+    - `sections/conduction/LiveAttendanceSection.tsx`
+    - `sections/evaluation/InternalMarksSection.tsx`
+    - `sections/evaluation/PortalExportSection.tsx`
+    - `sections/audit/StationeryAuditSection.tsx`
+## [2026-09-21] Phase 4: Comprehensive Institutional Masters CRUD Expansion
+- **Academic Departments Master:**
+  - Full data modeling (`MasterDepartment`): Department Code, Full Department Name, Head of Department (HOD) Name, Academic Stream (Science / Commerce / Arts / Technology), Contact Phone, and Official Email.
+  - CRUD operations with code-uniqueness duplicate validation.
+- **Academic Courses & Programmes Master:**
+  - Full data modeling (`MasterCourse`): Course Code, Course Name, Degree Type (UG / PG / Diploma / Certificate), Syllabus Pattern (2019 / 2024 NEP / CBCS), Affiliated Department link, and Sanctioned Student Intake.
+- **Classes & Divisions Master:**
+  - Full data modeling (`MasterClass`): Class Code, Display Name, Year Level (FY / SY / TY / Part-I / Part-II), Semester (1 through 8), Division (A / B / C / None), Parent Course Code, Department Code, and Student Capacity.
+- **Subjects Master:**
+  - Full data modeling (`MasterSubject`): Subject Code, Subject Name, Course Code, Component Type (Theory / Practical / Internal / Viva), Max Marks, Passing Marks, and Question Paper Code (QPD).
+- **Faculty & Supervisory Staff Master:**
+  - Full data modeling (`MasterStaff`): Full Name, Designation, Department, Role (Senior Supervisor, Junior Supervisor, Reliever, Support Staff), Phone, and Active Duty Status.
+- **Classrooms & Halls Master:**
+  - Full data modeling (`ClassroomCapacity`): Hall / Room Number, Bench Count, and Students Per Bench (1 or 2).
+- **Unified Institutional Settings Modal (`src/components/MasterSettingsModal.tsx`):**
+  - Intuitive multi-tab interface:
+    1. 🏛️ Departments
+    2. 🎓 Courses & Programmes
+    3. 📚 Classes & Divisions
+    4. 📜 Examination Subjects
+    5. 👥 Staff & Supervisors
+    6. 🏢 Classrooms & Halls
+    7. 🏫 College Profile
+  - Full modal add/edit dialogues with pre-filled values and live validation.
+  - Search filtering per tab, summary counters, and code duplication prevention.
+- **State Persistence & Backup Sync:**
+  - Updated `src/lib/storage-utils.ts` and `src/app/page.tsx` with IndexedDB persistence, auto-save, and JSON backup export/restore for both `departments` and `classes`.
+- **Verification:**
+  - `npx tsc --noEmit` passed with 0 errors.
+  - `npm run build` compiled successfully without warnings.
+
+---
+
+## [2026-09-21] Phase 5: Referential Integrity & Cascading Dependency Protection
+- **Dedicated Integrity Engine (`src/lib/dependency-checker.ts`):**
+  - Enforces relational foreign key protection across all institutional entities before any deletion or primary key edit:
+    - **Department Protection:** Blocks deletion or code modification if any Courses, Classes, or Faculty Staff reference the department.
+    - **Course Protection:** Blocks deletion or code modification if any Classes, Subjects, or enrolled Student Candidates reference the course.
+    - **Class Protection:** Blocks deletion or code modification if candidates are enrolled under its parent course stream.
+    - **Subject Protection:** Blocks deletion or subject code modification if student candidates are registered or continuous evaluation marks exist for the paper.
+    - **Classroom / Hall Protection:** Blocks deletion or room number changes if active examination blocks or seated students are allocated to the hall.
+    - **Staff Protection:** Blocks deletion if the faculty member has active exam supervisory duties in the roster.
+    - **Candidate Protection:** Blocks deletion or key identifier edit (Seat Number / PRN / Subject) if the student has practical/internal marks entered, attendance marked present, or an official SPPU answer book barcode assigned.
+    - **Marks Protection:** Blocks deletion or tampering of marks records locked for SPPU portal submission.
+- **Visual Alert Modal (`src/components/DependencyBlockedModal.tsx`):**
+  - Renders a prominent, high-contrast modal with shield alert icon, target entity name, exact list of blocking dependent records with live counts and examples, plus actionable resolution guidance.
+- **Seamless Modal Flow (`src/components/MasterSettingsModal.tsx` & `src/app/page.tsx`):**
+  - Integrated into all CRUD delete and edit operations. If dependencies exist, the operation is rejected cleanly and the explanation modal is shown immediately.
+- **Verification:**
+  - `npx tsc --noEmit` passed with 0 errors.
+  - `npm run build` compiled cleanly in 2.7s. Dev server operational.
+
+---
+
+## [2026-09-21] Phase 6: SPPU Duty Allocation, Official Remuneration Rates Master & Remuneration Billing System
+- **Official SPPU Examination Remuneration Rates Master (`RemunerationRateMaster`):**
+  - Modeled standard University rates matching official SPPU Examination circulars (Circular No. 125/2019-20 & Notification rates) across all examination staff roles:
+    - Chief Conductor / Center Incharge: ₹300/session
+    - College Examination Officer (CEO): ₹250/session
+    - Senior Supervisor (External): ₹250/session + ₹150 Daily Allowance (DA) + ₹150 Travelling Allowance (TA)
+    - Senior Supervisor (Internal): ₹200/session
+    - Junior Supervisor: ₹150/session
+    - Relieving Supervisor: ₹125/session
+    - Examination Support Clerk: ₹90/session
+    - Waterman / Peon: ₹60/session
+    - Sweeper: ₹50/session
+  - Integrated into `MasterSettingsModal.tsx` under a dedicated `💰 Remuneration Rates` tab with full CRUD (Add, Edit, Delete, Search) and duplicate role prevention.
+- **Interactive Duty Allocation & Roster Engine (`SupervisorRosterSection.tsx`):**
+  - Slot-aware and session-aware duty roster with real-time budget forecasting.
+  - Auto-allocates Chief Conductor, CEO, Internal/External Senior Supervisors, Block Junior Supervisors, and Support Staff with 1 click.
+  - Interactive manual assignment modal allowing selection of any staff member, assignment of custom roles, duty slot, and room/block designation.
+  - Attendance toggle (Present/Absent) on every duty card that dynamically adjusts actual billing totals.
+  - Duty removal and real-time total session cost breakdown cards (Teaching vs Non-Teaching expenditure).
+- **Official SPPU Remuneration Billing Statement (`PrintableRemunerationBill.tsx`):**
+  - Printable statement formatted identically to Pune University's official remuneration billing claim sheets:
+    - Institutional header with both College & SPPU official emblems, Center Code `0234`, and PUNCODE `CAAP014250`.
+    - Cadre separation distinguishing Teaching Staff (Supervisory & Conductors) from Non-Teaching Support Staff (Clerks, Peons, Sweepers).
+    - Itemized breakdown table: Role Designation, Sessions Conducted, Session Honorarium Rate, Session Total Claim, TA Claim, DA Claim, and Gross Total.
+    - Automatic currency conversion of total remuneration into Indian Rupees words (`numberToWordsINR`).
+    - Standard SPPU audit certifications and signature blocks for Senior Supervisor, CEO, and Chief Conductor / Principal.
+    - 1-click CSV Export and Print to PDF buttons.
+- **Persistence & Export/Restore:**
+  - Persisted `remunerationRates` and `dutyAssignments` into IndexedDB and full JSON database backups via `src/lib/storage-utils.ts` and `src/app/page.tsx`.
+- **Verification:**
+  - `npx tsc --noEmit` verified with 0 errors.
+  - Next.js production build (`npm run build`) succeeded in 2.8s.
+
+---
+
+## [2026-09-21] Phase 7: Consolidated Multi-Course Timetable, Class-Wise Student Manager, Modal Internal Sidebar & Centralized Actions
+- **SPPU Multi-Course Consolidated Examination Timetable (`ExamTimetableSection.tsx`):**
+  - Consolidated college-level exam schedule combining university course timetables (B.Sc., B.Com., B.A., BBA, M.Sc.) date-wise and session-wise (Morning 10:00 - 13:00 / Afternoon 14:00 - 17:00).
+  - Slot & date grouping view displaying simultaneously running interleaved papers, total candidate appearance counts, and block/supervisor projections.
+  - 1-Click "Activate Session" button that updates the terminal's global active date and session slot.
+  - Full CRUD with dropdown selection for courses, classes, and subjects.
+  - Clickable column header sorting and centralized action toolbar.
+- **Class-Wise Student Enrollment & Subject Assignment Manager (`ClassWiseStudentsSection.tsx`):**
+  - Class & Division dropdown selector (`MasterClass`) with intake capacity, active enrollment counter, and parent course details.
+  - Roster view of candidates in the selected class with column header sorting (Seat No, PRN, Name, Subject, Attendance).
+  - Centralized common action toolbar: multi-student selection checkboxes, bulk subject assignment, candidate edit, and candidate removal.
+  - Single-student add modal with parent class and course pre-selected and curriculum subjects available in dropdowns.
+- **Institutional Master Settings Modal Redesign (`MasterSettingsModal.tsx`):**
+  - Converted the modal navigation from horizontal tabs into a sleek **internal vertical sidebar layout** with category icons and live record count badges across all 8 masters:
+    - 🏛️ Academic Departments
+    - 🎓 Courses & Programmes
+    - 📚 Classes & Divisions
+    - 📜 Examination Subjects
+    - 👥 Faculty & Supervisory Staff Registry
+    - 💰 SPPU Remuneration Rates
+    - 🏢 Classrooms & Examination Halls
+    - 🏫 College & University Profile
+  - Removed duplicate "Masters Setup" button from the main application sidebar (`Sidebar.tsx`) since it is accessible in `Settings & Tools`.
+  - Added clickable column header sorting (`SortIndicator`) across tables.
+  - Centralized action toolbar when selecting any record (`[Selected: Item] ➔ [✏️ Edit] [🗑️ Delete] [Deselect]`), eliminating repetitive buttons on every row.
+- **Form Dropdown Standardization & Zero Duplication:**
+  - Replaced free-text curriculum pattern, division, and marks threshold fields with standardized dropdowns.
+  - Added auto-lookup of student candidate details when entering practical marks.
+  - Added comprehensive dropdown filters (subject, batch, status, position) across seating, attendance, and evaluation sections.
+- **Verification:**
+  - `npx tsc --noEmit` verified with 0 errors.
+  - Production build (`npm run build`) succeeded in 3.1s with Turbopack.
+
+
+
