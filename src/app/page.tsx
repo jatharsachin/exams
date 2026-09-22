@@ -107,6 +107,7 @@ export default function ModernSPPUTerminalApp() {
   const [academicYear, setAcademicYear] = useState<AcademicYearString>("2026-2027");
   const [examSession, setExamSession] = useState<UniversitySessionType>("WINTER_OCT_NOV");
   const [examDate, setExamDate] = useState("2026-11-20");
+  const [slot, setSlot] = useState<DailySlotType>("MORNING (10:00 - 13:00)");
   const activeYear = examDate ? examDate.split("-")[0] : academicYear.split("-")[0];
   const sessionLabel =
     examSession === "WINTER_OCT_NOV"
