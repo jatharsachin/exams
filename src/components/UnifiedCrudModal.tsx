@@ -36,7 +36,7 @@ export default function UnifiedCrudModal({
   onSave,
   onDelete,
   onClose,
-  isDarkMode = true,
+  isDarkMode = false,
 }: Props) {
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [error, setError] = useState<string | null>(null);
@@ -96,23 +96,23 @@ export default function UnifiedCrudModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden bg-[#0b0f17] border-[#1e293b] text-slate-200 animate-fadeIn">
+    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+      <div className="w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden bg-white border-slate-200 text-slate-800">
         {/* Header */}
-        <div className="h-14 px-5 border-b border-[#1e293b] bg-gradient-to-r from-[#111827] via-[#0f172a] to-[#111827] flex items-center justify-between">
+        <div className="h-14 px-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-2">
             {mode === "delete" ? (
-              <Trash2 size={18} className="text-rose-400" />
+              <Trash2 size={18} className="text-rose-500" />
             ) : (
-              <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
             )}
-            <h3 className="font-extrabold text-sm text-white tracking-wide">
+            <h3 className="font-bold text-sm text-slate-900 tracking-tight">
               {title}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-[#1e293b] transition"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition"
           >
             <X size={16} />
           </button>
@@ -121,26 +121,26 @@ export default function UnifiedCrudModal({
         {/* Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
           {error && (
-            <div className="p-2.5 rounded-lg bg-rose-950/60 border border-rose-800 text-rose-300 text-xs flex items-center gap-2">
-              <AlertTriangle size={14} className="shrink-0" />
+            <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+              <AlertTriangle size={14} className="shrink-0 text-rose-600" />
               <span>{error}</span>
             </div>
           )}
 
           {mode === "delete" ? (
             <div className="py-2 space-y-2 text-center">
-              <p className="text-sm text-slate-200">
+              <p className="text-sm text-slate-800 font-medium">
                 Are you sure you want to delete this record?
               </p>
-              <p className="text-xs text-rose-400 font-semibold">
+              <p className="text-xs text-rose-600 font-semibold">
                 This action is permanent to maintain Single Source of Truth integrity.
               </p>
             </div>
           ) : (
             fields.map((f) => (
               <div key={f.key} className="space-y-1">
-                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                  {f.label} {f.required && <span className="text-rose-400">*</span>}
+                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  {f.label} {f.required && <span className="text-rose-500">*</span>}
                 </label>
 
                 {f.type === "select" ? (
@@ -157,10 +157,10 @@ export default function UnifiedCrudModal({
                       }
                       setFormData(updated);
                     }}
-                    className="w-full px-3 py-1.5 rounded-lg border outline-none text-xs font-semibold bg-[#111827] border-[#334155] text-white focus:border-blue-500 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border outline-none text-xs font-semibold bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-blue-500 cursor-pointer transition"
                   >
                     {f.options?.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-slate-900 text-white">
+                      <option key={opt.value} value={opt.value} className="bg-white text-slate-900">
                         {opt.label}
                       </option>
                     ))}
@@ -181,7 +181,7 @@ export default function UnifiedCrudModal({
                       }
                       setFormData(updated);
                     }}
-                    className="w-full px-3 py-1.5 rounded-lg border outline-none text-xs font-semibold bg-[#111827] border-[#334155] text-white focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-xl border outline-none text-xs font-semibold bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-blue-500 transition"
                   />
                 )}
               </div>
@@ -189,20 +189,20 @@ export default function UnifiedCrudModal({
           )}
 
           {/* Footer Actions */}
-          <div className="pt-3 border-t border-[#1e293b] flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-lg border border-[#334155] text-xs font-semibold text-gray-300 hover:bg-[#1e293b] transition"
+              className="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold text-white transition flex items-center gap-1.5 shadow-md ${
+              className={`px-4 py-1.5 rounded-xl text-xs font-bold text-white transition flex items-center gap-1.5 shadow-xs ${
                 mode === "delete"
-                  ? "bg-rose-600 hover:bg-rose-700 shadow-rose-900/40"
-                  : "bg-blue-600 hover:bg-blue-700 shadow-blue-900/40"
+                  ? "bg-rose-600 hover:bg-rose-700"
+                  : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
               }`}
             >
               {mode === "delete" ? (

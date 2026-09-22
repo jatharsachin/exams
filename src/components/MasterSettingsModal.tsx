@@ -775,10 +775,10 @@ export default function MasterSettingsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-      <div className="w-full max-w-6xl rounded-2xl border border-[#1e293b] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] bg-[#0b0f17] text-slate-200">
+    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
+      <div className="w-full max-w-6xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] bg-white text-slate-800">
         {/* Modal Header */}
-        <div className="h-16 px-6 border-b border-[#1e293b] bg-gradient-to-r from-[#111827] via-[#0f172a] to-[#111827] flex items-center justify-between shrink-0">
+        <div className="h-16 px-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="flex items-center -space-x-2">
               <CollegeLogo size={32} />
@@ -786,12 +786,12 @@ export default function MasterSettingsModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-black text-sm text-white">Institutional Masters Setup</span>
-                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                <span className="font-bold text-sm text-slate-900">Institutional Masters Setup</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                   <ShieldCheck size={10} /> ZERO DUPLICATION
                 </span>
               </div>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-slate-500">
                 Hon. Balasaheb Jadhav College (Center 0234) • SPPU Affiliated
               </p>
             </div>
@@ -799,18 +799,18 @@ export default function MasterSettingsModal({
 
           <div className="flex items-center gap-3">
             {savedNotice && (
-              <span className="text-xs font-bold text-emerald-400 flex items-center gap-1 animate-fadeIn">
+              <span className="text-xs font-bold text-emerald-600 flex items-center gap-1 animate-fadeIn">
                 <CheckCircle2 size={13} /> Saved & Synchronized!
               </span>
             )}
             {dedupWarning && (
-              <span className="text-xs font-bold text-rose-400 flex items-center gap-1 animate-fadeIn">
+              <span className="text-xs font-bold text-rose-600 flex items-center gap-1 animate-fadeIn">
                 <AlertTriangle size={13} /> {dedupWarning}
               </span>
             )}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg border border-[#334155] text-gray-400 hover:text-white hover:bg-[#1e293b] transition"
+              className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition"
               title="Close Masters Setup"
             >
               <X size={16} />
@@ -821,8 +821,8 @@ export default function MasterSettingsModal({
         {/* Modal Main Content: Internal Sidebar + Workspace */}
         <div className="flex flex-1 overflow-hidden min-h-[520px]">
           {/* Internal Master Navigation Sidebar */}
-          <div className="w-64 border-r border-[#1e293b] bg-[#090d14] p-3 flex flex-col gap-1 shrink-0 overflow-y-auto">
-            <div className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-gray-500">
+          <div className="w-64 border-r border-slate-200 bg-slate-50 p-3 flex flex-col gap-1 shrink-0 overflow-y-auto">
+            <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Masters Directory
             </div>
             {[
@@ -847,18 +847,18 @@ export default function MasterSettingsModal({
                   }}
                   className={`flex items-center justify-between px-3 py-2.5 rounded-xl font-bold text-xs transition text-left ${
                     isActive
-                      ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 shadow-sm"
-                      : "text-gray-400 hover:text-white hover:bg-[#161f30]"
+                      ? "bg-white text-blue-700 border border-slate-200 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    <Icon size={16} className={isActive ? "text-cyan-400" : "text-gray-500"} />
+                    <Icon size={16} className={isActive ? "text-blue-600" : "text-slate-400"} />
                     <span className="truncate">{tab.label}</span>
                   </div>
                   {tab.count !== undefined && (
                     <span
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
-                        isActive ? "bg-cyan-600 text-white font-black" : "bg-[#111827] text-gray-400 border border-slate-800"
+                        isActive ? "bg-blue-600 text-white font-bold" : "bg-slate-200 text-slate-600"
                       }`}
                     >
                       {tab.count}
@@ -870,7 +870,7 @@ export default function MasterSettingsModal({
           </div>
 
           {/* Right Workspace Content Body */}
-          <div className="p-6 overflow-y-auto flex-1 space-y-4 bg-[#0d121c]">
+          <div className="p-6 overflow-y-auto flex-1 space-y-4 bg-white text-slate-800">
           {/* ====================================================================
               TAB 1: DEPARTMENTS MASTER
           ==================================================================== */}

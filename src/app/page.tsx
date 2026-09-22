@@ -80,6 +80,7 @@ import LiveAttendanceSection from "@/components/sections/conduction/LiveAttendan
 import InternalMarksSection from "@/components/sections/evaluation/InternalMarksSection";
 import PortalExportSection from "@/components/sections/evaluation/PortalExportSection";
 import StationeryAuditSection from "@/components/sections/audit/StationeryAuditSection";
+import ExamPlanningHubView from "@/components/sections/planning/ExamPlanningHubView";
 
 import {
   persistDatabaseState,
@@ -95,8 +96,8 @@ import {
 } from "@/lib/sppu-file-utils";
 
 export default function ModernSPPUTerminalApp() {
-  // Theme & Layout
-  const isDarkMode = true;
+  // Theme & Layout (Modern Light Theme matching reference screenshot)
+  const isDarkMode = false;
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Active Workflow Navigation (Default: Executive Dashboard)
@@ -505,6 +506,12 @@ export default function ModernSPPUTerminalApp() {
     showToast("Answer book deadstock ledger saved to database", "success");
   };
 
+  const handleGenerateSeating = () => {
+    setSelectedBlockIdx(0);
+    setIsLayoutSaved(false);
+    showToast("Anti-collusion seating arrangement refreshed across all active rooms!", "success");
+  };
+
   // Auto-Provision Classrooms
   const handleAutoProvisionRooms = () => {
     if (capacityShortfall <= 0) return;
@@ -676,7 +683,7 @@ export default function ModernSPPUTerminalApp() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090d13] text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div className="min-h-screen bg-[#f4f6fb] text-slate-900 flex flex-col font-sans selection:bg-blue-500/20 selection:text-blue-900">
       {/* 1. SIDEBAR NAVIGATION */}
       <Sidebar
         activeKey={activeNavKey}
@@ -719,22 +726,22 @@ export default function ModernSPPUTerminalApp() {
 
       {/* 3. MAIN WORKFLOW CONTENT CANVAS */}
       <main
-        className={`transition-all duration-300 p-4 space-y-4 ${
+        className={`transition-all duration-300 p-6 space-y-4 ${
           sidebarOpen ? "ml-72" : "ml-20"
         }`}
       >
         {/* GLOBAL INTEGRITY NOTIFICATION TOAST */}
         {integrityToast && (
           <div
-            className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold flex items-center gap-2 animate-fadeIn ${
+            className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-2 animate-fadeIn ${
               integrityToast.type === "error"
-                ? "bg-rose-950 text-rose-200 border-rose-600"
+                ? "bg-rose-50 text-rose-800 border-rose-200"
                 : integrityToast.type === "info"
-                ? "bg-cyan-950 text-cyan-200 border-cyan-600"
-                : "bg-emerald-950 text-emerald-200 border-emerald-600"
+                ? "bg-blue-50 text-blue-800 border-blue-200"
+                : "bg-emerald-50 text-emerald-800 border-emerald-200"
             }`}
           >
-            <CheckCircle2 size={16} className="shrink-0" />
+            <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
             <span>{integrityToast.message}</span>
           </div>
         )}
@@ -768,17 +775,17 @@ export default function ModernSPPUTerminalApp() {
 
         {/* WORKFLOW CAPACITY SHORTFALL ALERT (NON-DASHBOARD VIEWS) */}
         {activeNavKey !== "dashboard" && capacityShortfall > 0 && (
-          <div className="p-4 rounded-xl border border-amber-500/50 bg-gradient-to-r from-amber-950/70 via-[#261505] to-amber-950/70 text-amber-200 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fadeIn">
+          <div className="p-4 rounded-2xl border border-amber-300 bg-amber-50 text-amber-900 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fadeIn">
             <div className="flex items-start gap-3">
-              <AlertTriangle size={24} className="text-amber-400 shrink-0 mt-0.5" />
+              <AlertTriangle size={22} className="text-amber-600 shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-extrabold text-sm text-white flex items-center gap-2">
+                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
                   <span>Classroom Capacity Shortfall Alert</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 font-bold">
                     {capacityShortfall.toLocaleString()} Students Need Seats
                   </span>
                 </h3>
-                <p className="text-xs text-amber-300/90 mt-0.5">
+                <p className="text-xs text-amber-800 mt-0.5">
                   Total enrolled candidates: <strong>{students.length.toLocaleString()}</strong> |
                   Available active room capacity:{" "}
                   <strong>{totalClassroomCapacity.toLocaleString()} seats</strong> across{" "}
@@ -788,7 +795,7 @@ export default function ModernSPPUTerminalApp() {
             </div>
             <button
               onClick={handleAutoProvisionRooms}
-              className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-black text-xs flex items-center gap-1.5 shadow-md transition"
+              className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
               <Sparkles size={14} /> Auto-Provision Halls
             </button>
@@ -806,7 +813,7 @@ export default function ModernSPPUTerminalApp() {
             onFileUpload={handleFileUpload}
             onDownloadSampleCSV={downloadSPPUSampleTemplate}
             onDownloadSampleXLSX={downloadSPPUSampleTemplate}
-            onSwitchToPlanning={() => setActiveNavKey("planning-seating")}
+            onSwitchToPlanning={() => setActiveNavKey("planning-hub")}
             totalCandidates={students.length}
             isTemplateView={false}
           />
@@ -820,16 +827,123 @@ export default function ModernSPPUTerminalApp() {
             onFileUpload={handleFileUpload}
             onDownloadSampleCSV={downloadSPPUSampleTemplate}
             onDownloadSampleXLSX={downloadSPPUSampleTemplate}
-            onSwitchToPlanning={() => setActiveNavKey("planning-seating")}
+            onSwitchToPlanning={() => setActiveNavKey("planning-hub")}
             totalCandidates={students.length}
             isTemplateView={true}
           />
         )}
 
         {/* ====================================================================
-            WORKFLOW SECTION 2: PLANNING & OPERATIONS
+            WORKFLOW SECTION 2: PLANNING & OPERATIONS (EXAM PLANNING HUB)
         ==================================================================== */}
-        {activeNavKey === "planning-timetable" && (
+        {activeNavKey === "planning-hub" && (
+          <ExamPlanningHubView
+            students={students}
+            rooms={rooms}
+            blocks={seatingResult.blocks}
+            timetable={timetable}
+            dutyAssignments={dutyAssignments}
+            classes={classes}
+            courses={courses}
+            subjects={subjects}
+            staff={staff}
+            academicYear={academicYear}
+            examSession={examSession}
+            examDate={examDate}
+            slot={slot}
+            onNavigate={(key) => setActiveNavKey(key)}
+            onGenerateSeating={handleGenerateSeating}
+            renderSeatingSection={() => (
+              <SeatingPlanningSection
+                blocks={seatingResult.blocks}
+                selectedBlockIdx={selectedBlockIdx}
+                onSelectBlockIdx={setSelectedBlockIdx}
+                onOpenAddCandidate={() => {
+                  setSelectedCandidate(null);
+                  setCandidateModalMode("add");
+                  setCandidateModalOpen(true);
+                }}
+                onOpenEditCandidate={(cand) => {
+                  setSelectedCandidate(cand);
+                  setCandidateModalMode("edit");
+                  setCandidateModalOpen(true);
+                }}
+                onRequestDeleteCandidate={handleRequestDeleteCandidate}
+                onOpen2DMatrix={() => setActiveNavKey("planning-benches2d")}
+                onPrintBlock={(blk) => setPrintBlock(blk)}
+                onOpenCentralNotice={() => setShowCentralNotice(true)}
+                onToggleAttendance={handleToggleAttendance}
+                onUpdateAnswerBookNumber={handleUpdateAnswerBookNumber}
+                onSaveSeatingLayout={handleSaveSeatingLayout}
+                isLayoutSaved={isLayoutSaved}
+              />
+            )}
+            renderTimetableSection={() => (
+              <ExamTimetableSection
+                timetable={timetable}
+                onUpdateTimetable={setTimetable}
+                activeExamDate={examDate}
+                activeSlot={slot}
+                onSetActiveExamSession={(d, s) => {
+                  setExamDate(d);
+                  setSlot(s);
+                  showToast(`Active session switched to ${d} (${s.startsWith("MORNING") ? "Morning" : "Afternoon"})`, "success");
+                }}
+                courses={courses}
+                classes={classes}
+                subjects={subjects}
+                academicYear={academicYear}
+                sessionName={sessionLabel}
+              />
+            )}
+            renderClassStudentsSection={() => (
+              <ClassWiseStudentsSection
+                classes={classes}
+                courses={courses}
+                subjects={subjects}
+                students={students}
+                onUpdateStudents={setStudents}
+                onOpenEditStudent={(cand) => {
+                  setSelectedCandidate(cand);
+                  setCandidateModalMode("edit");
+                  setCandidateModalOpen(true);
+                }}
+                onRequestDeleteStudent={handleRequestDeleteCandidate}
+              />
+            )}
+            renderSupervisorRosterSection={() => (
+              <SupervisorRosterSection
+                staff={staff}
+                blocks={seatingResult.blocks}
+                remunerationRates={remunerationRates}
+                dutyAssignments={dutyAssignments}
+                onUpdateDutyAssignments={setDutyAssignments}
+                examDate={examDate}
+                slot={slot}
+                academicYear={academicYear}
+                sessionName={sessionLabel}
+                onOpenRemunerationBill={() => setShowRemunerationModal(true)}
+                onSaveRoster={handleSaveRoster}
+                isRosterSaved={isRosterSaved}
+              />
+            )}
+            renderBenchVisualizerSection={() => (
+              activeBlock ? (
+                <BenchLayoutVisualizer
+                  block={activeBlock}
+                  isDarkMode={isDarkMode}
+                  onToggleAttendance={handleToggleAttendance}
+                />
+              ) : (
+                <div className="p-8 text-center text-slate-500 text-xs">
+                  Generate seating blocks first to view classroom benches.
+                </div>
+              )
+            )}
+          />
+        )}
+
+        {(activeNavKey === "planning-timetable" || activeNavKey === "examtypes-university") && (
           <ExamTimetableSection
             timetable={timetable}
             onUpdateTimetable={setTimetable}
@@ -894,10 +1008,10 @@ export default function ModernSPPUTerminalApp() {
           <div className="space-y-4 animate-fadeIn">
             <div className="flex items-center justify-between">
               <button
-                onClick={() => setActiveNavKey("planning-seating")}
-                className="px-3 py-1.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-cyan-300 font-bold text-xs border border-slate-700 transition"
+                onClick={() => setActiveNavKey("planning-hub")}
+                className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200 shadow-xs transition"
               >
-                ← Return to Table View
+                ← Return to Exam Planning Hub
               </button>
             </div>
             <BenchLayoutVisualizer
@@ -908,7 +1022,7 @@ export default function ModernSPPUTerminalApp() {
           </div>
         )}
 
-        {activeNavKey === "planning-supervisors" && (
+        {(activeNavKey === "planning-supervisors" || activeNavKey === "execution-duties") && (
           <SupervisorRosterSection
             staff={staff}
             blocks={seatingResult.blocks}
@@ -926,15 +1040,17 @@ export default function ModernSPPUTerminalApp() {
         )}
 
         {activeNavKey === "planning-noticeboard" && (
-          <div className="max-w-xl mx-auto p-6 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 text-center shadow-xl">
-            <Printer size={40} className="mx-auto text-indigo-400" />
-            <h2 className="text-base font-bold text-white">Central Entrance Notice Board Seating Chart</h2>
-            <p className="text-gray-400 text-xs">
-              Generates clean roll number and seating range poster for printing and display at college porch & notice boards.
+          <div className="max-w-xl mx-auto p-8 rounded-2xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
+            <div className="p-3 rounded-2xl bg-indigo-50 text-indigo-600 inline-block">
+              <Printer size={32} />
+            </div>
+            <h2 className="text-base font-bold text-slate-900">Central Entrance Notice Board Seating Chart</h2>
+            <p className="text-slate-500 text-xs">
+              Generates clean roll number and seating range poster for printing and display at college porch &amp; notice boards.
             </p>
             <button
               onClick={() => setShowCentralNotice(true)}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-md transition"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
             >
               <Printer size={15} />
               <span>Open Notice Board Print Preview</span>
@@ -959,16 +1075,18 @@ export default function ModernSPPUTerminalApp() {
         )}
 
         {activeNavKey === "conduction-reports" && activeBlock && (
-          <div className="max-w-xl mx-auto p-6 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 text-center shadow-xl">
-            <Printer size={40} className="mx-auto text-emerald-400" />
-            <h2 className="text-base font-bold text-white">Junior Supervisor Report (SPPU Format)</h2>
-            <p className="text-gray-400 text-xs">
+          <div className="max-w-xl mx-auto p-8 rounded-2xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
+            <div className="p-3 rounded-2xl bg-emerald-50 text-emerald-600 inline-block">
+              <Printer size={32} />
+            </div>
+            <h2 className="text-base font-bold text-slate-900">Junior Supervisor Report (SPPU Format)</h2>
+            <p className="text-slate-500 text-xs">
               Generate official Junior Supervisor attendance sheet, answer book stationery balance, and sign-offs
               for Block #{activeBlock.blockNumber} ({activeBlock.roomNumber}).
             </p>
             <button
               onClick={() => setPrintBlock(activeBlock)}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-md transition"
+              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
             >
               <Printer size={15} />
               <span>Print Block #{activeBlock.blockNumber} Report</span>
@@ -977,16 +1095,18 @@ export default function ModernSPPUTerminalApp() {
         )}
 
         {activeNavKey === "conduction-cap-bundles" && (
-          <div className="max-w-xl mx-auto p-6 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 text-center shadow-xl">
-            <Package size={40} className="mx-auto text-teal-400" />
-            <h2 className="text-base font-bold text-white">SPPU CAP Center Bundle Packing Slips (Form-A)</h2>
-            <p className="text-gray-400 text-xs">
+          <div className="max-w-xl mx-auto p-8 rounded-2xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
+            <div className="p-3 rounded-2xl bg-teal-50 text-teal-600 inline-block">
+              <Package size={32} />
+            </div>
+            <h2 className="text-base font-bold text-slate-900">SPPU CAP Center Bundle Packing Slips (Form-A)</h2>
+            <p className="text-slate-500 text-xs">
               Generate official answer book packing slips for Central Assessment Programme with present/absent seat listings,
               center details, and statutory signatures.
             </p>
             <button
               onClick={() => setShowCAPBundleModal(true)}
-              className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-md transition"
+              className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
             >
               <Printer size={15} />
               <span>Open CAP Bundle Slip Generator</span>
@@ -997,7 +1117,7 @@ export default function ModernSPPUTerminalApp() {
         {/* ====================================================================
             WORKFLOW SECTION 4: INTERNAL & PRACTICAL EXAMS
         ==================================================================== */}
-        {activeNavKey === "evaluation-internal" && (
+        {(activeNavKey === "evaluation-internal" || activeNavKey === "examtypes-internal") && (
           <InternalMarksSection
             marks={practicalMarks}
             onMarkChange={handleMarkChange}
@@ -1026,16 +1146,18 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
-        {activeNavKey === "evaluation-remuneration" && (
-          <div className="max-w-xl mx-auto p-6 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 text-center shadow-xl">
-            <Award size={40} className="mx-auto text-amber-400" />
-            <h2 className="text-base font-bold text-white">Supervisory Staff Remuneration Bills (मानधन बिल)</h2>
-            <p className="text-gray-400 text-xs">
+        {(activeNavKey === "evaluation-remuneration" || activeNavKey === "finance-billing" || activeNavKey === "finance-budget" || activeNavKey === "finance-audit") && (
+          <div className="max-w-xl mx-auto p-8 rounded-2xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
+            <div className="p-3 rounded-2xl bg-amber-50 text-amber-600 inline-block">
+              <Award size={32} />
+            </div>
+            <h2 className="text-base font-bold text-slate-900">Supervisory Staff Remuneration Bills (मानधन बिल)</h2>
+            <p className="text-slate-500 text-xs">
               Auto-calculate duty allowances and generate signed remuneration payment vouchers as per Pune University approved rates.
             </p>
             <button
               onClick={() => setShowRemunerationModal(true)}
-              className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-md transition"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-700 hover:to-rose-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
             >
               <Printer size={15} />
               <span>Open Staff Remuneration Statement</span>
