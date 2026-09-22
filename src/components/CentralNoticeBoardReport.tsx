@@ -176,8 +176,8 @@ export default function CentralNoticeBoardReport({
             <p className="text-xs font-bold text-gray-900 mt-1 uppercase">
               Savitribai Phule Pune University Theory Examination - {sessionName}
             </p>
-            <div className="inline-block bg-black text-white px-5 py-1 text-xs font-black mt-2 uppercase tracking-wider rounded-xs">
-              STUDENT SEATING ARRANGEMENT (MAIN ENTRANCE NOTICE BOARD)
+            <div className="inline-block bg-black text-white px-6 py-1.5 text-sm font-black mt-2 uppercase tracking-widest rounded-xs">
+              STUDENT SEATING ARRANGEMENT
             </div>
           </div>
           <div className="shrink-0">
@@ -185,16 +185,27 @@ export default function CentralNoticeBoardReport({
           </div>
         </div>
 
-        {/* Exam Timing & Candidate Meta Stripe */}
-        <div className="flex justify-between items-center border border-black p-2.5 mb-4 bg-gray-100 font-bold text-xs">
-          <div>
-            DATE OF EXAMINATION: <span className="underline font-black">{examDate}</span>
+        {/* ====================================================================
+            ENLARGED & PROMINENT EXAM TIMING & CANDIDATE META STRIPE
+        ==================================================================== */}
+        <div className="flex flex-col sm:flex-row justify-between items-center border-2 border-black p-3.5 mb-5 bg-gray-100 font-bold text-xs sm:text-sm shadow-xs gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-gray-800 uppercase tracking-wide text-xs">DATE OF EXAMINATION:</span>
+            <span className="text-sm sm:text-base font-black font-mono underline decoration-2 text-black">
+              {examDate}
+            </span>
           </div>
-          <div>
-            SESSION / TIMING: <span className="underline font-black">{slot}</span>
+          <div className="flex items-center gap-2 border-y sm:border-y-0 sm:border-x border-black/30 py-1 sm:py-0 px-0 sm:px-4">
+            <span className="text-gray-800 uppercase tracking-wide text-xs">SESSION / TIMING:</span>
+            <span className="text-xs sm:text-sm font-black text-black">
+              {slot}
+            </span>
           </div>
-          <div>
-            TOTAL CANDIDATES: <span className="underline font-black">{totalCandidates}</span>
+          <div className="flex items-center gap-2">
+            <span className="text-gray-800 uppercase tracking-wide text-xs">TOTAL CANDIDATES:</span>
+            <span className="text-sm sm:text-base font-black font-mono text-black underline decoration-2 bg-white px-2.5 py-0.5 rounded border border-black">
+              {totalCandidates}
+            </span>
           </div>
         </div>
 
@@ -206,7 +217,7 @@ export default function CentralNoticeBoardReport({
             <tr className="bg-gray-200 text-black border-b-2 border-black">
               <th className="border border-black p-2 text-center w-16">Block #</th>
               <th className="border border-black p-2 text-center w-28">Hall / Room No.</th>
-              <th className="border border-black p-2 text-left w-48">Course & Subject</th>
+              <th className="border border-black p-2.5 text-left w-56">Course & Subject</th>
               <th className="border border-black p-2 text-left">Allotted Student Seat Numbers</th>
               <th className="border border-black p-2 text-center w-16">Count</th>
             </tr>
@@ -232,16 +243,18 @@ export default function CentralNoticeBoardReport({
                         </td>
                       </>
                     )}
-                    <td className="border border-black p-2 align-top">
-                      <div className="font-bold text-xs text-black">{sub.course}</div>
-                      <div className="font-semibold text-gray-800">
-                        {sub.subjectCode}
-                        {sub.subjectName && (
-                          <span className="block text-[10px] text-gray-600 font-normal">
-                            {sub.subjectName}
-                          </span>
-                        )}
+                    <td className="border border-black p-2.5 align-top">
+                      <div className="font-black text-xs uppercase tracking-wider text-black mb-0.5">
+                        {sub.course}
                       </div>
+                      <div className="font-mono font-black text-sm text-black tracking-wide">
+                        {sub.subjectCode}
+                      </div>
+                      {sub.subjectName && (
+                        <div className="font-bold text-xs text-gray-900 leading-snug mt-0.5">
+                          {sub.subjectName}
+                        </div>
+                      )}
                     </td>
 
                     {/* ALL ACTUAL SEAT NUMBERS */}
