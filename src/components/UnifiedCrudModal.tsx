@@ -72,6 +72,16 @@ export default function UnifiedCrudModal({
     setError(null);
   }, [initialData, fields, isOpen]);
 
+  // Standard Windows/Web Modal behavior: Escape key to close
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -96,8 +106,12 @@ export default function UnifiedCrudModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
+    >
       <div
+        onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden transition-all ${
           isDarkMode
             ? "bg-[#0f172a] border-slate-750 text-slate-100 shadow-black/80"

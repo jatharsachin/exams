@@ -178,9 +178,9 @@ export default function LiveAttendanceSection({
 
       {/* 3. CANDIDATE ATTENDANCE & BARCODE TRACKER TABLE */}
       <div className="rounded-2xl border border-slate-800 bg-[#0d121c] overflow-hidden shadow-2xl">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
           <table className="w-full text-left border-collapse text-xs">
-            <thead>
+            <thead className="sticky top-0 z-10 shadow-xs">
               <tr className="border-b border-slate-800 bg-[#111827] text-gray-400 font-bold uppercase text-[10px] tracking-wider">
                 <th className="py-3 px-3 w-16 text-center">Bench</th>
                 <th className="py-3 px-3 w-28">Seat No</th>

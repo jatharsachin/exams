@@ -285,9 +285,11 @@ export default function PrintableRemunerationBill({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-gray-400 hover:text-white hover:bg-[#1e293b] transition"
+            className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-rose-600 transition flex items-center gap-1 text-xs font-bold border border-slate-700 hover:border-rose-600"
+            title="Close Window (Esc)"
           >
-            <X size={18} />
+            <X size={16} />
+            <span>Close</span>
           </button>
         </div>
       </div>

@@ -1051,10 +1051,10 @@ export default function ExamTimetableSection({
             </div>
 
             {/* The Unified Multi-Row Consolidated Table */}
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto max-h-[700px] overflow-y-auto">
               <table className="w-full text-xs text-left border-collapse print:text-[10px]">
-                <thead>
-                  <tr className="bg-slate-800/90 text-slate-200 uppercase font-black tracking-wider border-b border-slate-700 print:bg-gray-100 print:text-black print:border-black">
+                <thead className="sticky top-0 z-10 shadow-xs print:static">
+                  <tr className="bg-slate-800 text-slate-200 uppercase font-black tracking-wider border-b border-slate-700 print:bg-gray-100 print:text-black print:border-black">
                     <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-28">
                       DATE
                     </th>

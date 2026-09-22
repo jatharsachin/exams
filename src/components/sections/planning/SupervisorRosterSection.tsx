@@ -539,9 +539,9 @@ export default function SupervisorRosterSection({
               </div>
             ) : (
               <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead>
+                    <thead className="sticky top-0 z-10 shadow-xs">
                       <tr className="border-b border-slate-800 bg-[#0d121c] text-gray-400 font-bold uppercase text-[10px] tracking-wider">
                         <th className="py-2.5 px-3 w-10 text-center">Sr.</th>
                         <th className="py-2.5 px-3 w-48">Appointed Exam Role</th>
@@ -658,9 +658,9 @@ export default function SupervisorRosterSection({
             </div>
 
             <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead>
+                  <thead className="sticky top-0 z-10 shadow-xs">
                     <tr className="border-b border-slate-800 bg-[#0d121c] text-gray-400 font-bold uppercase text-[10px] tracking-wider">
                       <th className="py-3 px-3 w-28">Emp Code</th>
                       <th className="py-3 px-3">Faculty / Staff Member</th>
@@ -714,7 +714,12 @@ export default function SupervisorRosterSection({
 
       {/* MANUAL DUTY ASSIGNMENT MODAL */}
       {manualModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setManualModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
+        >
           <div className="w-full max-w-md bg-[#0d121c] border border-slate-700 rounded-2xl p-5 space-y-4 text-slate-200 shadow-2xl animate-scaleUp">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-sm font-black text-white flex items-center gap-2">
@@ -723,7 +728,8 @@ export default function SupervisorRosterSection({
               </h3>
               <button
                 onClick={() => setManualModalOpen(false)}
-                className="text-gray-400 hover:text-white"
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-rose-600 transition font-bold"
+                title="Close (Esc)"
               >
                 ✕
               </button>

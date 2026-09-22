@@ -12,7 +12,8 @@ interface Props {
   sessionName: string;
   examDate: string;
   slot: string;
-  onClose: () => void;
+  onClose?: () => void;
+  isInline?: boolean;
 }
 
 export default function CentralNoticeBoardReport({
@@ -21,6 +22,7 @@ export default function CentralNoticeBoardReport({
   examDate,
   slot,
   onClose,
+  isInline = false,
 }: Props) {
   const [viewMode, setViewMode] = useState<"boxes" | "comma">("boxes");
   const [searchSeat, setSearchSeat] = useState("");
@@ -76,37 +78,50 @@ export default function CentralNoticeBoardReport({
   const totalCandidates = blocks.reduce((acc, b) => acc + b.totalAllocated, 0);
 
   return (
-    <div className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static">
-      <div className="relative bg-white text-black w-full max-w-5xl max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden">
-        
+    <div
+      className={
+        isInline
+          ? "w-full max-w-5xl mx-auto space-y-4 animate-fadeIn"
+          : "fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static"
+      }
+    >
+      <div
+        className={
+          isInline
+            ? "bg-white text-black w-full rounded-2xl shadow-xl border border-slate-300 flex flex-col font-sans text-xs overflow-hidden"
+            : "relative bg-white text-black w-full max-w-5xl max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden"
+        }
+      >
         {/* ====================================================================
-            PRINT BAR ACTIONS (Sticky at top of viewing area - Hidden in Print)
+            STANDARD WINDOW TITLE & CONTROL BAR (Sticky at top of viewing area)
         ==================================================================== */}
-        <div className="shrink-0 bg-white border-b border-gray-300 px-6 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 print:hidden z-20">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-blue-100 text-blue-700">
+        <div className="shrink-0 bg-white border-b border-gray-300 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 print:hidden z-20">
+          {/* Left: Window Title & Subtitle */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-xl bg-blue-100 text-blue-700 shrink-0">
               <FileText size={18} />
             </div>
-            <div>
-              <h2 className="font-bold text-sm text-gray-900">
+            <div className="min-w-0">
+              <h2 className="font-bold text-sm text-gray-900 truncate">
                 Notice Board Student Seating Arrangement
               </h2>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-gray-500 truncate hidden lg:block">
                 Official display chart with all individual student seat numbers (No range)
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          {/* Right: Actions & Standard Windows Close Button */}
+          <div className="flex items-center gap-2 shrink-0">
             {/* Quick Find Seat Filter */}
-            <div className="relative">
+            <div className="relative hidden sm:block">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 value={searchSeat}
                 onChange={(e) => setSearchSeat(e.target.value)}
                 placeholder="Find seat number..."
-                className="pl-8 pr-3 py-1.5 rounded-xl border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-blue-600 w-36"
+                className="pl-8 pr-3 py-1.5 rounded-xl border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-blue-600 w-32 md:w-36"
               />
               {searchSeat && (
                 <button
@@ -119,7 +134,7 @@ export default function CentralNoticeBoardReport({
             </div>
 
             {/* Display View Format Selector */}
-            <div className="flex items-center p-1 bg-gray-100 rounded-xl border border-gray-200 text-xs">
+            <div className="flex items-center p-0.5 bg-gray-100 rounded-xl border border-gray-200 text-xs">
               <button
                 type="button"
                 onClick={() => setViewMode("boxes")}
@@ -131,7 +146,7 @@ export default function CentralNoticeBoardReport({
                 title="Display seat numbers as clean individual boxes"
               >
                 <Grid size={13} />
-                <span>Boxed Badges</span>
+                <span className="hidden md:inline">Boxed Badges</span>
               </button>
               <button
                 type="button"
@@ -144,35 +159,43 @@ export default function CentralNoticeBoardReport({
                 title="Display seat numbers as comma-separated text"
               >
                 <AlignLeft size={13} />
-                <span>Comma List</span>
+                <span className="hidden md:inline">Comma List</span>
               </button>
             </div>
 
             {/* Print Button */}
             <button
               onClick={() => window.print()}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
               <Printer size={14} />
-              <span>Print Notice (Ctrl+P)</span>
+              <span className="hidden sm:inline">Print Notice</span>
+              <span className="text-[10px] opacity-80">(Ctrl+P)</span>
             </button>
 
-            {/* Close Button - Right-Aligned and Pinned */}
-            <button
-              onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-600 border border-gray-300 hover:border-rose-300 transition font-bold text-xs flex items-center gap-1.5"
-              title="Close Preview (Esc)"
-            >
-              <X size={15} />
-              <span>Close</span>
-            </button>
+            {onClose && (
+              <>
+                {/* Divider */}
+                <div className="h-6 w-px bg-gray-300 mx-0.5" />
+
+                {/* Standard Windows [✕] Close Button (Top-Right Corner Style) */}
+                <button
+                  onClick={onClose}
+                  className="h-8 w-8 rounded-lg flex items-center justify-center text-gray-500 hover:text-white hover:bg-rose-600 active:bg-rose-700 transition font-bold"
+                  title="Close Preview (Esc)"
+                  aria-label="Close Window"
+                >
+                  <X size={18} />
+                </button>
+              </>
+            )}
           </div>
         </div>
 
         {/* ====================================================================
             SCROLLABLE REPORT DOCUMENT BODY (Always stays inside viewing area)
         ==================================================================== */}
-        <div className="overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible">
+        <div className={isInline ? "p-6 sm:p-8 print:p-0" : "overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible"}>
 
         {/* ====================================================================
             OFFICIAL SPPU & COLLEGE LETTERHEAD

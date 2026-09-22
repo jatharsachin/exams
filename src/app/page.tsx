@@ -225,6 +225,87 @@ export default function ModernSPPUTerminalApp() {
     return Math.max(0, students.length - totalClassroomCapacity);
   }, [students.length, totalClassroomCapacity]);
 
+  // Standard Enterprise Global Keyboard Shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // 1. ESCAPE: Close topmost open modal or report overlay
+      if (e.key === "Escape") {
+        if (confirmDialog.isOpen) {
+          closeConfirmDialog();
+          return;
+        }
+        if (candidateModalOpen) {
+          setCandidateModalOpen(false);
+          setSelectedCandidate(null);
+          return;
+        }
+        if (markModalOpen) {
+          setMarkModalOpen(false);
+          setSelectedMark(null);
+          return;
+        }
+        if (dependencyBlockedResult) {
+          setDependencyBlockedResult(null);
+          return;
+        }
+        if (showMasterSettings) {
+          setShowMasterSettings(false);
+          return;
+        }
+        if (showSeatFinderModal) {
+          setShowSeatFinderModal(false);
+          return;
+        }
+        if (showCAPBundleModal) {
+          setShowCAPBundleModal(false);
+          return;
+        }
+        if (showRemunerationModal) {
+          setShowRemunerationModal(false);
+          return;
+        }
+        if (printBlock) {
+          setPrintBlock(null);
+          return;
+        }
+        if (showCentralNotice) {
+          setShowCentralNotice(false);
+          return;
+        }
+      }
+
+      // 2. Ctrl + K / Cmd + K: Focus Universal Search Bar
+      if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        const searchInput = document.getElementById("universal-search-input") as HTMLInputElement;
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.select();
+        }
+      }
+
+      // 3. Ctrl + / : Quick PRN Kiosk / Student Seat Finder
+      if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+        e.preventDefault();
+        setShowSeatFinderModal((prev) => !prev);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    confirmDialog.isOpen,
+    candidateModalOpen,
+    markModalOpen,
+    dependencyBlockedResult,
+    showMasterSettings,
+    showSeatFinderModal,
+    showCAPBundleModal,
+    showRemunerationModal,
+    printBlock,
+    showCentralNotice,
+  ]);
+
   // Load Database State on Mount
   useEffect(() => {
     async function hydrateStorage() {
@@ -1072,22 +1153,14 @@ export default function ModernSPPUTerminalApp() {
         )}
 
         {activeNavKey === "planning-noticeboard" && (
-          <div className="max-w-xl mx-auto p-8 rounded-2xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
-            <div className="p-3 rounded-2xl bg-indigo-50 text-indigo-600 inline-block">
-              <Printer size={32} />
-            </div>
-            <h2 className="text-base font-bold text-slate-900">Central Entrance Notice Board Seating Chart</h2>
-            <p className="text-slate-500 text-xs">
-              Generates official student seat numbers chart with all candidate seat numbers per block for college porch &amp; notice boards.
-            </p>
-            <button
-              onClick={() => setShowCentralNotice(true)}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
-            >
-              <Printer size={15} />
-              <span>Open Notice Board Print Preview</span>
-            </button>
-          </div>
+          <CentralNoticeBoardReport
+            blocks={seatingResult.blocks}
+            academicYear={academicYear}
+            sessionName={sessionLabel}
+            examDate={examDate}
+            slot={slot}
+            isInline={true}
+          />
         )}
 
         {/* ====================================================================
@@ -1107,44 +1180,61 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
-        {activeNavKey === "conduction-reports" && activeBlock && (
-          <div className="max-w-xl mx-auto p-8 rounded-2xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
-            <div className="p-3 rounded-2xl bg-emerald-50 text-emerald-600 inline-block">
-              <Printer size={32} />
-            </div>
-            <h2 className="text-base font-bold text-slate-900">Junior Supervisor Report (SPPU Format)</h2>
-            <p className="text-slate-500 text-xs">
-              Generate official Junior Supervisor attendance sheet, answer book stationery balance, and sign-offs
-              for Block #{activeBlock.blockNumber} ({activeBlock.roomNumber}).
-            </p>
-            <button
-              onClick={() => setPrintBlock(activeBlock)}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
+        {activeNavKey === "conduction-reports" && (
+          <div className="space-y-4">
+            {/* Quick Block Switcher Toolbar */}
+            <div
+              className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 shadow-xs ${
+                isDarkMode ? "bg-slate-900 border-slate-800 text-white" : "bg-white border-slate-200 text-slate-900"
+              }`}
             >
-              <Printer size={15} />
-              <span>Print Block #{activeBlock.blockNumber} Report</span>
-            </button>
+              <div className="flex items-center gap-3">
+                <span className={`text-xs font-bold uppercase tracking-wider ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                  Select Block:
+                </span>
+                <select
+                  value={selectedBlockIdx}
+                  onChange={(e) => setSelectedBlockIdx(Number(e.target.value))}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${
+                    isDarkMode
+                      ? "bg-slate-800 border-slate-700 text-white"
+                      : "bg-slate-50 border-slate-300 text-slate-900"
+                  }`}
+                >
+                  {seatingResult.blocks.map((blk, idx) => (
+                    <option key={blk.blockNumber} value={idx}>
+                      Block #{blk.blockNumber} (Room {blk.roomNumber}) — {blk.totalAllocated} Candidates
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {activeBlock ? (
+              <PrintableBlockReport
+                block={activeBlock}
+                sessionName={sessionLabel}
+                examDate={examDate}
+                slot={slot}
+                isInline={true}
+              />
+            ) : (
+              <div className="p-8 text-center text-slate-500 text-xs">
+                No active exam blocks found. Please run seating allocation first.
+              </div>
+            )}
           </div>
         )}
 
         {activeNavKey === "conduction-cap-bundles" && (
-          <div className="max-w-xl mx-auto p-8 rounded-2xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
-            <div className="p-3 rounded-2xl bg-teal-50 text-teal-600 inline-block">
-              <Package size={32} />
-            </div>
-            <h2 className="text-base font-bold text-slate-900">SPPU CAP Center Bundle Packing Slips (Form-A)</h2>
-            <p className="text-slate-500 text-xs">
-              Generate official answer book packing slips for Central Assessment Programme with present/absent seat listings,
-              center details, and statutory signatures.
-            </p>
-            <button
-              onClick={() => setShowCAPBundleModal(true)}
-              className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
-            >
-              <Printer size={15} />
-              <span>Open CAP Bundle Slip Generator</span>
-            </button>
-          </div>
+          <PrintableCAPBundleSlip
+            blocks={seatingResult.blocks}
+            academicYear={academicYear}
+            sessionName={sessionLabel}
+            examDate={examDate}
+            slot={slot}
+            isInline={true}
+          />
         )}
 
         {/* ====================================================================

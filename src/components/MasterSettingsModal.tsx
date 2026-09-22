@@ -1,7 +1,7 @@
 // src/components/MasterSettingsModal.tsx
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Building2,
   BookOpen,
@@ -437,6 +437,18 @@ export default function MasterSettingsModal({
     });
     setSubTab("main");
   };
+
+  // Close on Escape Key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !blockedResult) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isOpen, blockedResult, onClose]);
 
   if (!isOpen) return null;
 
@@ -895,7 +907,12 @@ export default function MasterSettingsModal({
       : remunerationRates.length;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !blockedResult) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fadeIn"
+    >
       <div className="w-full max-w-6xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] bg-white text-slate-800">
         {/* Modal Header */}
         <div className="h-16 px-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
@@ -930,10 +947,11 @@ export default function MasterSettingsModal({
             )}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition"
-              title="Close Masters Setup"
+              className="h-8 px-3 rounded-lg border border-slate-300 text-slate-600 hover:text-white hover:bg-rose-600 hover:border-rose-600 transition flex items-center gap-1.5 text-xs font-bold"
+              title="Close Masters Setup (Esc)"
             >
-              <X size={16} />
+              <X size={15} />
+              <span>Close</span>
             </button>
           </div>
         </div>

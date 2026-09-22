@@ -21,7 +21,7 @@ import {
   Moon,
   Menu,
 } from "lucide-react";
-import { NavItemKey } from "./Sidebar";
+import { NavItemKey, SIDEBAR_NAV_GROUPS } from "./Sidebar";
 import {
   AcademicYearString,
   UniversitySessionType,
@@ -101,6 +101,19 @@ export default function TopNavbar({
   const sessionShortText =
     examSession === "WINTER_OCT_NOV" ? `Winter ${academicYear.replace("20", "")}` : `Summer ${academicYear.replace("20", "")}`;
 
+  const breadcrumb = React.useMemo(() => {
+    for (const group of SIDEBAR_NAV_GROUPS) {
+      const item = group.items.find((i) => i.key === activeKey);
+      if (item) {
+        return {
+          phase: group.title.replace(/^\d+\.\s*/, ""),
+          label: item.label,
+        };
+      }
+    }
+    return { phase: "Overview", label: "Dashboard" };
+  }, [activeKey]);
+
   return (
     <header
       className={`sticky top-0 z-30 h-16 border-b px-3 sm:px-6 flex items-center justify-between transition-all duration-300 ${
@@ -109,7 +122,7 @@ export default function TopNavbar({
           : "bg-white border-slate-200 text-slate-900 shadow-xs"
       } ${sidebarOpen ? "lg:ml-72 md:ml-20 ml-0" : "md:ml-20 ml-0"}`}
     >
-      {/* 1. LEFT: Toggle Button + Title & SPPU University Subtitle */}
+      {/* 1. LEFT: Toggle Button + Title, Breadcrumb & SPPU Subtitle */}
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <button
           onClick={onToggleSidebar}
@@ -125,14 +138,16 @@ export default function TopNavbar({
         </button>
 
         <div className="flex flex-col justify-center min-w-0">
-          <h1
-            className={`text-xs sm:text-sm md:text-base font-bold tracking-tight flex items-center gap-1.5 sm:gap-2 truncate ${
-              isDarkMode ? "text-white" : "text-slate-900"
-            }`}
-          >
-            <span className="truncate">SPPU Exam System</span>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <h1
+              className={`text-xs sm:text-sm md:text-base font-bold tracking-tight truncate ${
+                isDarkMode ? "text-white" : "text-slate-900"
+              }`}
+            >
+              SPPU Exam System
+            </h1>
             <span
-              className={`hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+              className={`hidden xl:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                 isDarkMode
                   ? "text-emerald-400 bg-emerald-950/60 border border-emerald-800"
                   : "text-emerald-700 bg-emerald-50 border border-emerald-200"
@@ -141,7 +156,16 @@ export default function TopNavbar({
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Center 0234
             </span>
-          </h1>
+            {/* Standard Breadcrumb Trail */}
+            <div className="hidden sm:flex items-center gap-1 text-[11px] text-slate-400 truncate">
+              <span className="text-slate-600">/</span>
+              <span className="truncate max-w-[130px] text-slate-400">{breadcrumb.phase}</span>
+              <ChevronRight size={11} className="shrink-0 text-slate-500" />
+              <span className={`font-semibold truncate max-w-[180px] ${isDarkMode ? "text-sky-400" : "text-sky-700"}`}>
+                {breadcrumb.label}
+              </span>
+            </div>
+          </div>
           <p
             className={`text-[10px] sm:text-[11px] font-medium truncate ${
               isDarkMode ? "text-slate-400" : "text-slate-500"
@@ -154,20 +178,30 @@ export default function TopNavbar({
 
       {/* 2. RIGHT: Universal Search, Session Selector, Year End, Notifications, SPPU Portal & Settings */}
       <div className="flex items-center gap-2.5">
-        {/* Universal Search Bar Pill */}
-        <div className="relative hidden md:block">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        {/* Universal Search Bar Pill with Ctrl+K shortcut */}
+        <div className="relative hidden md:flex items-center">
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
+            id="universal-search-input"
             type="text"
             placeholder="Search students, staff, subjects..."
             value={searchQuery}
             onChange={(e) => onChangeSearch(e.target.value)}
-            className={`w-48 lg:w-64 pl-9 pr-3.5 py-1.5 rounded-full text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition ${
+            className={`w-48 lg:w-64 pl-9 pr-14 py-1.5 rounded-full text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition ${
               isDarkMode
                 ? "bg-slate-900 hover:bg-slate-850 focus:bg-slate-950 border border-slate-700/80 focus:border-slate-600 text-white"
                 : "bg-slate-100 hover:bg-slate-150 focus:bg-white border border-transparent focus:border-slate-300 text-slate-800"
             }`}
           />
+          <kbd
+            className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] font-bold px-1.5 py-0.5 rounded border pointer-events-none select-none ${
+              isDarkMode
+                ? "bg-slate-800 text-slate-400 border-slate-700"
+                : "bg-slate-200 text-slate-600 border-slate-300"
+            }`}
+          >
+            Ctrl K
+          </kbd>
         </div>
 
         {/* Quick PRN Kiosk Button for Mobile / Small Screens */}

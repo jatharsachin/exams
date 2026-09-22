@@ -1,7 +1,7 @@
 // src/components/StudentSeatFinderModal.tsx
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Search, X, MapPin, CheckCircle2, AlertCircle, ArrowRight, School, User } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
 import CollegeLogo from "./CollegeLogo";
@@ -48,11 +48,27 @@ export default function StudentSeatFinderModal({
     );
   }, [allAllocations, query]);
 
+  // Standard ESC key listener
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="w-full max-w-2xl bg-[#0d121c] border border-cyan-500/40 rounded-2xl shadow-2xl overflow-hidden animate-fadeIn">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl bg-[#0d121c] border border-cyan-500/40 rounded-2xl shadow-2xl overflow-hidden animate-fadeIn"
+      >
         {/* Header */}
         <div className="p-4 bg-gradient-to-r from-[#0f172a] via-[#111c38] to-[#0f172a] border-b border-[#1e293b] flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -66,9 +82,11 @@ export default function StudentSeatFinderModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1e293b] transition"
+            className="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:bg-rose-600 hover:border-rose-600 transition flex items-center gap-1 text-xs font-bold"
+            title="Close (Esc)"
           >
-            <X size={18} />
+            <X size={15} />
+            <span>Close</span>
           </button>
         </div>
 

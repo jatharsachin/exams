@@ -291,9 +291,9 @@ export default function InternalMarksSection({
 
       {/* 4. MARKS TABLE WITH COLUMN HEADER SORTING */}
       <div className="rounded-2xl border border-slate-800 bg-[#0d121c] overflow-hidden shadow-2xl">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead>
+            <thead className="sticky top-0 z-10 shadow-xs">
               <tr className="border-b border-slate-800 bg-[#111827] text-gray-400 font-bold uppercase text-[10px] tracking-wider select-none">
                 <th className="py-3 px-3 w-10 text-center">#</th>
                 <th

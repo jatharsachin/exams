@@ -1,7 +1,7 @@
 // src/components/PrintableCAPBundleSlip.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Printer, X, Package, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
@@ -14,7 +14,8 @@ interface Props {
   sessionName: string;
   examDate: string;
   slot: string;
-  onClose: () => void;
+  onClose?: () => void;
+  isInline?: boolean;
 }
 
 export default function PrintableCAPBundleSlip({
@@ -24,10 +25,21 @@ export default function PrintableCAPBundleSlip({
   examDate,
   slot,
   onClose,
+  isInline = false,
 }: Props) {
   const [scriptsPerBundle, setScriptsPerBundle] = useState<number>(25);
   const [activeBundleIdx, setActiveBundleIdx] = useState<number>(0);
   const [printAll, setPrintAll] = useState<boolean>(false);
+
+  // Standard Escape Key listener when modal
+  useEffect(() => {
+    if (isInline || !onClose) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isInline, onClose]);
 
   // Group allocations by subject across all active blocks
   const allAllocations = blocks.flatMap((b) =>
@@ -52,7 +64,13 @@ export default function PrintableCAPBundleSlip({
   const currentBundle = bundles[activeBundleIdx] || [];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col justify-start items-center p-4 overflow-y-auto print:p-0 print:bg-white">
+    <div
+      className={
+        isInline
+          ? "w-full max-w-4xl mx-auto space-y-4 animate-fadeIn"
+          : "fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col justify-start items-center p-4 overflow-y-auto print:p-0 print:bg-white"
+      }
+    >
       {/* Control Bar (Sticky at top of viewing area - Hidden on Print) */}
       <div className="w-full max-w-4xl bg-[#111827] border border-[#1e293b] p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xl sticky top-0 z-30 print:hidden">
         <div className="flex items-center gap-3">
@@ -135,12 +153,16 @@ export default function PrintableCAPBundleSlip({
             <Printer size={14} /> Print Bundle Slip
           </button>
 
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1e293b]"
-          >
-            <X size={16} />
-          </button>
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-rose-600 transition font-bold"
+              title="Close Preview (Esc)"
+              aria-label="Close"
+            >
+              <X size={18} />
+            </button>
+          )}
         </div>
       </div>
 

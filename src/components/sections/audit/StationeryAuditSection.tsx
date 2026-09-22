@@ -58,9 +58,9 @@ export default function StationeryAuditSection({
 
         {/* Ledger Table */}
         <div className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead>
+              <thead className="sticky top-0 z-10 shadow-xs">
                 <tr className="border-b border-slate-800 bg-[#0d121c] text-gray-400 font-bold uppercase text-[10px] tracking-wider">
                   <th className="py-3 px-3">Item Description</th>
                   <th className="py-3 px-3">Specification / Code</th>

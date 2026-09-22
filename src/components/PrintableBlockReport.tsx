@@ -2,6 +2,7 @@
 "use client";
 
 import React from "react";
+import { Printer, X } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
@@ -12,7 +13,8 @@ interface Props {
   examDate: string;
   slot: string;
   supervisorName?: string;
-  onClose: () => void;
+  onClose?: () => void;
+  isInline?: boolean;
 }
 
 export default function PrintableBlockReport({
@@ -22,34 +24,54 @@ export default function PrintableBlockReport({
   slot,
   supervisorName = "Prof. S. V. Gadhe",
   onClose,
+  isInline = false,
 }: Props) {
   return (
-    <div className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static">
-      <div className="relative bg-white text-black w-full max-w-4xl max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden">
+    <div
+      className={
+        isInline
+          ? "w-full max-w-4xl mx-auto space-y-4 animate-fadeIn"
+          : "fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static"
+      }
+    >
+      <div
+        className={
+          isInline
+            ? "relative bg-white text-black w-full rounded-2xl shadow-xl border border-slate-300 flex flex-col font-sans text-xs overflow-hidden"
+            : "relative bg-white text-black w-full max-w-4xl max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden"
+        }
+      >
         {/* Sticky Print Bar Actions */}
-        <div className="shrink-0 bg-white border-b border-gray-300 px-6 py-3 flex justify-between items-center print:hidden z-20">
+        <div className="shrink-0 bg-white border-b border-gray-300 px-4 sm:px-6 py-2.5 flex justify-between items-center print:hidden z-20">
           <div className="font-bold text-sm text-gray-800">
-            Print Preview: Block #{block.blockNumber} ({block.roomNumber})
+            Official Junior Supervisor Report: Block #{block.blockNumber} (Room {block.roomNumber})
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
-              Print Report (Ctrl+P)
+              <Printer size={14} />
+              <span>Print Report (Ctrl+P)</span>
             </button>
-            <button
-              onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-600 border border-gray-300 hover:border-rose-300 transition font-bold text-xs flex items-center gap-1.5"
-              title="Close Preview (Esc)"
-            >
-              ✕ <span>Close</span>
-            </button>
+            {onClose && (
+              <>
+                <div className="h-6 w-px bg-gray-300 mx-0.5" />
+                <button
+                  onClick={onClose}
+                  className="h-8 w-8 rounded-lg flex items-center justify-center text-gray-500 hover:text-white hover:bg-rose-600 active:bg-rose-700 transition font-bold"
+                  title="Close Preview (Esc)"
+                  aria-label="Close Window"
+                >
+                  <X size={18} />
+                </button>
+              </>
+            )}
           </div>
         </div>
 
         {/* Scrollable Report Content */}
-        <div className="overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible">
+        <div className={isInline ? "p-6 sm:p-8 print:p-0" : "overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible"}>
 
         {/* SPPU Official College Header */}
         <div className="border-b-2 border-black pb-3 mb-4 flex items-center justify-between gap-4">

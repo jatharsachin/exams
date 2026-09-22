@@ -21,6 +21,15 @@ interface Props {
 }
 
 export default function DependencyBlockedModal({ result, isOpen, onClose }: Props) {
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !result) return null;
 
   const isDelete = result.action === "delete";
@@ -30,7 +39,12 @@ export default function DependencyBlockedModal({ result, isOpen, onClose }: Prop
     : `You cannot modify the primary identifier for this ${result.entityType} because other records rely on this code.`;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
+    >
       <div className="w-full max-w-xl rounded-2xl border border-amber-500/40 bg-[#0d121c] shadow-2xl shadow-amber-950/40 overflow-hidden flex flex-col text-slate-200 animate-scaleUp">
         {/* Header Bar */}
         <div className="px-6 py-4 bg-gradient-to-r from-amber-950/60 via-[#181a20] to-amber-950/40 border-b border-amber-500/30 flex items-center justify-between">
@@ -54,9 +68,11 @@ export default function DependencyBlockedModal({ result, isOpen, onClose }: Prop
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800/80 text-gray-400 hover:text-white hover:bg-slate-700 transition"
+            className="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:bg-rose-600 hover:border-rose-600 transition flex items-center gap-1 text-xs font-bold"
+            title="Close (Esc)"
           >
-            <X size={18} />
+            <X size={15} />
+            <span>Close</span>
           </button>
         </div>
 
