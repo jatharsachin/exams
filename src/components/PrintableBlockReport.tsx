@@ -25,24 +25,27 @@ export default function PrintableBlockReport({
 }: Props) {
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white text-black w-full max-w-4xl p-8 rounded shadow-2xl print:p-0 print:m-0 print:shadow-none font-sans text-xs">
+      <div className="relative bg-white text-black w-full max-w-4xl p-8 rounded-2xl shadow-2xl print:p-0 print:m-0 print:shadow-none font-sans text-xs">
+        {/* Pinned Top-Right Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-600 border border-gray-300 hover:border-rose-300 shadow-xs transition z-20 print:hidden flex items-center gap-1.5 font-bold text-xs"
+          title="Close Preview (Esc)"
+        >
+          ✕ <span>Close</span>
+        </button>
+
         {/* Print Bar Actions */}
-        <div className="flex justify-between items-center mb-6 pb-2 border-b border-gray-300 print:hidden">
+        <div className="flex justify-between items-center mb-6 pb-2 border-b border-gray-300 print:hidden pr-24">
           <div className="font-bold text-sm text-gray-800">
             Print Preview: Block #{block.blockNumber} ({block.roomNumber})
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => window.print()}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded font-semibold text-xs transition"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
               Print Report (Ctrl+P)
-            </button>
-            <button
-              onClick={onClose}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-1.5 rounded font-semibold text-xs transition"
-            >
-              Close
             </button>
           </div>
         </div>

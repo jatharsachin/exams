@@ -14,6 +14,8 @@ import {
   FileSpreadsheet,
   Package,
   Calendar,
+  CalendarCheck,
+  ScrollText,
   Clock,
   ArrowRight,
   Sparkles,
@@ -498,6 +500,175 @@ export default function DashboardView({
           </div>
           <div className="text-[10px] text-slate-500 font-medium mt-0.5">
             10,000+ Scalable
+          </div>
+        </div>
+      </div>
+
+      {/* 4.5 AUTO-GENERATED EXAMINATION REPORTS & DISPATCH SUITE */}
+      <div className={`p-6 rounded-2xl border transition-all ${
+        isDarkMode
+          ? "bg-slate-900 border-slate-800 text-white shadow-xl"
+          : "bg-white border-slate-200/80 text-slate-900 shadow-xs"
+      }`}>
+        <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4 mb-4 ${
+          isDarkMode ? "border-slate-800" : "border-slate-100"
+        }`}>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-amber-500/20 text-amber-400">
+                <Sparkles size={18} />
+              </span>
+              <h3 className="text-base font-black tracking-tight">
+                Auto-Generated Examination Reports &amp; Dispatch Center
+              </h3>
+            </div>
+            <p className={`text-xs mt-1 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+              All mandatory SPPU college reports generated automatically from Masters &amp; student registries with 0 manual typing
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+              <CheckCircle2 size={13} />
+              <span>Auto-Synced from Masters</span>
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
+          {/* Report 1: Consolidated Timetable Matrix */}
+          <div
+            onClick={() => onNavigate("planning-timetable")}
+            className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
+              isDarkMode ? "bg-slate-950/60 border-slate-800 hover:border-blue-500/60 hover:bg-slate-800/40" : "bg-slate-50 border-slate-200 hover:border-blue-400 hover:bg-white hover:shadow-md"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400 group-hover:scale-110 transition">
+                <CalendarCheck size={18} />
+              </div>
+              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                Live Matrix
+              </span>
+            </div>
+            <h4 className="font-bold text-xs mt-2.5 group-hover:text-blue-400 transition">
+              Consolidated Timetable Matrix
+            </h4>
+            <p className={`text-[11px] mt-1 line-clamp-2 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+              Multi-course combined schedule with auto Total Students &amp; Total Blocks rowspans.
+            </p>
+            <div className="mt-3 text-[11px] font-bold text-blue-400 flex items-center gap-1 group-hover:translate-x-1 transition">
+              <span>View &amp; Print Matrix</span>
+              <ArrowRight size={12} />
+            </div>
+          </div>
+
+          {/* Report 2: Notice Board Seating Chart */}
+          <div
+            onClick={() => onNavigate("planning-noticeboard")}
+            className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
+              isDarkMode ? "bg-slate-950/60 border-slate-800 hover:border-indigo-500/60 hover:bg-slate-800/40" : "bg-slate-50 border-slate-200 hover:border-indigo-400 hover:bg-white hover:shadow-md"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="p-2 rounded-lg bg-indigo-500/20 text-indigo-400 group-hover:scale-110 transition">
+                <Printer size={18} />
+              </div>
+              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                All Seat Nos
+              </span>
+            </div>
+            <h4 className="font-bold text-xs mt-2.5 group-hover:text-indigo-400 transition">
+              Notice Board Seating Chart
+            </h4>
+            <p className={`text-[11px] mt-1 line-clamp-2 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+              All candidate seat numbers listed per block &amp; room without range approximations.
+            </p>
+            <div className="mt-3 text-[11px] font-bold text-indigo-400 flex items-center gap-1 group-hover:translate-x-1 transition">
+              <span>Generate Poster</span>
+              <ArrowRight size={12} />
+            </div>
+          </div>
+
+          {/* Report 3: Junior Supervisor Attendance Report */}
+          <div
+            onClick={() => onNavigate("conduction-reports")}
+            className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
+              isDarkMode ? "bg-slate-950/60 border-slate-800 hover:border-emerald-500/60 hover:bg-slate-800/40" : "bg-slate-50 border-slate-200 hover:border-emerald-400 hover:bg-white hover:shadow-md"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 group-hover:scale-110 transition">
+                <FileSpreadsheet size={18} />
+              </div>
+              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                Form No. 1
+              </span>
+            </div>
+            <h4 className="font-bold text-xs mt-2.5 group-hover:text-emerald-400 transition">
+              Junior Supervisor Report
+            </h4>
+            <p className={`text-[11px] mt-1 line-clamp-2 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+              Official SPPU Junior Supervisor statement, candidate signatures &amp; 32P book balance.
+            </p>
+            <div className="mt-3 text-[11px] font-bold text-emerald-400 flex items-center gap-1 group-hover:translate-x-1 transition">
+              <span>Print Block Reports</span>
+              <ArrowRight size={12} />
+            </div>
+          </div>
+
+          {/* Report 4: CAP Center Bundle Packing Slips */}
+          <div
+            onClick={() => onNavigate("conduction-cap-bundles")}
+            className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
+              isDarkMode ? "bg-slate-950/60 border-slate-800 hover:border-teal-500/60 hover:bg-slate-800/40" : "bg-slate-50 border-slate-200 hover:border-teal-400 hover:bg-white hover:shadow-md"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="p-2 rounded-lg bg-teal-500/20 text-teal-400 group-hover:scale-110 transition">
+                <Package size={18} />
+              </div>
+              <span className="text-[10px] font-bold text-teal-400 bg-teal-500/10 px-1.5 py-0.5 rounded">
+                Form-A Slips
+              </span>
+            </div>
+            <h4 className="font-bold text-xs mt-2.5 group-hover:text-teal-400 transition">
+              CAP Bundle Packing Slips
+            </h4>
+            <p className={`text-[11px] mt-1 line-clamp-2 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+              Chunked 25/30 answer book bundle wrappers with barcoded serial slips for University CAP.
+            </p>
+            <div className="mt-3 text-[11px] font-bold text-teal-400 flex items-center gap-1 group-hover:translate-x-1 transition">
+              <span>Print CAP Bundles</span>
+              <ArrowRight size={12} />
+            </div>
+          </div>
+
+          {/* Report 5: Supervisor Duty Orders & Bills */}
+          <div
+            onClick={() => onNavigate("planning-supervisors")}
+            className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
+              isDarkMode ? "bg-slate-950/60 border-slate-800 hover:border-purple-500/60 hover:bg-slate-800/40" : "bg-slate-50 border-slate-200 hover:border-purple-400 hover:bg-white hover:shadow-md"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="p-2 rounded-lg bg-purple-500/20 text-purple-400 group-hover:scale-110 transition">
+                <ScrollText size={18} />
+              </div>
+              <span className="text-[10px] font-bold text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded">
+                Staff Duties
+              </span>
+            </div>
+            <h4 className="font-bold text-xs mt-2.5 group-hover:text-purple-400 transition">
+              Supervisor Duty Orders &amp; Bills
+            </h4>
+            <p className={`text-[11px] mt-1 line-clamp-2 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+              Fair-share duty allocations, official appointment orders &amp; SPPU honorarium bills.
+            </p>
+            <div className="mt-3 text-[11px] font-bold text-purple-400 flex items-center gap-1 group-hover:translate-x-1 transition">
+              <span>Duty Roster &amp; Bills</span>
+              <ArrowRight size={12} />
+            </div>
           </div>
         </div>
       </div>

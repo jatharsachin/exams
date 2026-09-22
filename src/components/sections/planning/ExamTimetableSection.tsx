@@ -294,6 +294,89 @@ export default function ExamTimetableSection({
     }
   };
 
+  // Auto-Generate Consolidated Timetable Matrix directly from Master Subjects & Enrolled Students
+  const handleAutoGenerateFromMasters = () => {
+    if (!subjects || subjects.length === 0) {
+      alert("No subjects found in Master Subjects. Please populate subjects first.");
+      return;
+    }
+
+    const theorySubjects = subjects.filter(
+      (s) => s.componentType === "THEORY" || !s.componentType || s.subjectType?.includes("Theory")
+    );
+
+    if (theorySubjects.length === 0) {
+      alert("No theory subjects found in Master Subjects.");
+      return;
+    }
+
+    const baseDate = activeExamDate || "2024-04-23";
+    const startDate = new Date(baseDate);
+
+    const subjectsPerCourse: Record<string, MasterSubject[]> = {};
+    theorySubjects.forEach((sub) => {
+      const c = sub.courseCode || "General";
+      if (!subjectsPerCourse[c]) subjectsPerCourse[c] = [];
+      subjectsPerCourse[c].push(sub);
+    });
+
+    const courseCodes = Object.keys(subjectsPerCourse);
+    const maxPapers = Math.max(...Object.values(subjectsPerCourse).map((arr) => arr.length), 1);
+    const generated: ExamScheduleEntry[] = [];
+
+    for (let pIdx = 0; pIdx < maxPapers; pIdx++) {
+      const curDate = new Date(startDate);
+      curDate.setDate(curDate.getDate() + pIdx * 2);
+      if (curDate.getDay() === 0) {
+        curDate.setDate(curDate.getDate() + 1);
+      }
+      const dateStr = curDate.toISOString().split("T")[0];
+      const dayName = getDayOfWeek(dateStr);
+
+      courseCodes.forEach((course, cIdx) => {
+        const sub = subjectsPerCourse[course]?.[pIdx];
+        if (!sub) return;
+
+        const isMorning = cIdx % 2 === 0 || course.includes("COMP") || course.includes("B.COM");
+        const slotName: DailySlotType = isMorning ? "MORNING (10:00 - 13:00)" : "AFTERNOON (14:00 - 17:00)";
+        const timeRangeStr = isMorning ? "10.00am to 12.00pm" : "02.00pm to 04.00pm";
+
+        const enrolledCount = students
+          ? students.filter(
+              (st) =>
+                st.subjectCode === sub.subjectCode ||
+                st.subjectName?.toLowerCase() === sub.name?.toLowerCase() ||
+                st.courseCode === sub.courseCode
+            ).length
+          : 0;
+
+        const finalCount = enrolledCount > 0 ? enrolledCount : (sub.credit ? Math.round(sub.credit * 15) : 30);
+
+        generated.push({
+          id: `tt-auto-${sub.subjectCode}-${dateStr}-${cIdx}`,
+          examDate: dateStr,
+          dayOfWeek: dayName,
+          slot: slotName,
+          timeRange: timeRangeStr,
+          courseCode: sub.courseCode || course,
+          pattern: sub.pattern || "2019",
+          sem: sub.semester || "VI",
+          subjectCode: sub.subjectCode,
+          subjectName: sub.name,
+          expectedStudents: finalCount,
+          actualEnrolled: finalCount,
+          qpdCode: `Q-${sub.subjectCode}`,
+          academicYear: "2026-2027",
+          sessionName: "Summer Session (Mar/Apr 2026)",
+        });
+      });
+    }
+
+    onUpdateTimetable(generated);
+    setSubTab("records");
+    setFormFeedback(`⚡ Successfully auto-generated consolidated timetable with ${generated.length} papers across ${maxPapers} dates from Master Subjects!`);
+  };
+
   // Filtered entries for Records view
   const filteredEntries = useMemo(() => {
     return timetable.filter((entry) => {
@@ -477,37 +560,49 @@ export default function ExamTimetableSection({
           </div>
         </div>
 
-        {/* 2-Tab [ Main (Schedule Entry Form) | Records (University Combined Table) ] */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-700/80 shadow-inner">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
-            onClick={() => setSubTab("main")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
-              subTab === "main"
-                ? "bg-blue-600 text-white shadow-md"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/60"
-            }`}
+            type="button"
+            onClick={handleAutoGenerateFromMasters}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-black shadow-lg shadow-amber-950/40 transition transform active:scale-95"
+            title="Auto-builds complete multi-course university exam timetable from Master Subjects & Enrolled Students"
           >
-            <Plus size={14} />
-            <span>Main (Schedule Paper)</span>
-            {editingId && (
-              <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
-            )}
+            <Sparkles size={14} />
+            <span>Auto-Generate from Masters</span>
           </button>
 
-          <button
-            onClick={() => setSubTab("records")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
-              subTab === "records"
-                ? "bg-blue-600 text-white shadow-md"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/60"
-            }`}
-          >
-            <Grid3X3 size={14} />
-            <span>Records (Combined Timetable)</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-slate-300">
-              {timetable.length}
-            </span>
-          </button>
+          {/* 2-Tab [ Main (Schedule Entry Form) | Records (University Combined Table) ] */}
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-700/80 shadow-inner">
+            <button
+              onClick={() => setSubTab("main")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
+                subTab === "main"
+                  ? "bg-blue-600 text-white shadow-md"
+                  : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+              }`}
+            >
+              <Plus size={14} />
+              <span>Main (Schedule Paper)</span>
+              {editingId && (
+                <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
+              )}
+            </button>
+
+            <button
+              onClick={() => setSubTab("records")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
+                subTab === "records"
+                  ? "bg-blue-600 text-white shadow-md"
+                  : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+              }`}
+            >
+              <Grid3X3 size={14} />
+              <span>Records (Combined Timetable)</span>
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-slate-300">
+                {timetable.length}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 

@@ -107,10 +107,11 @@ export default function ModernSPPUTerminalApp() {
   const [academicYear, setAcademicYear] = useState<AcademicYearString>("2026-2027");
   const [examSession, setExamSession] = useState<UniversitySessionType>("WINTER_OCT_NOV");
   const [examDate, setExamDate] = useState("2026-11-20");
-  const [slot, setSlot] = useState<DailySlotType>("MORNING (10:00 - 13:00)");
-
+  const activeYear = examDate ? examDate.split("-")[0] : academicYear.split("-")[0];
   const sessionLabel =
-    examSession === "WINTER_OCT_NOV" ? "Winter Session (Oct/Nov)" : "Summer Session (Mar/Apr)";
+    examSession === "WINTER_OCT_NOV"
+      ? `Winter Session (Oct/Nov ${activeYear})`
+      : `Summer Session (Mar/Apr ${activeYear})`;
 
   // Candidates & Seating State
   const [students, setStudents] = useState<StudentCandidate[]>(generateSampleStudents());
@@ -292,7 +293,9 @@ export default function ModernSPPUTerminalApp() {
   const handleRequestChangeExamSession = (newSession: UniversitySessionType) => {
     if (newSession === examSession) return;
     const label =
-      newSession === "WINTER_OCT_NOV" ? "Winter Session (Oct/Nov)" : "Summer Session (Mar/Apr)";
+      newSession === "WINTER_OCT_NOV"
+        ? `Winter Session (Oct/Nov ${activeYear})`
+        : `Summer Session (Mar/Apr ${activeYear})`;
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Examination Session Switch",

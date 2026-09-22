@@ -25,6 +25,16 @@ export default function CentralNoticeBoardReport({
   const [viewMode, setViewMode] = useState<"boxes" | "comma">("boxes");
   const [searchSeat, setSearchSeat] = useState("");
 
+  // Ensure the session string always has the examination year (e.g., "Summer Session (Mar/Apr 2026)")
+  const examYear = examDate ? examDate.split("-")[0] : "2026";
+  const displaySessionName = sessionName
+    ? /\b(19|20)\d{2}\b/.test(sessionName)
+      ? sessionName
+      : sessionName.includes(")")
+      ? sessionName.replace(/\)/, ` ${examYear})`)
+      : `${sessionName} ${examYear}`
+    : `Examination Session ${examYear}`;
+
   // Aggregate all seat numbers per block and subject
   const blockSummaries = blocks.map((blk) => {
     const subjectGroups: {
@@ -67,12 +77,22 @@ export default function CentralNoticeBoardReport({
 
   return (
     <div className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 overflow-y-auto print:p-0 print:bg-white print:static">
-      <div className="bg-white text-black w-full max-w-5xl p-8 rounded-2xl shadow-2xl print:p-0 print:m-0 print:shadow-none print:w-full print:max-w-none font-sans text-xs">
+      <div className="relative bg-white text-black w-full max-w-5xl p-8 rounded-2xl shadow-2xl print:p-0 print:m-0 print:shadow-none print:w-full print:max-w-none font-sans text-xs">
         
+        {/* Pinned Top-Right Corner Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-600 border border-gray-300 hover:border-rose-300 shadow-xs transition z-20 print:hidden flex items-center gap-1.5 font-bold text-xs"
+          title="Close Preview (Esc)"
+        >
+          <X size={15} />
+          <span>Close</span>
+        </button>
+
         {/* ====================================================================
             PRINT BAR ACTIONS (Screen Only - Hidden in Print)
         ==================================================================== */}
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 mb-6 pb-3 border-b border-gray-300 print:hidden">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-6 pb-3 border-b border-gray-300 print:hidden pr-24">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-blue-100 text-blue-700">
               <FileText size={18} />
@@ -138,20 +158,13 @@ export default function CentralNoticeBoardReport({
               </button>
             </div>
 
-            {/* Print & Close */}
+            {/* Print Button */}
             <button
               onClick={() => window.print()}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
               <Printer size={14} />
               <span>Print Notice (Ctrl+P)</span>
-            </button>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition"
-              title="Close Preview"
-            >
-              <X size={18} />
             </button>
           </div>
         </div>
@@ -174,7 +187,7 @@ export default function CentralNoticeBoardReport({
               Ale, Tal. Junnar, Dist. Pune - 412411 | Center Code: 0234 | Estd: 1993
             </p>
             <p className="text-xs font-bold text-gray-900 mt-1 uppercase">
-              Savitribai Phule Pune University Theory Examination - {sessionName}
+              Savitribai Phule Pune University Theory Examination - {displaySessionName}
             </p>
             <div className="inline-block bg-black text-white px-6 py-1.5 text-sm font-black mt-2 uppercase tracking-widest rounded-xs">
               STUDENT SEATING ARRANGEMENT
