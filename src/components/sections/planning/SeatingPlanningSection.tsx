@@ -8,7 +8,6 @@ import {
   Edit2,
   Trash2,
   Printer,
-  Grid3X3,
   Search,
   CheckCircle2,
   Save,
@@ -28,7 +27,6 @@ interface SeatingPlanningSectionProps {
   onOpenAddCandidate: () => void;
   onOpenEditCandidate: (student: StudentCandidate) => void;
   onRequestDeleteCandidate: (student: StudentCandidate) => void;
-  onOpen2DMatrix: () => void;
   onPrintBlock: (block: GeneratedBlock) => void;
   onOpenCentralNotice: () => void;
   onToggleAttendance: (regId: string) => void;
@@ -44,7 +42,6 @@ export default function SeatingPlanningSection({
   onOpenAddCandidate,
   onOpenEditCandidate,
   onRequestDeleteCandidate,
-  onOpen2DMatrix,
   onPrintBlock,
   onOpenCentralNotice,
   onToggleAttendance,
@@ -160,14 +157,6 @@ export default function SeatingPlanningSection({
           >
             <Plus size={14} />
             <span>Add Candidate</span>
-          </button>
-
-          <button
-            onClick={onOpen2DMatrix}
-            className="px-3 py-1.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-cyan-300 font-bold text-xs border border-slate-700 flex items-center gap-1.5 transition"
-          >
-            <Grid3X3 size={14} />
-            <span>2D Benches</span>
           </button>
 
           {activeBlock && (

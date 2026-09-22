@@ -878,7 +878,6 @@ export default function ModernSPPUTerminalApp() {
                   setCandidateModalOpen(true);
                 }}
                 onRequestDeleteCandidate={handleRequestDeleteCandidate}
-                onOpen2DMatrix={() => setActiveNavKey("planning-benches2d")}
                 onPrintBlock={(blk) => setPrintBlock(blk)}
                 onOpenCentralNotice={() => setShowCentralNotice(true)}
                 onToggleAttendance={handleToggleAttendance}
@@ -1007,7 +1006,6 @@ export default function ModernSPPUTerminalApp() {
               setCandidateModalOpen(true);
             }}
             onRequestDeleteCandidate={handleRequestDeleteCandidate}
-            onOpen2DMatrix={() => setActiveNavKey("planning-benches2d")}
             onPrintBlock={(blk) => setPrintBlock(blk)}
             onOpenCentralNotice={() => setShowCentralNotice(true)}
             onToggleAttendance={handleToggleAttendance}
@@ -1015,24 +1013,6 @@ export default function ModernSPPUTerminalApp() {
             onSaveSeatingLayout={handleSaveSeatingLayout}
             isLayoutSaved={isLayoutSaved}
           />
-        )}
-
-        {activeNavKey === "planning-benches2d" && activeBlock && (
-          <div className="space-y-4 animate-fadeIn">
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setActiveNavKey("planning-hub")}
-                className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200 shadow-xs transition"
-              >
-                ← Return to Exam Planning Hub
-              </button>
-            </div>
-            <BenchLayoutVisualizer
-              block={activeBlock}
-              isDarkMode={isDarkMode}
-              onToggleAttendance={handleToggleAttendance}
-            />
-          </div>
         )}
 
         {(activeNavKey === "planning-supervisors" || activeNavKey === "execution-duties") && (

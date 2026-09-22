@@ -13,7 +13,6 @@ import {
   CalendarCheck,
   FolderSync,
   Cpu,
-  Grid3X3,
   Award,
   ScrollText,
   FileSpreadsheet,
@@ -37,7 +36,6 @@ export type NavItemKey =
   | "planning-timetable"
   | "planning-class-students"
   | "planning-seating"
-  | "planning-benches2d"
   | "planning-supervisors"
   | "planning-noticeboard"
   // Conduction & Execution
@@ -88,7 +86,6 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
       { key: "planning-timetable", label: "Consolidated Timetable", icon: CalendarCheck },
       { key: "planning-class-students", label: "Class-Wise Students", icon: Users },
       { key: "planning-seating", label: "Seating Arrangement", icon: Layers },
-      { key: "planning-benches2d", label: "2D Classroom Matrix", icon: Grid3X3 },
       { key: "planning-supervisors", label: "Supervisor Duty Roster", icon: Users },
       { key: "planning-noticeboard", label: "Notice Board Seating Chart", icon: Printer },
     ],
@@ -188,7 +185,6 @@ export default function Sidebar({
     activeKey === "planning-timetable" ||
     activeKey === "planning-class-students" ||
     activeKey === "planning-seating" ||
-    activeKey === "planning-benches2d" ||
     activeKey === "planning-supervisors" ||
     activeKey === "planning-noticeboard";
 
