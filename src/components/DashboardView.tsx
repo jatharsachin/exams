@@ -48,6 +48,7 @@ interface Props {
   onAutoProvisionRooms: () => void;
   onRequestChangeTerm?: () => void;
   capacityShortfall: number;
+  isDarkMode?: boolean;
 }
 
 export default function DashboardView({
@@ -66,6 +67,7 @@ export default function DashboardView({
   onAutoProvisionRooms,
   onRequestChangeTerm,
   capacityShortfall,
+  isDarkMode = true,
 }: Props) {
   const totalCapacity = rooms.reduce((acc, r) => acc + r.benchCount * r.studentsPerBench, 0);
 
@@ -85,30 +87,66 @@ export default function DashboardView({
   return (
     <div className="space-y-4 animate-fadeIn">
       {/* 1. HERO OPERATIONAL WELCOME BANNER */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+      <div
+        className={`rounded-2xl border p-6 transition-all ${
+          isDarkMode
+            ? "bg-slate-900/90 border-slate-800 text-white shadow-xl"
+            : "bg-white border-slate-200/80 text-slate-900 shadow-xs"
+        }`}
+      >
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="p-2 rounded-2xl bg-slate-50 border border-slate-200 shadow-xs shrink-0 flex items-center -space-x-2">
+            <div
+              className={`p-2 rounded-2xl border shadow-xs shrink-0 flex items-center -space-x-2 ${
+                isDarkMode ? "bg-slate-950 border-slate-700" : "bg-slate-50 border-slate-200"
+              }`}
+            >
               <CollegeLogo size={46} />
               <SPPULogo size={40} />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                <span
+                  className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                    isDarkMode
+                      ? "bg-blue-500/20 text-blue-300 border-blue-500/40"
+                      : "bg-blue-50 text-blue-700 border-blue-200"
+                  }`}
+                >
                   Examination Control Cell
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                    isDarkMode
+                      ? "bg-slate-800 text-slate-300 border-slate-700"
+                      : "bg-slate-100 text-slate-700 border-slate-200"
+                  }`}
+                >
                   Center 0234 • PUNCODE CAAP014250
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1 ${
+                    isDarkMode
+                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                      : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  }`}
+                >
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Live Operations
                 </span>
               </div>
-              <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">
+              <h1
+                className={`text-xl md:text-2xl font-bold tracking-tight ${
+                  isDarkMode ? "text-white" : "text-slate-900"
+                }`}
+              >
                 {COLLEGE_PROFILE.collegeName}
               </h1>
-              <p className="text-xs font-medium text-slate-500">
+              <p
+                className={`text-xs font-medium ${
+                  isDarkMode ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
                 {COLLEGE_PROFILE.location} • Affiliated to Savitribai Phule Pune University (SPPU)
               </p>
             </div>
@@ -118,7 +156,7 @@ export default function DashboardView({
           <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto">
             <button
               onClick={onOpenSeatFinder}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 transition"
             >
               <Search size={15} />
               <span>Student Seat Finder Kiosk</span>
@@ -127,25 +165,51 @@ export default function DashboardView({
         </div>
 
         {/* PROMINENT ACADEMIC YEAR & SESSION HIGHLIGHT BAR */}
-        <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div
+          className={`mt-5 pt-4 border-t grid grid-cols-1 md:grid-cols-3 gap-3 ${
+            isDarkMode ? "border-slate-800" : "border-slate-100"
+          }`}
+        >
           {/* Academic Year */}
-          <div className="p-3.5 rounded-xl bg-purple-50/50 border border-purple-100 flex items-center justify-between">
+          <div
+            className={`p-3.5 rounded-xl border flex items-center justify-between ${
+              isDarkMode
+                ? "bg-purple-950/40 border-purple-900/60"
+                : "bg-purple-50/50 border-purple-100"
+            }`}
+          >
             <div className="space-y-0.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-purple-700 flex items-center gap-1">
+              <div
+                className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${
+                  isDarkMode ? "text-purple-400" : "text-purple-700"
+                }`}
+              >
                 <Calendar size={13} />
                 <span>Academic Year</span>
               </div>
-              <div className="text-lg font-bold text-slate-900 tracking-tight">
+              <div
+                className={`text-lg font-bold tracking-tight ${
+                  isDarkMode ? "text-white" : "text-slate-900"
+                }`}
+              >
                 AY {academicYear}
               </div>
-              <div className="text-[10px] text-purple-700/80 font-medium">
+              <div
+                className={`text-[10px] font-medium ${
+                  isDarkMode ? "text-purple-300" : "text-purple-700/80"
+                }`}
+              >
                 Active Institutional Term
               </div>
             </div>
             {onRequestChangeTerm && (
               <button
                 onClick={onRequestChangeTerm}
-                className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-white border border-purple-200 text-purple-700 hover:bg-purple-100 transition shadow-xs"
+                className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition shadow-xs ${
+                  isDarkMode
+                    ? "bg-slate-900 border-purple-800 text-purple-300 hover:bg-purple-950/50"
+                    : "bg-white border-purple-200 text-purple-700 hover:bg-purple-100"
+                }`}
               >
                 Switch Year
               </button>
@@ -153,23 +217,45 @@ export default function DashboardView({
           </div>
 
           {/* University Exam Session */}
-          <div className="p-3.5 rounded-xl bg-sky-50/50 border border-sky-100 flex items-center justify-between">
+          <div
+            className={`p-3.5 rounded-xl border flex items-center justify-between ${
+              isDarkMode
+                ? "bg-sky-950/40 border-sky-900/60"
+                : "bg-sky-50/50 border-sky-100"
+            }`}
+          >
             <div className="space-y-0.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-sky-700 flex items-center gap-1">
+              <div
+                className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${
+                  isDarkMode ? "text-sky-400" : "text-sky-700"
+                }`}
+              >
                 <Sparkles size={13} />
                 <span>SPPU Exam Session</span>
               </div>
-              <div className="text-base font-bold text-slate-900 tracking-tight">
+              <div
+                className={`text-base font-bold tracking-tight ${
+                  isDarkMode ? "text-white" : "text-slate-900"
+                }`}
+              >
                 {sessionLabel}
               </div>
-              <div className="text-[10px] text-sky-700/80 font-medium">
+              <div
+                className={`text-[10px] font-medium ${
+                  isDarkMode ? "text-sky-300" : "text-sky-700/80"
+                }`}
+              >
                 {sessionSub}
               </div>
             </div>
             {onRequestChangeTerm && (
               <button
                 onClick={onRequestChangeTerm}
-                className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-white border border-sky-200 text-sky-700 hover:bg-sky-100 transition shadow-xs"
+                className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition shadow-xs ${
+                  isDarkMode
+                    ? "bg-slate-900 border-sky-800 text-sky-300 hover:bg-sky-950/50"
+                    : "bg-white border-sky-200 text-sky-700 hover:bg-sky-100"
+                }`}
               >
                 Switch Session
               </button>
@@ -177,15 +263,33 @@ export default function DashboardView({
           </div>
 
           {/* Daily Slot & Today's Paper Date */}
-          <div className="p-3.5 rounded-xl bg-amber-50/50 border border-amber-100 space-y-0.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
+          <div
+            className={`p-3.5 rounded-xl border space-y-0.5 ${
+              isDarkMode
+                ? "bg-amber-950/40 border-amber-900/60"
+                : "bg-amber-50/50 border-amber-100"
+            }`}
+          >
+            <div
+              className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${
+                isDarkMode ? "text-amber-400" : "text-amber-700"
+              }`}
+            >
               <Clock size={13} />
               <span>Active Exam Conduction Slot</span>
             </div>
-            <div className="text-sm font-bold text-slate-900 tracking-tight">
+            <div
+              className={`text-sm font-bold tracking-tight ${
+                isDarkMode ? "text-white" : "text-slate-900"
+              }`}
+            >
               {slot}
             </div>
-            <div className="text-[10px] text-amber-700/80 font-medium flex items-center gap-1">
+            <div
+              className={`text-[10px] font-medium flex items-center gap-1 ${
+                isDarkMode ? "text-amber-300" : "text-amber-700/80"
+              }`}
+            >
               <span>Date: {examDate}</span>
             </div>
           </div>
@@ -224,20 +328,24 @@ export default function DashboardView({
         {/* SPPU Sync */}
         <div
           onClick={() => onNavigate("import-hallticket")}
-          className="group cursor-pointer p-4 rounded-2xl border border-slate-200/80 bg-white hover:border-blue-400 hover:shadow-md transition-all relative overflow-hidden"
+          className={`group cursor-pointer p-4 rounded-2xl border transition-all relative overflow-hidden ${
+            isDarkMode
+              ? "bg-slate-900 border-slate-800 hover:border-blue-500/60 hover:bg-slate-850"
+              : "bg-white border-slate-200/80 hover:border-blue-400 hover:shadow-md"
+          }`}
         >
           <div className="flex items-center justify-between">
-            <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 group-hover:scale-105 transition">
+            <div className={`p-2.5 rounded-xl ${isDarkMode ? "bg-blue-500/20 text-blue-400" : "bg-blue-50 text-blue-600"} group-hover:scale-105 transition`}>
               <UploadCloud size={20} />
             </div>
           </div>
-          <h3 className="font-bold text-sm text-slate-900 mt-3 group-hover:text-blue-600 transition">
+          <h3 className={`font-bold text-sm mt-3 group-hover:text-blue-400 transition ${isDarkMode ? "text-white" : "text-slate-900"}`}>
             SPPU University Sync
           </h3>
-          <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+          <p className={`text-xs mt-1 line-clamp-2 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
             Import university student hall tickets, parse PRN/Seat numbers, and deduplicate records.
           </p>
-          <div className="mt-3 text-xs font-semibold text-blue-600 flex items-center gap-1 group-hover:translate-x-1 transition">
+          <div className="mt-3 text-xs font-semibold text-blue-400 flex items-center gap-1 group-hover:translate-x-1 transition">
             <span>Import Student Records</span>
             <ArrowRight size={13} />
           </div>
@@ -246,20 +354,24 @@ export default function DashboardView({
         {/* Planning & Seating */}
         <div
           onClick={() => onNavigate("planning-hub")}
-          className="group cursor-pointer p-4 rounded-2xl border border-slate-200/80 bg-white hover:border-amber-400 hover:shadow-md transition-all relative overflow-hidden"
+          className={`group cursor-pointer p-4 rounded-2xl border transition-all relative overflow-hidden ${
+            isDarkMode
+              ? "bg-slate-900 border-slate-800 hover:border-amber-500/60 hover:bg-slate-850"
+              : "bg-white border-slate-200/80 hover:border-amber-400 hover:shadow-md"
+          }`}
         >
           <div className="flex items-center justify-between">
-            <div className="p-2.5 rounded-xl bg-amber-50 text-amber-600 group-hover:scale-105 transition">
+            <div className={`p-2.5 rounded-xl ${isDarkMode ? "bg-amber-500/20 text-amber-400" : "bg-amber-50 text-amber-600"} group-hover:scale-105 transition`}>
               <Layers size={20} />
             </div>
           </div>
-          <h3 className="font-bold text-sm text-slate-900 mt-3 group-hover:text-amber-600 transition">
+          <h3 className={`font-bold text-sm mt-3 group-hover:text-amber-400 transition ${isDarkMode ? "text-white" : "text-slate-900"}`}>
             Exam Planning Hub
           </h3>
-          <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+          <p className={`text-xs mt-1 line-clamp-2 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
             Consolidated University timetables, class student rosters, and anti-collusion bench allocation.
           </p>
-          <div className="mt-3 flex items-center justify-between text-xs font-semibold text-amber-600">
+          <div className="mt-3 flex items-center justify-between text-xs font-semibold text-amber-400">
             <span className="flex items-center gap-1 group-hover:translate-x-0.5 transition">
               <span>Exam Timetable & Seating</span>
               <ArrowRight size={13} />
@@ -270,20 +382,24 @@ export default function DashboardView({
         {/* Conduction & Attendance */}
         <div
           onClick={() => onNavigate("conduction-liveblocks")}
-          className="group cursor-pointer p-4 rounded-2xl border border-slate-200/80 bg-white hover:border-emerald-400 hover:shadow-md transition-all relative overflow-hidden"
+          className={`group cursor-pointer p-4 rounded-2xl border transition-all relative overflow-hidden ${
+            isDarkMode
+              ? "bg-slate-900 border-slate-800 hover:border-emerald-500/60 hover:bg-slate-850"
+              : "bg-white border-slate-200/80 hover:border-emerald-400 hover:shadow-md"
+          }`}
         >
           <div className="flex items-center justify-between">
-            <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 group-hover:scale-105 transition">
+            <div className={`p-2.5 rounded-xl ${isDarkMode ? "bg-emerald-500/20 text-emerald-400" : "bg-emerald-50 text-emerald-600"} group-hover:scale-105 transition`}>
               <CheckCircle2 size={20} />
             </div>
           </div>
-          <h3 className="font-bold text-sm text-slate-900 mt-3 group-hover:text-emerald-600 transition">
+          <h3 className={`font-bold text-sm mt-3 group-hover:text-emerald-400 transition ${isDarkMode ? "text-white" : "text-slate-900"}`}>
             Conduction &amp; Attendance
           </h3>
-          <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+          <p className={`text-xs mt-1 line-clamp-2 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
             Track real-time candidate attendance, scan 32P answer books, and print Junior Supervisor reports.
           </p>
-          <div className="mt-3 text-xs font-semibold text-emerald-600 flex items-center gap-1 group-hover:translate-x-1 transition">
+          <div className="mt-3 text-xs font-semibold text-emerald-400 flex items-center gap-1 group-hover:translate-x-1 transition">
             <span>Live Block Attendance</span>
             <ArrowRight size={13} />
           </div>
@@ -292,20 +408,24 @@ export default function DashboardView({
         {/* CAP Dispatch & Vouchers */}
         <div
           onClick={() => onNavigate("conduction-cap-bundles")}
-          className="group cursor-pointer p-4 rounded-2xl border border-slate-200/80 bg-white hover:border-teal-400 hover:shadow-md transition-all relative overflow-hidden"
+          className={`group cursor-pointer p-4 rounded-2xl border transition-all relative overflow-hidden ${
+            isDarkMode
+              ? "bg-slate-900 border-slate-800 hover:border-teal-500/60 hover:bg-slate-850"
+              : "bg-white border-slate-200/80 hover:border-teal-400 hover:shadow-md"
+          }`}
         >
           <div className="flex items-center justify-between">
-            <div className="p-2.5 rounded-xl bg-teal-50 text-teal-600 group-hover:scale-105 transition">
+            <div className={`p-2.5 rounded-xl ${isDarkMode ? "bg-teal-500/20 text-teal-400" : "bg-teal-50 text-teal-600"} group-hover:scale-105 transition`}>
               <Package size={20} />
             </div>
           </div>
-          <h3 className="font-bold text-sm text-slate-900 mt-3 group-hover:text-teal-600 transition">
+          <h3 className={`font-bold text-sm mt-3 group-hover:text-teal-400 transition ${isDarkMode ? "text-white" : "text-slate-900"}`}>
             CAP Dispatch &amp; Billing
           </h3>
-          <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+          <p className={`text-xs mt-1 line-clamp-2 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
             Pack 25/30 script bundles for Pune University CAP center and generate supervisor remuneration bills.
           </p>
-          <div className="mt-3 text-xs font-semibold text-teal-600 flex items-center gap-1 group-hover:translate-x-1 transition">
+          <div className="mt-3 text-xs font-semibold text-teal-400 flex items-center gap-1 group-hover:translate-x-1 transition">
             <span>Form-A & Packing Slips</span>
             <ArrowRight size={13} />
           </div>
@@ -315,34 +435,34 @@ export default function DashboardView({
       {/* 4. REAL-TIME CENTER STATS KPI STRIP */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {/* Total Candidates */}
-        <div className="p-4 rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+        <div className={`p-4 rounded-2xl border ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200/80 shadow-xs"}`}>
           <div className="text-[10px] uppercase font-bold text-slate-400">Total Enrolled</div>
-          <div className="text-2xl font-bold text-slate-900 mt-1">
+          <div className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
             {students.length.toLocaleString()}
           </div>
-          <div className="text-[10px] text-emerald-600 font-semibold mt-0.5 flex items-center gap-1">
+          <div className="text-[10px] text-emerald-400 font-semibold mt-0.5 flex items-center gap-1">
             <CheckCircle2 size={11} /> PRN Verified
           </div>
         </div>
 
         {/* Active Blocks */}
-        <div className="p-4 rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+        <div className={`p-4 rounded-2xl border ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200/80 shadow-xs"}`}>
           <div className="text-[10px] uppercase font-bold text-slate-400">Active Blocks</div>
-          <div className="text-2xl font-bold text-blue-700 mt-1">
+          <div className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-blue-400" : "text-blue-700"}`}>
             {blocks.length}
           </div>
-          <div className="text-[10px] text-slate-500 font-medium mt-0.5">
+          <div className="text-[10px] text-slate-400 font-medium mt-0.5">
             Across {rooms.length} Halls
           </div>
         </div>
 
         {/* Hall Capacity */}
-        <div className="p-4 rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+        <div className={`p-4 rounded-2xl border ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200/80 shadow-xs"}`}>
           <div className="text-[10px] uppercase font-bold text-slate-400">Total Seats</div>
-          <div className="text-2xl font-bold text-indigo-700 mt-1">
+          <div className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-indigo-400" : "text-indigo-700"}`}>
             {totalCapacity.toLocaleString()}
           </div>
-          <div className="text-[10px] text-slate-500 font-medium mt-0.5">
+          <div className="text-[10px] text-slate-400 font-medium mt-0.5">
             2-Seater Benches
           </div>
         </div>

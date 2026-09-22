@@ -60,6 +60,18 @@ export default function ClassWiseStudentsSection({
   const [sortKey, setSortKey] = useState<string>("seatNumber");
   const [sortDir, setSortDir] = useState<"asc" | "desc" | null>("asc");
 
+  // 2-Tab Navigation: "records" (Class Student Roster) | "main" (Candidate Enrollment Form)
+  const [subTab, setSubTab] = useState<"records" | "main">("records");
+  const [enrollForm, setEnrollForm] = useState({
+    seatNumber: "",
+    prnNumber: "",
+    studentName: "",
+    subjectCodes: [] as string[],
+    attendance: "PRESENT" as "PRESENT" | "ABSENT" | "UNFAIR_MEANS",
+  });
+  const [editingRegistrationId, setEditingRegistrationId] = useState<string | null>(null);
+  const [enrollSuccessFeedback, setEnrollSuccessFeedback] = useState<string | null>(null);
+
   // Single Add / Edit Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<"add" | "edit">("add");
@@ -281,38 +293,358 @@ export default function ClassWiseStudentsSection({
     setEditingStudent(null);
   };
 
+  const handleEditInDirectForm = (cand: StudentCandidate) => {
+    setEditingRegistrationId(cand.registrationId);
+    setEnrollForm({
+      seatNumber: cand.seatNumber,
+      prnNumber: cand.prnNumber,
+      studentName: cand.studentName,
+      subjectCodes: [cand.subjectCode],
+      attendance: cand.attendance || "PRESENT",
+    });
+    setSubTab("main");
+    setEnrollSuccessFeedback(`Loaded "${cand.studentName}" for editing.`);
+  };
+
+  const handleResetDirectForm = () => {
+    setEditingRegistrationId(null);
+    setEnrollSuccessFeedback(null);
+    setEnrollForm({
+      seatNumber: "",
+      prnNumber: "",
+      studentName: "",
+      subjectCodes: classSubjects.slice(0, 4).map((s) => s.subjectCode),
+      attendance: "PRESENT",
+    });
+  };
+
+  const handleSaveDirectForm = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!enrollForm.seatNumber.trim() || !enrollForm.studentName.trim() || !enrollForm.prnNumber.trim()) {
+      alert("Please enter Seat Number, PRN Number, and Candidate Name.");
+      return;
+    }
+
+    const assignedCodes =
+      enrollForm.subjectCodes.length > 0
+        ? enrollForm.subjectCodes
+        : [classSubjects[0]?.subjectCode || "CS-351"];
+
+    if (editingRegistrationId) {
+      const targetCode = assignedCodes[0];
+      const matched = subjects.find((s) => s.subjectCode === targetCode);
+      onUpdateStudents(
+        students.map((s) =>
+          s.registrationId === editingRegistrationId
+            ? {
+                ...s,
+                seatNumber: enrollForm.seatNumber.trim().toUpperCase(),
+                prnNumber: enrollForm.prnNumber.trim(),
+                studentName: enrollForm.studentName.trim().toUpperCase(),
+                subjectCode: targetCode,
+                subjectName: matched ? matched.name : targetCode,
+                attendance: enrollForm.attendance,
+              }
+            : s
+        )
+      );
+      setEnrollSuccessFeedback(`Candidate ${enrollForm.studentName.toUpperCase()} updated successfully!`);
+    } else {
+      const newItems: StudentCandidate[] = assignedCodes.map((code, idx) => {
+        const matched = subjects.find((s) => s.subjectCode === code);
+        return {
+          registrationId: `reg-${selectedClassCode}-${Date.now()}-${idx}`,
+          seatNumber: enrollForm.seatNumber.trim().toUpperCase(),
+          prnNumber: enrollForm.prnNumber.trim(),
+          studentName: enrollForm.studentName.trim().toUpperCase(),
+          courseCode: currentClass?.courseCode || "TYBSc CS",
+          classCode: selectedClassCode,
+          subjectCode: code,
+          subjectName: matched ? matched.name : code,
+          attendance: enrollForm.attendance,
+        };
+      });
+      onUpdateStudents([...students, ...newItems]);
+      setEnrollSuccessFeedback(`Enrolled candidate across ${newItems.length} paper(s)!`);
+    }
+
+    setTimeout(() => setEnrollSuccessFeedback(null), 3500);
+  };
+
   return (
     <div className="space-y-4 animate-fadeIn">
-      {/* 1. TOP CLASS SELECTOR & CAPACITY HUD */}
-      <div className="p-4 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 shadow-xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400">
-              <GraduationCap size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-white flex items-center gap-2">
-                <span>Class-Wise Student & Subject Enrollment Center</span>
-              </h2>
-              <p className="text-xs text-gray-400">
-                Manage candidate enrollments, class rosters, and bulk subject mappings per division
-              </p>
-            </div>
+      {/* 1. TOP 2-TAB NAVIGATION BAR */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400">
+            <GraduationCap size={22} />
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                setModalMode("add");
-                setEditingStudent(null);
-                setIsModalOpen(true);
-              }}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-blue-900/30 transition hover:scale-[1.02]"
-            >
-              <Plus size={14} /> Add Candidate to {selectedClassCode}
-            </button>
+          <div>
+            <h2 className="text-base font-black text-white flex items-center gap-2">
+              <span>Class-Wise Student & Subject Enrollment Center</span>
+            </h2>
+            <p className="text-xs text-slate-400">
+              Manage candidate enrollments, class rosters, and bulk subject mappings per division
+            </p>
           </div>
         </div>
+
+        {/* 2-Tab [ Main | Records ] */}
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800 shadow-inner">
+          <button
+            onClick={() => setSubTab("main")}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+              subTab === "main"
+                ? "bg-blue-600 text-white shadow-md"
+                : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+            }`}
+          >
+            <Plus size={13} />
+            <span>Main (Quick Form)</span>
+          </button>
+          <button
+            onClick={() => setSubTab("records")}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+              subTab === "records"
+                ? "bg-blue-600 text-white shadow-md"
+                : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+            }`}
+          >
+            <Users size={13} />
+            <span>Records (Roster)</span>
+            <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-slate-300">
+              {classStudents.length}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* ========================================================================= */}
+      {/* TAB 1: MAIN - CANDIDATE QUICK ENROLLMENT FORM                             */}
+      {/* ========================================================================= */}
+      {subTab === "main" && (
+        <div className="space-y-4">
+          {enrollSuccessFeedback && (
+            <div className="flex items-center gap-2 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs animate-fadeIn">
+              <CheckCircle2 size={16} className="shrink-0" />
+              <span>{enrollSuccessFeedback}</span>
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-slate-800 bg-[#0d121c] p-6 shadow-xl space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                  {editingRegistrationId ? "Edit Candidate Record" : `Quick Candidate Enrollment for ${selectedClassCode}`}
+                </h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleResetDirectForm}
+                  className="px-3 py-1 text-xs text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+                >
+                  Clear Form
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubTab("records")}
+                  className="px-3 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition font-medium"
+                >
+                  View Class Roster →
+                </button>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveDirectForm} className="space-y-5">
+              {/* Row 1: Target Class, Seat No, PRN */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    Target Class Division *
+                  </label>
+                  <select
+                    value={selectedClassCode}
+                    onChange={(e) => {
+                      setSelectedClassCode(e.target.value);
+                      setSelectedStudentIds([]);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                  >
+                    {classes.map((cls) => (
+                      <option key={cls.code} value={cls.code}>
+                        {cls.code} ({cls.name})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    University Seat Number *
+                  </label>
+                  <input
+                    type="text"
+                    value={enrollForm.seatNumber}
+                    onChange={(e) => setEnrollForm({ ...enrollForm, seatNumber: e.target.value })}
+                    placeholder="e.g. 12450"
+                    required
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white font-mono font-bold text-amber-400 outline-none uppercase"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    10-Digit University PRN *
+                  </label>
+                  <input
+                    type="text"
+                    value={enrollForm.prnNumber}
+                    onChange={(e) => setEnrollForm({ ...enrollForm, prnNumber: e.target.value })}
+                    placeholder="e.g. 1202100450"
+                    required
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white font-mono outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Row 2: Candidate Full Name & Attendance */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    Candidate Full Name (As per Hall Ticket) *
+                  </label>
+                  <input
+                    type="text"
+                    value={enrollForm.studentName}
+                    onChange={(e) => setEnrollForm({ ...enrollForm, studentName: e.target.value })}
+                    placeholder="e.g. SHINDE OMKAR RAJESH"
+                    required
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white font-bold outline-none uppercase"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                    Initial Attendance Status
+                  </label>
+                  <select
+                    value={enrollForm.attendance}
+                    onChange={(e) => setEnrollForm({ ...enrollForm, attendance: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                  >
+                    <option value="PRESENT">✓ PRESENT</option>
+                    <option value="ABSENT">✗ ABSENT</option>
+                    <option value="UNFAIR_MEANS">⚠️ UNFAIR MEANS</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 3: Enrolled Subjects Checklist */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider">
+                    Select Subjects to Enroll For ({enrollForm.subjectCodes.length} selected) *
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEnrollForm({
+                          ...enrollForm,
+                          subjectCodes: classSubjects.map((s) => s.subjectCode),
+                        })
+                      }
+                      className="text-[11px] font-semibold text-blue-400 hover:text-blue-300"
+                    >
+                      Select All ({classSubjects.length})
+                    </button>
+                    <span className="text-slate-600">•</span>
+                    <button
+                      type="button"
+                      onClick={() => setEnrollForm({ ...enrollForm, subjectCodes: [] })}
+                      className="text-[11px] font-semibold text-slate-400 hover:text-white"
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 p-3 rounded-xl bg-slate-950/60 border border-slate-800 max-h-48 overflow-y-auto custom-scrollbar">
+                  {classSubjects.map((sub) => {
+                    const isChecked = enrollForm.subjectCodes.includes(sub.subjectCode);
+                    return (
+                      <label
+                        key={sub.id}
+                        className={`flex items-start gap-2.5 p-2 rounded-lg cursor-pointer transition border text-xs ${
+                          isChecked
+                            ? "bg-blue-950/40 border-blue-500/50 text-white font-medium"
+                            : "bg-slate-900/40 border-slate-800 text-slate-400 hover:text-slate-200"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setEnrollForm({
+                                ...enrollForm,
+                                subjectCodes: [...enrollForm.subjectCodes, sub.subjectCode],
+                              });
+                            } else {
+                              setEnrollForm({
+                                ...enrollForm,
+                                subjectCodes: enrollForm.subjectCodes.filter(
+                                  (c) => c !== sub.subjectCode
+                                ),
+                              });
+                            }
+                          }}
+                          className="mt-0.5 rounded border-slate-700 bg-slate-900 text-blue-500 cursor-pointer"
+                        />
+                        <div className="leading-tight truncate">
+                          <span className="font-mono font-bold text-amber-400 mr-1.5">
+                            {sub.subjectCode}
+                          </span>
+                          <span className="truncate">{sub.name}</span>
+                          <div className="text-[10px] text-slate-500">{sub.componentType} • Sem {sub.semester || "VI"}</div>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Form Action Buttons */}
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={handleResetDirectForm}
+                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition"
+                >
+                  Reset Form
+                </button>
+                <button
+                  type="submit"
+                  className="flex items-center gap-2 px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-900/30 transition"
+                >
+                  <Check size={15} />
+                  <span>{editingRegistrationId ? "Update Candidate" : "Enroll Candidate Across Selected Papers"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB 2: RECORDS - CLASS STUDENT ROSTER TABLE                               */}
+      {/* ========================================================================= */}
+      {subTab === "records" && (
+        <div className="space-y-4">
+      {/* 2. TOP CLASS SELECTOR & CAPACITY HUD */}
+      <div className="p-4 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 shadow-xl">
 
         {/* Class Selection & Quick Info Pill */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -515,6 +847,9 @@ export default function ClassWiseStudentsSection({
                     <SortIndicator active={sortKey === "attendance"} direction={sortDir} />
                   </div>
                 </th>
+                <th className="py-3 px-3 w-20 text-center text-slate-400">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
@@ -563,6 +898,26 @@ export default function ClassWiseStudentsSection({
                         {cand.attendance || "PRESENT"}
                       </span>
                     </td>
+                    <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-center gap-1">
+                        <button
+                          onClick={() => handleEditInDirectForm(cand)}
+                          className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-blue-400 transition"
+                          title="Edit Candidate in Form"
+                        >
+                          <Edit2 size={13} />
+                        </button>
+                        {onRequestDeleteStudent && (
+                          <button
+                            onClick={() => onRequestDeleteStudent(cand)}
+                            className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-rose-400 transition"
+                            title="Delete Candidate"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 );
               })}
@@ -570,6 +925,8 @@ export default function ClassWiseStudentsSection({
           </table>
         </div>
       </div>
+    </div>
+  )}
 
       {/* 4. BULK SUBJECT ASSIGNMENT MODAL */}
       {bulkSubjectModalOpen && (

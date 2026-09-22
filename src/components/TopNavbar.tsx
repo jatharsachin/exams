@@ -17,6 +17,8 @@ import {
   ExternalLink,
   CheckCircle2,
   CalendarCheck,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { NavItemKey } from "./Sidebar";
 import {
@@ -47,6 +49,8 @@ interface TopNavbarProps {
   onExportBackup?: () => void;
   onImportBackup?: () => void;
   isSaved?: boolean;
+  isDarkMode?: boolean;
+  onToggleDarkMode?: () => void;
 }
 
 export default function TopNavbar({
@@ -68,6 +72,8 @@ export default function TopNavbar({
   onExportBackup,
   onImportBackup,
   isSaved = true,
+  isDarkMode = true,
+  onToggleDarkMode,
 }: TopNavbarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
@@ -94,20 +100,36 @@ export default function TopNavbar({
 
   return (
     <header
-      className={`sticky top-0 z-30 h-16 border-b px-6 flex items-center justify-between transition-all duration-300 bg-white border-slate-200 shadow-xs ${
-        sidebarOpen ? "ml-72" : "ml-20"
-      }`}
+      className={`sticky top-0 z-30 h-16 border-b px-6 flex items-center justify-between transition-all duration-300 ${
+        isDarkMode
+          ? "bg-[#0b0f17] border-slate-800 text-white shadow-lg"
+          : "bg-white border-slate-200 text-slate-900 shadow-xs"
+      } ${sidebarOpen ? "ml-72" : "ml-20"}`}
     >
       {/* 1. LEFT: Title & SPPU University Subtitle */}
       <div className="flex flex-col justify-center">
-        <h1 className="text-sm md:text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+        <h1
+          className={`text-sm md:text-base font-bold tracking-tight flex items-center gap-2 ${
+            isDarkMode ? "text-white" : "text-slate-900"
+          }`}
+        >
           <span>SPPU Exam Management System</span>
-          <span className="hidden lg:inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+          <span
+            className={`hidden lg:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+              isDarkMode
+                ? "text-emerald-400 bg-emerald-950/60 border border-emerald-800"
+                : "text-emerald-700 bg-emerald-50 border border-emerald-200"
+            }`}
+          >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Center 0234 (BJCA)
           </span>
         </h1>
-        <p className="text-[11px] text-slate-500 font-medium">
+        <p
+          className={`text-[11px] font-medium ${
+            isDarkMode ? "text-slate-400" : "text-slate-500"
+          }`}
+        >
           Savitribai Phule Pune University | Academic Year {academicYear}
         </p>
       </div>
@@ -122,12 +144,11 @@ export default function TopNavbar({
             placeholder="Search students, staff, subjects..."
             value={searchQuery}
             onChange={(e) => onChangeSearch(e.target.value)}
-            onClick={() => {
-              if (onOpenSeatFinder && !searchQuery) {
-                // optionally launch quick seat finder
-              }
-            }}
-            className="w-48 lg:w-64 pl-9 pr-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-150 focus:bg-white border border-transparent focus:border-slate-300 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
+            className={`w-48 lg:w-64 pl-9 pr-3.5 py-1.5 rounded-full text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition ${
+              isDarkMode
+                ? "bg-slate-900 hover:bg-slate-850 focus:bg-slate-950 border border-slate-700/80 focus:border-slate-600 text-white"
+                : "bg-slate-100 hover:bg-slate-150 focus:bg-white border border-transparent focus:border-slate-300 text-slate-800"
+            }`}
           />
         </div>
 
@@ -146,14 +167,24 @@ export default function TopNavbar({
         <div className="relative" ref={sessionMenuRef}>
           <button
             onClick={() => setSessionMenuOpen(!sessionMenuOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-xs transition"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-xs transition ${
+              isDarkMode
+                ? "border border-slate-700 bg-slate-900 hover:bg-slate-850 text-slate-200"
+                : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+            }`}
           >
             <span>{sessionShortText}</span>
-            <ChevronDown size={13} className="text-slate-400" />
+            <ChevronDown size={13} className={isDarkMode ? "text-slate-500" : "text-slate-400"} />
           </button>
 
           {sessionMenuOpen && (
-            <div className="absolute right-0 mt-1.5 w-60 rounded-xl bg-white border border-slate-200 shadow-xl p-2 z-50 animate-fadeIn space-y-2">
+            <div
+              className={`absolute right-0 mt-1.5 w-60 rounded-xl shadow-xl p-2 z-50 animate-fadeIn space-y-2 border ${
+                isDarkMode
+                  ? "bg-slate-900 border-slate-700 text-slate-200"
+                  : "bg-white border-slate-200 text-slate-800"
+              }`}
+            >
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 pt-1">
                 Active Exam Session
               </div>
@@ -167,7 +198,11 @@ export default function TopNavbar({
                     }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center justify-between ${
                       examSession === sess.key
-                        ? "bg-amber-50 text-amber-900 font-bold border border-amber-200"
+                        ? isDarkMode
+                          ? "bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30"
+                          : "bg-amber-50 text-amber-900 font-bold border border-amber-200"
+                        : isDarkMode
+                        ? "text-slate-300 hover:bg-slate-800"
                         : "text-slate-700 hover:bg-slate-100"
                     }`}
                   >
@@ -177,7 +212,7 @@ export default function TopNavbar({
                 ))}
               </div>
 
-              <div className="border-t border-slate-100 pt-1.5">
+              <div className={`border-t pt-1.5 ${isDarkMode ? "border-slate-800" : "border-slate-100"}`}>
                 <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
                   Academic Year
                 </div>
@@ -187,7 +222,11 @@ export default function TopNavbar({
                     onChangeAcademicYear(e.target.value as AcademicYearString);
                     setSessionMenuOpen(false);
                   }}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 outline-none"
+                  className={`w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold outline-none border ${
+                    isDarkMode
+                      ? "bg-slate-950 border-slate-700 text-slate-200"
+                      : "bg-slate-50 border-slate-200 text-slate-800"
+                  }`}
                 >
                   {ACADEMIC_YEARS.map((ay) => (
                     <option key={ay} value={ay}>
@@ -212,33 +251,58 @@ export default function TopNavbar({
           <span>Year End</span>
         </button>
 
+        {/* Theme Toggle Button (Dark / Light) */}
+        {onToggleDarkMode && (
+          <button
+            onClick={onToggleDarkMode}
+            className={`p-1.5 rounded-full transition border ${
+              isDarkMode
+                ? "bg-slate-900 border-slate-700 text-amber-400 hover:bg-slate-800 hover:text-amber-300"
+                : "bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+            }`}
+            title={isDarkMode ? "Switch to Light Theme" : "Switch to Dark Theme"}
+          >
+            {isDarkMode ? <Sun size={15} /> : <Moon size={15} />}
+          </button>
+        )}
+
         {/* Notification Bell */}
         <div className="relative">
           <button
             onClick={() => setNotificationsOpen(!notificationsOpen)}
-            className="p-1.5 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition relative"
+            className={`p-1.5 rounded-full transition relative ${
+              isDarkMode
+                ? "hover:bg-slate-800 text-slate-400 hover:text-white"
+                : "hover:bg-slate-100 text-slate-600 hover:text-slate-900"
+            }`}
             title="System Alerts & Notifications"
           >
             <Bell size={16} />
-            <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-sky-500 ring-2 ring-white" />
+            <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-sky-500 ring-2 ring-slate-900" />
           </button>
 
           {notificationsOpen && (
-            <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-slate-200 shadow-xl p-3 z-50 text-xs space-y-2 animate-fadeIn">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <span className="font-bold text-slate-900">Notifications</span>
-                <span className="text-[10px] bg-sky-50 text-sky-700 px-1.5 py-0.5 rounded-full font-bold">
+            <div
+              className={`absolute right-0 mt-2 w-72 rounded-2xl shadow-xl p-3 z-50 text-xs space-y-2 animate-fadeIn border ${
+                isDarkMode
+                  ? "bg-slate-900 border-slate-700 text-slate-300"
+                  : "bg-white border-slate-200 text-slate-700"
+              }`}
+            >
+              <div className={`flex items-center justify-between border-b pb-2 ${isDarkMode ? "border-slate-800" : "border-slate-100"}`}>
+                <span className={`font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>Notifications</span>
+                <span className="text-[10px] bg-sky-500/20 text-sky-400 px-1.5 py-0.5 rounded-full font-bold">
                   2 New
                 </span>
               </div>
-              <div className="space-y-1.5 text-slate-600">
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                  <p className="font-semibold text-slate-800">SPPU Circular 2026-27</p>
-                  <p className="text-[11px] text-slate-500">Revised supervisor remuneration guidelines published.</p>
+              <div className="space-y-1.5">
+                <div className={`p-2 rounded-lg border ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-100"}`}>
+                  <p className={`font-semibold ${isDarkMode ? "text-white" : "text-slate-800"}`}>SPPU Circular 2026-27</p>
+                  <p className="text-[11px] text-slate-400">Revised supervisor remuneration guidelines published.</p>
                 </div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                  <p className="font-semibold text-slate-800">Automated Seating Synchronized</p>
-                  <p className="text-[11px] text-slate-500">All student seat allocations aligned with exam schedule.</p>
+                <div className={`p-2 rounded-lg border ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-slate-100"}`}>
+                  <p className={`font-semibold ${isDarkMode ? "text-white" : "text-slate-800"}`}>Automated Seating Synchronized</p>
+                  <p className="text-[11px] text-slate-400">All student seat allocations aligned with exam schedule.</p>
                 </div>
               </div>
             </div>
@@ -250,12 +314,16 @@ export default function TopNavbar({
           href="https://exam.unipune.ac.in/"
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold shadow-xs transition"
+          className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-xs transition border ${
+            isDarkMode
+              ? "bg-sky-950/40 text-sky-300 border-sky-800/60 hover:bg-sky-900/50"
+              : "bg-sky-50 hover:bg-sky-100 text-sky-700 border-sky-200"
+          }`}
           title="Open Official SPPU University Examination Portal (exam.unipune.ac.in)"
         >
           <span className="h-2 w-2 rounded-full bg-sky-500" />
           <span>SPPU Portal</span>
-          <ExternalLink size={11} className="text-sky-500" />
+          <ExternalLink size={11} className="text-sky-400" />
         </a>
 
         {/* Consolidated Settings Gear Dropdown */}
@@ -264,8 +332,8 @@ export default function TopNavbar({
             onClick={() => setSettingsOpen(!settingsOpen)}
             className={`p-1.5 rounded-full transition ${
               settingsOpen
-                ? "bg-slate-200 text-slate-900"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? isDarkMode ? "bg-slate-800 text-white" : "bg-slate-200 text-slate-900"
+                : isDarkMode ? "text-slate-400 hover:text-white hover:bg-slate-800" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
             title="Institutional Masters, Database Backup & Operational Tools"
           >
@@ -274,10 +342,16 @@ export default function TopNavbar({
 
           {/* Settings Menu Popup */}
           {settingsOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 space-y-3 z-50 animate-fadeIn text-slate-800">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  <Sliders size={14} className="text-amber-600" />
+            <div
+              className={`absolute right-0 mt-2 w-80 rounded-2xl shadow-2xl p-4 space-y-3 z-50 animate-fadeIn border ${
+                isDarkMode
+                  ? "bg-slate-900 border-slate-700 text-slate-200"
+                  : "bg-white border-slate-200 text-slate-800"
+              }`}
+            >
+              <div className={`flex items-center justify-between pb-2 border-b ${isDarkMode ? "border-slate-800" : "border-slate-100"}`}>
+                <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                  <Sliders size={14} className="text-amber-500" />
                   <span>Center Settings & Tools</span>
                 </div>
                 <span className="text-[10px] text-slate-400 font-medium">Center 0234</span>
@@ -290,32 +364,40 @@ export default function TopNavbar({
                     setSettingsOpen(false);
                     onOpenMasterSettings();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 transition text-xs font-semibold"
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-xs font-semibold border ${
+                    isDarkMode
+                      ? "bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/30 text-amber-300"
+                      : "bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-900"
+                  }`}
                 >
                   <div className="flex items-center gap-2">
-                    <Sliders size={14} className="text-amber-600" />
+                    <Sliders size={14} className={isDarkMode ? "text-amber-400" : "text-amber-600"} />
                     <span>Open Institutional Masters</span>
                   </div>
-                  <ChevronRight size={13} className="text-amber-700" />
+                  <ChevronRight size={13} className={isDarkMode ? "text-amber-400" : "text-amber-700"} />
                 </button>
-                <p className="text-[11px] text-slate-500 px-1">
+                <p className="text-[11px] text-slate-400 px-1">
                   Departments, Courses, Classes, Curriculum Subjects, Staff & Rooms.
                 </p>
               </div>
 
               {/* Daily Exam Date & Slot Overrides */}
-              <div className="border-t border-slate-100 pt-2 space-y-2">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <div className={`border-t pt-2 space-y-2 ${isDarkMode ? "border-slate-800" : "border-slate-100"}`}>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Daily Exam Date & Slot
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs">
+                  <div className={`flex-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs ${
+                    isDarkMode ? "border-slate-700 bg-slate-950 text-white" : "border-slate-200 bg-slate-50 text-slate-800"
+                  }`}>
                     <Calendar size={13} className="text-slate-400 shrink-0" />
                     <input
                       type="date"
                       value={examDate}
                       onChange={(e) => onChangeExamDate(e.target.value)}
-                      className="bg-transparent border-none outline-none text-xs font-semibold text-slate-800 cursor-pointer w-full"
+                      className={`bg-transparent border-none outline-none text-xs font-semibold cursor-pointer w-full ${
+                        isDarkMode ? "text-white" : "text-slate-800"
+                      }`}
                     />
                   </div>
                 </div>
@@ -325,7 +407,9 @@ export default function TopNavbar({
                     onClick={() => onChangeSlot("MORNING (10:00 - 13:00)")}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition border ${
                       slot.startsWith("MORNING")
-                        ? "bg-amber-500 text-white border-amber-600 shadow-xs"
+                        ? "bg-amber-500 text-slate-950 font-black border-amber-600 shadow-xs"
+                        : isDarkMode
+                        ? "bg-slate-950 text-slate-300 border-slate-700 hover:bg-slate-800"
                         : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
@@ -336,7 +420,9 @@ export default function TopNavbar({
                     onClick={() => onChangeSlot("AFTERNOON (14:00 - 17:00)")}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition border ${
                       slot.startsWith("AFTERNOON")
-                        ? "bg-indigo-600 text-white border-indigo-700 shadow-xs"
+                        ? "bg-indigo-600 text-white font-black border-indigo-700 shadow-xs"
+                        : isDarkMode
+                        ? "bg-slate-950 text-slate-300 border-slate-700 hover:bg-slate-800"
                         : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
@@ -346,10 +432,10 @@ export default function TopNavbar({
               </div>
 
               {/* Database Backup & Export */}
-              <div className="border-t border-slate-100 pt-2 space-y-2">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center justify-between">
+              <div className={`border-t pt-2 space-y-2 ${isDarkMode ? "border-slate-800" : "border-slate-100"}`}>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
                   <span>Database Operations</span>
-                  <span className="text-emerald-600 font-semibold flex items-center gap-1">
+                  <span className="text-emerald-400 font-semibold flex items-center gap-1">
                     <ShieldCheck size={11} /> Saved
                   </span>
                 </div>
@@ -360,9 +446,13 @@ export default function TopNavbar({
                         setSettingsOpen(false);
                         onExportBackup();
                       }}
-                      className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition"
+                      className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border ${
+                        isDarkMode
+                          ? "bg-slate-950 hover:bg-slate-850 border-slate-700 text-slate-200"
+                          : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                      }`}
                     >
-                      <Download size={13} className="text-slate-500" />
+                      <Download size={13} className="text-slate-400" />
                       <span>Export Backup</span>
                     </button>
                   )}
@@ -372,9 +462,13 @@ export default function TopNavbar({
                         setSettingsOpen(false);
                         onImportBackup();
                       }}
-                      className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition"
+                      className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border ${
+                        isDarkMode
+                          ? "bg-slate-950 hover:bg-slate-850 border-slate-700 text-slate-200"
+                          : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                      }`}
                     >
-                      <UploadCloud size={13} className="text-slate-500" />
+                      <UploadCloud size={13} className="text-slate-400" />
                       <span>Restore Backup</span>
                     </button>
                   )}
@@ -382,8 +476,14 @@ export default function TopNavbar({
               </div>
 
               {/* Single Source of Truth / Dedup Confirmation */}
-              <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] flex items-center gap-1.5">
-                <CheckCircle2 size={12} className="shrink-0 text-emerald-600" />
+              <div
+                className={`p-2 rounded-lg text-[10px] flex items-center gap-1.5 border ${
+                  isDarkMode
+                    ? "bg-emerald-950/40 border-emerald-800 text-emerald-300"
+                    : "bg-emerald-50 border-emerald-200 text-emerald-800"
+                }`}
+              >
+                <CheckCircle2 size={12} className="shrink-0 text-emerald-400" />
                 <span>Single Source of Truth: Automated PRN Deduplication active across {totalCandidates.toLocaleString()} candidates.</span>
               </div>
             </div>

@@ -14,6 +14,7 @@ import {
   MasterSubject,
   MasterStaff,
   PracticalMarkRecord,
+  ExamScheduleEntry,
 } from "./sample-data";
 import { StudentCandidate, ClassroomCapacity, GeneratedBlock } from "./seating-engine";
 
@@ -453,3 +454,50 @@ export function checkStudentDependency(
       : "No dependent records found. Operation is safe to proceed.",
   };
 }
+
+/**
+ * Checks if an Exam Schedule Entry (Timetable Slot) can be safely deleted or rescheduled.
+ */
+export function checkExamScheduleDependency(
+  entry: ExamScheduleEntry,
+  context: { students?: StudentCandidate[]; blocks?: GeneratedBlock[] },
+  action: "delete" | "edit" = "delete"
+): DependencyCheckResult {
+  const reasons: string[] = [];
+  const dependentItems: { category: string; count: number; examples: string[] }[] = [];
+
+  // Check if students have seat allocation for this date and subject
+  if (context.students && context.students.length > 0) {
+    const linkedStudents = context.students.filter(
+      (s) =>
+        s.subjectCode === entry.subjectCode ||
+        s.subjectName?.toLowerCase() === entry.subjectName?.toLowerCase()
+    );
+    if (linkedStudents.length > 0) {
+      dependentItems.push({
+        category: "Allocated Candidate Students",
+        count: linkedStudents.length,
+        examples: linkedStudents.slice(0, 4).map((s) => `${s.seatNumber} (${s.studentName})`),
+      });
+      reasons.push(
+        `${linkedStudents.length} candidate students are allocated for paper ${entry.subjectCode} (${entry.subjectName}).`
+      );
+    }
+  }
+
+  const isBlocked = dependentItems.length > 0;
+
+  return {
+    isBlocked,
+    action,
+    entityType: "University Exam Slot",
+    entityName: `${entry.courseCode} - ${entry.subjectName} (${entry.examDate} - ${entry.slot})`,
+    entityId: entry.id,
+    reasons,
+    dependentItems,
+    guidance: isBlocked
+      ? `Cannot ${action} this exam schedule entry because candidate hall tickets and seating blocks are already generated for this date and paper. Please reassign or clear candidate allocations first.`
+      : "No downstream seating dependencies found. Operation is safe to proceed.",
+  };
+}
+

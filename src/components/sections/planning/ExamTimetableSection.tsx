@@ -1,7 +1,7 @@
 // src/components/sections/planning/ExamTimetableSection.tsx
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import {
   Calendar,
   Clock,
@@ -20,6 +20,17 @@ import {
   BookOpen,
   ArrowUpDown,
   Check,
+  FileSpreadsheet,
+  Download,
+  AlertCircle,
+  HelpCircle,
+  Sun,
+  Moon,
+  ChevronRight,
+  School,
+  Building2,
+  Grid3X3,
+  BookmarkCheck,
 } from "lucide-react";
 import {
   DailySlotType,
@@ -28,8 +39,12 @@ import {
   MasterClass,
   MasterSubject,
 } from "@/lib/sample-data";
-import { SortIndicator } from "@/lib/table-sort";
-import UnifiedCrudModal, { FormFieldDef } from "@/components/UnifiedCrudModal";
+import { StudentCandidate } from "@/lib/seating-engine";
+import {
+  checkExamScheduleDependency,
+  DependencyCheckResult,
+} from "@/lib/dependency-checker";
+import DependencyBlockedModal from "@/components/DependencyBlockedModal";
 
 interface ExamTimetableSectionProps {
   timetable: ExamScheduleEntry[];
@@ -40,8 +55,40 @@ interface ExamTimetableSectionProps {
   courses: MasterCourse[];
   classes: MasterClass[];
   subjects: MasterSubject[];
+  students?: StudentCandidate[];
   academicYear: string;
   sessionName: string;
+  isDarkMode?: boolean;
+}
+
+// Days of week helper
+function getDayOfWeek(dateStr: string): string {
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return "EXAM DAY";
+    const days = [
+      "SUNDAY",
+      "MONDAY",
+      "TUESDAY",
+      "WEDNESDAY",
+      "THURSDAY",
+      "FRIDAY",
+      "SATURDAY",
+    ];
+    return days[d.getDay()];
+  } catch {
+    return "EXAM DAY";
+  }
+}
+
+// Format date into DD.MM.YYYY
+function formatDateDisplay(dateStr: string): string {
+  if (!dateStr) return "";
+  const parts = dateStr.split("-");
+  if (parts.length === 3) {
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+  }
+  return dateStr;
 }
 
 export default function ExamTimetableSection({
@@ -53,637 +100,1061 @@ export default function ExamTimetableSection({
   courses,
   classes,
   subjects,
+  students = [],
   academicYear,
   sessionName,
+  isDarkMode = true,
 }: ExamTimetableSectionProps) {
+  // 2-Tab Navigation: "main" (Schedule Paper Entry & Combiner Form) | "records" (Consolidated Matrix)
+  const [subTab, setSubTab] = useState<"main" | "records">("records");
+
+  // Filter in Records view
+  const [sessionFilter, setSessionFilter] = useState<"ALL" | "MORNING" | "AFTERNOON">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterSlot, setFilterSlot] = useState<string>("ALL");
-  const [filterCourse, setFilterCourse] = useState<string>("ALL");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  // Sorting
-  const [sortKey, setSortKey] = useState<string>("examDate");
-  const [sortDir, setSortDir] = useState<"asc" | "desc" | null>("asc");
-
-  // Add / Edit Modal
-  const [modalState, setModalState] = useState<{
-    isOpen: boolean;
-    mode: "add" | "edit" | "delete";
-    entry: ExamScheduleEntry | null;
-  }>({
-    isOpen: false,
-    mode: "add",
-    entry: null,
+  const [blockDivisor, setBlockDivisor] = useState<number>(30); // 30 students per block
+  const [collegeHeader, setCollegeHeader] = useState({
+    university: "Savitribai Phule Pune University, Pune",
+    college: "Hon.Balasaheb Jadhav Arts, Commerce & Science College Ale",
+    taluka: "Tal- Junnar, Dist- Pune 412411",
+    examHeading: "UNIVERSITY EXAM MARCH / APRIL 2024 TIME TABLE",
   });
 
-  const toggleSort = (key: string) => {
-    if (sortKey !== key) {
-      setSortKey(key);
-      setSortDir("asc");
-    } else if (sortDir === "asc") {
-      setSortDir("desc");
+  // Referential Integrity Dependency Modal
+  const [blockedResult, setBlockedResult] = useState<DependencyCheckResult | null>(null);
+
+  // Form State for "Main" Tab
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formState, setFormState] = useState({
+    examDate: activeExamDate || "2024-04-23",
+    slot: activeSlot || ("MORNING (10:00 - 13:00)" as DailySlotType),
+    timeRange: "10.00am to 12.00pm",
+    courseCode: "B.SC.",
+    pattern: "2019",
+    sem: "VI",
+    subjectCode: "36131",
+    subjectName: "CH-601 PHYSICAL CHEMISTRY -II",
+    expectedStudents: 54,
+    qpdCode: "",
+  });
+
+  // Form Success / Feedback Alert
+  const [formFeedback, setFormFeedback] = useState<string | null>(null);
+
+  // Quick Time presets
+  const timePresets = [
+    { label: "Morning 2h (10-12)", value: "10.00am to 12.00pm", slot: "MORNING (10:00 - 13:00)" },
+    { label: "Morning 2.5h (10-12:30)", value: "10.00am to 12.30pm", slot: "MORNING (10:00 - 13:00)" },
+    { label: "Morning 3h (10-01:00)", value: "10.00am to 01.00pm", slot: "MORNING (10:00 - 13:00)" },
+    { label: "Afternoon 2h (2-4)", value: "02.00pm to 04.00pm", slot: "AFTERNOON (14:00 - 17:00)" },
+    { label: "Afternoon 2.5h (2-4:30)", value: "02.00pm to 04.30pm", slot: "AFTERNOON (14:00 - 17:00)" },
+    { label: "Afternoon 3h (2-5)", value: "02.00pm to 05.00pm", slot: "AFTERNOON (14:00 - 17:00)" },
+  ];
+
+  // When subject changes, auto-suggest name, course, and semester
+  const handleSubjectChange = (code: string) => {
+    const foundSub = subjects.find((s) => s.subjectCode === code);
+    if (foundSub) {
+      setFormState((prev) => ({
+        ...prev,
+        subjectCode: code,
+        subjectName: foundSub.name,
+        courseCode: foundSub.courseCode || prev.courseCode,
+        sem: foundSub.semester || prev.sem,
+        pattern: foundSub.pattern || prev.pattern,
+      }));
     } else {
-      setSortKey("");
-      setSortDir(null);
+      setFormState((prev) => ({ ...prev, subjectCode: code }));
     }
   };
 
-  // Filtered timetable
-  const filteredList = useMemo(() => {
-    return timetable.filter((t) => {
-      const matchesSearch =
-        t.subjectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        t.subjectCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (t.qpdCode && t.qpdCode.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        t.courseCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        t.examDate.includes(searchQuery);
-
-      const matchesSlot = filterSlot === "ALL" || t.slot.startsWith(filterSlot);
-      const matchesCourse = filterCourse === "ALL" || t.courseCode === filterCourse;
-
-      return matchesSearch && matchesSlot && matchesCourse;
+  // Reset Form
+  const handleResetForm = () => {
+    setEditingId(null);
+    setFormFeedback(null);
+    setFormState({
+      examDate: activeExamDate || "2024-04-23",
+      slot: activeSlot || "MORNING (10:00 - 13:00)",
+      timeRange: "10.00am to 12.00pm",
+      courseCode: "B.SC.",
+      pattern: "2019",
+      sem: "VI",
+      subjectCode: "",
+      subjectName: "",
+      expectedStudents: 30,
+      qpdCode: "",
     });
-  }, [timetable, searchQuery, filterSlot, filterCourse]);
+  };
 
-  // Sorted list
-  const sortedList = useMemo(() => {
-    if (!sortKey || !sortDir) return filteredList;
-    return [...filteredList].sort((a: any, b: any) => {
-      const valA = a[sortKey];
-      const valB = b[sortKey];
-      if (valA === valB) return 0;
-      if (valA === undefined || valA === null) return 1;
-      if (valB === undefined || valB === null) return -1;
-      let cmp = 0;
-      if (typeof valA === "number" && typeof valB === "number") {
-        cmp = valA - valB;
-      } else {
-        cmp = String(valA).localeCompare(String(valB), undefined, { numeric: true });
-      }
-      return sortDir === "asc" ? cmp : -cmp;
+  // Load entry into form for editing
+  const handleEditEntry = (entry: ExamScheduleEntry) => {
+    setEditingId(entry.id);
+    setFormState({
+      examDate: entry.examDate,
+      slot: entry.slot,
+      timeRange: entry.timeRange || (entry.slot.includes("MORNING") ? "10.00am to 12.00pm" : "02.00pm to 04.00pm"),
+      courseCode: entry.courseCode,
+      pattern: entry.pattern || "2019",
+      sem: entry.sem || "VI",
+      subjectCode: entry.subjectCode,
+      subjectName: entry.subjectName,
+      expectedStudents: entry.actualEnrolled || entry.expectedStudents,
+      qpdCode: entry.qpdCode || "",
     });
-  }, [filteredList, sortKey, sortDir]);
+    setSubTab("main");
+    setFormFeedback(`Loaded "${entry.subjectName}" for editing.`);
+  };
 
-  // Grouped by Date and Slot
-  const sessionGroups = useMemo(() => {
-    const map = new Map<string, ExamScheduleEntry[]>();
-    timetable.forEach((entry) => {
-      const groupKey = `${entry.examDate}___${entry.slot}`;
-      const list = map.get(groupKey) || [];
-      list.push(entry);
-      map.set(groupKey, list);
-    });
+  // Save entry (Add or Update)
+  const handleSaveEntry = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formState.examDate || !formState.subjectName || !formState.courseCode) {
+      alert("Please fill in Date, Course, and Subject Name.");
+      return;
+    }
 
-    const groups: {
-      date: string;
-      slot: DailySlotType;
-      entries: ExamScheduleEntry[];
-      totalStudents: number;
-      courses: string[];
-    }[] = [];
+    const dayName = getDayOfWeek(formState.examDate);
 
-    map.forEach((entries, key) => {
-      const [date, slot] = key.split("___");
-      const totalStudents = entries.reduce((acc, e) => acc + (e.actualEnrolled || e.expectedStudents), 0);
-      const uniqueCourses = Array.from(new Set(entries.map((e) => e.courseCode)));
-      groups.push({
-        date,
-        slot: slot as DailySlotType,
-        entries,
-        totalStudents,
-        courses: uniqueCourses,
-      });
-    });
-
-    return groups.sort((a, b) => a.date.localeCompare(b.date));
-  }, [timetable]);
-
-  // Selected item reference
-  const selectedEntry = useMemo(() => {
-    return timetable.find((t) => t.id === selectedId) || null;
-  }, [timetable, selectedId]);
-
-  // Form definition with dropdowns
-  const formFields: FormFieldDef[] = [
-    {
-      key: "examDate",
-      label: "Examination Date (YYYY-MM-DD)",
-      type: "text",
-      required: true,
-      placeholder: "e.g. 2026-10-15",
-      defaultValue: activeExamDate,
-    },
-    {
-      key: "slot",
-      label: "Session Slot",
-      type: "select",
-      required: true,
-      options: [
-        { value: "MORNING (10:00 - 13:00)", label: "Morning Session (10:00 - 13:00)" },
-        { value: "AFTERNOON (14:00 - 17:00)", label: "Afternoon Session (14:00 - 17:00)" },
-      ],
-      defaultValue: activeSlot,
-    },
-    {
-      key: "courseCode",
-      label: "Academic Course / Programme",
-      type: "select",
-      required: true,
-      options: courses.map((c) => ({ value: c.shortName, label: `${c.shortName} - ${c.name}` })),
-      defaultValue: courses[0]?.shortName || "TYBSc CS",
-    },
-    {
-      key: "classCode",
-      label: "Class & Division",
-      type: "select",
-      required: false,
-      options: [
-        { value: "", label: "-- General / All Divisions --" },
-        ...classes.map((cl) => ({ value: cl.code, label: `${cl.code} (${cl.name})` })),
-      ],
-      defaultValue: classes[0]?.code || "",
-    },
-    {
-      key: "subjectCode",
-      label: "Examination Subject / Paper",
-      type: "select",
-      required: true,
-      options: subjects.map((s) => ({
-        value: s.subjectCode,
-        label: `${s.subjectCode} - ${s.name} (${s.componentType})`,
-      })),
-      defaultValue: subjects[0]?.subjectCode || "CS-351",
-      onChange: (val) => {
-        const sub = subjects.find((s) => s.subjectCode === val);
-        if (sub) {
-          return { subjectName: sub.name };
+    if (editingId) {
+      // Check referential integrity before updating if subject or date changed
+      const oldEntry = timetable.find((t) => t.id === editingId);
+      if (
+        oldEntry &&
+        (oldEntry.subjectCode !== formState.subjectCode ||
+          oldEntry.examDate !== formState.examDate ||
+          oldEntry.slot !== formState.slot)
+      ) {
+        const depResult = checkExamScheduleDependency(oldEntry, { students }, "edit");
+        if (depResult.isBlocked) {
+          setBlockedResult(depResult);
+          return;
         }
-      },
-    },
-    {
-      key: "subjectName",
-      label: "Subject Paper Full Name",
-      type: "text",
-      required: true,
-      placeholder: "e.g. Operating Systems - I",
-    },
-    {
-      key: "qpdCode",
-      label: "University Question Paper Delivery (QPD) Code",
-      type: "text",
-      required: false,
-      placeholder: "e.g. Q-8901",
-    },
-    {
-      key: "expectedStudents",
-      label: "Expected Candidate Count",
-      type: "number",
-      required: true,
-      defaultValue: 25,
-    },
-  ];
+      }
 
-  const handleSaveModal = (data: Record<string, any>) => {
-    if (modalState.mode === "add") {
+      const updated = timetable.map((t) =>
+        t.id === editingId
+          ? {
+              ...t,
+              examDate: formState.examDate,
+              dayOfWeek: dayName,
+              slot: formState.slot,
+              timeRange: formState.timeRange,
+              courseCode: formState.courseCode,
+              pattern: formState.pattern,
+              sem: formState.sem,
+              subjectCode: formState.subjectCode,
+              subjectName: formState.subjectName,
+              expectedStudents: Number(formState.expectedStudents) || 30,
+              actualEnrolled: Number(formState.expectedStudents) || 30,
+              qpdCode: formState.qpdCode ? formState.qpdCode.trim() : undefined,
+            }
+          : t
+      );
+      onUpdateTimetable(updated);
+      setFormFeedback(`Exam paper "${formState.subjectName}" updated successfully!`);
+    } else {
+      // Add new
       const newEntry: ExamScheduleEntry = {
         id: `tt-${Date.now()}`,
-        examDate: data.examDate.trim(),
-        slot: data.slot,
-        courseCode: data.courseCode,
-        classCode: data.classCode || undefined,
-        subjectCode: data.subjectCode,
-        subjectName: data.subjectName || data.subjectCode,
-        qpdCode: data.qpdCode ? data.qpdCode.trim() : undefined,
-        expectedStudents: Number(data.expectedStudents) || 25,
-        actualEnrolled: Number(data.expectedStudents) || 25,
+        examDate: formState.examDate,
+        dayOfWeek: dayName,
+        slot: formState.slot,
+        timeRange: formState.timeRange,
+        courseCode: formState.courseCode,
+        pattern: formState.pattern,
+        sem: formState.sem,
+        subjectCode: formState.subjectCode || `SUB-${Math.floor(1000 + Math.random() * 9000)}`,
+        subjectName: formState.subjectName,
+        expectedStudents: Number(formState.expectedStudents) || 30,
+        actualEnrolled: Number(formState.expectedStudents) || 30,
+        qpdCode: formState.qpdCode ? formState.qpdCode.trim() : undefined,
         academicYear,
         sessionName,
       };
       onUpdateTimetable([...timetable, newEntry]);
-    } else if (modalState.mode === "edit" && modalState.entry) {
-      onUpdateTimetable(
-        timetable.map((t) =>
-          t.id === modalState.entry?.id
-            ? {
-                ...t,
-                examDate: data.examDate.trim(),
-                slot: data.slot,
-                courseCode: data.courseCode,
-                classCode: data.classCode || undefined,
-                subjectCode: data.subjectCode,
-                subjectName: data.subjectName,
-                qpdCode: data.qpdCode ? data.qpdCode.trim() : undefined,
-                expectedStudents: Number(data.expectedStudents) || t.expectedStudents,
-                actualEnrolled: Number(data.expectedStudents) || t.actualEnrolled,
-              }
-            : t
-        )
-      );
+      setFormFeedback(`New paper "${newEntry.subjectName}" added to the combined timetable!`);
     }
-    setModalState({ isOpen: false, mode: "add", entry: null });
+
+    // Auto-advance or keep state
+    setTimeout(() => setFormFeedback(null), 4000);
   };
 
-  const handleDeleteSelected = () => {
-    if (!selectedId) return;
-    onUpdateTimetable(timetable.filter((t) => t.id !== selectedId));
-    setSelectedId(null);
+  // Delete entry with referential integrity verification
+  const handleDeleteEntry = (entry: ExamScheduleEntry) => {
+    const depResult = checkExamScheduleDependency(entry, { students }, "delete");
+    if (depResult.isBlocked) {
+      setBlockedResult(depResult);
+      return;
+    }
+
+    if (confirm(`Are you sure you want to delete "${entry.subjectName}" (${entry.courseCode}) from the timetable?`)) {
+      onUpdateTimetable(timetable.filter((t) => t.id !== entry.id));
+      if (editingId === entry.id) {
+        handleResetForm();
+      }
+    }
+  };
+
+  // Filtered entries for Records view
+  const filteredEntries = useMemo(() => {
+    return timetable.filter((entry) => {
+      // Session filter
+      if (sessionFilter === "MORNING" && !entry.slot.includes("MORNING")) return false;
+      if (sessionFilter === "AFTERNOON" && !entry.slot.includes("AFTERNOON")) return false;
+
+      // Search query
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matches =
+          entry.subjectName.toLowerCase().includes(q) ||
+          entry.subjectCode.toLowerCase().includes(q) ||
+          entry.courseCode.toLowerCase().includes(q) ||
+          entry.examDate.includes(q) ||
+          (entry.timeRange && entry.timeRange.toLowerCase().includes(q)) ||
+          (entry.pattern && entry.pattern.toLowerCase().includes(q));
+        if (!matches) return false;
+      }
+
+      return true;
+    });
+  }, [timetable, sessionFilter, searchQuery]);
+
+  // Group entries by Date, then calculate rowspans and total students / total blocks
+  const dateGroups = useMemo(() => {
+    // Group by Date
+    const map = new Map<string, ExamScheduleEntry[]>();
+    filteredEntries.forEach((e) => {
+      const list = map.get(e.examDate) || [];
+      list.push(e);
+      map.set(e.examDate, list);
+    });
+
+    // Sort dates ascending
+    const sortedDates = Array.from(map.keys()).sort();
+
+    return sortedDates.map((date) => {
+      const entries = map.get(date) || [];
+
+      // Sort entries by slot (MORNING first), then timeRange, then courseCode
+      entries.sort((a, b) => {
+        if (a.slot !== b.slot) {
+          return a.slot.includes("MORNING") ? -1 : 1;
+        }
+        const trA = a.timeRange || "";
+        const trB = b.timeRange || "";
+        if (trA !== trB) return trA.localeCompare(trB);
+        return a.courseCode.localeCompare(b.courseCode);
+      });
+
+      const dayName = entries[0]?.dayOfWeek || getDayOfWeek(date);
+      const formattedDate = formatDateDisplay(date);
+      const totalStudents = entries.reduce(
+        (sum, e) => sum + (e.actualEnrolled || e.expectedStudents || 0),
+        0
+      );
+      const totalBlocks = Math.ceil(totalStudents / (blockDivisor || 30));
+
+      // Calculate timeRange sub-groups for rowSpan
+      const timeGroups: {
+        timeRange: string;
+        items: ExamScheduleEntry[];
+      }[] = [];
+
+      entries.forEach((item) => {
+        const tr = item.timeRange || (item.slot.includes("MORNING") ? "10.00am to 12.00pm" : "02.00pm to 04.00pm");
+        const lastGroup = timeGroups[timeGroups.length - 1];
+        if (lastGroup && lastGroup.timeRange === tr) {
+          lastGroup.items.push(item);
+        } else {
+          timeGroups.push({ timeRange: tr, items: [item] });
+        }
+      });
+
+      return {
+        date,
+        dayName,
+        formattedDate,
+        dateLabel: `${dayName}\n${formattedDate}`,
+        entries,
+        totalStudents,
+        totalBlocks,
+        timeGroups,
+        rowCount: entries.length,
+      };
+    });
+  }, [filteredEntries, blockDivisor]);
+
+  // Overall statistics
+  const stats = useMemo(() => {
+    const totalDays = dateGroups.length;
+    const totalPapers = filteredEntries.length;
+    const peakStudents = dateGroups.reduce((max, g) => Math.max(max, g.totalStudents), 0);
+    const maxBlocks = dateGroups.reduce((max, g) => Math.max(max, g.totalBlocks), 0);
+    return { totalDays, totalPapers, peakStudents, maxBlocks };
+  }, [dateGroups, filteredEntries]);
+
+  // CSV Export matching the exact university format
+  const handleExportCSV = () => {
+    const headers = [
+      "DATE",
+      "TIME",
+      "COURSE",
+      "PATTERN",
+      "SEM",
+      "PAPER CODE",
+      "SUBJECT",
+      "TOTAL STUDENTS",
+      "TOTAL",
+      "TOTAL BLOCK",
+    ];
+
+    const rows: string[][] = [];
+    dateGroups.forEach((group) => {
+      group.entries.forEach((entry, idx) => {
+        rows.push([
+          idx === 0 ? `"${group.dayName} ${group.formattedDate}"` : `""`,
+          `"${entry.timeRange || (entry.slot.includes("MORNING") ? "10.00am to 12.00pm" : "02.00pm to 04.00pm")}"`,
+          `"${entry.courseCode}"`,
+          `"${entry.pattern || "2019"}"`,
+          `"${entry.sem || "VI"}"`,
+          `"${entry.subjectCode}"`,
+          `"${entry.subjectName.replace(/"/g, '""')}"`,
+          String(entry.actualEnrolled || entry.expectedStudents),
+          idx === 0 ? String(group.totalStudents) : `""`,
+          idx === 0 ? String(group.totalBlocks) : `""`,
+        ]);
+      });
+    });
+
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [
+        `"${collegeHeader.university}"`,
+        `"${collegeHeader.college}"`,
+        `"${collegeHeader.taluka}"`,
+        `"${collegeHeader.examHeading} (${sessionFilter === "ALL" ? "All Sessions" : sessionFilter + " Session"})"`,
+        "",
+        headers.join(","),
+        ...rows.map((r) => r.join(",")),
+      ].join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute(
+      "download",
+      `SPPU_Combined_Timetable_${sessionFilter.toLowerCase()}_${Date.now()}.csv`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Trigger Print
+  const handlePrintTimetable = () => {
+    window.print();
   };
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      {/* 1. TOP HEADER & KPI METRICS */}
-      <div className="p-4 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 shadow-xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div>
-            <h2 className="text-base font-black text-white flex items-center gap-2">
-              <Calendar size={18} className="text-cyan-400" />
-              <span>SPPU Consolidated Multi-Course Examination Timetable</span>
-            </h2>
-            <p className="text-xs text-gray-400">
-              Combines University course-wise timetables into daily Morning & Afternoon sessions for center coordination
-            </p>
+    <div className="space-y-6">
+      {/* 1. Header with Title and 2-Tab Navigation */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-700/60">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
+              <Calendar className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                <span>University Consolidated Timetable</span>
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold">
+                  Multi-Course Combiner
+                </span>
+              </h2>
+              <p className="text-xs text-slate-400">
+                Combine individual university course timetables into unified Date, Morning & Afternoon session blocks with automated student totals.
+              </p>
+            </div>
           </div>
+        </div>
+
+        {/* 2-Tab [ Main (Schedule Entry Form) | Records (University Combined Table) ] */}
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-700/80 shadow-inner">
+          <button
+            onClick={() => setSubTab("main")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
+              subTab === "main"
+                ? "bg-blue-600 text-white shadow-md"
+                : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+            }`}
+          >
+            <Plus size={14} />
+            <span>Main (Schedule Paper)</span>
+            {editingId && (
+              <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
+            )}
+          </button>
 
           <button
-            onClick={() => setModalState({ isOpen: true, mode: "add", entry: null })}
-            className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-cyan-900/30 transition hover:scale-[1.02] shrink-0"
+            onClick={() => setSubTab("records")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
+              subTab === "records"
+                ? "bg-blue-600 text-white shadow-md"
+                : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+            }`}
           >
-            <Plus size={14} /> Add Exam Paper to Schedule
+            <Grid3X3 size={14} />
+            <span>Records (Combined Timetable)</span>
+            <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-slate-300">
+              {timetable.length}
+            </span>
           </button>
-        </div>
-
-        {/* Quick KPI Stat Tiles */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3 rounded-xl bg-[#111827] border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-gray-400">Scheduled Sessions</span>
-            <div className="text-lg font-black text-cyan-400 font-mono">{sessionGroups.length}</div>
-          </div>
-          <div className="p-3 rounded-xl bg-[#111827] border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-gray-400">Total Paper Slots</span>
-            <div className="text-lg font-black text-white font-mono">{timetable.length}</div>
-          </div>
-          <div className="p-3 rounded-xl bg-[#111827] border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-gray-400">Morning Papers</span>
-            <div className="text-lg font-black text-amber-400 font-mono">
-              {timetable.filter((t) => t.slot.startsWith("MORNING")).length}
-            </div>
-          </div>
-          <div className="p-3 rounded-xl bg-[#111827] border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-gray-400">Afternoon Papers</span>
-            <div className="text-lg font-black text-indigo-400 font-mono">
-              {timetable.filter((t) => t.slot.startsWith("AFTERNOON")).length}
-            </div>
-          </div>
-        </div>
-
-        {/* Filter Controls & Search */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Search Input */}
-            <div className="relative w-56 sm:w-64">
-              <Search size={13} className="absolute left-3 top-2.5 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search subject, QPD, course..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#111827] border border-slate-700 text-xs text-white placeholder:text-gray-500 outline-none focus:border-cyan-400"
-              />
-            </div>
-
-            {/* Session Slot Dropdown */}
-            <select
-              value={filterSlot}
-              onChange={(e) => setFilterSlot(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-[#111827] border border-slate-700 text-xs font-bold text-slate-200 outline-none cursor-pointer focus:border-cyan-400"
-            >
-              <option value="ALL">All Slots (Morning & Afternoon)</option>
-              <option value="MORNING">Morning Only (10:00 - 13:00)</option>
-              <option value="AFTERNOON">Afternoon Only (14:00 - 17:00)</option>
-            </select>
-
-            {/* Course Dropdown */}
-            <select
-              value={filterCourse}
-              onChange={(e) => setFilterCourse(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-[#111827] border border-slate-700 text-xs font-bold text-slate-200 outline-none cursor-pointer focus:border-cyan-400"
-            >
-              <option value="ALL">All Programmes</option>
-              {courses.map((c) => (
-                <option key={c.code} value={c.shortName}>
-                  {c.shortName}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="text-xs text-gray-400 font-mono">
-            Showing <strong className="text-cyan-400">{sortedList.length}</strong> of {timetable.length} papers
-          </div>
         </div>
       </div>
 
-      {/* 2. CENTRALIZED COMMON ACTIONS TOOLBAR */}
-      {selectedEntry && (
-        <div className="p-3 px-4 rounded-xl bg-cyan-950/60 border border-cyan-500/50 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg animate-fadeIn">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="font-bold text-cyan-200">Selected Paper:</span>
-            <span className="font-mono bg-cyan-900/80 px-2 py-0.5 rounded text-white font-black">
-              {selectedEntry.subjectCode} — {selectedEntry.subjectName} ({selectedEntry.examDate})
-            </span>
+      {/* ========================================================================= */}
+      {/* TAB 1: MAIN - SCHEDULE PAPER ENTRY & MULTI-COURSE COMBINER FORM           */}
+      {/* ========================================================================= */}
+      {subTab === "main" && (
+        <div className="space-y-6">
+          {formFeedback && (
+            <div className="flex items-center gap-2 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs animate-fadeIn">
+              <CheckCircle2 size={16} className="shrink-0" />
+              <span>{formFeedback}</span>
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/90 shadow-xl overflow-hidden">
+            <div className="p-4 border-b border-slate-700/70 bg-slate-800/40 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                  {editingId ? "Edit Scheduled Exam Paper" : "Schedule New Paper into University Timetable"}
+                </h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleResetForm}
+                  className="px-3 py-1 text-xs text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+                >
+                  Clear Form
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubTab("records")}
+                  className="px-3 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition font-medium"
+                >
+                  View Matrix →
+                </button>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveEntry} className="p-6 space-y-6">
+              {/* Row 1: Date, Day Preview & Session Slot */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    Examination Date *
+                  </label>
+                  <input
+                    type="date"
+                    value={formState.examDate}
+                    onChange={(e) => setFormState({ ...formState, examDate: e.target.value })}
+                    required
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Day: <span className="font-semibold text-blue-400">{getDayOfWeek(formState.examDate)}</span> ({formatDateDisplay(formState.examDate)})
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    University Session Slot *
+                  </label>
+                  <select
+                    value={formState.slot}
+                    onChange={(e) =>
+                      setFormState({
+                        ...formState,
+                        slot: e.target.value as DailySlotType,
+                        timeRange: e.target.value.includes("MORNING")
+                          ? "10.00am to 12.00pm"
+                          : "02.00pm to 04.00pm",
+                      })
+                    }
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-semibold"
+                  >
+                    <option value="MORNING (10:00 - 13:00)">Morning Session (10:00 - 13:00)</option>
+                    <option value="AFTERNOON (14:00 - 17:00)">Afternoon Session (14:00 - 17:00)</option>
+                  </select>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    As printed on SPPU Central Timetable notification
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    Paper Timing Interval *
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.timeRange}
+                    onChange={(e) => setFormState({ ...formState, timeRange: e.target.value })}
+                    placeholder="e.g. 10.00am to 12.00pm"
+                    required
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                  />
+                  {/* Quick Timing Chips */}
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {timePresets
+                      .filter((tp) => (formState.slot.includes("MORNING") ? tp.slot.includes("MORNING") : tp.slot.includes("AFTERNOON")))
+                      .map((tp) => (
+                        <button
+                          key={tp.value}
+                          type="button"
+                          onClick={() => setFormState({ ...formState, timeRange: tp.value })}
+                          className={`px-2 py-0.5 rounded text-[10px] font-medium transition ${
+                            formState.timeRange === tp.value
+                              ? "bg-blue-600 text-white font-bold"
+                              : "bg-slate-800 text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          {tp.value}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 2: Course, Pattern, Semester & Paper Code */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    Course / Degree *
+                  </label>
+                  <select
+                    value={formState.courseCode}
+                    onChange={(e) => setFormState({ ...formState, courseCode: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                  >
+                    <option value="B.SC.">B.SC.</option>
+                    <option value="B.SC. (COMP)">B.SC. (COMP)</option>
+                    <option value="B.A.">B.A.</option>
+                    <option value="B.COM.">B.COM.</option>
+                    <option value="B.B.A. CA">B.B.A. CA</option>
+                    <option value="M.SC.">M.SC.</option>
+                    <option value="M.COM.">M.COM.</option>
+                    {courses.map((c) => (
+                      <option key={c.id} value={c.shortName}>
+                        {c.shortName} ({c.name})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    Curriculum Pattern *
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.pattern}
+                    onChange={(e) => setFormState({ ...formState, pattern: e.target.value })}
+                    placeholder="e.g. 2019 or 2024 NEP"
+                    required
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    Semester Roman *
+                  </label>
+                  <select
+                    value={formState.sem}
+                    onChange={(e) => setFormState({ ...formState, sem: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                  >
+                    {["I", "II", "III", "IV", "V", "VI", "VII", "VIII"].map((sm) => (
+                      <option key={sm} value={sm}>
+                        Semester {sm}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    SPPU Paper Code *
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.subjectCode}
+                    onChange={(e) => handleSubjectChange(e.target.value)}
+                    placeholder="e.g. 36131, 36001, 502-CA"
+                    required
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-mono font-bold text-amber-400"
+                  />
+                </div>
+              </div>
+
+              {/* Row 3: Subject Name (Full Width), Expected Students & QPD Code */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div className="md:col-span-8">
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    Subject / Paper Title (Full Name) *
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.subjectName}
+                    onChange={(e) => setFormState({ ...formState, subjectName: e.target.value })}
+                    placeholder="e.g. CH-601 PHYSICAL CHEMISTRY -II"
+                    required
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-semibold uppercase"
+                  />
+                  {/* Subject Master suggestions */}
+                  <div className="mt-1 flex items-center gap-1.5 overflow-x-auto text-[11px] text-slate-400">
+                    <span className="shrink-0 text-slate-500">Auto-fill from Master:</span>
+                    {subjects.slice(0, 5).map((sub) => (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => handleSubjectChange(sub.subjectCode)}
+                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 truncate max-w-[140px]"
+                      >
+                        {sub.subjectCode} - {sub.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                    Total Students *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formState.expectedStudents}
+                    onChange={(e) =>
+                      setFormState({ ...formState, expectedStudents: Number(e.target.value) || 0 })
+                    }
+                    required
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold text-emerald-400"
+                  />
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    Appearing students
+                  </p>
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                    QPD Delivery Code
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.qpdCode}
+                    onChange={(e) => setFormState({ ...formState, qpdCode: e.target.value })}
+                    placeholder="e.g. Q-8901"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Form Action Buttons */}
+              <div className="flex items-center justify-between pt-4 border-t border-slate-800">
+                <div className="text-xs text-slate-400">
+                  Total blocks needed for this paper alone:{" "}
+                  <span className="font-bold text-white">
+                    {Math.ceil((formState.expectedStudents || 0) / (blockDivisor || 30))} blocks
+                  </span>{" "}
+                  (at {blockDivisor} per block)
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleResetForm}
+                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition"
+                  >
+                    Reset Form
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex items-center gap-2 px-6 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-500/25 transition"
+                  >
+                    <Check size={15} />
+                    <span>{editingId ? "Update Exam Entry" : "Add to Timetable Matrix"}</span>
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onSetActiveExamSession(selectedEntry.examDate, selectedEntry.slot)}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 shadow transition"
-              title="Set this paper date & slot as current terminal session"
-            >
-              <Play size={13} /> Activate Session
-            </button>
-            <button
-              onClick={() => setModalState({ isOpen: true, mode: "edit", entry: selectedEntry })}
-              className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1 shadow transition"
-            >
-              <Edit2 size={13} /> Edit
-            </button>
-            <button
-              onClick={handleDeleteSelected}
-              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1 shadow transition"
-            >
-              <Trash2 size={13} /> Delete
-            </button>
-            <button
-              onClick={() => setSelectedId(null)}
-              className="px-2 py-1 rounded-lg text-gray-400 hover:text-white"
-              title="Clear Selection"
-            >
-              ✕
-            </button>
+          {/* Quick Guidance Box */}
+          <div className="p-4 rounded-2xl bg-blue-950/20 border border-blue-800/40 text-xs text-slate-300 space-y-2">
+            <div className="flex items-center gap-2 text-blue-400 font-bold">
+              <BookmarkCheck size={16} />
+              <span>How SPPU Multi-Course Timetable Combining Works</span>
+            </div>
+            <p className="text-slate-400 leading-relaxed">
+              When Savitribai Phule Pune University publishes course-specific schedules (e.g. B.Sc., B.A., B.Com., B.B.A.), enter all scheduled papers for a given date. The software automatically groups them into <strong>Morning (10:00 AM)</strong> and <strong>Afternoon (02:00 PM)</strong> sessions, aggregates student loads into the merged <strong>TOTAL</strong> column, and calculates the exact classroom <strong>TOTAL BLOCK</strong> requirement needed by the college exam committee.
+            </p>
           </div>
         </div>
       )}
 
-      {/* 3. MULTI-COURSE DAILY SESSION MATRIX */}
-      <div className="space-y-3">
-        <h3 className="text-xs font-black uppercase tracking-wider text-gray-400 flex items-center gap-2">
-          <Layers size={14} className="text-cyan-400" />
-          <span>Session-Wise Daily Conduction Overview</span>
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {sessionGroups.map((grp) => {
-            const isActive = grp.date === activeExamDate && grp.slot === activeSlot;
-            const isMorning = grp.slot.startsWith("MORNING");
-
-            return (
-              <div
-                key={`${grp.date}-${grp.slot}`}
-                className={`p-4 rounded-2xl border transition shadow-lg ${
-                  isActive
-                    ? "bg-cyan-950/30 border-cyan-500/60 shadow-cyan-900/20 ring-1 ring-cyan-500/40"
-                    : "bg-[#0d121c] border-slate-800 hover:border-slate-700"
+      {/* ========================================================================= */}
+      {/* TAB 2: RECORDS - UNIVERSITY COMBINED TIMETABLE (EXACT MATCH TO PHOTOS)    */}
+      {/* ========================================================================= */}
+      {subTab === "records" && (
+        <div className="space-y-6">
+          {/* Top Control Bar */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 shadow-md">
+            {/* Session Filter Tabs (Morning, Afternoon, All) */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
+                Session View:
+              </span>
+              <button
+                onClick={() => setSessionFilter("ALL")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  sessionFilter === "ALL"
+                    ? "bg-blue-600 text-white shadow-md"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
                 }`}
               >
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-black text-sm text-white">{grp.date}</span>
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-black ${
-                        isMorning
-                          ? "bg-amber-950 text-amber-300 border border-amber-800"
-                          : "bg-indigo-950 text-indigo-300 border border-indigo-800"
-                      }`}
-                    >
-                      {isMorning ? "🌅 MORNING (10-13)" : "🌇 AFTERNOON (14-17)"}
-                    </span>
-                  </div>
+                All Combined Sessions
+              </button>
+              <button
+                onClick={() => setSessionFilter("MORNING")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  sessionFilter === "MORNING"
+                    ? "bg-amber-500 text-slate-950 font-black shadow-md"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                <span>🌅 Morning Session</span>
+              </button>
+              <button
+                onClick={() => setSessionFilter("AFTERNOON")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  sessionFilter === "AFTERNOON"
+                    ? "bg-indigo-600 text-white font-black shadow-md"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                <span>🌇 Afternoon Session</span>
+              </button>
+            </div>
 
-                  <button
-                    onClick={() => onSetActiveExamSession(grp.date, grp.slot)}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-black flex items-center gap-1 transition ${
-                      isActive
-                        ? "bg-emerald-600 text-white"
-                        : "bg-slate-800 text-gray-300 hover:bg-slate-700"
-                    }`}
-                  >
-                    {isActive ? (
-                      <>
-                        <CheckCircle2 size={12} /> Active Now
-                      </>
-                    ) : (
-                      <>
-                        <Play size={11} /> Load Session
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Simultaneous Papers Running in this Session */}
-                <div className="space-y-1.5 text-xs">
-                  {grp.entries.map((entry) => (
-                    <div
-                      key={entry.id}
-                      onClick={() => setSelectedId(selectedId === entry.id ? null : entry.id)}
-                      className={`p-2 rounded-xl border flex items-center justify-between cursor-pointer transition ${
-                        selectedId === entry.id
-                          ? "bg-cyan-900/30 border-cyan-400 text-white"
-                          : "bg-[#111827] border-slate-800/80 hover:bg-[#161f30] text-slate-300"
-                      }`}
-                    >
-                      <div className="truncate pr-2">
-                        <div className="font-bold text-white flex items-center gap-1.5">
-                          <span className="font-mono text-cyan-400 font-black">{entry.subjectCode}</span>
-                          <span className="truncate">{entry.subjectName}</span>
-                        </div>
-                        <div className="text-[10px] text-gray-400 flex items-center gap-2 mt-0.5">
-                          <span className="px-1.5 rounded bg-slate-800 font-bold text-gray-300">
-                            {entry.courseCode}
-                          </span>
-                          {entry.qpdCode && (
-                            <span className="font-mono text-purple-300">QPD: {entry.qpdCode}</span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <span className="text-xs font-mono font-black text-amber-400">
-                          {entry.expectedStudents}
-                        </span>
-                        <span className="text-[10px] text-gray-500 block">students</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Footer Load Projection */}
-                <div className="mt-3 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-gray-400">
-                  <span>
-                    Total: <strong className="text-white font-mono">{grp.totalStudents} Candidates</strong>
-                  </span>
-                  <span>
-                    Est. Blocks:{" "}
-                    <strong className="text-cyan-400 font-mono">
-                      {Math.ceil(grp.totalStudents / 25)} Blocks
-                    </strong>
-                  </span>
-                </div>
+            {/* Actions: Search, Divisor, Print, Export */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Search */}
+              <div className="relative">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Filter subject, code, course..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-48 pl-9 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                />
               </div>
-            );
-          })}
-        </div>
-      </div>
 
-      {/* 4. MASTER SCHEDULE TABLE WITH COLUMN HEADER SORTING */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0d121c] overflow-hidden shadow-2xl">
-        <div className="p-3 px-4 border-b border-slate-800 bg-[#111827] flex items-center justify-between">
-          <span className="text-xs font-bold text-white uppercase tracking-wider">
-            All Examination Papers ({sortedList.length})
-          </span>
-          <span className="text-[11px] text-gray-400">
-            Click table headers to sort • Click row to select
-          </span>
-        </div>
+              {/* Block Divisor setting */}
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300">
+                <span className="text-[11px] text-slate-400">Cap/Block:</span>
+                <input
+                  type="number"
+                  min="10"
+                  max="100"
+                  value={blockDivisor}
+                  onChange={(e) => setBlockDivisor(Number(e.target.value) || 30)}
+                  className="w-12 bg-transparent text-center font-bold text-amber-400 focus:outline-none"
+                  title="Students per Block Divisor"
+                />
+              </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-slate-800 bg-[#0b0f17] text-gray-400 font-bold uppercase text-[10px] tracking-wider select-none">
-                <th className="py-3 px-3 w-10 text-center">#</th>
-                <th
-                  onClick={() => toggleSort("examDate")}
-                  className="py-3 px-3 w-28 cursor-pointer hover:text-white transition"
-                >
-                  <div className="flex items-center">
-                    <span>Date</span>
-                    <SortIndicator active={sortKey === "examDate"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
-                  onClick={() => toggleSort("slot")}
-                  className="py-3 px-3 w-36 cursor-pointer hover:text-white transition"
-                >
-                  <div className="flex items-center">
-                    <span>Session Slot</span>
-                    <SortIndicator active={sortKey === "slot"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
-                  onClick={() => toggleSort("courseCode")}
-                  className="py-3 px-3 w-28 cursor-pointer hover:text-white transition"
-                >
-                  <div className="flex items-center">
-                    <span>Course</span>
-                    <SortIndicator active={sortKey === "courseCode"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
-                  onClick={() => toggleSort("subjectCode")}
-                  className="py-3 px-3 w-28 cursor-pointer hover:text-white transition"
-                >
-                  <div className="flex items-center">
-                    <span>Paper Code</span>
-                    <SortIndicator active={sortKey === "subjectCode"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
-                  onClick={() => toggleSort("subjectName")}
-                  className="py-3 px-3 cursor-pointer hover:text-white transition"
-                >
-                  <div className="flex items-center">
-                    <span>Subject / Paper Name</span>
-                    <SortIndicator active={sortKey === "subjectName"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
-                  onClick={() => toggleSort("qpdCode")}
-                  className="py-3 px-3 w-24 cursor-pointer hover:text-white transition"
-                >
-                  <div className="flex items-center">
-                    <span>QPD Code</span>
-                    <SortIndicator active={sortKey === "qpdCode"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
-                  onClick={() => toggleSort("expectedStudents")}
-                  className="py-3 px-3 w-24 text-right cursor-pointer hover:text-white transition"
-                >
-                  <div className="flex items-center justify-end">
-                    <span>Candidates</span>
-                    <SortIndicator active={sortKey === "expectedStudents"} direction={sortDir} />
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60">
-              {sortedList.map((entry) => {
-                const isSelected = selectedId === entry.id;
-                const isMorning = entry.slot.startsWith("MORNING");
+              {/* Print Button */}
+              <button
+                onClick={handlePrintTimetable}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition border border-slate-700"
+                title="Print Official Timetable Sheet"
+              >
+                <Printer size={14} />
+                <span>Print Timetable</span>
+              </button>
 
-                return (
-                  <tr
-                    key={entry.id}
-                    onClick={() => setSelectedId(isSelected ? null : entry.id)}
-                    className={`cursor-pointer transition ${
-                      isSelected
-                        ? "bg-cyan-950/40 text-white font-medium"
-                        : "hover:bg-[#161f30] text-slate-300"
-                    }`}
-                  >
-                    <td className="py-2.5 px-3 text-center">
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => {}}
-                        className="rounded border-slate-700 bg-slate-900 text-cyan-500 cursor-pointer"
-                      />
-                    </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-cyan-400">
-                      {entry.examDate}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          isMorning
-                            ? "bg-amber-950 text-amber-300 border border-amber-800"
-                            : "bg-indigo-950 text-indigo-300 border border-indigo-800"
-                        }`}
-                      >
-                        {isMorning ? "🌅 MORNING" : "🌇 AFTERNOON"}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
-                        {entry.courseCode}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-purple-400">
-                      {entry.subjectCode}
-                    </td>
-                    <td className="py-2.5 px-3 font-medium text-white">{entry.subjectName}</td>
-                    <td className="py-2.5 px-3 font-mono text-gray-400">{entry.qpdCode || "—"}</td>
-                    <td className="py-2.5 px-3 text-right font-mono font-black text-amber-400">
-                      {entry.expectedStudents}
-                    </td>
+              {/* Export to CSV */}
+              <button
+                onClick={handleExportCSV}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm"
+                title="Download as Excel/CSV"
+              >
+                <Download size={14} />
+                <span>Export CSV</span>
+              </button>
+
+              {/* Switch to Main to add paper */}
+              <button
+                onClick={() => {
+                  handleResetForm();
+                  setSubTab("main");
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition"
+              >
+                <Plus size={14} />
+                <span>Add Paper</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Summary KPIs */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/60">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Exam Days</span>
+              <p className="text-xl font-black text-white mt-0.5">{stats.totalDays} Days</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/60">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distinct Papers</span>
+              <p className="text-xl font-black text-blue-400 mt-0.5">{stats.totalPapers} Papers</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/60">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Peak Single-Day Load</span>
+              <p className="text-xl font-black text-emerald-400 mt-0.5">{stats.peakStudents} Students</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/60">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Max Concurrent Blocks</span>
+              <p className="text-xl font-black text-amber-400 mt-0.5">{stats.maxBlocks} Blocks Req.</p>
+            </div>
+          </div>
+
+          {/* THE OFFICIAL PRINTABLE / HIGH-PRECISION UNIVERSITY COMBINED TIMETABLE SHEET */}
+          <div className="printable-timetable-sheet rounded-2xl border border-slate-700/90 bg-slate-900/95 shadow-2xl overflow-hidden print:border-black print:bg-white print:text-black">
+            {/* Official University & College Letterhead */}
+            <div className="p-6 text-center border-b border-slate-700/90 bg-slate-800/50 print:bg-white print:border-black print:pb-3">
+              <h3 className="text-base sm:text-lg font-black tracking-tight text-white print:text-black uppercase">
+                {collegeHeader.university}
+              </h3>
+              <h4 className="text-sm sm:text-base font-bold text-slate-200 print:text-black mt-0.5">
+                {collegeHeader.college}
+              </h4>
+              <p className="text-xs text-slate-400 print:text-black">
+                {collegeHeader.taluka}
+              </p>
+              <div className="mt-3 inline-block px-4 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xs sm:text-sm font-black uppercase tracking-wider print:bg-transparent print:border-black print:text-black">
+                {collegeHeader.examHeading} (
+                {sessionFilter === "MORNING"
+                  ? "Morning Session"
+                  : sessionFilter === "AFTERNOON"
+                  ? "Afternoon Session"
+                  : "Combined Sessions"}
+                )
+              </div>
+            </div>
+
+            {/* The Unified Multi-Row Consolidated Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse print:text-[10px]">
+                <thead>
+                  <tr className="bg-slate-800/90 text-slate-200 uppercase font-black tracking-wider border-b border-slate-700 print:bg-gray-100 print:text-black print:border-black">
+                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-28">
+                      DATE
+                    </th>
+                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-36">
+                      TIME
+                    </th>
+                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-24">
+                      COURSE
+                    </th>
+                    <th className="py-3 px-2 border-r border-slate-700 text-center print:border-black w-16">
+                      PATTERN
+                    </th>
+                    <th className="py-3 px-2 border-r border-slate-700 text-center print:border-black w-14">
+                      SEM
+                    </th>
+                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-24">
+                      PAPER CODE
+                    </th>
+                    <th className="py-3 px-4 border-r border-slate-700 text-left print:border-black">
+                      SUBJECT
+                    </th>
+                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-24">
+                      TOTAL STUDENTS
+                    </th>
+                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-20 font-black">
+                      TOTAL
+                    </th>
+                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-20 font-black">
+                      TOTAL BLOCK
+                    </th>
+                    <th className="py-3 px-3 text-center print:hidden w-24">
+                      ACTIONS
+                    </th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                </thead>
+                <tbody className="divide-y divide-slate-800 print:divide-black">
+                  {dateGroups.length === 0 ? (
+                    <tr>
+                      <td colSpan={11} className="py-12 text-center text-slate-500">
+                        No exam papers scheduled matching the current filters. Click "+ Add Paper" or clear search.
+                      </td>
+                    </tr>
+                  ) : (
+                    dateGroups.map((group) => {
+                      let renderedDateCell = false;
+                      let renderedTotalCell = false;
 
-      {/* CRUD Modal with Dropdowns */}
-      <UnifiedCrudModal
-        isOpen={modalState.isOpen}
-        mode={modalState.mode}
-        title={`${modalState.mode === "add" ? "Schedule" : "Edit"} University Exam Paper`}
-        fields={formFields}
-        initialData={modalState.entry || {}}
-        onSave={handleSaveModal}
-        onClose={() => setModalState({ isOpen: false, mode: "add", entry: null })}
-      />
+                      return group.timeGroups.map((tg, tgIdx) => {
+                        return tg.items.map((entry, itemIdx) => {
+                          const isFirstRowOfDate = !renderedDateCell;
+                          if (isFirstRowOfDate) renderedDateCell = true;
+
+                          const isFirstRowOfTime = itemIdx === 0;
+
+                          return (
+                            <tr
+                              key={entry.id}
+                              className="hover:bg-slate-800/40 transition border-b border-slate-800/80 print:border-black"
+                            >
+                              {/* 1. DATE (Row-spanned for the entire date) */}
+                              {isFirstRowOfDate && (
+                                <td
+                                  rowSpan={group.rowCount}
+                                  className="py-3 px-2 border-r border-slate-700 text-center align-middle font-bold text-white print:text-black print:border-black bg-slate-900/60 print:bg-transparent"
+                                >
+                                  <div className="font-extrabold text-[11px] text-blue-400 print:text-black">
+                                    {group.dayName}
+                                  </div>
+                                  <div className="text-[11px] font-mono text-slate-300 print:text-black">
+                                    {group.formattedDate}
+                                  </div>
+                                </td>
+                              )}
+
+                              {/* 2. TIME (Row-spanned for this duration group) */}
+                              {isFirstRowOfTime && (
+                                <td
+                                  rowSpan={tg.items.length}
+                                  className="py-3 px-2 border-r border-slate-700 text-center align-middle font-medium text-sky-300 print:text-black print:border-black italic bg-slate-900/30 print:bg-transparent"
+                                >
+                                  {tg.timeRange}
+                                </td>
+                              )}
+
+                              {/* 3. COURSE */}
+                              <td className="py-2.5 px-3 border-r border-slate-700 text-center font-bold text-white print:text-black print:border-black">
+                                {entry.courseCode}
+                              </td>
+
+                              {/* 4. PATTERN */}
+                              <td className="py-2.5 px-2 border-r border-slate-700 text-center font-medium text-slate-300 print:text-black print:border-black">
+                                {entry.pattern || "2019"}
+                              </td>
+
+                              {/* 5. SEM */}
+                              <td className="py-2.5 px-2 border-r border-slate-700 text-center font-bold text-slate-200 print:text-black print:border-black">
+                                {entry.sem || "VI"}
+                              </td>
+
+                              {/* 6. PAPER CODE */}
+                              <td className="py-2.5 px-3 border-r border-slate-700 text-center font-mono font-bold text-amber-400 print:text-black print:border-black">
+                                {entry.subjectCode}
+                              </td>
+
+                              {/* 7. SUBJECT NAME */}
+                              <td className="py-2.5 px-4 border-r border-slate-700 text-left font-semibold text-slate-100 print:text-black print:border-black uppercase">
+                                {entry.subjectName}
+                              </td>
+
+                              {/* 8. TOTAL STUDENTS FOR THIS PAPER */}
+                              <td className="py-2.5 px-3 border-r border-slate-700 text-center font-bold text-emerald-400 print:text-black print:border-black">
+                                {entry.actualEnrolled || entry.expectedStudents}
+                              </td>
+
+                              {/* 9. DATE TOTAL (Row-spanned across all courses on that date) */}
+                              {!renderedTotalCell && (
+                                <>
+                                  <td
+                                    rowSpan={group.rowCount}
+                                    className="py-3 px-3 border-r border-slate-700 text-center align-middle font-black text-base text-white print:text-black print:border-black bg-slate-900/60 print:bg-transparent"
+                                  >
+                                    {group.totalStudents}
+                                  </td>
+
+                                  {/* 10. TOTAL BLOCK (Row-spanned across all courses on that date) */}
+                                  <td
+                                    rowSpan={group.rowCount}
+                                    className="py-3 px-3 border-r border-slate-700 text-center align-middle font-black text-base text-amber-400 print:text-black print:border-black bg-slate-900/60 print:bg-transparent"
+                                  >
+                                    {group.totalBlocks}
+                                  </td>
+                                  {(() => {
+                                    renderedTotalCell = true;
+                                    return null;
+                                  })()}
+                                </>
+                              )}
+
+                              {/* 11. ACTIONS (print:hidden) */}
+                              <td className="py-2.5 px-2 text-center print:hidden">
+                                <div className="flex items-center justify-center gap-1">
+                                  <button
+                                    onClick={() => handleEditEntry(entry)}
+                                    className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-blue-400 transition"
+                                    title="Edit Paper Entry"
+                                  >
+                                    <Edit2 size={13} />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteEntry(entry)}
+                                    className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-rose-400 transition"
+                                    title="Delete with Dependency Check"
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                  <button
+                                    onClick={() => onSetActiveExamSession(entry.examDate, entry.slot)}
+                                    className="p-1 rounded hover:bg-blue-600/30 text-slate-400 hover:text-blue-300 transition"
+                                    title="Activate Seating for this slot"
+                                  >
+                                    <Play size={13} />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        });
+                      });
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Bottom Footer Note */}
+            <div className="p-4 border-t border-slate-800 bg-slate-950/40 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3 print:text-[9px] print:border-black print:bg-transparent print:text-black">
+              <div>
+                * Total Block count is calculated dynamically based on {blockDivisor} candidates per classroom block.
+              </div>
+              <div className="font-semibold text-slate-300 print:text-black">
+                Exam Section - Savitribai Phule Pune University Center 0234
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Referential Integrity Blocked Modal */}
+      {blockedResult && (
+        <DependencyBlockedModal
+          isOpen={true}
+          onClose={() => setBlockedResult(null)}
+          result={blockedResult}
+        />
+      )}
     </div>
   );
 }

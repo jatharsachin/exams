@@ -96,8 +96,8 @@ import {
 } from "@/lib/sppu-file-utils";
 
 export default function ModernSPPUTerminalApp() {
-  // Theme & Layout (Modern Light Theme matching reference screenshot)
-  const isDarkMode = false;
+  // Theme & Layout (Dark Theme by default)
+  const [isDarkMode, setIsDarkMode] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Active Workflow Navigation (Default: Executive Dashboard)
@@ -683,7 +683,13 @@ export default function ModernSPPUTerminalApp() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f6fb] text-slate-900 flex flex-col font-sans selection:bg-blue-500/20 selection:text-blue-900">
+    <div
+      className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${
+        isDarkMode
+          ? "bg-[#090d16] text-slate-100 selection:bg-blue-600/30 selection:text-white"
+          : "bg-[#f4f6fb] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900"
+      }`}
+    >
       {/* 1. SIDEBAR NAVIGATION */}
       <Sidebar
         activeKey={activeNavKey}
@@ -714,6 +720,8 @@ export default function ModernSPPUTerminalApp() {
         onExportBackup={handleExportBackup}
         onImportBackup={() => backupFileInputRef.current?.click()}
         isSaved={isLayoutSaved}
+        isDarkMode={isDarkMode}
+        onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
       />
 
       <input
@@ -770,6 +778,7 @@ export default function ModernSPPUTerminalApp() {
               )
             }
             capacityShortfall={capacityShortfall}
+            isDarkMode={isDarkMode}
           />
         )}
 
@@ -892,8 +901,10 @@ export default function ModernSPPUTerminalApp() {
                 courses={courses}
                 classes={classes}
                 subjects={subjects}
+                students={students}
                 academicYear={academicYear}
                 sessionName={sessionLabel}
+                isDarkMode={isDarkMode}
               />
             )}
             renderClassStudentsSection={() => (
@@ -957,8 +968,10 @@ export default function ModernSPPUTerminalApp() {
             courses={courses}
             classes={classes}
             subjects={subjects}
+            students={students}
             academicYear={academicYear}
             sessionName={sessionLabel}
+            isDarkMode={isDarkMode}
           />
         )}
 
