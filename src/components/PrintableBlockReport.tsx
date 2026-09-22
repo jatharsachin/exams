@@ -24,31 +24,32 @@ export default function PrintableBlockReport({
   onClose,
 }: Props) {
   return (
-    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="relative bg-white text-black w-full max-w-4xl p-8 rounded-2xl shadow-2xl print:p-0 print:m-0 print:shadow-none font-sans text-xs">
-        {/* Pinned Top-Right Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-600 border border-gray-300 hover:border-rose-300 shadow-xs transition z-20 print:hidden flex items-center gap-1.5 font-bold text-xs"
-          title="Close Preview (Esc)"
-        >
-          ✕ <span>Close</span>
-        </button>
-
-        {/* Print Bar Actions */}
-        <div className="flex justify-between items-center mb-6 pb-2 border-b border-gray-300 print:hidden pr-24">
+    <div className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static">
+      <div className="relative bg-white text-black w-full max-w-4xl max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden">
+        {/* Sticky Print Bar Actions */}
+        <div className="shrink-0 bg-white border-b border-gray-300 px-6 py-3 flex justify-between items-center print:hidden z-20">
           <div className="font-bold text-sm text-gray-800">
             Print Preview: Block #{block.blockNumber} ({block.roomNumber})
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
               Print Report (Ctrl+P)
             </button>
+            <button
+              onClick={onClose}
+              className="px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-600 border border-gray-300 hover:border-rose-300 transition font-bold text-xs flex items-center gap-1.5"
+              title="Close Preview (Esc)"
+            >
+              ✕ <span>Close</span>
+            </button>
           </div>
         </div>
+
+        {/* Scrollable Report Content */}
+        <div className="overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible">
 
         {/* SPPU Official College Header */}
         <div className="border-b-2 border-black pb-3 mb-4 flex items-center justify-between gap-4">
@@ -187,6 +188,8 @@ export default function PrintableBlockReport({
             <div>College Examination Officer (CEO)</div>
             <div className="text-[10px] font-normal text-gray-600">Hon. B. J. College, Ale</div>
           </div>
+        </div>
+
         </div>
       </div>
     </div>

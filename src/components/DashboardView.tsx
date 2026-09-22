@@ -674,19 +674,36 @@ export default function DashboardView({
       </div>
 
       {/* 5. COURSE BREAKDOWN & QUICK UTILITIES SPLIT */}
+      {/* 5. COURSE BREAKDOWN & QUICK UTILITIES SPLIT */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left: Stream Breakdown */}
-        <div className="lg:col-span-2 p-6 rounded-2xl border border-slate-200/80 bg-white shadow-xs space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div
+          className={`lg:col-span-2 p-6 rounded-2xl border space-y-3 shadow-xs ${
+            isDarkMode
+              ? "bg-slate-900 border-slate-800 text-white"
+              : "bg-white border-slate-200/80 text-slate-900"
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between border-b pb-2.5 ${
+              isDarkMode ? "border-slate-800" : "border-slate-100"
+            }`}
+          >
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className={`text-sm font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                 Course &amp; Stream Candidate Distribution
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className={`text-xs ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                 Candidates seated according to SPPU course codes
               </p>
             </div>
-            <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">
+            <span
+              className={`text-xs font-bold px-2.5 py-1 rounded-full border ${
+                isDarkMode
+                  ? "text-blue-400 bg-blue-950/60 border-blue-800"
+                  : "text-blue-700 bg-blue-50 border-blue-200"
+              }`}
+            >
               {courseCounts.length} Active Streams
             </span>
           </div>
@@ -697,15 +714,23 @@ export default function DashboardView({
               return (
                 <div
                   key={course}
-                  className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5"
+                  className={`p-3 rounded-xl border space-y-1.5 ${
+                    isDarkMode
+                      ? "bg-slate-800/60 border-slate-700/60 text-slate-200"
+                      : "bg-slate-50 border-slate-200/80 text-slate-800"
+                  }`}
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800">{course}</span>
-                    <span className="text-slate-900 font-bold">
+                    <span className="font-semibold">{course}</span>
+                    <span className={`font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                       {count.toLocaleString()} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                  <div
+                    className={`h-2 w-full rounded-full overflow-hidden ${
+                      isDarkMode ? "bg-slate-700" : "bg-slate-200"
+                    }`}
+                  >
                     <div
                       className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full"
                       style={{ width: `${pct}%` }}
@@ -718,21 +743,39 @@ export default function DashboardView({
         </div>
 
         {/* Right: Quick Tools */}
-        <div className="p-6 rounded-2xl border border-slate-200/80 bg-white shadow-xs space-y-3 flex flex-col justify-between">
+        <div
+          className={`p-6 rounded-2xl border space-y-3 flex flex-col justify-between shadow-xs ${
+            isDarkMode
+              ? "bg-slate-900 border-slate-800 text-white"
+              : "bg-white border-slate-200/80 text-slate-900"
+          }`}
+        >
           <div>
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
+            <div
+              className={`flex items-center gap-2 border-b pb-2.5 ${
+                isDarkMode ? "border-slate-800" : "border-slate-100"
+              }`}
+            >
               <Sparkles size={16} className="text-amber-500" />
-              <h3 className="text-sm font-bold text-slate-900">Institutional Exam Tools</h3>
+              <h3 className={`text-sm font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                Institutional Exam Tools
+              </h3>
             </div>
-            <p className="text-xs text-slate-500 mt-1">Quick-access administrative utilities</p>
+            <p className={`text-xs mt-1 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+              Quick-access administrative utilities
+            </p>
 
             <div className="space-y-2 mt-3">
               <button
                 onClick={onOpenMasters}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition"
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition ${
+                  isDarkMode
+                    ? "bg-slate-800/80 hover:bg-slate-750 border-slate-700 text-slate-200"
+                    : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                }`}
               >
                 <div className="flex items-center gap-2">
-                  <Sliders size={14} className="text-amber-600" />
+                  <Sliders size={14} className="text-amber-500" />
                   <span>Institutional Masters Setup</span>
                 </div>
                 <ArrowRight size={13} />
@@ -740,10 +783,14 @@ export default function DashboardView({
 
               <button
                 onClick={() => onNavigate("planning-noticeboard")}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition"
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition ${
+                  isDarkMode
+                    ? "bg-slate-800/80 hover:bg-slate-750 border-slate-700 text-slate-200"
+                    : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                }`}
               >
                 <div className="flex items-center gap-2">
-                  <Printer size={14} className="text-blue-600" />
+                  <Printer size={14} className="text-blue-400" />
                   <span>Notice Board Seating Chart</span>
                 </div>
                 <ArrowRight size={13} />
@@ -751,10 +798,14 @@ export default function DashboardView({
 
               <button
                 onClick={() => onNavigate("evaluation-remuneration")}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition"
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition ${
+                  isDarkMode
+                    ? "bg-slate-800/80 hover:bg-slate-750 border-slate-700 text-slate-200"
+                    : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                }`}
               >
                 <div className="flex items-center gap-2">
-                  <Award size={14} className="text-emerald-600" />
+                  <Award size={14} className="text-emerald-400" />
                   <span>Staff Remuneration Billing</span>
                 </div>
                 <ArrowRight size={13} />
@@ -762,11 +813,17 @@ export default function DashboardView({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Center Code: <strong>0234</strong></span>
+          <div
+            className={`pt-3 border-t flex items-center justify-between text-xs ${
+              isDarkMode ? "border-slate-800 text-slate-400" : "border-slate-100 text-slate-500"
+            }`}
+          >
+            <span>
+              Center Code: <strong className={isDarkMode ? "text-slate-200" : "text-slate-800"}>0234</strong>
+            </span>
             <button
               onClick={onExportBackup}
-              className="text-blue-600 hover:underline font-semibold flex items-center gap-1"
+              className="text-blue-500 hover:underline font-semibold flex items-center gap-1"
             >
               <Download size={12} /> Backup DB
             </button>

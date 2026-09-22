@@ -76,23 +76,13 @@ export default function CentralNoticeBoardReport({
   const totalCandidates = blocks.reduce((acc, b) => acc + b.totalAllocated, 0);
 
   return (
-    <div className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 overflow-y-auto print:p-0 print:bg-white print:static">
-      <div className="relative bg-white text-black w-full max-w-5xl p-8 rounded-2xl shadow-2xl print:p-0 print:m-0 print:shadow-none print:w-full print:max-w-none font-sans text-xs">
+    <div className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static">
+      <div className="relative bg-white text-black w-full max-w-5xl max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden">
         
-        {/* Pinned Top-Right Corner Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 sm:top-5 sm:right-5 px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-600 border border-gray-300 hover:border-rose-300 shadow-xs transition z-20 print:hidden flex items-center gap-1.5 font-bold text-xs"
-          title="Close Preview (Esc)"
-        >
-          <X size={15} />
-          <span>Close</span>
-        </button>
-
         {/* ====================================================================
-            PRINT BAR ACTIONS (Screen Only - Hidden in Print)
+            PRINT BAR ACTIONS (Sticky at top of viewing area - Hidden in Print)
         ==================================================================== */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-6 pb-3 border-b border-gray-300 print:hidden pr-24">
+        <div className="shrink-0 bg-white border-b border-gray-300 px-6 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 print:hidden z-20">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-blue-100 text-blue-700">
               <FileText size={18} />
@@ -107,7 +97,7 @@ export default function CentralNoticeBoardReport({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap">
             {/* Quick Find Seat Filter */}
             <div className="relative">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -166,8 +156,23 @@ export default function CentralNoticeBoardReport({
               <Printer size={14} />
               <span>Print Notice (Ctrl+P)</span>
             </button>
+
+            {/* Close Button - Right-Aligned and Pinned */}
+            <button
+              onClick={onClose}
+              className="px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-600 border border-gray-300 hover:border-rose-300 transition font-bold text-xs flex items-center gap-1.5"
+              title="Close Preview (Esc)"
+            >
+              <X size={15} />
+              <span>Close</span>
+            </button>
           </div>
         </div>
+
+        {/* ====================================================================
+            SCROLLABLE REPORT DOCUMENT BODY (Always stays inside viewing area)
+        ==================================================================== */}
+        <div className="overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible">
 
         {/* ====================================================================
             OFFICIAL SPPU & COLLEGE LETTERHEAD
@@ -370,6 +375,7 @@ export default function CentralNoticeBoardReport({
           </div>
         </div>
 
+        </div>
       </div>
     </div>
   );

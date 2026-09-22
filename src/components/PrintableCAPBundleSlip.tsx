@@ -53,8 +53,8 @@ export default function PrintableCAPBundleSlip({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col justify-start items-center p-4 overflow-y-auto print:p-0 print:bg-white">
-      {/* Control Bar (Hidden on Print) */}
-      <div className="w-full max-w-4xl bg-[#111827] border border-[#1e293b] p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xl print:hidden">
+      {/* Control Bar (Sticky at top of viewing area - Hidden on Print) */}
+      <div className="w-full max-w-4xl bg-[#111827] border border-[#1e293b] p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xl sticky top-0 z-30 print:hidden">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
             <Package size={20} />

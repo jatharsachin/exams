@@ -37,6 +37,7 @@ interface ClassWiseStudentsSectionProps {
   onUpdateStudents: (students: StudentCandidate[]) => void;
   onOpenEditStudent?: (student: StudentCandidate) => void;
   onRequestDeleteStudent?: (student: StudentCandidate) => void;
+  isDarkMode?: boolean;
 }
 
 export default function ClassWiseStudentsSection({
@@ -47,6 +48,7 @@ export default function ClassWiseStudentsSection({
   onUpdateStudents,
   onOpenEditStudent,
   onRequestDeleteStudent,
+  isDarkMode = true,
 }: ClassWiseStudentsSectionProps) {
   // Selected Class
   const [selectedClassCode, setSelectedClassCode] = useState<string>(
@@ -1096,6 +1098,7 @@ export default function ClassWiseStudentsSection({
           setIsModalOpen(false);
           setEditingStudent(null);
         }}
+        isDarkMode={isDarkMode}
       />
     </div>
   );

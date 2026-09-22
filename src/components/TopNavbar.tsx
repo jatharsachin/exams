@@ -19,6 +19,7 @@ import {
   CalendarCheck,
   Sun,
   Moon,
+  Menu,
 } from "lucide-react";
 import { NavItemKey } from "./Sidebar";
 import {
@@ -33,6 +34,7 @@ import {
 interface TopNavbarProps {
   activeKey: NavItemKey;
   sidebarOpen: boolean;
+  onToggleSidebar?: () => void;
   academicYear: AcademicYearString;
   onChangeAcademicYear: (year: AcademicYearString) => void;
   examSession: UniversitySessionType;
@@ -56,6 +58,7 @@ interface TopNavbarProps {
 export default function TopNavbar({
   activeKey,
   sidebarOpen,
+  onToggleSidebar,
   academicYear,
   onChangeAcademicYear,
   examSession,
@@ -100,38 +103,53 @@ export default function TopNavbar({
 
   return (
     <header
-      className={`sticky top-0 z-30 h-16 border-b px-6 flex items-center justify-between transition-all duration-300 ${
+      className={`sticky top-0 z-30 h-16 border-b px-3 sm:px-6 flex items-center justify-between transition-all duration-300 ${
         isDarkMode
           ? "bg-[#0b0f17] border-slate-800 text-white shadow-lg"
           : "bg-white border-slate-200 text-slate-900 shadow-xs"
-      } ${sidebarOpen ? "ml-72" : "ml-20"}`}
+      } ${sidebarOpen ? "lg:ml-72 md:ml-20 ml-0" : "md:ml-20 ml-0"}`}
     >
-      {/* 1. LEFT: Title & SPPU University Subtitle */}
-      <div className="flex flex-col justify-center">
-        <h1
-          className={`text-sm md:text-base font-bold tracking-tight flex items-center gap-2 ${
-            isDarkMode ? "text-white" : "text-slate-900"
+      {/* 1. LEFT: Toggle Button + Title & SPPU University Subtitle */}
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button
+          onClick={onToggleSidebar}
+          className={`p-2 rounded-xl border transition flex items-center justify-center shrink-0 ${
+            isDarkMode
+              ? "border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white"
+              : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900"
           }`}
+          title="Toggle Navigation Menu"
+          aria-label="Toggle Navigation Menu"
         >
-          <span>SPPU Exam Management System</span>
-          <span
-            className={`hidden lg:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-              isDarkMode
-                ? "text-emerald-400 bg-emerald-950/60 border border-emerald-800"
-                : "text-emerald-700 bg-emerald-50 border border-emerald-200"
+          <Menu size={18} />
+        </button>
+
+        <div className="flex flex-col justify-center min-w-0">
+          <h1
+            className={`text-xs sm:text-sm md:text-base font-bold tracking-tight flex items-center gap-1.5 sm:gap-2 truncate ${
+              isDarkMode ? "text-white" : "text-slate-900"
             }`}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Center 0234 (BJCA)
-          </span>
-        </h1>
-        <p
-          className={`text-[11px] font-medium ${
-            isDarkMode ? "text-slate-400" : "text-slate-500"
-          }`}
-        >
-          Savitribai Phule Pune University | Academic Year {academicYear}
-        </p>
+            <span className="truncate">SPPU Exam System</span>
+            <span
+              className={`hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                isDarkMode
+                  ? "text-emerald-400 bg-emerald-950/60 border border-emerald-800"
+                  : "text-emerald-700 bg-emerald-50 border border-emerald-200"
+              }`}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Center 0234
+            </span>
+          </h1>
+          <p
+            className={`text-[10px] sm:text-[11px] font-medium truncate ${
+              isDarkMode ? "text-slate-400" : "text-slate-500"
+            }`}
+          >
+            Savitribai Phule Pune University | AY {academicYear}
+          </p>
+        </div>
       </div>
 
       {/* 2. RIGHT: Universal Search, Session Selector, Year End, Notifications, SPPU Portal & Settings */}

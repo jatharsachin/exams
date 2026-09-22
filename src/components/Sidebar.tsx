@@ -75,16 +75,17 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     id: "overview",
     title: "OVERVIEW",
     items: [
-      { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { key: "dashboard", label: "Executive Dashboard", icon: LayoutDashboard },
     ],
   },
   {
     id: "planning",
-    title: "PLANNING",
+    title: "1. PRE-EXAM PLANNING",
     items: [
-      { key: "planning-hub", label: "Exam Planning", icon: Cpu },
-      { key: "planning-timetable", label: "Consolidated Timetable", icon: CalendarCheck },
+      { key: "planning-hub", label: "Exam Planning Hub", icon: Cpu },
+      { key: "import-hallticket", label: "Import SPPU Data", icon: FolderSync },
       { key: "planning-class-students", label: "Class-Wise Students", icon: Users },
+      { key: "planning-timetable", label: "Consolidated Timetable", icon: CalendarCheck },
       { key: "planning-seating", label: "Seating Arrangement", icon: Layers },
       { key: "planning-supervisors", label: "Supervisor Duty Roster", icon: Users },
       { key: "planning-noticeboard", label: "Notice Board Seating Chart", icon: Printer },
@@ -92,40 +93,37 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "execution",
-    title: "EXECUTION",
+    title: "2. EXAM CONDUCTION",
     items: [
-      { key: "execution-duties", label: "Duty Orders", icon: ScrollText },
-      { key: "conduction-liveblocks", label: "Attendance", icon: CheckCircle2 },
-      { key: "conduction-reports", label: "Supervisor Reports", icon: Printer },
-      { key: "conduction-cap-bundles", label: "CAP Bundle Slips", icon: Package },
+      { key: "execution-duties", label: "Duty Orders & Reports", icon: ScrollText },
+      { key: "conduction-liveblocks", label: "Live Block Attendance", icon: CheckCircle2 },
+      { key: "conduction-reports", label: "Supervisor Reports (Form 1)", icon: Printer },
+      { key: "conduction-cap-bundles", label: "CAP Bundle Slips (Form A)", icon: Package },
+    ],
+  },
+  {
+    id: "evaluation",
+    title: "3. EVALUATION & MARKS",
+    items: [
+      { key: "evaluation-internal", label: "Internal Marks Ledger", icon: Award },
+      { key: "evaluation-export", label: "SPPU Portal Export", icon: FileSpreadsheet },
     ],
   },
   {
     id: "finance",
-    title: "FINANCE",
+    title: "4. FINANCE & REMUNERATION",
     items: [
-      { key: "evaluation-remuneration", label: "Remuneration", icon: DollarSign },
-      { key: "finance-billing", label: "Billing", icon: Receipt },
-      { key: "finance-budget", label: "Exam Finance", icon: Landmark },
-      { key: "finance-audit", label: "Audit & Approval", icon: ShieldCheck },
-    ],
-  },
-  {
-    id: "exam-types",
-    title: "EXAM TYPES",
-    items: [
-      { key: "examtypes-university", label: "SPPU University Exams", icon: BookOpen },
-      { key: "examtypes-internal", label: "College Internal Tests", icon: FileText },
+      { key: "evaluation-remuneration", label: "Staff Remuneration", icon: DollarSign },
+      { key: "finance-billing", label: "Consolidated Exam Billing", icon: Receipt },
+      { key: "finance-budget", label: "Exam Advance & Budget", icon: Landmark },
+      { key: "finance-audit", label: "Audit & Vouchers", icon: ShieldCheck },
     ],
   },
   {
     id: "records",
-    title: "RECORDS",
+    title: "5. AUDIT & INVENTORY",
     items: [
-      { key: "import-hallticket", label: "Import SPPU Data", icon: FolderSync },
-      { key: "evaluation-internal", label: "Internal Marks Ledger", icon: Award },
-      { key: "evaluation-export", label: "SPPU Portal Export", icon: FileSpreadsheet },
-      { key: "audit-deadstock", label: "Stationery & Deadstock", icon: Package },
+      { key: "audit-deadstock", label: "Answer Book Deadstock", icon: Package },
     ],
   },
   {
@@ -170,9 +168,9 @@ export default function Sidebar({
     overview: true,
     planning: true,
     execution: true,
+    evaluation: true,
     finance: true,
-    "exam-types": false,
-    records: false,
+    records: true,
     "sppu-links": false,
   });
 
@@ -182,26 +180,48 @@ export default function Sidebar({
 
   const isPlanningActive =
     activeKey === "planning-hub" ||
+    activeKey === "import-hallticket" ||
     activeKey === "planning-timetable" ||
     activeKey === "planning-class-students" ||
     activeKey === "planning-seating" ||
     activeKey === "planning-supervisors" ||
     activeKey === "planning-noticeboard";
 
+  const handleItemClick = (key: NavItemKey) => {
+    onSelectKey(key);
+    if (typeof window !== "undefined" && window.innerWidth < 1024 && isOpen) {
+      onToggleOpen();
+    }
+  };
+
   return (
-    <aside
-      className={`fixed top-0 left-0 bottom-0 z-40 transition-all duration-300 border-r flex flex-col ${
-        isDarkMode
-          ? "bg-[#0b0f17] border-slate-800 text-slate-300 shadow-2xl"
-          : "bg-white border-slate-200 text-slate-800 shadow-xs"
-      } ${isOpen ? "w-72" : "w-20"}`}
-    >
-      {/* 1. Header: Dual Logos + "Exam Management" + Subtitle */}
-      <div
-        className={`h-20 px-4 border-b flex items-center justify-between shrink-0 ${
-          isDarkMode ? "bg-[#0b0f17] border-slate-800" : "bg-white border-slate-200"
+    <>
+      {/* Mobile Backdrop Overlay */}
+      {isOpen && (
+        <div
+          onClick={onToggleOpen}
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-35 lg:hidden transition-opacity"
+          aria-label="Close navigation menu"
+        />
+      )}
+
+      <aside
+        className={`fixed top-0 left-0 bottom-0 z-40 transition-all duration-300 border-r flex flex-col ${
+          isDarkMode
+            ? "bg-[#0b0f17] border-slate-800 text-slate-300 shadow-2xl"
+            : "bg-white border-slate-200 text-slate-800 shadow-xs"
+        } ${
+          isOpen
+            ? "w-72 translate-x-0"
+            : "-translate-x-full md:translate-x-0 md:w-20 w-0"
         }`}
       >
+        {/* 1. Header: Dual Logos + "Exam Management" + Subtitle */}
+        <div
+          className={`h-20 px-4 border-b flex items-center justify-between shrink-0 ${
+            isDarkMode ? "bg-[#0b0f17] border-slate-800" : "bg-white border-slate-200"
+          }`}
+        >
         <div className="flex items-center gap-3 overflow-hidden">
           {/* Dual Logos (SPPU + BJ College) */}
           <div className="flex items-center -space-x-2 shrink-0">
@@ -323,7 +343,7 @@ export default function Sidebar({
                     return (
                       <button
                         key={item.key}
-                        onClick={() => onSelectKey(item.key)}
+                        onClick={() => handleItemClick(item.key)}
                         title={!isOpen ? item.label : undefined}
                         className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition ${
                           isItemActive
@@ -398,5 +418,6 @@ export default function Sidebar({
         </div>
       )}
     </aside>
+    </>
   );
 }

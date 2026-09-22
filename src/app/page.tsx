@@ -100,6 +100,22 @@ export default function ModernSPPUTerminalApp() {
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
+  // Dynamic Responsive Layout (Auto-adjusts for mobile, tablet, split-screen, and desktop)
+  useEffect(() => {
+    const handleResize = () => {
+      if (typeof window !== "undefined") {
+        if (window.innerWidth < 1024) {
+          setSidebarOpen(false);
+        } else {
+          setSidebarOpen(true);
+        }
+      }
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   // Active Workflow Navigation (Default: Executive Dashboard)
   const [activeNavKey, setActiveNavKey] = useState<NavItemKey>("dashboard");
 
@@ -438,6 +454,22 @@ export default function ModernSPPUTerminalApp() {
     setIsLayoutSaved(false);
   };
 
+  // Mark all candidates in block as PRESENT
+  const handleMarkBlockAttendanceAllPresent = (block: GeneratedBlock) => {
+    const regIds = new Set(block.allocations.map((a) => a.registrationId));
+    setStudents((prev) =>
+      prev.map((s) => {
+        if (regIds.has(s.registrationId)) {
+          return { ...s, attendance: "PRESENT" };
+        }
+        return s;
+      })
+    );
+    setIsAttendanceSaved(false);
+    setIsLayoutSaved(false);
+    showToast(`Marked all ${block.allocations.length} candidates in Block #${block.blockNumber} as PRESENT`, "success");
+  };
+
   // Main Answer Book Barcode Assignment
   const handleUpdateAnswerBookNumber = (registrationId: string, bookNo: string) => {
     setStudents((prev) =>
@@ -708,6 +740,7 @@ export default function ModernSPPUTerminalApp() {
       <TopNavbar
         activeKey={activeNavKey}
         sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         academicYear={academicYear}
         onChangeAcademicYear={handleRequestChangeAcademicYear}
         examSession={examSession}
@@ -738,8 +771,8 @@ export default function ModernSPPUTerminalApp() {
 
       {/* 3. MAIN WORKFLOW CONTENT CANVAS */}
       <main
-        className={`transition-all duration-300 p-6 space-y-4 ${
-          sidebarOpen ? "ml-72" : "ml-20"
+        className={`transition-all duration-300 p-3 sm:p-5 lg:p-6 space-y-4 max-w-full overflow-x-hidden min-h-[calc(100vh-4rem)] ${
+          sidebarOpen ? "lg:ml-72 md:ml-20 ml-0" : "md:ml-20 ml-0"
         }`}
       >
         {/* GLOBAL INTEGRITY NOTIFICATION TOAST */}
@@ -954,6 +987,7 @@ export default function ModernSPPUTerminalApp() {
                 </div>
               )
             )}
+            isDarkMode={isDarkMode}
           />
         )}
 
@@ -991,6 +1025,7 @@ export default function ModernSPPUTerminalApp() {
               setCandidateModalOpen(true);
             }}
             onRequestDeleteStudent={handleRequestDeleteCandidate}
+            isDarkMode={isDarkMode}
           />
         )}
 
@@ -1068,6 +1103,7 @@ export default function ModernSPPUTerminalApp() {
             onPrintBlockReport={(blk) => setPrintBlock(blk)}
             onSaveAttendance={handleSaveAttendance}
             isAttendanceSaved={isAttendanceSaved}
+            onMarkAllPresent={handleMarkBlockAttendanceAllPresent}
           />
         )}
 
@@ -1198,6 +1234,7 @@ export default function ModernSPPUTerminalApp() {
         initialData={selectedCandidate || {}}
         onSave={handleCandidateSubmit}
         onClose={() => setCandidateModalOpen(false)}
+        isDarkMode={isDarkMode}
       />
 
       {/* 3. Practical Marks CRUD Modal */}
@@ -1205,6 +1242,7 @@ export default function ModernSPPUTerminalApp() {
         isOpen={markModalOpen}
         mode={markModalMode}
         title="Internal Continuous Evaluation Mark"
+        isDarkMode={isDarkMode}
         fields={[
           ...(markModalMode === "add" && students.length > 0
             ? [

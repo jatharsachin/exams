@@ -69,6 +69,7 @@ interface ExamPlanningHubProps {
   renderClassStudentsSection: () => React.ReactNode;
   renderSupervisorRosterSection: () => React.ReactNode;
   renderBenchVisualizerSection: () => React.ReactNode;
+  isDarkMode?: boolean;
 }
 
 export default function ExamPlanningHubView({
@@ -92,6 +93,7 @@ export default function ExamPlanningHubView({
   renderClassStudentsSection,
   renderSupervisorRosterSection,
   renderBenchVisualizerSection,
+  isDarkMode = true,
 }: ExamPlanningHubProps) {
   const [activeTab, setActiveTab] = useState<PlanningSubTab>("plans");
   const [searchQuery, setSearchQuery] = useState("");
@@ -145,14 +147,20 @@ export default function ExamPlanningHubView({
 
   return (
     <div className="space-y-4 animate-fadeIn">
-      {/* 1. TOP HEADER CARD: Exact matching layout & action button */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* 1. TOP HEADER CARD */}
+      <div
+        className={`rounded-2xl p-6 border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+          isDarkMode
+            ? "bg-slate-900 border-slate-800 text-white"
+            : "bg-white border-slate-200/80 text-slate-900"
+        }`}
+      >
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Exam Planning
+          <h1 className={`text-2xl font-bold tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+            Exam Planning Hub
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Plan exam calendar, allocate rooms/blocks &amp; calculate manpower
+          <p className={`text-xs mt-1 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+            Plan exam calendar, timetable scheduling, bench allocation &amp; supervisor calculation
           </p>
         </div>
 
@@ -166,19 +174,27 @@ export default function ExamPlanningHubView({
       </div>
 
       {/* 2. UNIVERSAL SEARCH INPUT CARD */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-2 shadow-xs">
+      <div
+        className={`rounded-xl border p-2 shadow-xs transition-all ${
+          isDarkMode
+            ? "bg-slate-900 border-slate-800"
+            : "bg-white border-slate-200/80"
+        }`}
+      >
         <div className="relative">
           <input
             type="text"
             placeholder="Search by exam name, status, room, course, student name, or PRN..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-3 pr-8 py-2 text-xs text-slate-700 bg-transparent placeholder-slate-400 outline-none"
+            className={`w-full pl-3 pr-8 py-2 text-xs bg-transparent placeholder-slate-400 outline-none ${
+              isDarkMode ? "text-white" : "text-slate-700"
+            }`}
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs"
             >
               ✕
             </button>
@@ -187,7 +203,13 @@ export default function ExamPlanningHubView({
       </div>
 
       {/* 3. SELECT EXAM DROPDOWN & LIVE STAT BADGES */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div
+        className={`rounded-xl border p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all ${
+          isDarkMode
+            ? "bg-slate-900 border-slate-800 text-white"
+            : "bg-white border-slate-200/80 text-slate-900"
+        }`}
+      >
         <div className="space-y-1.5 flex-1 max-w-xl">
           <label className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
             SELECT EXAM
@@ -196,17 +218,21 @@ export default function ExamPlanningHubView({
             <select
               value={selectedExamPlan}
               onChange={(e) => setSelectedExamPlan(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-150 border border-slate-200 text-xs font-semibold text-slate-800 outline-none cursor-pointer appearance-none pr-8"
+              className={`w-full px-3.5 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer appearance-none pr-8 transition ${
+                isDarkMode
+                  ? "bg-slate-800 border-slate-700 text-white focus:border-[#d96b27]"
+                  : "bg-slate-100 hover:bg-slate-150 border-slate-200 text-slate-800"
+              }`}
             >
               {createdPlans.map((p) => (
-                <option key={p.id} value={p.id}>
+                <option key={p.id} value={p.id} className={isDarkMode ? "bg-slate-800 text-white" : "bg-white text-slate-950"}>
                   {p.title}
                 </option>
               ))}
             </select>
             <ChevronDown
               size={14}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
         </div>
@@ -214,115 +240,145 @@ export default function ExamPlanningHubView({
         {/* Live Metrics: Plans, Blocks, Seats */}
         <div className="flex items-center gap-3 self-end md:self-auto">
           {/* Plans */}
-          <div className="bg-blue-50/80 border border-blue-100 rounded-xl px-4 py-1.5 text-center min-w-[70px]">
-            <div className="text-base font-bold text-blue-700 leading-tight">
+          <div
+            className={`border rounded-xl px-4 py-1.5 text-center min-w-[70px] ${
+              isDarkMode ? "bg-blue-950/40 border-blue-900/60" : "bg-blue-50/80 border-blue-100"
+            }`}
+          >
+            <div className={`text-base font-bold leading-tight ${isDarkMode ? "text-blue-300" : "text-blue-700"}`}>
               {createdPlans.length}
             </div>
-            <div className="text-[10px] font-semibold text-blue-600 uppercase">
+            <div className="text-[10px] font-semibold text-blue-500 uppercase">
               Plans
             </div>
           </div>
 
           {/* Blocks */}
-          <div className="bg-purple-50/80 border border-purple-100 rounded-xl px-4 py-1.5 text-center min-w-[70px]">
-            <div className="text-base font-bold text-purple-700 leading-tight">
+          <div
+            className={`border rounded-xl px-4 py-1.5 text-center min-w-[70px] ${
+              isDarkMode ? "bg-purple-950/40 border-purple-900/60" : "bg-purple-50/80 border-purple-100"
+            }`}
+          >
+            <div className={`text-base font-bold leading-tight ${isDarkMode ? "text-purple-300" : "text-purple-700"}`}>
               {blocks.length}
             </div>
-            <div className="text-[10px] font-semibold text-purple-600 uppercase">
+            <div className="text-[10px] font-semibold text-purple-500 uppercase">
               Blocks
             </div>
           </div>
 
           {/* Seats */}
-          <div className="bg-emerald-50/80 border border-emerald-100 rounded-xl px-4 py-1.5 text-center min-w-[70px]">
-            <div className="text-base font-bold text-emerald-700 leading-tight">
+          <div
+            className={`border rounded-xl px-4 py-1.5 text-center min-w-[70px] ${
+              isDarkMode ? "bg-emerald-950/40 border-emerald-900/60" : "bg-emerald-50/80 border-emerald-100"
+            }`}
+          >
+            <div className={`text-base font-bold leading-tight ${isDarkMode ? "text-emerald-300" : "text-emerald-700"}`}>
               {totalSeatsAllocated > 0 ? totalSeatsAllocated : students.length}
             </div>
-            <div className="text-[10px] font-semibold text-emerald-600 uppercase">
+            <div className="text-[10px] font-semibold text-emerald-500 uppercase">
               Seats
             </div>
           </div>
         </div>
       </div>
 
-      {/* 4. SUB-TAB PILLS NAVIGATION */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 select-none">
+      {/* 4. SUB-TAB PILLS NAVIGATION (Sequential Exam Workflow) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 select-none custom-scrollbar">
         <button
           onClick={() => setActiveTab("plans")}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
             activeTab === "plans"
               ? "bg-[#d96b27] text-white shadow-xs"
+              : isDarkMode
+              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
               : "bg-slate-100 hover:bg-slate-200 text-slate-600"
           }`}
         >
-          Exam Plans
-        </button>
-
-        <button
-          onClick={() => setActiveTab("blocks")}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
-            activeTab === "blocks"
-              ? "bg-[#d96b27] text-white shadow-xs"
-              : "bg-slate-100 hover:bg-slate-200 text-slate-600"
-          }`}
-        >
-          Block Allocation
-        </button>
-
-        <button
-          onClick={() => setActiveTab("seating")}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
-            activeTab === "seating"
-              ? "bg-[#d96b27] text-white shadow-xs"
-              : "bg-slate-100 hover:bg-slate-200 text-slate-600"
-          }`}
-        >
-          Seating Arrangement
-        </button>
-
-        <button
-          onClick={() => setActiveTab("staffing")}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
-            activeTab === "staffing"
-              ? "bg-[#d96b27] text-white shadow-xs"
-              : "bg-slate-100 hover:bg-slate-200 text-slate-600"
-          }`}
-        >
-          Staffing Calculation
+          1. Exam Plans
         </button>
 
         <button
           onClick={() => setActiveTab("timetable")}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
             activeTab === "timetable"
               ? "bg-[#d96b27] text-white shadow-xs"
+              : isDarkMode
+              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
               : "bg-slate-100 hover:bg-slate-200 text-slate-600"
           }`}
         >
-          Consolidated Timetable
+          2. Consolidated Timetable
         </button>
 
         <button
           onClick={() => setActiveTab("students")}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
             activeTab === "students"
               ? "bg-[#d96b27] text-white shadow-xs"
+              : isDarkMode
+              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
               : "bg-slate-100 hover:bg-slate-200 text-slate-600"
           }`}
         >
-          Class-Wise Students
+          3. Class-Wise Students
+        </button>
+
+        <button
+          onClick={() => setActiveTab("seating")}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
+            activeTab === "seating"
+              ? "bg-[#d96b27] text-white shadow-xs"
+              : isDarkMode
+              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
+              : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+          }`}
+        >
+          4. Seating Arrangement
+        </button>
+
+        <button
+          onClick={() => setActiveTab("blocks")}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
+            activeTab === "blocks"
+              ? "bg-[#d96b27] text-white shadow-xs"
+              : isDarkMode
+              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
+              : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+          }`}
+        >
+          5. Block Visualizer
+        </button>
+
+        <button
+          onClick={() => setActiveTab("staffing")}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
+            activeTab === "staffing"
+              ? "bg-[#d96b27] text-white shadow-xs"
+              : isDarkMode
+              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
+              : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+          }`}
+        >
+          6. Staffing Calculation
         </button>
       </div>
 
       {/* 5. TAB CONTENT CANVAS */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div
+        className={`rounded-2xl border shadow-xs overflow-hidden transition-all ${
+          isDarkMode
+            ? "bg-slate-900 border-slate-800 text-slate-200"
+            : "bg-white border-slate-200/80 text-slate-900"
+        }`}
+      >
         {/* TAB 1: EXAM PLANS (Matches the screenshot overview / active plans) */}
         {activeTab === "plans" && (
           <div className="p-6 md:p-8 space-y-6">
             {filteredPlans.length === 0 ? (
               <div className="min-h-[300px] flex flex-col items-center justify-center text-center p-8 space-y-3">
-                <div className="text-4xl font-bold text-slate-300">??</div>
-                <h3 className="text-sm font-bold text-slate-800">
+                <Calendar className="w-12 h-12 text-slate-500 stroke-1" />
+                <h3 className={`text-sm font-bold ${isDarkMode ? "text-slate-200" : "text-slate-800"}`}>
                   No exam plans created
                 </h3>
                 <p className="text-xs text-slate-400 max-w-sm">
@@ -337,18 +393,22 @@ export default function ExamPlanningHubView({
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div
+                  className={`flex items-center justify-between pb-3 border-b ${
+                    isDarkMode ? "border-slate-800" : "border-slate-100"
+                  }`}
+                >
                   <div>
-                    <h2 className="text-base font-bold text-slate-900">
+                    <h2 className={`text-base font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                       Active Examination Plans ({filteredPlans.length})
                     </h2>
-                    <p className="text-xs text-slate-500">
+                    <p className={`text-xs ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                       Center 0234 | Academic Year {academicYear}
                     </p>
                   </div>
                   <button
                     onClick={onGenerateSeating}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition"
                   >
                     <Sparkles size={13} />
                     <span>Run Anti-Collusion Allocation</span>
@@ -361,7 +421,11 @@ export default function ExamPlanningHubView({
                       key={plan.id}
                       className={`p-5 rounded-2xl border transition ${
                         plan.id === selectedExamPlan
-                          ? "border-[#d96b27] bg-amber-50/20 shadow-xs ring-1 ring-[#d96b27]/30"
+                          ? isDarkMode
+                            ? "border-[#d96b27] bg-[#d96b27]/10 shadow-xs ring-1 ring-[#d96b27]/30"
+                            : "border-[#d96b27] bg-amber-50/20 shadow-xs ring-1 ring-[#d96b27]/30"
+                          : isDarkMode
+                          ? "border-slate-800 bg-slate-850/70 hover:border-slate-700 text-slate-200"
                           : "border-slate-200 hover:border-slate-300 bg-white"
                       }`}
                     >
@@ -370,44 +434,70 @@ export default function ExamPlanningHubView({
                           <span
                             className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                               plan.status === "READY"
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                ? isDarkMode
+                                  ? "bg-emerald-950/60 text-emerald-400 border border-emerald-800"
+                                  : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                : isDarkMode
+                                ? "bg-amber-950/60 text-amber-400 border border-amber-800"
                                 : "bg-amber-50 text-amber-700 border border-amber-200"
                             }`}
                           >
                             ● {plan.status}
                           </span>
-                          <h3 className="font-bold text-slate-900 text-sm mt-2">
+                          <h3 className={`font-bold text-sm mt-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                             {plan.title}
                           </h3>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className={`text-xs mt-0.5 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                             {plan.session} • {plan.term}
                           </p>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-center">
-                        <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                          <div className="text-xs font-bold text-slate-800">
+                      <div
+                        className={`grid grid-cols-3 gap-2 mt-4 pt-3 border-t text-center ${
+                          isDarkMode ? "border-slate-800" : "border-slate-100"
+                        }`}
+                      >
+                        <div
+                          className={`p-2 rounded-lg border ${
+                            isDarkMode
+                              ? "bg-slate-800/80 border-slate-700/60"
+                              : "bg-slate-50 border-slate-100"
+                          }`}
+                        >
+                          <div className={`text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-800"}`}>
                             {plan.candidateCount}
                           </div>
-                          <div className="text-[10px] text-slate-500">Students</div>
+                          <div className="text-[10px] text-slate-400">Students</div>
                         </div>
-                        <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                          <div className="text-xs font-bold text-slate-800">
+                        <div
+                          className={`p-2 rounded-lg border ${
+                            isDarkMode
+                              ? "bg-slate-800/80 border-slate-700/60"
+                              : "bg-slate-50 border-slate-100"
+                          }`}
+                        >
+                          <div className={`text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-800"}`}>
                             {plan.blockCount}
                           </div>
-                          <div className="text-[10px] text-slate-500">Blocks</div>
+                          <div className="text-[10px] text-slate-400">Blocks</div>
                         </div>
-                        <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                          <div className="text-xs font-bold text-slate-800">
+                        <div
+                          className={`p-2 rounded-lg border ${
+                            isDarkMode
+                              ? "bg-slate-800/80 border-slate-700/60"
+                              : "bg-slate-50 border-slate-100"
+                          }`}
+                        >
+                          <div className={`text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-800"}`}>
                             {rooms.length}
                           </div>
-                          <div className="text-[10px] text-slate-500">Rooms</div>
+                          <div className="text-[10px] text-slate-400">Rooms</div>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between gap-2 mt-4">
-                        <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                        <span className={`text-[11px] flex items-center gap-1 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                           <Calendar size={12} className="text-slate-400" />
                           {plan.dateRange}
                         </span>
@@ -418,7 +508,11 @@ export default function ExamPlanningHubView({
                               setSelectedExamPlan(plan.id);
                               setActiveTab("seating");
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 transition"
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition ${
+                              isDarkMode
+                                ? "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                            }`}
                           >
                             <span>Open Arrangement</span>
                             <ArrowRight size={12} />

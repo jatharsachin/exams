@@ -25,6 +25,7 @@ interface LiveAttendanceSectionProps {
   onPrintBlockReport: (block: GeneratedBlock) => void;
   onSaveAttendance: () => void;
   isAttendanceSaved?: boolean;
+  onMarkAllPresent?: (block: GeneratedBlock) => void;
 }
 
 export default function LiveAttendanceSection({
@@ -36,6 +37,7 @@ export default function LiveAttendanceSection({
   onPrintBlockReport,
   onSaveAttendance,
   isAttendanceSaved = true,
+  onMarkAllPresent,
 }: LiveAttendanceSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -99,15 +101,28 @@ export default function LiveAttendanceSection({
         </div>
 
         {/* Actions & Prominent Save Button */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {activeBlock && (
-            <button
-              onClick={() => onPrintBlockReport(activeBlock)}
-              className="px-3.5 py-1.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-emerald-300 border border-slate-700 font-bold text-xs flex items-center gap-1.5 transition"
-            >
-              <Printer size={14} />
-              <span>Jr. Supervisor Report</span>
-            </button>
+            <>
+              {onMarkAllPresent && (
+                <button
+                  onClick={() => onMarkAllPresent(activeBlock)}
+                  className="px-3.5 py-1.5 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/90 text-emerald-300 border border-emerald-700/60 font-bold text-xs flex items-center gap-1.5 transition"
+                  title="Mark all candidates in this block as PRESENT"
+                >
+                  <Sparkles size={14} className="text-emerald-400" />
+                  <span>Mark All Present</span>
+                </button>
+              )}
+
+              <button
+                onClick={() => onPrintBlockReport(activeBlock)}
+                className="px-3.5 py-1.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-emerald-300 border border-slate-700 font-bold text-xs flex items-center gap-1.5 transition"
+              >
+                <Printer size={14} />
+                <span>Jr. Supervisor Report</span>
+              </button>
+            </>
           )}
 
           <button
