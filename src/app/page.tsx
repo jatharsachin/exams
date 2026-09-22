@@ -1039,7 +1039,7 @@ export default function ModernSPPUTerminalApp() {
             </div>
             <h2 className="text-base font-bold text-slate-900">Central Entrance Notice Board Seating Chart</h2>
             <p className="text-slate-500 text-xs">
-              Generates clean roll number and seating range poster for printing and display at college porch &amp; notice boards.
+              Generates official student seat numbers chart with all candidate seat numbers per block for college porch &amp; notice boards.
             </p>
             <button
               onClick={() => setShowCentralNotice(true)}

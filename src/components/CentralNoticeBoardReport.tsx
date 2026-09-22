@@ -1,8 +1,9 @@
 // src/components/CentralNoticeBoardReport.tsx
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { GeneratedBlock } from "@/lib/seating-engine";
+import { Printer, X, Search, Check, FileText, Grid, AlignLeft } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
 
@@ -21,14 +22,16 @@ export default function CentralNoticeBoardReport({
   slot,
   onClose,
 }: Props) {
-  // Aggregate ranges per block and subject
+  const [viewMode, setViewMode] = useState<"boxes" | "comma">("boxes");
+  const [searchSeat, setSearchSeat] = useState("");
+
+  // Aggregate all seat numbers per block and subject
   const blockSummaries = blocks.map((blk) => {
-    // Group seat numbers by subject
-    const subjectRanges: {
+    const subjectGroups: {
       subjectCode: string;
+      subjectName?: string;
       course: string;
-      startSeat: string;
-      endSeat: string;
+      seatNumbers: string[];
       count: number;
     }[] = [];
 
@@ -43,11 +46,11 @@ export default function CentralNoticeBoardReport({
       const sorted = [...seats].sort((a, b) =>
         a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true })
       );
-      subjectRanges.push({
+      subjectGroups.push({
         subjectCode: subCode,
+        subjectName: sorted[0]?.subjectName || "",
         course: sorted[0]?.courseCode || "",
-        startSeat: sorted[0]?.seatNumber || "-",
-        endSeat: sorted[sorted.length - 1]?.seatNumber || "-",
+        seatNumbers: sorted.map((s) => s.seatNumber),
         count: sorted.length,
       });
     });
@@ -56,42 +59,113 @@ export default function CentralNoticeBoardReport({
       blockNumber: blk.blockNumber,
       roomNumber: blk.roomNumber,
       totalStudents: blk.totalAllocated,
-      subjectRanges,
+      subjectGroups,
     };
   });
 
+  const totalCandidates = blocks.reduce((acc, b) => acc + b.totalAllocated, 0);
+
   return (
-    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white text-black w-full max-w-4xl p-8 rounded shadow-2xl print:p-0 print:m-0 print:shadow-none font-sans text-xs">
-        {/* Print Bar Actions */}
-        <div className="flex justify-between items-center mb-6 pb-2 border-b border-gray-300 print:hidden">
-          <div className="font-bold text-sm text-gray-800">
-            Print Preview: Central Entrance Seating Chart
+    <div className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 overflow-y-auto print:p-0 print:bg-white print:static">
+      <div className="bg-white text-black w-full max-w-5xl p-8 rounded-2xl shadow-2xl print:p-0 print:m-0 print:shadow-none print:w-full print:max-w-none font-sans text-xs">
+        
+        {/* ====================================================================
+            PRINT BAR ACTIONS (Screen Only - Hidden in Print)
+        ==================================================================== */}
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 mb-6 pb-3 border-b border-gray-300 print:hidden">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-blue-100 text-blue-700">
+              <FileText size={18} />
+            </div>
+            <div>
+              <h2 className="font-bold text-sm text-gray-900">
+                Notice Board Student Seating Arrangement
+              </h2>
+              <p className="text-[11px] text-gray-500">
+                Official display chart with all individual student seat numbers (No range)
+              </p>
+            </div>
           </div>
-          <div className="flex gap-2">
+
+          <div className="flex items-center gap-3 flex-wrap">
+            {/* Quick Find Seat Filter */}
+            <div className="relative">
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                value={searchSeat}
+                onChange={(e) => setSearchSeat(e.target.value)}
+                placeholder="Find seat number..."
+                className="pl-8 pr-3 py-1.5 rounded-xl border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-blue-600 w-36"
+              />
+              {searchSeat && (
+                <button
+                  onClick={() => setSearchSeat("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Display View Format Selector */}
+            <div className="flex items-center p-1 bg-gray-100 rounded-xl border border-gray-200 text-xs">
+              <button
+                type="button"
+                onClick={() => setViewMode("boxes")}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold transition ${
+                  viewMode === "boxes"
+                    ? "bg-white text-blue-700 shadow-xs"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+                title="Display seat numbers as clean individual boxes"
+              >
+                <Grid size={13} />
+                <span>Boxed Badges</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("comma")}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold transition ${
+                  viewMode === "comma"
+                    ? "bg-white text-blue-700 shadow-xs"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+                title="Display seat numbers as comma-separated text"
+              >
+                <AlignLeft size={13} />
+                <span>Comma List</span>
+              </button>
+            </div>
+
+            {/* Print & Close */}
             <button
               onClick={() => window.print()}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded font-semibold text-xs transition"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
-              Print Notice (Ctrl+P)
+              <Printer size={14} />
+              <span>Print Notice (Ctrl+P)</span>
             </button>
             <button
               onClick={onClose}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-1.5 rounded font-semibold text-xs transition"
+              className="p-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition"
+              title="Close Preview"
             >
-              Close
+              <X size={18} />
             </button>
           </div>
         </div>
 
-        {/* SPPU College Notice Board Header */}
+        {/* ====================================================================
+            OFFICIAL SPPU & COLLEGE LETTERHEAD
+        ==================================================================== */}
         <div className="border-b-2 border-black pb-3 mb-4 flex items-center justify-between gap-4">
           <div className="shrink-0">
             <CollegeLogo size={68} />
           </div>
           <div className="text-center flex-1">
             <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700">
-              Dnyaneshwar Gramonnati Mandal's
+              Dnyaneshwar Gramonnati Mandal&apos;s
             </p>
             <h1 className="text-lg font-black tracking-wide uppercase text-black">
               Hon. Balasaheb Jadhav Arts, Commerce & Science College
@@ -102,7 +176,7 @@ export default function CentralNoticeBoardReport({
             <p className="text-xs font-bold text-gray-900 mt-1 uppercase">
               Savitribai Phule Pune University Theory Examination - {sessionName}
             </p>
-            <div className="inline-block bg-black text-white px-4 py-1 text-xs font-black mt-2 uppercase tracking-wider">
+            <div className="inline-block bg-black text-white px-5 py-1 text-xs font-black mt-2 uppercase tracking-wider rounded-xs">
               STUDENT SEATING ARRANGEMENT (MAIN ENTRANCE NOTICE BOARD)
             </div>
           </div>
@@ -111,57 +185,113 @@ export default function CentralNoticeBoardReport({
           </div>
         </div>
 
-        {/* Exam Timing Stripe */}
+        {/* Exam Timing & Candidate Meta Stripe */}
         <div className="flex justify-between items-center border border-black p-2.5 mb-4 bg-gray-100 font-bold text-xs">
-          <div>DATE OF EXAMINATION: <span className="underline">{examDate}</span></div>
-          <div>SESSION / TIMING: <span className="underline">{slot}</span></div>
-          <div>TOTAL CANDIDATES: <span className="underline">{blocks.reduce((acc, b) => acc + b.totalAllocated, 0)}</span></div>
+          <div>
+            DATE OF EXAMINATION: <span className="underline font-black">{examDate}</span>
+          </div>
+          <div>
+            SESSION / TIMING: <span className="underline font-black">{slot}</span>
+          </div>
+          <div>
+            TOTAL CANDIDATES: <span className="underline font-black">{totalCandidates}</span>
+          </div>
         </div>
 
-        {/* Master Notice Board Table */}
-        <table className="w-full border-collapse border border-black text-[11px] mb-6">
+        {/* ====================================================================
+            MASTER NOTICE BOARD TABLE: ALL ACTUAL SEAT NUMBERS (NO RANGES)
+        ==================================================================== */}
+        <table className="w-full border-collapse border-2 border-black text-[11px] mb-6">
           <thead>
-            <tr className="bg-gray-200 text-black border-b border-black">
-              <th className="border border-black p-2 text-center w-14">Block #</th>
+            <tr className="bg-gray-200 text-black border-b-2 border-black">
+              <th className="border border-black p-2 text-center w-16">Block #</th>
               <th className="border border-black p-2 text-center w-28">Hall / Room No.</th>
-              <th className="border border-black p-2 text-left">Course & Subject</th>
-              <th className="border border-black p-2 text-center w-28">Seat Range (From)</th>
-              <th className="border border-black p-2 text-center w-28">Seat Range (To)</th>
-              <th className="border border-black p-2 text-center w-20">Count</th>
+              <th className="border border-black p-2 text-left w-48">Course & Subject</th>
+              <th className="border border-black p-2 text-left">Allotted Student Seat Numbers</th>
+              <th className="border border-black p-2 text-center w-16">Count</th>
             </tr>
           </thead>
           <tbody>
             {blockSummaries.map((b) => (
               <React.Fragment key={b.blockNumber}>
-                {b.subjectRanges.map((sub, sIdx) => (
-                  <tr key={`${b.blockNumber}-${sIdx}`} className="border-b border-gray-400">
+                {b.subjectGroups.map((sub, sIdx) => (
+                  <tr key={`${b.blockNumber}-${sIdx}`} className="border-b border-gray-400 break-inside-avoid">
                     {sIdx === 0 && (
                       <>
                         <td
-                          rowSpan={b.subjectRanges.length}
-                          className="border border-black p-2 text-center font-extrabold text-sm align-middle"
+                          rowSpan={b.subjectGroups.length}
+                          className="border border-black p-2 text-center font-black text-sm align-middle bg-gray-50/50"
                         >
                           #{b.blockNumber}
                         </td>
                         <td
-                          rowSpan={b.subjectRanges.length}
-                          className="border border-black p-2 text-center font-bold text-sm align-middle bg-gray-50"
+                          rowSpan={b.subjectGroups.length}
+                          className="border border-black p-2 text-center font-bold text-sm align-middle bg-gray-100/50"
                         >
                           {b.roomNumber}
                         </td>
                       </>
                     )}
-                    <td className="border border-black p-2">
-                      <span className="font-bold">{sub.course}</span> -{" "}
-                      <span className="font-semibold text-gray-800">{sub.subjectCode}</span>
+                    <td className="border border-black p-2 align-top">
+                      <div className="font-bold text-xs text-black">{sub.course}</div>
+                      <div className="font-semibold text-gray-800">
+                        {sub.subjectCode}
+                        {sub.subjectName && (
+                          <span className="block text-[10px] text-gray-600 font-normal">
+                            {sub.subjectName}
+                          </span>
+                        )}
+                      </div>
                     </td>
-                    <td className="border border-black p-2 text-center font-bold text-sm tracking-wider">
-                      {sub.startSeat}
+
+                    {/* ALL ACTUAL SEAT NUMBERS */}
+                    <td className="border border-black p-2 align-top">
+                      {viewMode === "boxes" ? (
+                        <div className="flex flex-wrap gap-1.5 py-0.5 items-center">
+                          {sub.seatNumbers.map((seat) => {
+                            const isMatch =
+                              Boolean(searchSeat) && seat.toLowerCase().includes(searchSeat.toLowerCase());
+                            return (
+                              <span
+                                key={seat}
+                                className={`inline-flex items-center justify-center min-w-[50px] px-1.5 py-0.5 rounded border text-[11px] font-mono font-bold tracking-wider transition ${
+                                  isMatch
+                                    ? "bg-amber-300 border-amber-600 text-black ring-2 ring-amber-500 scale-105"
+                                    : "bg-gray-50 border-gray-400 text-black print:bg-white print:border-black"
+                                }`}
+                              >
+                                {seat}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="font-mono text-xs font-bold leading-relaxed tracking-wider text-black py-0.5">
+                          {sub.seatNumbers.map((seat, sIdx2) => {
+                            const isMatch =
+                              Boolean(searchSeat) && seat.toLowerCase().includes(searchSeat.toLowerCase());
+                            return (
+                              <React.Fragment key={seat}>
+                                <span
+                                  className={
+                                    isMatch
+                                      ? "bg-amber-300 text-black px-1 rounded font-black ring-2 ring-amber-500"
+                                      : ""
+                                  }
+                                >
+                                  {seat}
+                                </span>
+                                {sIdx2 < sub.seatNumbers.length - 1 && (
+                                  <span className="text-gray-500 mr-1.5">,</span>
+                                )}
+                              </React.Fragment>
+                            );
+                          })}
+                        </div>
+                      )}
                     </td>
-                    <td className="border border-black p-2 text-center font-bold text-sm tracking-wider">
-                      {sub.endSeat}
-                    </td>
-                    <td className="border border-black p-2 text-center font-bold">
+
+                    <td className="border border-black p-2 text-center font-bold text-xs align-middle">
                       {sub.count}
                     </td>
                   </tr>
@@ -169,16 +299,32 @@ export default function CentralNoticeBoardReport({
               </React.Fragment>
             ))}
           </tbody>
+          <tfoot>
+            <tr className="bg-gray-100 font-black border-t-2 border-black">
+              <td colSpan={3} className="border border-black p-2 text-right uppercase tracking-wider text-xs">
+                Total Center Allocation:
+              </td>
+              <td className="border border-black p-2 text-xs font-bold text-gray-800">
+                {blocks.length} Exam Blocks Allocated
+              </td>
+              <td className="border border-black p-2 text-center text-sm font-black">
+                {totalCandidates}
+              </td>
+            </tr>
+          </tfoot>
         </table>
 
         {/* Instructions for Students */}
         <div className="border border-black p-3 mb-8 text-[11px] bg-gray-50">
-          <div className="font-bold underline mb-1 uppercase">Important Notice for Candidates:</div>
-          <ol className="list-decimal pl-4 space-y-0.5">
+          <div className="font-bold underline mb-1 uppercase tracking-wider">
+            Important Notice for Candidates:
+          </div>
+          <ol className="list-decimal pl-4 space-y-0.5 text-gray-900">
             <li>Candidates must occupy their assigned bench at least 20 minutes before the commencement of the exam.</li>
             <li>Mobile phones, smartwatches, and programmable calculators are strictly prohibited in the exam block.</li>
             <li>Check that the Barcode sticker pasted on your main answer book matches your seat number.</li>
             <li>Do not write anything on the question paper except your SPPU Seat Number.</li>
+            <li>Locate your Block Number and Room Number from this chart before proceeding to the examination hall.</li>
           </ol>
         </div>
 
@@ -189,14 +335,15 @@ export default function CentralNoticeBoardReport({
             <div>Place: Ale (Junnar)</div>
           </div>
           <div className="text-center">
-            <div className="mb-6">____________________________________</div>
-            <div>Senior Supervisor (Internal)</div>
+            <div className="mb-6 font-mono text-gray-400">____________________________________</div>
+            <div className="uppercase">Senior Supervisor (Internal)</div>
           </div>
           <div className="text-center">
-            <div className="mb-6">____________________________________</div>
-            <div>College Examination Officer (CEO) / Principal</div>
+            <div className="mb-6 font-mono text-gray-400">____________________________________</div>
+            <div className="uppercase">College Examination Officer (CEO) / Principal</div>
           </div>
         </div>
+
       </div>
     </div>
   );
