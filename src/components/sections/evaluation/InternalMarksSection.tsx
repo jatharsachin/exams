@@ -13,8 +13,6 @@ import {
   Save,
   Check,
   Search,
-  CheckCircle2,
-  Filter,
 } from "lucide-react";
 import { PracticalMarkRecord } from "@/lib/sample-data";
 import { SortIndicator } from "@/lib/table-sort";

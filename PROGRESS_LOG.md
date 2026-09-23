@@ -168,5 +168,28 @@ This log tracks all architectural decisions, feature implementations, bug fixes,
   - `npx tsc --noEmit` verified with 0 errors.
   - Production build (`npm run build`) succeeded in 3.1s with Turbopack.
 
+---
 
-
+## [2026-09-23] Phase 8: Zero-Defect Quality Gate, Auto-Persist Workflow & Dependency Upgrades
+- **Quality Gate — 196 → 0 lint problems (53 errors, 143 warnings → clean):**
+  - Fixed all TypeScript build blockers (`CentralNoticeBoardReport` prop type, conditional-hooks early return in `MasterSettingsModal`, `TopNavbar` breadcrumb narrowing).
+  - Eliminated every `no-explicit-any`, `no-unescaped-entities`, and unused-import/variable warning across 20+ files.
+  - `sortItems` in `MasterSettingsModal` memoized with `useCallback` (closes a stale-sort closure bug) and all `exhaustive-deps` violations resolved.
+  - Removed dead `isCodeChange` parameters from 5 `dependency-checker` functions (+ 9 call sites).
+  - `CollegeLogo` / `SPPULogo` migrated from `<img>` to `next/image` (`no-img-element` → LCP improvement).
+- **Workflow Fix — Full Auto-Persist (IndexedDB):**
+  - **Bug:** Timetable edits, Masters CRUD (departments/courses/classes/subjects/staff/rooms/rates), and candidate add/edit/delete were never persisted — reload silently lost them (only 5 sections had explicit Save buttons).
+  - **Fix:** Debounced auto-save effect (750ms idle) persists the entire database state on *every* mutation, gated by a post-hydration ref. Explicit "Save to Database" buttons retained as confirmation UX.
+  - **Bug:** `DatabaseState.examTimetable` existed but was never saved or hydrated — now both directions wired.
+- **Security & Dependency Upgrades:**
+  - `xlsx` 0.18.5 → **0.20.3** (SheetJS CDN tarball) — remediated 2 high CVEs: Prototype Pollution (GHSA-4r6h-8v6p-xvw6) & ReDoS (GHSA-5pgg-2g8v-p4x9). `npm audit`: **0 vulnerabilities**.
+  - `next` + `eslint-config-next` 16.3.5 → **16.3.6** (patch), `react` / `react-dom` 19.2.8 → **19.3.0**, `@types/node` ^20 → **^26** (matches Node 26 runtime).
+- **Center Code Reconciliation:** Standardized on **`0234`** (evidence: 20 canonical occurrences across docs, UI, reports & metadata). Corrected stale `0242` in `Start_EMS.bat` and — critically — in the SPPU portal marks-export template (`sppu-file-utils.ts`), which was emitting the wrong center code to the university portal.
+- **Dead Dependency Removal:** Removed Prisma entirely (`prisma/schema.prisma`, `@prisma/client`, `prisma` deps; −10 packages) — the storage layer is client-side IndexedDB, no API routes or `.env` ever existed.
+- **Tooling:** Fixed `npm run lint` script (was bare `eslint`, now `eslint .`).
+- **Workflow Audit:** All 22 `NavItemKey` routes verified handled in `page.tsx` coordinator; app serves HTTP 200 with no hydration/error markers.
+- **Verification:**
+  - `npx tsc --noEmit` → 0 errors.
+  - `npx eslint . --max-warnings=0` → 0 problems (strict).
+  - `npm run build` → clean on Next 16.3.6.
+  - `npm audit` → 0 vulnerabilities.

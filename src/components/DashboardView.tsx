@@ -5,8 +5,6 @@ import React from "react";
 import {
   UploadCloud,
   Layers,
-  Users,
-  ShieldCheck,
   CheckCircle2,
   AlertTriangle,
   Search,
@@ -19,14 +17,10 @@ import {
   Clock,
   ArrowRight,
   Sparkles,
-  Grid3X3,
   Award,
   Download,
-  School,
   Sliders,
   Database,
-  Check,
-  RotateCcw,
 } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
@@ -65,7 +59,6 @@ export default function DashboardView({
   onOpenSeatFinder,
   onOpenMasters,
   onExportBackup,
-  onImportBackup,
   onAutoProvisionRooms,
   onRequestChangeTerm,
   capacityShortfall,

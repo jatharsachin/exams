@@ -4,21 +4,15 @@
 import React, { useState, useMemo } from "react";
 import {
   Users,
-  Layers,
   BookOpen,
   Plus,
   Edit2,
   Trash2,
   CheckCircle2,
   Search,
-  Filter,
-  ArrowUpDown,
   GraduationCap,
   Sparkles,
-  School,
   Check,
-  X,
-  AlertCircle,
 } from "lucide-react";
 import {
   MasterClass,
@@ -46,7 +40,6 @@ export default function ClassWiseStudentsSection({
   subjects,
   students,
   onUpdateStudents,
-  onOpenEditStudent,
   onRequestDeleteStudent,
   isDarkMode = true,
 }: ClassWiseStudentsSectionProps) {

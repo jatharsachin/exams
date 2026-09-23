@@ -78,7 +78,7 @@ export function exportSPPUMarksCSV(
   }[]
 ) {
   const exportRows = marks.map((m) => ({
-    "CENTER_CODE": "0242",
+    "CENTER_CODE": "0234",
     "COLLEGE_PUNCODE": "CAAP014250",
     "SEAT_NO": m.seatNo,
     "PRN": m.prnNumber,

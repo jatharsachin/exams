@@ -3,7 +3,7 @@
 
 import React, { useState } from "react";
 import { GeneratedBlock } from "@/lib/seating-engine";
-import { Printer, X, Search, Check, FileText, Grid, AlignLeft } from "lucide-react";
+import { Printer, X, Search, FileText, Grid, AlignLeft } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
 

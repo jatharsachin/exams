@@ -1,7 +1,7 @@
 // src/app/page.tsx
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import {
   Printer,
   Sparkles,
@@ -302,6 +302,7 @@ export default function ModernSPPUTerminalApp() {
   ]);
 
   // Load Database State on Mount
+  const hasHydratedRef = useRef(false);
   useEffect(() => {
     async function hydrateStorage() {
       try {
@@ -318,6 +319,7 @@ export default function ModernSPPUTerminalApp() {
           if (saved.practicalMarks?.length) setPracticalMarks(saved.practicalMarks);
           if (saved.remunerationRates?.length) setRemunerationRates(saved.remunerationRates);
           if (saved.dutyAssignments?.length) setDutyAssignments(saved.dutyAssignments);
+          if (saved.examTimetable?.length) setTimetable(saved.examTimetable);
           if (saved.academicYear) setAcademicYear(saved.academicYear);
           if (saved.examSession) setExamSession(saved.examSession);
           if (saved.slot) setSlot(saved.slot);
@@ -325,13 +327,15 @@ export default function ModernSPPUTerminalApp() {
         }
       } catch (err) {
         console.error("Storage hydration warning:", err);
+      } finally {
+        hasHydratedRef.current = true;
       }
     }
     hydrateStorage();
   }, []);
 
-  // Auto-Persist Helper
-  const triggerDatabaseSave = async () => {
+  // Auto-Persist Helper (memoized so the debounced auto-save effect always sees fresh state)
+  const triggerDatabaseSave = useCallback(async () => {
     try {
       await persistDatabaseState({
         students,
@@ -345,6 +349,7 @@ export default function ModernSPPUTerminalApp() {
         practicalMarks,
         remunerationRates,
         dutyAssignments,
+        examTimetable: timetable,
         academicYear,
         examSession,
         slot,
@@ -354,7 +359,36 @@ export default function ModernSPPUTerminalApp() {
     } catch (err) {
       console.error("Error auto-saving state:", err);
     }
-  };
+  }, [
+    students,
+    rooms,
+    departments,
+    courses,
+    classes,
+    subjects,
+    staff,
+    inventory,
+    practicalMarks,
+    remunerationRates,
+    dutyAssignments,
+    timetable,
+    academicYear,
+    examSession,
+    slot,
+    examDate,
+  ]);
+
+  // Debounced auto-save: every mutation (masters CRUD, candidate add/edit/delete,
+  // timetable edits, marks, attendance, roster, inventory) is persisted ~750ms
+  // after the user stops interacting — no data lost on reload. The explicit
+  // "Save to Database" buttons remain as user-facing confirmation feedback.
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    const timer = setTimeout(() => {
+      void triggerDatabaseSave();
+    }, 750);
+    return () => clearTimeout(timer);
+  }, [triggerDatabaseSave]);
 
   // Seating Engine Calculation (Anti-Collusion Interleaving)
   const seatingResult = useMemo(() => {

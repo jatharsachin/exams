@@ -4,11 +4,9 @@
 import React from "react";
 import {
   UploadCloud,
-  FileSpreadsheet,
   Download,
   ScrollText,
   CheckCircle2,
-  AlertTriangle,
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";

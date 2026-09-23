@@ -4,21 +4,9 @@
 import React, { useState } from "react";
 import {
   Plus,
-  Search,
-  Layers,
-  Users,
-  Grid3X3,
-  CalendarCheck,
-  CheckCircle2,
   Calendar,
-  Clock,
-  Printer,
   Sparkles,
   ChevronDown,
-  ChevronRight,
-  FileText,
-  AlertCircle,
-  BarChart3,
   ArrowRight,
 } from "lucide-react";
 import {
@@ -76,17 +64,8 @@ export default function ExamPlanningHubView({
   students,
   rooms,
   blocks,
-  timetable,
-  dutyAssignments,
-  classes,
-  courses,
-  subjects,
-  staff,
   academicYear,
-  examSession,
   examDate,
-  slot,
-  onNavigate,
   onGenerateSeating,
   renderSeatingSection,
   renderTimetableSection,
@@ -140,8 +119,6 @@ export default function ExamPlanningHubView({
       p.session.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.status.toLowerCase().includes(searchQuery.toLowerCase())
   );
-
-  const activePlan = createdPlans.find((p) => p.id === selectedExamPlan) || createdPlans[0];
 
   const totalSeatsAllocated = blocks.reduce((sum, b) => sum + b.allocations.length, 0);
 

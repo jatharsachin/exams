@@ -9,8 +9,6 @@ import {
   Search,
   Save,
   Check,
-  Package,
-  Layers,
   Sparkles,
 } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";

@@ -472,7 +472,7 @@ export default function MasterSettingsModal({
     if (editingSubjectId) {
       const existing = subjects.find((s) => s.id === editingSubjectId);
       if (existing && existing.subjectCode !== subjectForm.subjectCode.trim().toUpperCase()) {
-        const check = checkSubjectDependency(existing, depContext, true, "edit");
+        const check = checkSubjectDependency(existing, depContext, "edit");
         if (check.isBlocked) {
           setBlockedResult(check);
           return;
@@ -535,7 +535,7 @@ export default function MasterSettingsModal({
     if (editingDeptId) {
       const existing = departments.find((d) => d.id === editingDeptId);
       if (existing && existing.code !== deptForm.code.trim().toUpperCase()) {
-        const check = checkDepartmentDependency(existing, depContext, true, "edit");
+        const check = checkDepartmentDependency(existing, depContext, "edit");
         if (check.isBlocked) {
           setBlockedResult(check);
           return;
@@ -568,7 +568,7 @@ export default function MasterSettingsModal({
     if (editingCourseId) {
       const existing = courses.find((c) => c.id === editingCourseId);
       if (existing && existing.code !== courseForm.code.trim().toUpperCase()) {
-        const check = checkCourseDependency(existing, depContext, true, "edit");
+        const check = checkCourseDependency(existing, depContext, "edit");
         if (check.isBlocked) {
           setBlockedResult(check);
           return;
@@ -601,7 +601,7 @@ export default function MasterSettingsModal({
     if (editingClassId) {
       const existing = classes.find((cl) => cl.id === editingClassId);
       if (existing && existing.code !== classForm.code.trim().toUpperCase()) {
-        const check = checkClassDependency(existing, depContext, true, "edit");
+        const check = checkClassDependency(existing, depContext, "edit");
         if (check.isBlocked) {
           setBlockedResult(check);
           return;
@@ -706,7 +706,7 @@ export default function MasterSettingsModal({
     if (activeTab === "subjects") {
       const sub = subjects.find((s) => s.id === selectedId);
       if (sub) {
-        const check = checkSubjectDependency(sub, depContext, false, "delete");
+        const check = checkSubjectDependency(sub, depContext, "delete");
         if (check.isBlocked) {
           setBlockedResult(check);
           return;
@@ -716,7 +716,7 @@ export default function MasterSettingsModal({
     } else if (activeTab === "departments") {
       const dept = departments.find((d) => d.id === selectedId);
       if (dept) {
-        const check = checkDepartmentDependency(dept, depContext, false, "delete");
+        const check = checkDepartmentDependency(dept, depContext, "delete");
         if (check.isBlocked) {
           setBlockedResult(check);
           return;
@@ -726,7 +726,7 @@ export default function MasterSettingsModal({
     } else if (activeTab === "courses") {
       const crs = courses.find((c) => c.id === selectedId);
       if (crs) {
-        const check = checkCourseDependency(crs, depContext, false, "delete");
+        const check = checkCourseDependency(crs, depContext, "delete");
         if (check.isBlocked) {
           setBlockedResult(check);
           return;
@@ -736,7 +736,7 @@ export default function MasterSettingsModal({
     } else if (activeTab === "classes") {
       const cls = classes.find((cl) => cl.id === selectedId);
       if (cls) {
-        const check = checkClassDependency(cls, depContext, false, "delete");
+        const check = checkClassDependency(cls, depContext, "delete");
         if (check.isBlocked) {
           setBlockedResult(check);
           return;
@@ -756,7 +756,7 @@ export default function MasterSettingsModal({
     } else if (activeTab === "rooms") {
       const rm = rooms.find((r) => r.id === selectedId);
       if (rm) {
-        const check = checkRoomDependency(rm, depContext, false, "delete");
+        const check = checkRoomDependency(rm, depContext, "delete");
         if (check.isBlocked) {
           setBlockedResult(check);
           return;
@@ -801,7 +801,7 @@ export default function MasterSettingsModal({
       }
       return sortDir === "asc" ? cmp : -cmp;
     });
-  }, [sortCol, sortDir, sortItems]);
+  }, [sortCol, sortDir]);
 
   // Filtered & Sorted Lists
   const filteredSubjects = useMemo(() => {
@@ -814,7 +814,7 @@ export default function MasterSettingsModal({
           (s.subjectVertical && s.subjectVertical.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     );
-  }, [subjects, searchQuery, sortCol, sortDir, sortItems]);
+  }, [subjects, searchQuery, sortItems]);
 
   const filteredDepartments = useMemo(() => {
     return sortItems(
@@ -825,7 +825,7 @@ export default function MasterSettingsModal({
           d.hodName.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [departments, searchQuery, sortCol, sortDir, sortItems]);
+  }, [departments, searchQuery, sortItems]);
 
   const filteredCourses = useMemo(() => {
     return sortItems(
@@ -836,7 +836,7 @@ export default function MasterSettingsModal({
           c.shortName.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [courses, searchQuery, sortCol, sortDir, sortItems]);
+  }, [courses, searchQuery, sortItems]);
 
   const filteredClasses = useMemo(() => {
     return sortItems(
@@ -847,7 +847,7 @@ export default function MasterSettingsModal({
           cl.courseCode.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [classes, searchQuery, sortCol, sortDir, sortItems]);
+  }, [classes, searchQuery, sortItems]);
 
   const filteredStaff = useMemo(() => {
     return sortItems(
@@ -858,7 +858,7 @@ export default function MasterSettingsModal({
           st.department.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [staff, searchQuery, sortCol, sortDir, sortItems]);
+  }, [staff, searchQuery, sortItems]);
 
   const filteredRooms = useMemo(() => {
     return sortItems(
@@ -868,7 +868,7 @@ export default function MasterSettingsModal({
           (r.building && r.building.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     );
-  }, [rooms, searchQuery, sortCol, sortDir, sortItems]);
+  }, [rooms, searchQuery, sortItems]);
 
   const filteredRemuneration = useMemo(() => {
     return sortItems(
@@ -878,7 +878,7 @@ export default function MasterSettingsModal({
           r.roleCode.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [remunerationRates, searchQuery, sortCol, sortDir, sortItems]);
+  }, [remunerationRates, searchQuery, sortItems]);
 
   const currentRecordsCount =
     activeTab === "subjects"

@@ -3,21 +3,16 @@
 
 import React, { useState, useMemo } from "react";
 import {
-  Layers,
   Plus,
   Edit2,
   Trash2,
   Printer,
   Search,
-  CheckCircle2,
   Save,
   Check,
-  Building,
-  School,
   FileText,
-  Filter,
 } from "lucide-react";
-import { GeneratedBlock, StudentCandidate, BenchSeat } from "@/lib/seating-engine";
+import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 
 interface SeatingPlanningSectionProps {

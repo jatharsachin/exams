@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import { FileSpreadsheet, Download, CheckCircle2, ShieldCheck } from "lucide-react";
+import { FileSpreadsheet, Download, ShieldCheck } from "lucide-react";
 import { PracticalMarkRecord } from "@/lib/sample-data";
 
 interface PortalExportSectionProps {

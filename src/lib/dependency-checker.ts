@@ -51,7 +51,6 @@ export interface DependencyCheckResult {
 export function checkDepartmentDependency(
   dept: MasterDepartment,
   context: DependencyContext,
-  isCodeChange: boolean = false,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
   const deptCode = dept.code.trim().toUpperCase();
@@ -125,7 +124,6 @@ export function checkDepartmentDependency(
 export function checkCourseDependency(
   course: MasterCourse,
   context: DependencyContext,
-  isCodeChange: boolean = false,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
   const courseCode = course.code.trim().toUpperCase();
@@ -197,10 +195,8 @@ export function checkCourseDependency(
 export function checkClassDependency(
   cls: MasterClass,
   context: DependencyContext,
-  isCodeChange: boolean = false,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
-  const clsCode = cls.code.trim().toUpperCase();
   const clsCourse = cls.courseCode.trim().toUpperCase();
 
   // 1. Enrolled Candidates in this course
@@ -244,7 +240,6 @@ export function checkClassDependency(
 export function checkSubjectDependency(
   subject: MasterSubject,
   context: DependencyContext,
-  isCodeChange: boolean = false,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
   const subCode = subject.subjectCode.trim().toUpperCase();
@@ -302,7 +297,6 @@ export function checkSubjectDependency(
 export function checkRoomDependency(
   room: ClassroomCapacity,
   context: DependencyContext,
-  isCodeChange: boolean = false,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
   const roomNum = room.roomNumber.trim().toUpperCase();

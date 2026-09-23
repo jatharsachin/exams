@@ -2,6 +2,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 
 interface LogoProps {
   className?: string;
@@ -10,7 +11,7 @@ interface LogoProps {
 
 export default function SPPULogo({ className = "", size = 44 }: LogoProps) {
   return (
-    <img
+    <Image
       src="/sppu-logo.png"
       alt="Savitribai Phule Pune University Logo"
       width={size}

@@ -1,34 +1,19 @@
 // src/components/sections/planning/ExamTimetableSection.tsx
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Calendar,
-  Clock,
   Plus,
   Edit2,
   Trash2,
   CheckCircle2,
   Search,
-  Filter,
   Play,
-  Layers,
-  Users,
   Printer,
   Sparkles,
-  Award,
-  BookOpen,
-  ArrowUpDown,
   Check,
-  FileSpreadsheet,
   Download,
-  AlertCircle,
-  HelpCircle,
-  Sun,
-  Moon,
-  ChevronRight,
-  School,
-  Building2,
   Grid3X3,
   BookmarkCheck,
 } from "lucide-react";
@@ -98,12 +83,10 @@ export default function ExamTimetableSection({
   activeSlot,
   onSetActiveExamSession,
   courses,
-  classes,
   subjects,
   students = [],
   academicYear,
   sessionName,
-  isDarkMode = true,
 }: ExamTimetableSectionProps) {
   // 2-Tab Navigation: "main" (Schedule Paper Entry & Combiner Form) | "records" (Consolidated Matrix)
   const [subTab, setSubTab] = useState<"main" | "records">("records");
@@ -112,7 +95,7 @@ export default function ExamTimetableSection({
   const [sessionFilter, setSessionFilter] = useState<"ALL" | "MORNING" | "AFTERNOON">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [blockDivisor, setBlockDivisor] = useState<number>(30); // 30 students per block
-  const [collegeHeader, setCollegeHeader] = useState({
+  const [collegeHeader] = useState({
     university: "Savitribai Phule Pune University, Pune",
     college: "Hon.Balasaheb Jadhav Arts, Commerce & Science College Ale",
     taluka: "Tal- Junnar, Dist- Pune 412411",
@@ -1102,7 +1085,7 @@ export default function ExamTimetableSection({
                       let renderedDateCell = false;
                       let renderedTotalCell = false;
 
-                      return group.timeGroups.map((tg, tgIdx) => {
+                      return group.timeGroups.map((tg) => {
                         return tg.items.map((entry, itemIdx) => {
                           const isFirstRowOfDate = !renderedDateCell;
                           if (isFirstRowOfDate) renderedDateCell = true;

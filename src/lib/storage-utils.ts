@@ -20,18 +20,6 @@ import {
   RemunerationRateMaster,
   DutyAssignmentRecord,
   ExamScheduleEntry,
-  SAMPLE_COURSES,
-  SAMPLE_SUBJECTS,
-  SAMPLE_ROOMS,
-  SAMPLE_STAFF,
-  SAMPLE_INVENTORY,
-  SAMPLE_DEPARTMENTS,
-  SAMPLE_CLASSES,
-  SPPU_DEFAULT_REMUNERATION_RATES,
-  SAMPLE_EXAM_TIMETABLE,
-  generateSampleDuties,
-  generateSampleStudents,
-  generateSamplePracticalMarks,
 } from "./sample-data";
 
 const DB_NAME = "SPPU_EMS_DATABASE";
@@ -95,7 +83,7 @@ export async function persistDatabaseState(state: DatabaseState): Promise<boolea
       req.onsuccess = () => resolve(true);
       req.onerror = () => resolve(false);
     });
-  } catch (err) {
+  } catch {
     // Fallback to localStorage if IndexedDB is unavailable
     try {
       if (typeof window !== "undefined") {
@@ -130,7 +118,7 @@ export async function loadDatabaseState(): Promise<DatabaseState | null> {
       };
       req.onerror = () => resolve(null);
     });
-  } catch (err) {
+  } catch {
     if (typeof window !== "undefined") {
       const fb = window.localStorage.getItem("sppu_ems_fallback");
       if (fb) return JSON.parse(fb);
