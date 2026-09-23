@@ -214,3 +214,18 @@ Analyzed the university portal (exam.unipune.ac.in, hallticketnew, intmarks, onl
   - New *Import Excel* + *Template* toolbar buttons in `ExamTimetableSection` parse course-wise SPPU timetable sheets (`DATE` incl. Excel serials & dd/mm/yyyy, `SESSION`/`SLOT`/`TIME` auto-mapped to SPPU morning/afternoon slots, `COURSE`, `SUB_CODE`, `SUB_NAME`, `EXPECTED`) and append with de-dup on date+slot+paper.
 - **Plumbing:** `NavItemKey` +3 routes (`planning-summary`, `conduction-halltickets`, `evaluation-results`) — all wired in `Sidebar` and `page.tsx`; `DatabaseState` +2 optional fields; new parsing/template/export helpers in `sppu-file-utils.ts` (3 new section components: `PaperSummarySection`, `HallTicketSection`, `ResultsSection`).
 - **Verification:** `tsc` 0 errors · `eslint --max-warnings=0` 0 problems · `next build` clean · dev server HTTP 200.
+
+## [2026-09-23] Phase 10: SPPU Download-Circulars Uptake (Circular 446-2025, Bill Forms, Scheme Citations)
+
+Deep-read of `exam.unipune.ac.in/Pages/Download_Circular.html` — translated the actionable circulars into software updates:
+
+- **SPPU Circular 446-2025 (04-12-2025) — Divyang / Medical exam concessions (सोयी-सवलती):** NEW candidate concession tracking end-to-end.
+  - `StudentCandidate` + `BenchSeat` gained `concessionType` (`DIVYANG` | `MEDICAL`) and `concessionNote` (facility details, e.g. "Writer / Scribe + extra time, ground floor bench"); copied through the seating engine into block allocations.
+  - Editable in **both** candidate forms: page.tsx CRUD modal (new select + facility-details field) and the Class-Wise inline enrollment form (Row 2b).
+  - Surfaced everywhere it matters: concession badge on candidate names in Class-Wise roster & Hall Ticket Distribution (with circular tooltip), inline badge + a **printed "Exam Concessions (Circular 446-2025)" instruction block on Supervisor Form 1** (`PrintableBlockReport`) so the invigilator actually provides the facility.
+- **Official SPPU bill & exam forms — one-click from Finance card:** the *Consolidated Exam Billing / Budget / Audit / Remuneration* launcher card now embeds 8 direct PDF links from the Download-Circulars page: TA/DA Form, Local Conveyance, Remuneration Form, Godown Bill Forms, Notification 20-12-2019 (rates), CAP Scheme (AY 2019-20), Special Exam Form, Circular 446-2025.
+- **Remuneration rates citation corrected:** rates now explicitly cited as *SPPU Notification 20-12-2019 (Revised Rates of Remuneration for Examination Work, W.E.F. AY 2019-20)* with a direct circulars link — both in the Master Settings remuneration-rates table and on the finance launcher card (per-row `circularReference` items 4.1–4.8 retained).
+- **CAP Scheme citation:** `PrintableCAPBundleSlip` (screen subtitle + printed Form A header) now cites *SPPU Central Assessment Programme Scheme W.E.F. AY 2019-20*.
+- **Sidebar SPPU Quick Links +2:** `hallticketnew.unipune.ac.in` (hall tickets) and `onlineresults.unipune.ac.in` (online results) — direct access to the two portals behind the Phase-9 modules.
+- Reviewed-no-change circulars: 125-2011 NEP first-sem exam (08-01-2026) — NEP `pattern` already in subject master; Circular 124 exam-center rules — center code `0234` already standardized.
+- **Verification:** `tsc` 0 errors · `eslint --max-warnings=0` 0 problems · `next build` clean · dev server HTTP 200, no error markers.

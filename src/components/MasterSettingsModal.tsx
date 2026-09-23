@@ -2317,6 +2317,20 @@ export default function MasterSettingsModal({
                     )}
 
                     <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+                      <p className="px-3 py-2 bg-blue-50/60 border-b border-slate-200 text-[11px] text-slate-500">
+                        Honorarium rates as per SPPU Notification 20-12-2019
+                        (Revised Rates of Remuneration for Examination Work,
+                        W.E.F. AY 2019-20). Circular PDFs:{" "}
+                        <a
+                          href="https://exam.unipune.ac.in/Pages/Download_Circular.html"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-blue-600 underline"
+                        >
+                          exam.unipune.ac.in Download Circulars
+                        </a>
+                        .
+                      </p>
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold text-xs">

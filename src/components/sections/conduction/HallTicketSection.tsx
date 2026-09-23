@@ -241,6 +241,25 @@ export default function HallTicketSection({
                     </td>
                     <td className="px-4 py-3 text-gray-200 font-semibold">
                       {s.studentName}
+                      {s.concessionType && (
+                        <span
+                          title={
+                            s.concessionNote ||
+                            (s.concessionType === "DIVYANG"
+                              ? "Divyang candidate — facilities per SPPU Circular 446-2025"
+                              : "Medical-ground concession per SPPU Circular 446-2025")
+                          }
+                          className={`ml-2 px-1.5 py-0.5 rounded text-[9px] font-black border align-middle cursor-help ${
+                            s.concessionType === "DIVYANG"
+                              ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/30"
+                              : "bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-500/30"
+                          }`}
+                        >
+                          {s.concessionType === "DIVYANG"
+                            ? "♿ DIVYANG"
+                            : "⚕ MEDICAL"}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-slate-400">
                       {s.classCode || s.courseCode}

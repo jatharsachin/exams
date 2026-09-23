@@ -13,6 +13,10 @@ export interface StudentCandidate {
   mainAnswerBookNum?: string;
   /** Distribution tracking for SPPU hall tickets (hallticketnew.unipune.ac.in) */
   hallTicketDistributed?: boolean;
+  /** Exam concession per SPPU Circular 446-2025 (divyang / medical-ground eligible) */
+  concessionType?: "DIVYANG" | "MEDICAL";
+  /** Concession facility details, e.g. "Writer + extra time, ground floor bench" */
+  concessionNote?: string;
 }
 
 export interface ClassroomCapacity {
@@ -36,6 +40,9 @@ export interface BenchSeat {
   subjectName: string;
   attendance: "PRESENT" | "ABSENT" | "UNFAIR_MEANS";
   mainAnswerBookNum?: string;
+  /** Exam concession per SPPU Circular 446-2025 (shown on Supervisor Form 1) */
+  concessionType?: "DIVYANG" | "MEDICAL";
+  concessionNote?: string;
 }
 
 export interface GeneratedBlock {
@@ -114,6 +121,8 @@ export function generateSeatingArrangement(
           subjectName: leftCand.subjectName,
           attendance: leftCand.attendance || "PRESENT",
           mainAnswerBookNum: leftCand.mainAnswerBookNum || "",
+          concessionType: leftCand.concessionType,
+          concessionNote: leftCand.concessionNote,
         });
       }
 
@@ -133,6 +142,8 @@ export function generateSeatingArrangement(
           subjectName: rightCand.subjectName,
           attendance: rightCand.attendance || "PRESENT",
           mainAnswerBookNum: rightCand.mainAnswerBookNum || "",
+          concessionType: rightCand.concessionType,
+          concessionNote: rightCand.concessionNote,
         });
       }
 

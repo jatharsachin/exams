@@ -82,6 +82,7 @@ export default function PrintableCAPBundleSlip({
             </h2>
             <p className="text-gray-400 text-[11px]">
               University Central Assessment Programme (CAP) bundle documentation
+              · per SPPU CAP Scheme W.E.F. AY 2019-20
             </p>
           </div>
         </div>
@@ -204,6 +205,9 @@ export default function PrintableCAPBundleSlip({
             <span>Session: <strong>{sessionName}</strong></span>
             <span>|</span>
             <span>Slot: <strong>{slot}</strong></span>
+          </div>
+          <div className="text-[10px] text-gray-600 mt-0.5">
+            As per SPPU Central Assessment Programme Scheme W.E.F. AY 2019-20
           </div>
         </div>
 

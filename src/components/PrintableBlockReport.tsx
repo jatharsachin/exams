@@ -154,6 +154,11 @@ export default function PrintableBlockReport({
                 </td>
                 <td className="border border-black p-1 uppercase font-medium truncate max-w-[180px]">
                   {alloc.studentName}
+                  {alloc.concessionType && (
+                    <span className="ml-1 px-1 border border-black text-[9px] font-black">
+                      {alloc.concessionType}
+                    </span>
+                  )}
                 </td>
                 <td className="border border-black p-1 text-center font-semibold">
                   {alloc.subjectCode}
@@ -175,6 +180,27 @@ export default function PrintableBlockReport({
             ))}
           </tbody>
         </table>
+
+        {/* Exam Concessions — SPPU Circular 446-2025 (Divyang / Medical-ground) */}
+        {block.allocations.some((a) => a.concessionType) && (
+          <div className="mt-3 border border-black p-2 text-[11px]">
+            <strong className="uppercase">
+              Exam Concessions (SPPU Circular 446-2025) — provide facilities to
+              the following candidate(s):
+            </strong>
+            <ul className="list-disc ml-5 mt-1">
+              {block.allocations
+                .filter((a) => a.concessionType)
+                .map((a) => (
+                  <li key={a.registrationId}>
+                    <strong>{a.seatNumber}</strong> — {a.studentName} —{" "}
+                    {a.concessionType}
+                    {a.concessionNote ? ` (${a.concessionNote})` : ""}
+                  </li>
+                ))}
+            </ul>
+          </div>
+        )}
 
         {/* Deadstock & Summary Balance in Report */}
         <div className="border border-black p-2 mb-6 text-[10px]">

@@ -150,6 +150,20 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
         isExternal: true,
         externalUrl: "https://exam.unipune.ac.in/Pages/Download_Circular.html",
       },
+      {
+        key: "dashboard",
+        label: "SPPU Hall Tickets",
+        icon: ExternalLink,
+        isExternal: true,
+        externalUrl: "https://hallticketnew.unipune.ac.in/",
+      },
+      {
+        key: "dashboard",
+        label: "SPPU Online Results",
+        icon: ExternalLink,
+        isExternal: true,
+        externalUrl: "https://onlineresults.unipune.ac.in/Result/Dashboard/Default",
+      },
     ],
   },
 ];

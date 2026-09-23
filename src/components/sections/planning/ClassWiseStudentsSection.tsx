@@ -63,6 +63,8 @@ export default function ClassWiseStudentsSection({
     studentName: "",
     subjectCodes: [] as string[],
     attendance: "PRESENT" as "PRESENT" | "ABSENT" | "UNFAIR_MEANS",
+    concessionType: "NONE" as "NONE" | "DIVYANG" | "MEDICAL",
+    concessionNote: "",
   });
   const [editingRegistrationId, setEditingRegistrationId] = useState<string | null>(null);
   const [enrollSuccessFeedback, setEnrollSuccessFeedback] = useState<string | null>(null);
@@ -297,6 +299,8 @@ export default function ClassWiseStudentsSection({
       studentName: cand.studentName,
       subjectCodes: [cand.subjectCode],
       attendance: cand.attendance || "PRESENT",
+      concessionType: cand.concessionType || "NONE",
+      concessionNote: cand.concessionNote || "",
     });
     setSubTab("main");
     setEnrollSuccessFeedback(`Loaded "${cand.studentName}" for editing.`);
@@ -311,6 +315,8 @@ export default function ClassWiseStudentsSection({
       studentName: "",
       subjectCodes: classSubjects.slice(0, 4).map((s) => s.subjectCode),
       attendance: "PRESENT",
+      concessionType: "NONE",
+      concessionNote: "",
     });
   };
 
@@ -340,6 +346,11 @@ export default function ClassWiseStudentsSection({
                 subjectCode: targetCode,
                 subjectName: matched ? matched.name : targetCode,
                 attendance: enrollForm.attendance,
+                concessionType:
+                  enrollForm.concessionType !== "NONE"
+                    ? enrollForm.concessionType
+                    : undefined,
+                concessionNote: enrollForm.concessionNote.trim() || undefined,
               }
             : s
         )
@@ -358,6 +369,11 @@ export default function ClassWiseStudentsSection({
           subjectCode: code,
           subjectName: matched ? matched.name : code,
           attendance: enrollForm.attendance,
+          concessionType:
+            enrollForm.concessionType !== "NONE"
+              ? enrollForm.concessionType
+              : undefined,
+          concessionNote: enrollForm.concessionNote.trim() || undefined,
         };
       });
       onUpdateStudents([...students, ...newItems]);
@@ -634,6 +650,43 @@ export default function ClassWiseStudentsSection({
                     <option value="ABSENT">✗ ABSENT</option>
                     <option value="UNFAIR_MEANS">⚠️ UNFAIR MEANS</option>
                   </select>
+                </div>
+              </div>
+
+              {/* Row 2b: Exam Concession (SPPU Circular 446-2025) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                    Exam Concession (Circular 446-2025)
+                  </label>
+                  <select
+                    value={enrollForm.concessionType}
+                    onChange={(e) =>
+                      setEnrollForm({
+                        ...enrollForm,
+                        concessionType: e.target.value as typeof enrollForm.concessionType,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                  >
+                    <option value="NONE">— No Concession —</option>
+                    <option value="DIVYANG">DIVYANG (Specially-Abled)</option>
+                    <option value="MEDICAL">MEDICAL (Medical-Ground)</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                    Concession Facility Details
+                  </label>
+                  <input
+                    type="text"
+                    value={enrollForm.concessionNote}
+                    onChange={(e) =>
+                      setEnrollForm({ ...enrollForm, concessionNote: e.target.value })
+                    }
+                    placeholder="e.g. Writer / Scribe + extra time, ground floor bench"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                  />
                 </div>
               </div>
 
@@ -976,6 +1029,25 @@ export default function ClassWiseStudentsSection({
                     <td className="py-2.5 px-3 font-mono text-gray-400">{cand.prnNumber}</td>
                     <td className="py-2.5 px-3 font-bold uppercase text-white">
                       {cand.studentName}
+                      {cand.concessionType && (
+                        <span
+                          title={
+                            cand.concessionNote ||
+                            (cand.concessionType === "DIVYANG"
+                              ? "Divyang candidate — facilities per SPPU Circular 446-2025"
+                              : "Medical-ground concession per SPPU Circular 446-2025")
+                          }
+                          className={`ml-2 px-1.5 py-0.5 rounded text-[9px] font-black border align-middle cursor-help ${
+                            cand.concessionType === "DIVYANG"
+                              ? "bg-cyan-950 text-cyan-300 border-cyan-800"
+                              : "bg-fuchsia-950 text-fuchsia-300 border-fuchsia-800"
+                          }`}
+                        >
+                          {cand.concessionType === "DIVYANG"
+                            ? "♿ DIVYANG"
+                            : "⚕ MEDICAL"}
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 px-3 font-mono font-bold text-purple-400">
                       {cand.subjectCode}
