@@ -22,6 +22,9 @@ import {
   Landmark,
   ShieldCheck,
   ExternalLink,
+  ClipboardList,
+  Ticket,
+  Trophy,
 } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
@@ -32,11 +35,13 @@ export type NavItemKey =
   | "planning-hub"
   | "planning-timetable"
   | "planning-class-students"
+  | "planning-summary"
   | "planning-seating"
   | "planning-supervisors"
   | "planning-noticeboard"
   // Conduction & Execution
   | "execution-duties"
+  | "conduction-halltickets"
   | "conduction-liveblocks"
   | "conduction-reports"
   | "conduction-cap-bundles"
@@ -53,6 +58,7 @@ export type NavItemKey =
   | "import-templates"
   | "evaluation-internal"
   | "evaluation-export"
+  | "evaluation-results"
   | "audit-deadstock";
 
 export interface NavGroup {
@@ -82,6 +88,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
       { key: "planning-hub", label: "Exam Planning Hub", icon: Cpu },
       { key: "import-hallticket", label: "Import SPPU Data", icon: FolderSync },
       { key: "planning-class-students", label: "Class-Wise Students", icon: Users },
+      { key: "planning-summary", label: "Paper Summary (SPPU)", icon: ClipboardList },
       { key: "planning-timetable", label: "Consolidated Timetable", icon: CalendarCheck },
       { key: "planning-seating", label: "Seating Arrangement", icon: Layers },
       { key: "planning-supervisors", label: "Supervisor Duty Roster", icon: Users },
@@ -93,6 +100,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     title: "2. EXAM CONDUCTION",
     items: [
       { key: "execution-duties", label: "Duty Orders & Reports", icon: ScrollText },
+      { key: "conduction-halltickets", label: "Hall Ticket Distribution", icon: Ticket },
       { key: "conduction-liveblocks", label: "Live Block Attendance", icon: CheckCircle2 },
       { key: "conduction-reports", label: "Supervisor Reports (Form 1)", icon: Printer },
       { key: "conduction-cap-bundles", label: "CAP Bundle Slips (Form A)", icon: Package },
@@ -104,6 +112,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "evaluation-internal", label: "Internal Marks Ledger", icon: Award },
       { key: "evaluation-export", label: "SPPU Portal Export", icon: FileSpreadsheet },
+      { key: "evaluation-results", label: "SPPU Results", icon: Trophy },
     ],
   },
   {

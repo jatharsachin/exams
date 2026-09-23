@@ -11,6 +11,8 @@ export interface StudentCandidate {
   subjectName: string;
   attendance?: "PRESENT" | "ABSENT" | "UNFAIR_MEANS";
   mainAnswerBookNum?: string;
+  /** Distribution tracking for SPPU hall tickets (hallticketnew.unipune.ac.in) */
+  hallTicketDistributed?: boolean;
 }
 
 export interface ClassroomCapacity {

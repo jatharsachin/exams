@@ -33,6 +33,8 @@ import {
   ExamScheduleEntry,
   InventoryRecord,
   PracticalMarkRecord,
+  PaperSummaryRecord,
+  ExamResultRecord,
   AcademicYearString,
   UniversitySessionType,
   DailySlotType,
@@ -69,11 +71,14 @@ import PrintableRemunerationBill from "@/components/PrintableRemunerationBill";
 import SPPUImportSection from "@/components/sections/import/SPPUImportSection";
 import ExamTimetableSection from "@/components/sections/planning/ExamTimetableSection";
 import ClassWiseStudentsSection from "@/components/sections/planning/ClassWiseStudentsSection";
+import PaperSummarySection from "@/components/sections/planning/PaperSummarySection";
 import SeatingPlanningSection from "@/components/sections/planning/SeatingPlanningSection";
 import SupervisorRosterSection from "@/components/sections/planning/SupervisorRosterSection";
 import LiveAttendanceSection from "@/components/sections/conduction/LiveAttendanceSection";
+import HallTicketSection from "@/components/sections/conduction/HallTicketSection";
 import InternalMarksSection from "@/components/sections/evaluation/InternalMarksSection";
 import PortalExportSection from "@/components/sections/evaluation/PortalExportSection";
+import ResultsSection from "@/components/sections/evaluation/ResultsSection";
 import StationeryAuditSection from "@/components/sections/audit/StationeryAuditSection";
 import ExamPlanningHubView from "@/components/sections/planning/ExamPlanningHubView";
 
@@ -148,6 +153,8 @@ export default function ModernSPPUTerminalApp() {
     generateSampleDuties()
   );
   const [timetable, setTimetable] = useState<ExamScheduleEntry[]>(SAMPLE_EXAM_TIMETABLE);
+  const [paperSummary, setPaperSummary] = useState<PaperSummaryRecord[]>([]);
+  const [examResults, setExamResults] = useState<ExamResultRecord[]>([]);
 
   // Save Status Flags for Visual Feedback
   const [isLayoutSaved, setIsLayoutSaved] = useState(true);
@@ -320,6 +327,8 @@ export default function ModernSPPUTerminalApp() {
           if (saved.remunerationRates?.length) setRemunerationRates(saved.remunerationRates);
           if (saved.dutyAssignments?.length) setDutyAssignments(saved.dutyAssignments);
           if (saved.examTimetable?.length) setTimetable(saved.examTimetable);
+          if (saved.paperSummary?.length) setPaperSummary(saved.paperSummary);
+          if (saved.examResults?.length) setExamResults(saved.examResults);
           if (saved.academicYear) setAcademicYear(saved.academicYear);
           if (saved.examSession) setExamSession(saved.examSession);
           if (saved.slot) setSlot(saved.slot);
@@ -350,6 +359,8 @@ export default function ModernSPPUTerminalApp() {
         remunerationRates,
         dutyAssignments,
         examTimetable: timetable,
+        paperSummary,
+        examResults,
         academicYear,
         examSession,
         slot,
@@ -372,6 +383,8 @@ export default function ModernSPPUTerminalApp() {
     remunerationRates,
     dutyAssignments,
     timetable,
+    paperSummary,
+    examResults,
     academicYear,
     examSession,
     slot,
@@ -1140,6 +1153,15 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
+        {activeNavKey === "planning-summary" && (
+          <PaperSummarySection
+            students={students}
+            subjects={subjects}
+            paperSummary={paperSummary}
+            onUpdatePaperSummary={setPaperSummary}
+          />
+        )}
+
         {activeNavKey === "planning-seating" && (
           <SeatingPlanningSection
             blocks={seatingResult.blocks}
@@ -1267,6 +1289,13 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
+        {activeNavKey === "conduction-halltickets" && (
+          <HallTicketSection
+            students={students}
+            onUpdateStudents={setStudents}
+          />
+        )}
+
         {/* ====================================================================
             WORKFLOW SECTION 4: INTERNAL & PRACTICAL EXAMS
         ==================================================================== */}
@@ -1296,6 +1325,14 @@ export default function ModernSPPUTerminalApp() {
           <PortalExportSection
             marks={practicalMarks}
             onExportMarks={() => exportSPPUMarksCSV(practicalMarks)}
+          />
+        )}
+
+        {activeNavKey === "evaluation-results" && (
+          <ResultsSection
+            students={students}
+            examResults={examResults}
+            onUpdateExamResults={setExamResults}
           />
         )}
 

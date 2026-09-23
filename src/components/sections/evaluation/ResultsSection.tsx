@@ -1,0 +1,342 @@
+// src/components/sections/evaluation/ResultsSection.tsx
+"use client";
+
+import React, { useMemo, useRef, useState } from "react";
+import {
+  Trophy,
+  Upload,
+  Trash2,
+  FileSpreadsheet,
+  Search,
+} from "lucide-react";
+import { ExamResultRecord } from "@/lib/sample-data";
+import { StudentCandidate } from "@/lib/seating-engine";
+import {
+  parseSPPUResultsUpload,
+  downloadSPPUResultsTemplate,
+} from "@/lib/sppu-file-utils";
+
+interface ResultsSectionProps {
+  students: StudentCandidate[];
+  examResults: ExamResultRecord[];
+  onUpdateExamResults: (records: ExamResultRecord[]) => void;
+}
+
+function resultBadgeClass(result: string): string {
+  if (result === "PASS") return "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+  if (result === "FAIL") return "bg-rose-500/10 text-rose-400 border-rose-500/30";
+  if (result === "ABSENT") return "bg-amber-500/10 text-amber-400 border-amber-500/30";
+  return "bg-slate-500/10 text-slate-300 border-slate-500/30";
+}
+
+export default function ResultsSection({
+  students,
+  examResults,
+  onUpdateExamResults,
+}: ResultsSectionProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState<"ok" | "err">("ok");
+
+  // Match imported results against locally registered candidates (PRN or Seat)
+  const studentKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of students) {
+      if (s.prnNumber) set.add(`PRN:${s.prnNumber}`);
+      if (s.seatNumber) set.add(`SEAT:${s.seatNumber}`);
+    }
+    return set;
+  }, [students]);
+
+  const isMatched = (r: ExamResultRecord): boolean =>
+    (!!r.prnNumber && studentKeys.has(`PRN:${r.prnNumber}`)) ||
+    (!!r.seatNumber && studentKeys.has(`SEAT:${r.seatNumber}`));
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const base = q
+      ? examResults.filter((r) =>
+          [r.prnNumber, r.seatNumber, r.studentName, r.result]
+            .filter(Boolean)
+            .some((v) => String(v).toLowerCase().includes(q)),
+        )
+      : examResults;
+    return [...base].sort((a, b) =>
+      (a.seatNumber || "").localeCompare(b.seatNumber || "", undefined, {
+        numeric: true,
+      }),
+    );
+  }, [examResults, searchQuery]);
+
+  const passCount = examResults.filter((r) => r.result === "PASS").length;
+  const failCount = examResults.filter((r) => r.result === "FAIL").length;
+  const absentCount = examResults.filter((r) => r.result === "ABSENT").length;
+  const decided = passCount + failCount;
+  const passPct = decided ? Math.round((passCount / decided) * 100) : 0;
+  const unmatchedCount = examResults.filter((r) => !isMatched(r)).length;
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const buffer = await file.arrayBuffer();
+      const { records, errors } = parseSPPUResultsUpload(buffer);
+      if (records.length > 0) {
+        onUpdateExamResults(records);
+        setMessageType("ok");
+        setMessage(
+          `Imported ${records.length} result record(s).` +
+            (errors.length ? ` ${errors.length} warning(s): ${errors[0]}` : ""),
+        );
+      } else {
+        setMessageType("err");
+        setMessage(errors[0] || "Could not read any valid rows from the file.");
+      }
+    } catch {
+      setMessageType("err");
+      setMessage("Could not read file. Please upload .xlsx or .csv.");
+    }
+    e.target.value = "";
+  };
+
+  const handleClear = () => {
+    if (
+      !window.confirm(
+        "Clear all imported SPPU result records? This does not affect student data.",
+      )
+    )
+      return;
+    onUpdateExamResults([]);
+    setMessage("");
+  };
+
+  return (
+    <div className="space-y-5 animate-fadeIn">
+      {/* Header */}
+      <div className="p-6 rounded-2xl border border-slate-800 bg-[#0d121c] shadow-xl space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-400">
+              <Trophy size={32} />
+            </div>
+            <div>
+              <h2 className="text-base font-black text-white">
+                SPPU Examination Results
+              </h2>
+              <p className="text-gray-400 text-xs max-w-2xl mt-1">
+                Import result sheets / pass lists received from SPPU (
+                <span className="text-amber-400 font-mono">
+                  onlineresults.unipune.ac.in
+                </span>
+                ) to close the exam loop — track pass/fail performance and detect
+                result entries that do not belong to this center&apos;s candidates.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition"
+            >
+              <Upload size={14} />
+              <span>Upload SPPU Result Sheet</span>
+            </button>
+            <button
+              onClick={downloadSPPUResultsTemplate}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition border border-slate-700"
+            >
+              <FileSpreadsheet size={14} />
+              <span>Template</span>
+            </button>
+            <button
+              onClick={handleClear}
+              disabled={examResults.length === 0}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition border border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <Trash2 size={14} />
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        {message && (
+          <p
+            className={`text-xs font-semibold ${
+              messageType === "ok" ? "text-emerald-400" : "text-rose-400"
+            }`}
+          >
+            {message}
+          </p>
+        )}
+
+        {/* KPIs */}
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
+            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+              Result Records
+            </span>
+            <div className="text-lg font-black text-white font-mono">
+              {examResults.length}
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
+            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+              Pass
+            </span>
+            <div className="text-lg font-black text-emerald-400 font-mono">
+              {passCount}
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
+            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+              Fail / Absent
+            </span>
+            <div className="text-lg font-black text-rose-400 font-mono">
+              {failCount} / {absentCount}
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
+            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+              Pass %
+            </span>
+            <div className="text-lg font-black text-white font-mono">
+              {passPct}%
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
+            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+              Not in Our Records
+            </span>
+            <div
+              className={`text-lg font-black font-mono ${
+                unmatchedCount > 0 ? "text-amber-400" : "text-emerald-400"
+              }`}
+            >
+              {unmatchedCount}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Results Table */}
+      <div className="rounded-2xl border border-slate-800 bg-[#0d121c] shadow-xl overflow-hidden">
+        <div className="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <h3 className="text-sm font-bold text-white">
+            Imported Result Sheet
+          </h3>
+          <div className="relative">
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search seat no / PRN / name..."
+              className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 w-full sm:w-72"
+            />
+          </div>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="p-10 text-center text-slate-500 text-xs space-y-2">
+            <p className="font-bold text-slate-400">
+              {examResults.length === 0
+                ? "No results imported yet."
+                : "No records match your search."}
+            </p>
+            {examResults.length === 0 && (
+              <p>
+                Upload the SPPU result sheet (PRN, Seat No, Name, Total, Result)
+                — or download the template to check the expected format.
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-slate-800 bg-slate-900/60">
+                  <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    PRN
+                  </th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Seat No
+                  </th>
+                  <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Student Name
+                  </th>
+                  <th className="px-4 py-3 text-center text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Result
+                  </th>
+                  <th className="px-4 py-3 text-center text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Total / SGPA
+                  </th>
+                  <th className="px-4 py-3 text-center text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    In Our Records
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((r, index) => {
+                  const matched = isMatched(r);
+                  return (
+                    <tr
+                      key={`${r.prnNumber || "x"}-${r.seatNumber || "y"}-${index}`}
+                      className={`border-b border-slate-800/60 hover:bg-slate-800/30 ${
+                        matched ? "" : "bg-amber-500/5"
+                      }`}
+                    >
+                      <td className="px-4 py-3 font-mono text-cyan-400">
+                        {r.prnNumber || "—"}
+                      </td>
+                      <td className="px-4 py-3 font-mono font-bold text-white">
+                        {r.seatNumber || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-gray-200 font-semibold">
+                        {r.studentName}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span
+                          className={`px-2 py-1 rounded-md border text-[10px] font-bold ${resultBadgeClass(
+                            r.result,
+                          )}`}
+                        >
+                          {r.result}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-center font-mono text-white font-bold">
+                        {r.totalMarks || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        {matched ? (
+                          <span className="px-2 py-1 rounded-md border bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] font-bold">
+                            YES
+                          </span>
+                        ) : (
+                          <span className="px-2 py-1 rounded-md border bg-amber-500/10 text-amber-400 border-amber-500/30 text-[10px] font-bold">
+                            NOT FOUND
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

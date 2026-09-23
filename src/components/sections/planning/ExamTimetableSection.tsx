@@ -1,7 +1,7 @@
 // src/components/sections/planning/ExamTimetableSection.tsx
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import {
   Calendar,
   Plus,
@@ -16,6 +16,8 @@ import {
   Download,
   Grid3X3,
   BookmarkCheck,
+  Upload,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   DailySlotType,
@@ -29,6 +31,10 @@ import {
   checkExamScheduleDependency,
   DependencyCheckResult,
 } from "@/lib/dependency-checker";
+import {
+  parseTimetableUpload,
+  downloadTimetableTemplate,
+} from "@/lib/sppu-file-utils";
 import DependencyBlockedModal from "@/components/DependencyBlockedModal";
 
 interface ExamTimetableSectionProps {
@@ -122,6 +128,48 @@ export default function ExamTimetableSection({
 
   // Form Success / Feedback Alert
   const [formFeedback, setFormFeedback] = useState<string | null>(null);
+  const importFileRef = useRef<HTMLInputElement>(null);
+  const [importFeedback, setImportFeedback] = useState<string | null>(null);
+
+  // Bulk import of SPPU course-wise timetable sheets (Excel/CSV)
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const buffer = await file.arrayBuffer();
+      const { entries, errors } = parseTimetableUpload(buffer);
+      if (entries.length > 0) {
+        const existingKeys = new Set(
+          timetable.map(
+            (t) =>
+              `${t.examDate}|${t.slot}|${t.subjectCode.trim().toUpperCase()}`,
+          ),
+        );
+        const fresh = entries.filter(
+          (en) =>
+            !existingKeys.has(
+              `${en.examDate}|${en.slot}|${en.subjectCode.trim().toUpperCase()}`,
+            ),
+        );
+        const duplicates = entries.length - fresh.length;
+        if (fresh.length > 0) {
+          onUpdateTimetable([...timetable, ...fresh]);
+        }
+        setImportFeedback(
+          `Imported ${fresh.length} paper(s)` +
+            (duplicates > 0 ? `, skipped ${duplicates} duplicate(s)` : "") +
+            (errors.length
+              ? ` — ${errors.length} warning(s): ${errors[0]}`
+              : ""),
+        );
+      } else {
+        setImportFeedback(errors[0] || "No rows found in the file.");
+      }
+    } catch {
+      setImportFeedback("Could not read file. Please upload .xlsx or .csv.");
+    }
+    e.target.value = "";
+  };
 
   // Quick Time presets
   const timePresets = [
@@ -975,6 +1023,31 @@ export default function ExamTimetableSection({
                 <span>Export CSV</span>
               </button>
 
+              {/* Bulk Import SPPU Timetable */}
+              <input
+                ref={importFileRef}
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                className="hidden"
+                onChange={handleImportFile}
+              />
+              <button
+                onClick={() => importFileRef.current?.click()}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition"
+                title="Bulk import course-wise SPPU timetable (DATE, SESSION, COURSE, SUB_CODE, SUB_NAME, EXPECTED)"
+              >
+                <Upload size={14} />
+                <span>Import Excel</span>
+              </button>
+              <button
+                onClick={downloadTimetableTemplate}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition border border-slate-700"
+                title="Download timetable import template"
+              >
+                <FileSpreadsheet size={14} />
+                <span>Template</span>
+              </button>
+
               {/* Switch to Main to add paper */}
               <button
                 onClick={() => {
@@ -988,6 +1061,12 @@ export default function ExamTimetableSection({
               </button>
             </div>
           </div>
+
+          {importFeedback && (
+            <p className="text-xs font-semibold text-cyan-400">
+              {importFeedback}
+            </p>
+          )}
 
           {/* Quick Summary KPIs */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

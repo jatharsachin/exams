@@ -20,6 +20,8 @@ import {
   RemunerationRateMaster,
   DutyAssignmentRecord,
   ExamScheduleEntry,
+  PaperSummaryRecord,
+  ExamResultRecord,
 } from "./sample-data";
 
 const DB_NAME = "SPPU_EMS_DATABASE";
@@ -43,6 +45,8 @@ export interface DatabaseState {
   remunerationRates?: RemunerationRateMaster[];
   dutyAssignments?: DutyAssignmentRecord[];
   examTimetable?: ExamScheduleEntry[];
+  paperSummary?: PaperSummaryRecord[];
+  examResults?: ExamResultRecord[];
   lastSavedAt: string;
 }
 

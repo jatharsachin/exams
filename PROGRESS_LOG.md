@@ -193,3 +193,24 @@ This log tracks all architectural decisions, feature implementations, bug fixes,
   - `npx eslint . --max-warnings=0` → 0 problems (strict).
   - `npm run build` → clean on Next 16.3.6.
   - `npm audit` → 0 vulnerabilities.
+
+## [2026-09-23] Phase 9: Real SPPU Workflow Integration (exam.unipune.ac.in Deep Analysis)
+
+Analyzed the university portal (exam.unipune.ac.in, hallticketnew, intmarks, onlineresults, collegecirculars SharePoint) and mapped the center's real workflow:
+*exam forms → SPPU data (namelist+seat numbers / subject-wise summary / halltickets) → course-wise timetables consolidated → conduct → SPPU results.* Closed all four gaps found in the software:
+
+- **NEW — Paper Summary / College Summary Statement (`Paper Summary (SPPU)` under Pre-Exam Planning):**
+  - Imports the SPPU subject-wise candidate count summary (flexible columns: `SUB_CODE`, `SUB_NAME`, `CANDIDATES/COUNT/TOTAL`, `SEAT_NUMBERS`) — the file SPPU shares via *"College Summary Statements and Students Seating Arrangement"* SharePoint.
+  - **Live reconciliation** against registered candidates per paper: SPPU count vs college count, Δ, match/mismatch/not-in-SPPU badges (mismatches sorted first), seat-number preview per paper.
+  - Export writes `SPPU_College_Summary_Statement.xlsx` (center code `0234`, counts + seat numbers) ready for SharePoint submission; template download included. State `paperSummary` persisted (IndexedDB + 750ms auto-save).
+- **NEW — SPPU Results (`SPPU Results` under Evaluation):**
+  - Imports SPPU result sheets / pass lists (`onlineresults.unipune.ac.in`): PRN, seat, name, total/SGPA, result — values normalized to `PASS | FAIL | ABSENT | raw`.
+  - KPIs: records, pass, fail/absent, **pass %**, and *not-in-our-records* count (result rows whose PRN/seat don't match any registered candidate of this center are flagged amber).
+  - State `examResults` persisted (IndexedDB + auto-save); template download included.
+- **NEW — Hall Ticket Distribution (`Hall Ticket Distribution` under Exam Conduction):**
+  - Candidate-wise distribution register for hall tickets from `hallticketnew.unipune.ac.in`: search, per-row toggle, bulk "mark visible distributed", reset-all, progress bar (distributed/pending/%) KPIs.
+  - New optional `StudentCandidate.hallTicketDistributed` flag — rides existing student persistence.
+- **Consolidated Timetable bulk import:**
+  - New *Import Excel* + *Template* toolbar buttons in `ExamTimetableSection` parse course-wise SPPU timetable sheets (`DATE` incl. Excel serials & dd/mm/yyyy, `SESSION`/`SLOT`/`TIME` auto-mapped to SPPU morning/afternoon slots, `COURSE`, `SUB_CODE`, `SUB_NAME`, `EXPECTED`) and append with de-dup on date+slot+paper.
+- **Plumbing:** `NavItemKey` +3 routes (`planning-summary`, `conduction-halltickets`, `evaluation-results`) — all wired in `Sidebar` and `page.tsx`; `DatabaseState` +2 optional fields; new parsing/template/export helpers in `sppu-file-utils.ts` (3 new section components: `PaperSummarySection`, `HallTicketSection`, `ResultsSection`).
+- **Verification:** `tsc` 0 errors · `eslint --max-warnings=0` 0 problems · `next build` clean · dev server HTTP 200.

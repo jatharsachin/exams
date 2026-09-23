@@ -698,6 +698,33 @@ export function generateSamplePracticalMarks(): PracticalMarkRecord[] {
 }
 
 // SPPU Multi-Course Consolidated Examination Timetable Schedule
+/**
+ * SPPU "College Summary Statement" — subject-wise candidate count received from
+ * the university (SharePoint: College Summary Statements & Students Seating
+ * Arrangement). Reconciled against locally registered candidates.
+ */
+export interface PaperSummaryRecord {
+  subjectCode: string;
+  subjectName: string;
+  universityCount: number;
+  /** Comma separated seat numbers, if provided by SPPU */
+  seatNumbers?: string;
+  importedAt: string;
+}
+
+/**
+ * Result record imported from SPPU result sheets (onlineresults.unipune.ac.in /
+ * pass lists). result: PASS | FAIL | ABSENT | raw university value.
+ */
+export interface ExamResultRecord {
+  prnNumber: string;
+  seatNumber: string;
+  studentName: string;
+  result: string;
+  /** Total marks / SGPA kept as string for flexibility */
+  totalMarks: string;
+}
+
 export interface ExamScheduleEntry {
   id: string;
   examDate: string;
