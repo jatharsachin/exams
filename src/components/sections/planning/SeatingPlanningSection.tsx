@@ -100,9 +100,9 @@ export default function SeatingPlanningSection({
   // Sorted allocations
   const sortedAllocations = useMemo(() => {
     if (!sortKey || !sortDir) return filteredAllocations;
-    return [...filteredAllocations].sort((a: any, b: any) => {
-      const valA = a[sortKey];
-      const valB = b[sortKey];
+    return [...filteredAllocations].sort((a, b) => {
+      const valA = (a as unknown as Record<string, unknown>)[sortKey];
+      const valB = (b as unknown as Record<string, unknown>)[sortKey];
       if (valA === valB) return 0;
       if (valA === undefined || valA === null) return 1;
       if (valB === undefined || valB === null) return -1;

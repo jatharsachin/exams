@@ -5,7 +5,6 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   Search,
   Calendar,
-  Clock,
   ChevronDown,
   ChevronRight,
   Sliders,
@@ -28,7 +27,6 @@ import {
   DailySlotType,
   ACADEMIC_YEARS,
   EXAM_SESSIONS,
-  DAILY_SLOTS,
 } from "@/lib/sample-data";
 
 interface TopNavbarProps {
@@ -50,6 +48,7 @@ interface TopNavbarProps {
   onOpenSeatFinder?: () => void;
   onExportBackup?: () => void;
   onImportBackup?: () => void;
+  /** Save-state indicator (reserved for future use; currently display-only). */
   isSaved?: boolean;
   isDarkMode?: boolean;
   onToggleDarkMode?: () => void;
@@ -74,7 +73,6 @@ export default function TopNavbar({
   onOpenSeatFinder,
   onExportBackup,
   onImportBackup,
-  isSaved = true,
   isDarkMode = true,
   onToggleDarkMode,
 }: TopNavbarProps) {
@@ -102,16 +100,11 @@ export default function TopNavbar({
     examSession === "WINTER_OCT_NOV" ? `Winter ${academicYear.replace("20", "")}` : `Summer ${academicYear.replace("20", "")}`;
 
   const breadcrumb = React.useMemo(() => {
-    for (const group of SIDEBAR_NAV_GROUPS) {
-      const item = group.items.find((i) => i.key === activeKey);
-      if (item) {
-        return {
-          phase: group.title.replace(/^\d+\.\s*/, ""),
-          label: item.label,
-        };
-      }
-    }
-    return { phase: "Overview", label: "Dashboard" };
+    const group = SIDEBAR_NAV_GROUPS.find((g) => g.items.some((i) => i.key === activeKey));
+    const item = group?.items.find((i) => i.key === activeKey);
+    return group && item
+      ? { phase: group.title.replace(/^\d+\.\s*/, ""), label: item.label }
+      : { phase: "Overview", label: "Dashboard" };
   }, [activeKey]);
 
   return (

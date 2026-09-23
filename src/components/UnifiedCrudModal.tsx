@@ -11,8 +11,8 @@ export interface FormFieldDef {
   placeholder?: string;
   required?: boolean;
   options?: { value: string | number; label: string }[];
-  defaultValue?: any;
-  onChange?: (val: any, currentForm: Record<string, any>) => Record<string, any> | void;
+  defaultValue?: unknown;
+  onChange?: (val: unknown, currentForm: Record<string, unknown>) => Record<string, unknown> | void;
 }
 
 interface Props {
@@ -20,7 +20,9 @@ interface Props {
   mode: "add" | "edit" | "delete";
   title: string;
   fields: FormFieldDef[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   initialData?: Record<string, any> | null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onSave: (data: Record<string, any>) => void;
   onDelete?: () => void;
   onClose: () => void;
@@ -38,11 +40,13 @@ export default function UnifiedCrudModal({
   onClose,
   isDarkMode = false,
 }: Props) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialData && Object.keys(initialData).length > 0) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const merged: Record<string, any> = { ...initialData };
       fields.forEach((f) => {
         if (merged[f.key] === undefined || merged[f.key] === null) {
@@ -55,9 +59,10 @@ export default function UnifiedCrudModal({
           }
         }
       });
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData(merged);
     } else {
-      const defaults: Record<string, any> = {};
+      const defaults: Record<string, unknown> = {};
       fields.forEach((f) => {
         if (f.defaultValue !== undefined) {
           defaults[f.key] = f.defaultValue;

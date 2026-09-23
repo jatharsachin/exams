@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Printer, X, Package, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { Printer, X, Package, ChevronLeft, ChevronRight } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
 import { COLLEGE_PROFILE } from "@/lib/sample-data";
@@ -29,7 +29,6 @@ export default function PrintableCAPBundleSlip({
 }: Props) {
   const [scriptsPerBundle, setScriptsPerBundle] = useState<number>(25);
   const [activeBundleIdx, setActiveBundleIdx] = useState<number>(0);
-  const [printAll, setPrintAll] = useState<boolean>(false);
 
   // Standard Escape Key listener when modal
   useEffect(() => {
@@ -174,7 +173,7 @@ export default function PrintableCAPBundleSlip({
             <CollegeLogo size={60} />
             <div className="text-center flex-1 px-4">
               <div className="text-[10px] font-bold tracking-wider uppercase text-gray-700">
-                Dnyaneshwar Gramonnati Mandal's
+                Dnyaneshwar Gramonnati Mandal&apos;s
               </div>
               <h1 className="text-lg font-black tracking-tight leading-tight uppercase">
                 {COLLEGE_PROFILE.collegeName}
@@ -197,7 +196,7 @@ export default function PrintableCAPBundleSlip({
         {/* Title */}
         <div className="bg-slate-100 border border-slate-400 p-2 text-center mb-4 rounded">
           <h2 className="text-sm font-black uppercase tracking-wider text-black">
-            SPPU CENTRAL ASSESSMENT PROGRAMME (CAP) — FORM 'A' & BUNDLE PACKING SLIP
+            SPPU CENTRAL ASSESSMENT PROGRAMME (CAP) — FORM &apos;A&apos; & BUNDLE PACKING SLIP
           </h2>
           <div className="text-[11px] font-bold text-gray-700 flex justify-center gap-4 mt-0.5">
             <span>Academic Year: <strong>{academicYear}</strong></span>

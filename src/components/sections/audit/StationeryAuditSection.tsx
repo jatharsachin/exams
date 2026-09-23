@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import { Package, PlusCircle, Save, Check, ShieldCheck } from "lucide-react";
+import { Package, Save, Check } from "lucide-react";
 import { InventoryRecord } from "@/lib/sample-data";
 
 interface StationeryAuditSectionProps {

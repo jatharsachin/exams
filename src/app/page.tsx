@@ -7,8 +7,6 @@ import {
   Sparkles,
   AlertTriangle,
   CheckCircle2,
-  FileSpreadsheet,
-  Package,
   Award,
 } from "lucide-react";
 
@@ -38,9 +36,6 @@ import {
   AcademicYearString,
   UniversitySessionType,
   DailySlotType,
-  ACADEMIC_YEARS,
-  EXAM_SESSIONS,
-  DAILY_SLOTS,
   deduplicateCandidates,
 } from "@/lib/sample-data";
 
@@ -511,8 +506,8 @@ export default function ModernSPPUTerminalApp() {
       );
       showToast(`Imported ${parsedStudents.length} verified records`, "success");
       triggerDatabaseSave();
-    } catch (err: any) {
-      showToast(err.message || "Failed to parse file", "error");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to parse file", "error");
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -698,8 +693,8 @@ export default function ModernSPPUTerminalApp() {
       if (data.examDate) setExamDate(data.examDate);
 
       showToast("Database restored successfully from backup", "success");
-    } catch (err: any) {
-      showToast(err.message || "Failed to restore database", "error");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to restore database", "error");
     } finally {
       if (backupFileInputRef.current) backupFileInputRef.current.value = "";
     }
@@ -740,6 +735,7 @@ export default function ModernSPPUTerminalApp() {
     },
   ];
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleCandidateSubmit = (formData: Record<string, any>) => {
     const matchedSubject = subjects.find((s) => s.subjectCode === formData.subjectCode);
     const subName = matchedSubject ? matchedSubject.name : (formData.subjectCode || "Standard Paper");
@@ -1347,7 +1343,7 @@ export default function ModernSPPUTerminalApp() {
                       label: `Seat ${s.seatNumber} - ${s.studentName} (${s.prnNumber})`,
                     })),
                   ],
-                  onChange: (val: any) => {
+                  onChange: (val: unknown) => {
                     const matched = students.find((s) => s.seatNumber === val);
                     if (matched) {
                       return {
@@ -1393,7 +1389,7 @@ export default function ModernSPPUTerminalApp() {
           { key: "practicalExam", label: "Practical/Viva Marks (Max 35)", type: "number" as const, required: true },
         ]}
         initialData={selectedMark || {}}
-        onSave={(formData: Record<string, any>) => {
+        onSave={(formData) => {
           if (markModalMode === "add") {
             const newM: PracticalMarkRecord = {
               seatNo: formData.seatNo.trim().toUpperCase(),

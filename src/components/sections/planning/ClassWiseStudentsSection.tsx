@@ -139,9 +139,9 @@ export default function ClassWiseStudentsSection({
   // Sorted
   const sortedStudents = useMemo(() => {
     if (!sortKey || !sortDir) return filteredStudents;
-    return [...filteredStudents].sort((a: any, b: any) => {
-      const valA = a[sortKey];
-      const valB = b[sortKey];
+    return [...filteredStudents].sort((a, b) => {
+      const valA = (a as unknown as Record<string, unknown>)[sortKey];
+      const valB = (b as unknown as Record<string, unknown>)[sortKey];
       if (valA === valB) return 0;
       if (valA === undefined || valA === null) return 1;
       if (valB === undefined || valB === null) return -1;
@@ -257,6 +257,7 @@ export default function ClassWiseStudentsSection({
     },
   ];
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleSaveStudent = (data: Record<string, any>) => {
     const matchedSubject = subjects.find((s) => s.subjectCode === data.subjectCode);
     const subName = matchedSubject ? matchedSubject.name : data.subjectCode;
@@ -633,7 +634,7 @@ export default function ClassWiseStudentsSection({
                   </label>
                   <select
                     value={enrollForm.attendance}
-                    onChange={(e) => setEnrollForm({ ...enrollForm, attendance: e.target.value as any })}
+                    onChange={(e) => setEnrollForm({ ...enrollForm, attendance: e.target.value as typeof enrollForm.attendance })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
                   >
                     <option value="PRESENT">✓ PRESENT</option>

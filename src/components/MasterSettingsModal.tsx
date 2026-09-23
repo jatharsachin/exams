@@ -1,7 +1,7 @@
 // src/components/MasterSettingsModal.tsx
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import {
   Building2,
   BookOpen,
@@ -9,25 +9,16 @@ import {
   Grid3X3,
   Users,
   X,
-  PlusCircle,
   Edit2,
   Trash2,
-  Save,
   CheckCircle2,
-  Sliders,
   AlertTriangle,
   ShieldCheck,
   Search,
-  GraduationCap,
   Layers,
   School,
   Coins,
-  ArrowUpDown,
   Plus,
-  RefreshCw,
-  FileSpreadsheet,
-  ChevronRight,
-  Sparkles,
 } from "lucide-react";
 import {
   MasterDepartment,
@@ -450,8 +441,6 @@ export default function MasterSettingsModal({
     return () => window.removeEventListener("keydown", handleKey);
   }, [isOpen, blockedResult, onClose]);
 
-  if (!isOpen) return null;
-
   const showDedupToast = (msg: string) => {
     setDedupWarning(msg);
     setTimeout(() => setDedupWarning(null), 3000);
@@ -796,11 +785,11 @@ export default function MasterSettingsModal({
     }
   };
 
-  const sortItems = <T,>(list: T[]): T[] => {
+  const sortItems = useCallback(<T,>(list: T[]): T[] => {
     if (!sortCol || !sortDir) return list;
-    return [...list].sort((a: any, b: any) => {
-      const valA = a[sortCol];
-      const valB = b[sortCol];
+    return [...list].sort((a, b) => {
+      const valA = (a as unknown as Record<string, unknown>)[sortCol];
+      const valB = (b as unknown as Record<string, unknown>)[sortCol];
       if (valA === valB) return 0;
       if (valA === undefined || valA === null) return 1;
       if (valB === undefined || valB === null) return -1;
@@ -812,7 +801,7 @@ export default function MasterSettingsModal({
       }
       return sortDir === "asc" ? cmp : -cmp;
     });
-  };
+  }, [sortCol, sortDir, sortItems]);
 
   // Filtered & Sorted Lists
   const filteredSubjects = useMemo(() => {
@@ -825,7 +814,7 @@ export default function MasterSettingsModal({
           (s.subjectVertical && s.subjectVertical.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     );
-  }, [subjects, searchQuery, sortCol, sortDir]);
+  }, [subjects, searchQuery, sortCol, sortDir, sortItems]);
 
   const filteredDepartments = useMemo(() => {
     return sortItems(
@@ -836,7 +825,7 @@ export default function MasterSettingsModal({
           d.hodName.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [departments, searchQuery, sortCol, sortDir]);
+  }, [departments, searchQuery, sortCol, sortDir, sortItems]);
 
   const filteredCourses = useMemo(() => {
     return sortItems(
@@ -847,7 +836,7 @@ export default function MasterSettingsModal({
           c.shortName.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [courses, searchQuery, sortCol, sortDir]);
+  }, [courses, searchQuery, sortCol, sortDir, sortItems]);
 
   const filteredClasses = useMemo(() => {
     return sortItems(
@@ -858,7 +847,7 @@ export default function MasterSettingsModal({
           cl.courseCode.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [classes, searchQuery, sortCol, sortDir]);
+  }, [classes, searchQuery, sortCol, sortDir, sortItems]);
 
   const filteredStaff = useMemo(() => {
     return sortItems(
@@ -869,7 +858,7 @@ export default function MasterSettingsModal({
           st.department.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [staff, searchQuery, sortCol, sortDir]);
+  }, [staff, searchQuery, sortCol, sortDir, sortItems]);
 
   const filteredRooms = useMemo(() => {
     return sortItems(
@@ -879,7 +868,7 @@ export default function MasterSettingsModal({
           (r.building && r.building.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     );
-  }, [rooms, searchQuery, sortCol, sortDir]);
+  }, [rooms, searchQuery, sortCol, sortDir, sortItems]);
 
   const filteredRemuneration = useMemo(() => {
     return sortItems(
@@ -889,7 +878,7 @@ export default function MasterSettingsModal({
           r.roleCode.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-  }, [remunerationRates, searchQuery, sortCol, sortDir]);
+  }, [remunerationRates, searchQuery, sortCol, sortDir, sortItems]);
 
   const currentRecordsCount =
     activeTab === "subjects"
@@ -905,6 +894,8 @@ export default function MasterSettingsModal({
       : activeTab === "rooms"
       ? rooms.length
       : remunerationRates.length;
+
+  if (!isOpen) return null;
 
   return (
     <div
@@ -1955,7 +1946,7 @@ export default function MasterSettingsModal({
                         <label className="text-xs font-bold text-slate-800">Cadre</label>
                         <select
                           value={staffForm.category}
-                          onChange={(e) => setStaffForm({ ...staffForm, category: e.target.value as any })}
+                          onChange={(e) => setStaffForm({ ...staffForm, category: e.target.value as typeof staffForm.category })}
                           className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
                         >
                           <option value="TEACHING">Teaching Faculty (Junior/Senior Supervisor)</option>
@@ -2244,7 +2235,7 @@ export default function MasterSettingsModal({
                         <label className="text-xs font-bold text-slate-800">Cadre</label>
                         <select
                           value={remunForm.category}
-                          onChange={(e) => setRemunForm({ ...remunForm, category: e.target.value as any })}
+                          onChange={(e) => setRemunForm({ ...remunForm, category: e.target.value as typeof remunForm.category })}
                           className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
                         >
                           <option value="TEACHING">Teaching Faculty</option>
@@ -2256,7 +2247,7 @@ export default function MasterSettingsModal({
                         <label className="text-xs font-bold text-slate-800">Payment Basis</label>
                         <select
                           value={remunForm.dutyBasis}
-                          onChange={(e) => setRemunForm({ ...remunForm, dutyBasis: e.target.value as any })}
+                          onChange={(e) => setRemunForm({ ...remunForm, dutyBasis: e.target.value as typeof remunForm.dutyBasis })}
                           className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs"
                         >
                           <option value="PER_SESSION">Per Examination Session (Morning/Afternoon)</option>

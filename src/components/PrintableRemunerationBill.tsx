@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Printer, X, Award, Coins, Download, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Printer, X, Award, Download } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
 import {

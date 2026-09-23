@@ -2,10 +2,9 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import { Search, X, MapPin, CheckCircle2, AlertCircle, ArrowRight, School, User } from "lucide-react";
+import { Search, X, CheckCircle2, AlertCircle, User } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
 import CollegeLogo from "./CollegeLogo";
-import SPPULogo from "./SPPULogo";
 
 interface Props {
   blocks: GeneratedBlock[];
@@ -182,7 +181,7 @@ export default function StudentSeatFinderModal({
           ) : query.trim() ? (
             <div className="p-6 rounded-xl border border-rose-800/40 bg-[#1f0b0e] text-center space-y-2">
               <AlertCircle size={32} className="mx-auto text-rose-400" />
-              <p className="font-black text-sm text-white">No Candidate Found for "{query}"</p>
+              <p className="font-black text-sm text-white">No Candidate Found for &quot;{query}&quot;</p>
               <p className="text-xs text-rose-300">
                 Please verify your 10-digit SPPU PRN or Seat Number on your university hall ticket, or report to the Examination Control Room.
               </p>

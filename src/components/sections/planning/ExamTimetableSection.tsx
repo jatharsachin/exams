@@ -1094,7 +1094,7 @@ export default function ExamTimetableSection({
                   {dateGroups.length === 0 ? (
                     <tr>
                       <td colSpan={11} className="py-12 text-center text-slate-500">
-                        No exam papers scheduled matching the current filters. Click "+ Add Paper" or clear search.
+                        No exam papers scheduled matching the current filters. Click &quot;+ Add Paper&quot; or clear search.
                       </td>
                     </tr>
                   ) : (

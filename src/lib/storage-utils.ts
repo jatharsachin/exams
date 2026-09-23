@@ -68,8 +68,8 @@ function openDB(): Promise<IDBDatabase> {
 
     const request = window.indexedDB.open(DB_NAME, DB_VERSION);
 
-    request.onupgradeneeded = (event: any) => {
-      const db = event.target.result;
+    request.onupgradeneeded = () => {
+      const db = request.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME);
       }
@@ -169,8 +169,8 @@ export function importDatabaseBackup(file: File): Promise<DatabaseState> {
           throw new Error("Invalid backup file: missing student candidates array.");
         }
         resolve(parsed as DatabaseState);
-      } catch (err: any) {
-        reject(new Error(`Failed to parse backup JSON: ${err.message}`));
+      } catch (err) {
+        reject(new Error(`Failed to parse backup JSON: ${err instanceof Error ? err.message : String(err)}`));
       }
     };
     reader.onerror = () => reject(new Error("File reading error."));

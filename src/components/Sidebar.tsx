@@ -16,14 +16,11 @@ import {
   Award,
   ScrollText,
   FileSpreadsheet,
-  Settings,
   LayoutDashboard,
   DollarSign,
   Receipt,
   Landmark,
   ShieldCheck,
-  BookOpen,
-  FileText,
   ExternalLink,
 } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
@@ -270,7 +267,6 @@ export default function Sidebar({
       <div className="flex-1 overflow-y-auto py-3 px-3 space-y-3 select-none custom-scrollbar">
         {SIDEBAR_NAV_GROUPS.map((group) => {
           const isGroupOpen = !!openGroups[group.id];
-          const hasActiveItem = group.items.some((item) => item.key === activeKey);
           const isPlanningGroup = group.id === "planning";
 
           return (

@@ -9,6 +9,7 @@ import SPPULogo from "./SPPULogo";
 
 interface Props {
   blocks: GeneratedBlock[];
+  academicYear?: string;
   sessionName: string;
   examDate: string;
   slot: string;

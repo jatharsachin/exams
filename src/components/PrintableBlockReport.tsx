@@ -80,7 +80,7 @@ export default function PrintableBlockReport({
           </div>
           <div className="text-center flex-1">
             <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700">
-              Dnyaneshwar Gramonnati Mandal's
+              Dnyaneshwar Gramonnati Mandal&apos;s
             </p>
             <h1 className="text-base font-black tracking-wide uppercase text-black">
               Hon. Balasaheb Jadhav Arts, Commerce & Science College
@@ -92,7 +92,7 @@ export default function PrintableBlockReport({
               Savitribai Phule Pune University Examination - {sessionName}
             </p>
             <h2 className="text-xs font-black underline mt-1 tracking-wider uppercase">
-              JUNIOR SUPERVISOR'S REPORT & SEATING ATTENDANCE SHEET
+              JUNIOR SUPERVISOR&apos;S REPORT & SEATING ATTENDANCE SHEET
             </h2>
           </div>
           <div className="shrink-0">

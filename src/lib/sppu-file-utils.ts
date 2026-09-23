@@ -16,7 +16,7 @@ export function parseSPPUUpload(fileData: ArrayBuffer): {
   const workbook = XLSX.read(fileData, { type: "array" });
   const firstSheetName = workbook.SheetNames[0];
   const worksheet = workbook.Sheets[firstSheetName];
-  const rawRows: any[] = XLSX.utils.sheet_to_json(worksheet);
+  const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(worksheet);
 
   const students: StudentCandidate[] = [];
   const errors: string[] = [];

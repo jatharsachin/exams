@@ -382,7 +382,7 @@ export default function ExamPlanningHubView({
                   No exam plans created
                 </h3>
                 <p className="text-xs text-slate-400 max-w-sm">
-                  Click 'Create Exam Plan' to start planning
+                  Click &apos;Create Exam Plan&apos; to start planning
                 </p>
                 <button
                   onClick={() => setIsCreatingPlanModalOpen(true)}

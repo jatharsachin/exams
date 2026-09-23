@@ -7,9 +7,7 @@ import {
   AlertTriangle,
   X,
   Layers,
-  ArrowRight,
   Info,
-  CheckCircle2,
   Lock,
 } from "lucide-react";
 import { DependencyCheckResult } from "@/lib/dependency-checker";
