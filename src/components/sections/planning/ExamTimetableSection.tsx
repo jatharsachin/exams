@@ -142,13 +142,15 @@ export default function ExamTimetableSection({
         const existingKeys = new Set(
           timetable.map(
             (t) =>
-              `${t.examDate}|${t.slot}|${t.subjectCode.trim().toUpperCase()}`,
+              `${t.examDate}|${t.slot}|${t.subjectCode.trim().toUpperCase()}|${t.courseCode.trim().toUpperCase()}`,
           ),
         );
+        // Course is part of the key: the same paper code can legitimately run
+        // for two different courses in the same session.
         const fresh = entries.filter(
           (en) =>
             !existingKeys.has(
-              `${en.examDate}|${en.slot}|${en.subjectCode.trim().toUpperCase()}`,
+              `${en.examDate}|${en.slot}|${en.subjectCode.trim().toUpperCase()}|${en.courseCode.trim().toUpperCase()}`,
             ),
         );
         const duplicates = entries.length - fresh.length;

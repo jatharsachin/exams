@@ -11,12 +11,19 @@ import {
   Save,
   Check,
   FileText,
+  AlertTriangle,
 } from "lucide-react";
 import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 
 interface SeatingPlanningSectionProps {
   blocks: GeneratedBlock[];
+  /**
+   * Candidates that could NOT be seated because total room capacity ran out.
+   * The seating engine returns these; without this banner they would silently
+   * vanish from every block, Form 1 and notice board.
+   */
+  unallocated?: StudentCandidate[];
   selectedBlockIdx: number;
   onSelectBlockIdx: (idx: number) => void;
   onOpenAddCandidate: () => void;
@@ -32,6 +39,7 @@ interface SeatingPlanningSectionProps {
 
 export default function SeatingPlanningSection({
   blocks,
+  unallocated = [],
   selectedBlockIdx,
   onSelectBlockIdx,
   onOpenAddCandidate,
@@ -118,6 +126,44 @@ export default function SeatingPlanningSection({
 
   return (
     <div className="space-y-4 animate-fadeIn">
+      {/* 0. CRITICAL: Capacity Shortfall — these candidates have NO seat */}
+      {unallocated.length > 0 && (
+        <div className="p-4 rounded-2xl border border-rose-500/50 bg-rose-950/40 shadow-xl animate-fadeIn">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-xl bg-rose-500/20 text-rose-400 shrink-0">
+              <AlertTriangle size={22} />
+            </div>
+            <div className="flex-1 space-y-2">
+              <h3 className="text-sm font-black text-rose-300 uppercase tracking-wider">
+                Seating Capacity Shortfall — {unallocated.length} candidate(s) not
+                allocated
+              </h3>
+              <p className="text-xs text-rose-200/80">
+                Total room capacity (benches × students per bench) is less than the
+                number of registered candidates. These candidates do{" "}
+                <strong>not</strong> appear in any block, Junior Supervisor Report
+                (Form 1), notice board chart or CAP bundle until more rooms are
+                added — they would be missing from the exam record entirely.
+              </p>
+              <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                {unallocated.map((s) => (
+                  <span
+                    key={s.registrationId}
+                    className="px-2 py-0.5 rounded bg-rose-900/70 border border-rose-700 text-[10px] font-mono font-bold text-rose-200"
+                  >
+                    {s.seatNumber} · {s.subjectCode} · {s.studentName}
+                  </span>
+                ))}
+              </div>
+              <p className="text-[11px] font-bold text-rose-300">
+                Action: add classrooms / bench counts in Master Settings → Rooms
+                (Classroom Capacity), then re-open this page.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 1. TOP CONTROLS & ACTIONS TOOLBAR */}
       <div className="p-4 rounded-2xl border border-slate-800 bg-[#0d121c] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-xl">
         {/* Left: Block Selection */}

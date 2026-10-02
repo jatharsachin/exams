@@ -19,8 +19,13 @@ import { SortIndicator } from "@/lib/table-sort";
 
 interface InternalMarksSectionProps {
   marks: PracticalMarkRecord[];
-  onMarkChange: (seatNo: string, field: "internalTest" | "practicalExam", val: number) => void;
-  onToggleLock: (seatNo: string) => void;
+  onMarkChange: (
+    seatNo: string,
+    subjectCode: string,
+    field: "internalTest" | "practicalExam",
+    val: number
+  ) => void;
+  onToggleLock: (seatNo: string, subjectCode: string) => void;
   onOpenAddMark: () => void;
   onOpenEditMark: (mark: PracticalMarkRecord) => void;
   onRequestDeleteMark: (mark: PracticalMarkRecord) => void;
@@ -44,7 +49,13 @@ export default function InternalMarksSection({
   const [subjectFilter, setSubjectFilter] = useState("ALL");
   const [batchFilter, setBatchFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [selectedSeatNo, setSelectedSeatNo] = useState<string | null>(null);
+  const [selectedRecordKey, setSelectedRecordKey] = useState<string | null>(null);
+
+  // Marks are per (Seat Number, Subject): one candidate sits several papers but
+  // keeps the same seat number, so a seat-only key would edit/lock/delete every
+  // paper of that candidate at once.
+  const recordKeyOf = (seatNo: string, subjectCode: string) =>
+    `${seatNo.trim().toUpperCase()}|${subjectCode.trim().toUpperCase()}`;
 
   // Sorting
   const [sortKey, setSortKey] = useState<string>("seatNo");
@@ -110,8 +121,13 @@ export default function InternalMarksSection({
   }, [filteredMarks, sortKey, sortDir]);
 
   const selectedRecord = useMemo(() => {
-    return marks.find((m) => m.seatNo === selectedSeatNo) || null;
-  }, [marks, selectedSeatNo]);
+    if (!selectedRecordKey) return null;
+    return (
+      marks.find(
+        (m) => recordKeyOf(m.seatNo, m.subjectCode) === selectedRecordKey,
+      ) || null
+    );
+  }, [marks, selectedRecordKey]);
 
   return (
     <div className="space-y-4 animate-fadeIn">
@@ -244,7 +260,9 @@ export default function InternalMarksSection({
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => onToggleLock(selectedRecord.seatNo)}
+              onClick={() =>
+                onToggleLock(selectedRecord.seatNo, selectedRecord.subjectCode)
+              }
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow transition ${
                 selectedRecord.isLocked
                   ? "bg-emerald-600 hover:bg-emerald-500 text-white"
@@ -277,7 +295,7 @@ export default function InternalMarksSection({
             </button>
 
             <button
-              onClick={() => setSelectedSeatNo(null)}
+              onClick={() => setSelectedRecordKey(null)}
               className="px-2 py-1 rounded-lg text-gray-400 hover:text-white"
               title="Deselect"
             >
@@ -379,12 +397,13 @@ export default function InternalMarksSection({
             </thead>
             <tbody className="divide-y divide-slate-800/60">
               {sortedMarks.map((row) => {
-                const isSelected = selectedSeatNo === row.seatNo;
+                const rowKey = recordKeyOf(row.seatNo, row.subjectCode);
+                const isSelected = selectedRecordKey === rowKey;
 
                 return (
                   <tr
-                    key={row.seatNo}
-                    onClick={() => setSelectedSeatNo(isSelected ? null : row.seatNo)}
+                    key={rowKey}
+                    onClick={() => setSelectedRecordKey(isSelected ? null : rowKey)}
                     className={`cursor-pointer transition ${
                       isSelected
                         ? "bg-amber-950/40 text-white font-medium"
@@ -395,7 +414,7 @@ export default function InternalMarksSection({
                       <input
                         type="checkbox"
                         checked={isSelected}
-                        onChange={() => setSelectedSeatNo(isSelected ? null : row.seatNo)}
+                        onChange={() => setSelectedRecordKey(isSelected ? null : rowKey)}
                         className="rounded border-slate-700 bg-slate-900 text-amber-500 cursor-pointer"
                       />
                     </td>
@@ -422,7 +441,7 @@ export default function InternalMarksSection({
                         disabled={row.isLocked}
                         value={row.internalTest}
                         onChange={(e) =>
-                          onMarkChange(row.seatNo, "internalTest", Number(e.target.value))
+                          onMarkChange(row.seatNo, row.subjectCode, "internalTest", Number(e.target.value))
                         }
                         className={`w-16 px-2 py-1 rounded-lg border text-center font-bold text-xs outline-none ${
                           row.isLocked
@@ -439,7 +458,12 @@ export default function InternalMarksSection({
                         disabled={row.isLocked}
                         value={row.practicalExam}
                         onChange={(e) =>
-                          onMarkChange(row.seatNo, "practicalExam", Number(e.target.value))
+                          onMarkChange(
+                          row.seatNo,
+                          row.subjectCode,
+                          "practicalExam",
+                          Number(e.target.value)
+                        )
                         }
                         className={`w-16 px-2 py-1 rounded-lg border text-center font-bold text-xs outline-none ${
                           row.isLocked
@@ -453,7 +477,7 @@ export default function InternalMarksSection({
                     </td>
                     <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
                       <button
-                        onClick={() => onToggleLock(row.seatNo)}
+                        onClick={() => onToggleLock(row.seatNo, row.subjectCode)}
                         className={`px-2 py-0.5 rounded text-[10px] font-bold flex items-center justify-center gap-1 mx-auto transition ${
                           row.isLocked
                             ? "bg-rose-950 text-rose-300 border border-rose-800"

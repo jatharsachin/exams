@@ -50,10 +50,19 @@ export function parseSPPUUpload(fileData: ArrayBuffer): {
       return;
     }
 
+    // Never fabricate a plausible-looking official identifier: a generated PRN
+    // can collide with a real candidate's PRN and silently drop their record
+    // during de-duplication. Placeholders are clearly marked instead.
+    if (!prn) {
+      errors.push(
+        `Row ${index + 2}: PRN missing for seat ${seatNo} — placeholder generated, verify before SPPU portal upload.`,
+      );
+    }
+
     students.push({
       registrationId: `csv-reg-${index + 1}-${Date.now()}`,
-      seatNumber: seatNo || `TMP-${index + 1}`,
-      prnNumber: prn || `12021${String(index).padStart(5, "0")}`,
+      seatNumber: seatNo || `NO-SEAT-${index + 1}`,
+      prnNumber: prn || `NO-PRN-${seatNo || index + 1}`,
       studentName: name || "UNKNOWN CANDIDATE",
       courseCode: course,
       subjectCode: subCode,

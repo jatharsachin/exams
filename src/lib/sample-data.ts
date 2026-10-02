@@ -600,26 +600,38 @@ export const SAMPLE_INVENTORY: InventoryRecord[] = [
  * Ensures no duplicate students exist by PRN or Seat Number.
  * If duplicate is found, skips or merges seamlessly.
  */
+/**
+ * Removes duplicate candidate rows while keeping multi-paper enrollment intact.
+ *
+ * IMPORTANT: A single SPPU candidate appears once PER PAPER (same PRN + same seat
+ * number for every subject they appear for). Deduplicating on PRN/seat alone
+ * therefore silently discarded a student's other papers — so uniqueness is
+ * enforced on the (Seat Number, Subject) pair instead.
+ */
 export function deduplicateCandidates(candidates: StudentCandidate[]): {
   clean: StudentCandidate[];
   duplicateCount: number;
 } {
-  const seenPRN = new Set<string>();
-  const seenSeat = new Set<string>();
+  const seen = new Set<string>();
   const clean: StudentCandidate[] = [];
   let duplicateCount = 0;
 
-  for (const c of candidates) {
-    const cleanPRN = c.prnNumber.trim();
-    const cleanSeat = c.seatNumber.trim();
+  const keyOf = (c: StudentCandidate): string => {
+    const seat = c.seatNumber.trim().toUpperCase();
+    const prn = c.prnNumber.trim();
+    const subject = c.subjectCode.trim().toUpperCase();
+    // Seat number is SPPU's per-paper identifier, so it takes precedence;
+    // fall back to PRN only when no seat number is available.
+    return seat ? `SEAT:${seat}|SUB:${subject}` : `PRN:${prn}|SUB:${subject}`;
+  };
 
-    if (seenPRN.has(cleanPRN) || seenSeat.has(cleanSeat)) {
+  for (const c of candidates) {
+    const key = keyOf(c);
+    if (seen.has(key)) {
       duplicateCount++;
       continue; // Skip duplicate to maintain Single Source of Truth
     }
-
-    seenPRN.add(cleanPRN);
-    seenSeat.add(cleanSeat);
+    seen.add(key);
     clean.push(c);
   }
 

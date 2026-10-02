@@ -316,20 +316,23 @@ export default function ModernSPPUTerminalApp() {
       try {
         const saved = await loadDatabaseState();
         if (saved) {
-          if (saved.departments?.length) setDepartments(saved.departments);
-          if (saved.courses?.length) setCourses(saved.courses);
-          if (saved.classes?.length) setClasses(saved.classes);
-          if (saved.students?.length) setStudents(saved.students);
-          if (saved.rooms?.length) setRooms(saved.rooms);
-          if (saved.subjects?.length) setSubjects(saved.subjects);
-          if (saved.staff?.length) setStaff(saved.staff);
-          if (saved.inventory?.length) setInventory(saved.inventory);
-          if (saved.practicalMarks?.length) setPracticalMarks(saved.practicalMarks);
-          if (saved.remunerationRates?.length) setRemunerationRates(saved.remunerationRates);
-          if (saved.dutyAssignments?.length) setDutyAssignments(saved.dutyAssignments);
-          if (saved.examTimetable?.length) setTimetable(saved.examTimetable);
-          if (saved.paperSummary?.length) setPaperSummary(saved.paperSummary);
-          if (saved.examResults?.length) setExamResults(saved.examResults);
+          // Truthiness (not `.length`) so a deliberately EMPTIED collection stays empty
+          // after reload — `.length` silently resurrected the demo sample data
+          // whenever the user had deleted every record of that type.
+          if (saved.departments) setDepartments(saved.departments);
+          if (saved.courses) setCourses(saved.courses);
+          if (saved.classes) setClasses(saved.classes);
+          if (saved.students) setStudents(saved.students);
+          if (saved.rooms) setRooms(saved.rooms);
+          if (saved.subjects) setSubjects(saved.subjects);
+          if (saved.staff) setStaff(saved.staff);
+          if (saved.inventory) setInventory(saved.inventory);
+          if (saved.practicalMarks) setPracticalMarks(saved.practicalMarks);
+          if (saved.remunerationRates) setRemunerationRates(saved.remunerationRates);
+          if (saved.dutyAssignments) setDutyAssignments(saved.dutyAssignments);
+          if (saved.examTimetable) setTimetable(saved.examTimetable);
+          if (saved.paperSummary) setPaperSummary(saved.paperSummary);
+          if (saved.examResults) setExamResults(saved.examResults);
           if (saved.academicYear) setAcademicYear(saved.academicYear);
           if (saved.examSession) setExamSession(saved.examSession);
           if (saved.slot) setSlot(saved.slot);
@@ -406,7 +409,10 @@ export default function ModernSPPUTerminalApp() {
 
   // Seating Engine Calculation (Anti-Collusion Interleaving)
   const seatingResult = useMemo(() => {
-    return generateSeatingArrangement(students, rooms, 30);
+    // Third argument is startBlockNumber — blocks must be numbered from 1.
+    // (It previously received the block-size divisor 30, so every printed
+    // Form 1 / notice board read "Block #30, #31, ...".)
+    return generateSeatingArrangement(students, rooms, 1);
   }, [students, rooms]);
 
   const activeBlock = seatingResult.blocks[selectedBlockIdx] || seatingResult.blocks[0] || null;
@@ -482,11 +488,16 @@ export default function ModernSPPUTerminalApp() {
       confirmLabel: "Delete Candidate",
       variant: "danger",
       onConfirm: () => {
+        // Delete ONLY this paper-wise row. Deleting by seat/PRN also removed the
+        // candidate's other papers (same seat + PRN per subject in SPPU data).
         setStudents((prev) =>
-          prev.filter((s) => s.seatNumber !== cand.seatNumber && s.prnNumber !== cand.prnNumber)
+          prev.filter((s) => s.registrationId !== cand.registrationId)
         );
         closeConfirmDialog();
-        showToast(`Candidate ${cand.studentName} deleted successfully`, "info");
+        showToast(
+          `Candidate ${cand.studentName} removed for paper ${cand.subjectCode}`,
+          "info",
+        );
       },
     });
   };
@@ -527,9 +538,18 @@ export default function ModernSPPUTerminalApp() {
       confirmLabel: "Delete Record",
       variant: "danger",
       onConfirm: () => {
-        setPracticalMarks((prev) => prev.filter((m) => m.seatNo !== mark.seatNo));
+        // Remove only this candidate's record for this paper.
+        setPracticalMarks((prev) =>
+          prev.filter(
+            (m) =>
+              m.seatNo !== mark.seatNo || m.subjectCode !== mark.subjectCode
+          )
+        );
         closeConfirmDialog();
-        showToast(`Mark record for ${mark.studentName} deleted`, "info");
+        showToast(
+          `Mark record for ${mark.studentName} (${mark.subjectCode}) deleted`,
+          "info",
+        );
       },
     });
   };
@@ -561,8 +581,19 @@ export default function ModernSPPUTerminalApp() {
     }
   };
 
-  // Attendance Toggle
+  // Attendance Toggle (PRESENT <-> ABSENT)
   const handleToggleAttendance = (registrationId: string) => {
+    // UNFAIR_MEANS is a disciplinary record (SPPU Ordinance 0.259). The old
+    // PRESENT<->ABSENT toggle silently overwrote it with PRESENT on first
+    // click, erasing the copy-case record. It now requires an explicit edit.
+    const target = students.find((s) => s.registrationId === registrationId);
+    if (target?.attendance === "UNFAIR_MEANS") {
+      showToast(
+        `UNFAIR MEANS record for ${target.studentName} cannot be cleared here — change it from the candidate editor.`,
+        "error",
+      );
+      return;
+    }
     setStudents((prev) =>
       prev.map((s) => {
         if (s.registrationId === registrationId) {
@@ -609,11 +640,21 @@ export default function ModernSPPUTerminalApp() {
   };
 
   // Practical Marks Entry Handlers
-  const handleMarkChange = (seatNo: string, field: "internalTest" | "practicalExam", val: number) => {
+  // Marks rows are per (Seat, Subject) — matching on seat alone edited/locked
+  // every paper of a multi-paper candidate at once.
+  const handleMarkChange = (
+    seatNo: string,
+    subjectCode: string,
+    field: "internalTest" | "practicalExam",
+    val: number
+  ) => {
+    // Inline entry is also clamped to SPPU maxima (In-Sem 15, Practical 35).
+    const max = field === "internalTest" ? 15 : 35;
+    const safeVal = Math.min(Math.max(Number(val) || 0, 0), max);
     setPracticalMarks((prev) =>
       prev.map((m) => {
-        if (m.seatNo === seatNo) {
-          const updated = { ...m, [field]: val };
+        if (m.seatNo === seatNo && m.subjectCode === subjectCode) {
+          const updated = { ...m, [field]: safeVal };
           updated.total = updated.internalTest + updated.practicalExam;
           return updated;
         }
@@ -623,10 +664,10 @@ export default function ModernSPPUTerminalApp() {
     setIsMarksSaved(false);
   };
 
-  const handleToggleLock = (seatNo: string) => {
+  const handleToggleLock = (seatNo: string, subjectCode: string) => {
     setPracticalMarks((prev) =>
       prev.map((m) => {
-        if (m.seatNo === seatNo) {
+        if (m.seatNo === seatNo && m.subjectCode === subjectCode) {
           return { ...m, isLocked: !m.isLocked };
         }
         return m;
@@ -708,6 +749,8 @@ export default function ModernSPPUTerminalApp() {
       remunerationRates,
       dutyAssignments,
       examTimetable: timetable,
+      paperSummary,
+      examResults,
       academicYear,
       examSession,
       slot,
@@ -735,6 +778,8 @@ export default function ModernSPPUTerminalApp() {
       if (data.remunerationRates) setRemunerationRates(data.remunerationRates);
       if (data.dutyAssignments) setDutyAssignments(data.dutyAssignments);
       if (data.examTimetable) setTimetable(data.examTimetable);
+      if (data.paperSummary) setPaperSummary(data.paperSummary);
+      if (data.examResults) setExamResults(data.examResults);
       if (data.academicYear) setAcademicYear(data.academicYear);
       if (data.examSession) setExamSession(data.examSession);
       if (data.slot) setSlot(data.slot);
@@ -1194,6 +1239,7 @@ export default function ModernSPPUTerminalApp() {
         {activeNavKey === "planning-seating" && (
           <SeatingPlanningSection
             blocks={seatingResult.blocks}
+            unallocated={seatingResult.unallocated}
             selectedBlockIdx={selectedBlockIdx}
             onSelectBlockIdx={setSelectedBlockIdx}
             onOpenAddCandidate={() => {
@@ -1472,12 +1518,16 @@ export default function ModernSPPUTerminalApp() {
                   options: [
                     { value: "", label: "-- Choose from Enrolled Students --" },
                     ...students.map((s) => ({
-                      value: s.seatNumber,
-                      label: `Seat ${s.seatNumber} - ${s.studentName} (${s.prnNumber})`,
+                      // Composite key: a candidate appears once per paper with the
+                      // SAME seat number, so seat alone produced duplicate options.
+                      value: `${s.seatNumber}|${s.subjectCode}`,
+                      label: `Seat ${s.seatNumber} - ${s.studentName} (${s.prnNumber}) — ${s.subjectCode}`,
                     })),
                   ],
                   onChange: (val: unknown) => {
-                    const matched = students.find((s) => s.seatNumber === val);
+                    const matched = students.find(
+                      (s) => `${s.seatNumber}|${s.subjectCode}` === val
+                    );
                     if (matched) {
                       return {
                         seatNo: matched.seatNumber,
@@ -1523,6 +1573,22 @@ export default function ModernSPPUTerminalApp() {
         ]}
         initialData={selectedMark || {}}
         onSave={(formData) => {
+          // SPPU maxima: In-Sem 15, Practical/Viva 35. Out-of-range entries are
+          // rejected by the university portal, so clamp before storing.
+          const clamp = (value: unknown, max: number): number =>
+            Math.min(Math.max(Number(value) || 0, 0), max);
+          const intVal = clamp(formData.internalTest, 15);
+          const pracVal = clamp(formData.practicalExam, 35);
+          if (
+            Number(formData.internalTest) !== intVal ||
+            Number(formData.practicalExam) !== pracVal
+          ) {
+            showToast(
+              "Marks adjusted to SPPU range (In-Sem 0-15, Practical 0-35).",
+              "info",
+            );
+          }
+
           if (markModalMode === "add") {
             const newM: PracticalMarkRecord = {
               seatNo: formData.seatNo.trim().toUpperCase(),
@@ -1530,19 +1596,28 @@ export default function ModernSPPUTerminalApp() {
               studentName: formData.studentName.trim().toUpperCase(),
               batch: formData.batch.trim(),
               subjectCode: formData.subjectCode.trim(),
-              internalTest: Number(formData.internalTest) || 0,
-              practicalExam: Number(formData.practicalExam) || 0,
-              total: (Number(formData.internalTest) || 0) + (Number(formData.practicalExam) || 0),
+              internalTest: intVal,
+              practicalExam: pracVal,
+              total: intVal + pracVal,
               isLocked: false,
             };
-            setPracticalMarks((prev) => [...prev.filter((m) => m.seatNo !== newM.seatNo), newM]);
+            // Replace only the same candidate's record for the SAME paper.
+            setPracticalMarks((prev) => [
+              ...prev.filter(
+                (m) =>
+                  m.seatNo !== newM.seatNo ||
+                  m.subjectCode !== newM.subjectCode
+              ),
+              newM,
+            ]);
             showToast(`Added marks for ${newM.studentName}`, "success");
           } else if (markModalMode === "edit" && selectedMark) {
             setPracticalMarks((prev) =>
               prev.map((m) => {
-                if (m.seatNo === selectedMark.seatNo) {
-                  const intVal = Number(formData.internalTest) || 0;
-                  const pracVal = Number(formData.practicalExam) || 0;
+                if (
+                  m.seatNo === selectedMark.seatNo &&
+                  m.subjectCode === selectedMark.subjectCode
+                ) {
                   return {
                     ...m,
                     internalTest: intVal,
@@ -1554,7 +1629,10 @@ export default function ModernSPPUTerminalApp() {
                 return m;
               })
             );
-            showToast(`Updated marks for ${selectedMark.studentName}`, "success");
+            showToast(
+              `Updated marks for ${selectedMark.studentName} (${selectedMark.subjectCode})`,
+              "success",
+            );
           }
           setMarkModalOpen(false);
           setSelectedMark(null);

@@ -229,3 +229,31 @@ Deep-read of `exam.unipune.ac.in/Pages/Download_Circular.html` — translated th
 - **Sidebar SPPU Quick Links +2:** `hallticketnew.unipune.ac.in` (hall tickets) and `onlineresults.unipune.ac.in` (online results) — direct access to the two portals behind the Phase-9 modules.
 - Reviewed-no-change circulars: 125-2011 NEP first-sem exam (08-01-2026) — NEP `pattern` already in subject master; Circular 124 exam-center rules — center code `0234` already standardized.
 - **Verification:** `tsc` 0 errors · `eslint --max-warnings=0` 0 problems · `next build` clean · dev server HTTP 200, no error markers.
+
+## [2026-09-23] Phase 11: Full Bug Hunt — 13 Defects Fixed (multi-paper data integrity)
+
+Systematic audit of seating engine, de-duplication, marks ledger, persistence and dependency guards. Root cause behind most of them: **a candidate appears once PER PAPER in SPPU data (same PRN + same seat number for every subject), but the code keyed everything on seat/PRN alone.**
+
+### Critical
+- **Multi-paper candidates silently discarded (data loss).** `deduplicateCandidates` treated a repeated PRN *or* seat number as a duplicate, so importing an SPPU namelist (one row per candidate-paper) kept only a student's **first** paper — every other paper vanished before planning. Uniqueness is now enforced on the **(Seat Number, Subject)** pair.
+- **Candidates silently vanished from the exam record.** `generateSeatingArrangement` returns `unallocated` (candidates that exceed total room capacity) but **nothing in the UI ever read it** — with 300 candidates and 4 rooms × 40 seats, 140 students simply disappeared from every block, Form 1, notice board and CAP bundle with no warning. `SeatingPlanningSection` now renders a red *Capacity Shortfall* banner listing every unallocated candidate (seat · paper · name) with remediation guidance, and `page.tsx` passes `unallocated` through.
+- **"Anti-Collusion Interleaving" did not interleave.** The allocator alternated each *candidate* between two flat streams, so with an even-sized subject pool bench #1 got candidate #1 (left) and #2 (right) of the **same paper**. Replaced with round-robin **subject-pool rotation**, which guarantees the two positions of a bench hold different papers whenever more than one subject is present — matching what the UI promises in 5 places.
+
+### High
+- **Every block was numbered from 30.** `generateSeatingArrangement(students, rooms, 30)` passed the block-size divisor as `startBlockNumber`, so printed Form 1 / notice board / CAP sheets read "Block #30, #31, …". Now starts at 1.
+- **Deleting a candidate deleted all their papers.** The confirm handler filtered `s.seatNumber !== … && s.prnNumber !== …`, which keeps only rows matching *neither* — wiping the student's remaining papers. Now deletes the single `registrationId` row.
+- **Attendance toggle erased UNFAIR MEANS records.** `PRESENT ⇄ ABSENT` binary toggle turned a copy case into PRESENT on first click. Disciplinary records (SPPU Ordinance 0.259) are now protected — the quick toggle refuses with an explanatory toast and requires an explicit candidate edit.
+- **Candidates could never be deleted.** `checkStudentDependency` blocked deletion whenever `attendance === "PRESENT"` — but PRESENT is the *default* for every enrolled/imported candidate, so deletion was universally blocked. It now only counts as a dependency when the candidate is genuinely seated and marked present in a generated block.
+
+### Medium
+- **Marks ledger edited/locked/deleted the wrong rows.** `onMarkChange`, `onToggleLock` and the delete handler matched on seat number only, so entering marks for one paper overwrote (and locking/deleting affected) the candidate's *other* papers. All marks operations are now keyed on **(Seat, Subject)**; the add/edit modal's student dropdown used `value: seatNumber`, producing duplicate options for multi-paper candidates — replaced with a composite `seat|subject` key, and the detail panel selection likewise.
+- **Marks were not range-validated.** Values above the SPPU maxima (In-Sem 15 / Practical 35) were stored and would be rejected at the university portal; both the inline editor and the modal now clamp and inform the user.
+- **Deleted data resurrected on reload.** Hydration used `if (saved.x?.length)`, so a deliberately emptied collection fell back to the demo sample data. Switched to truthiness checks (`undefined` still falls back for legacy backups).
+- **Timetable import de-dup ignored course** — the same paper code running for two courses in one session was dropped; course is now part of the key.
+
+### Low
+- **Database backup lost the newest modules** — `paperSummary` / `examResults` were persisted but omitted from backup export *and* restore. Both directions wired.
+- **Fabricated PRNs could collide with real ones** — the SPPU import invented plausible-looking PRNs (`12021xxxx`) for rows missing one; a generated value could collide with a genuine candidate and silently drop their record during de-duplication. Placeholders are now unmistakably marked (`NO-PRN-*`) with a per-row warning.
+
+### Verification
+Behavioural test harness (compiled the real modules with `tsc` and executed on Node, then removed): multi-paper de-dup keeps all papers, block numbering starts at 1, capacity shortfall is reported (60 candidates / 40 seats → 20 reported), and each bench mixes two different papers. `tsc` 0 · `eslint --max-warnings=0` 0 · `next build` clean · dev server HTTP 200, no error markers.

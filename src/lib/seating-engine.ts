@@ -82,31 +82,49 @@ export function generateSeatingArrangement(
     (a, b) => b[1].length - a[1].length
   );
 
-  // Divide into two streams (Left Stream A and Right Stream B)
-  const streamA: StudentCandidate[] = [];
-  const streamB: StudentCandidate[] = [];
+  // Round-robin subject rotation.
+  //
+  // The previous implementation alternated every CANDIDATE between two flat
+  // streams. With an even-sized subject pool each stream received half of that
+  // pool, so bench #1 pulled CS-351 candidate #1 (left) and CS-351 candidate #2
+  // (right) — i.e. the SAME paper sat together, defeating the advertised
+  // "Anti-Collusion Interleaving". Drawing instead from rotating subject pools
+  // guarantees that the two positions of a bench belong to different papers
+  // whenever more than one subject is present.
+  const pools: StudentCandidate[][] = sortedSubjects.map(([, list]) => [...list]);
+  const cursors = pools.map(() => 0);
+  let rrIndex = 0;
 
-  let toggle = true;
-  for (const [, candidates] of sortedSubjects) {
-    for (const cand of candidates) {
-      if (toggle) streamA.push(cand);
-      else streamB.push(cand);
-      toggle = !toggle;
+  const remainingCount = (): number =>
+    pools.reduce((sum, list, i) => sum + (list.length - cursors[i]), 0);
+
+  const nextCandidate = (): StudentCandidate | null => {
+    if (pools.length === 0) return null;
+    for (let step = 0; step < pools.length; step++) {
+      const idx = (rrIndex + step) % pools.length;
+      if (cursors[idx] < pools[idx].length) {
+        const candidate = pools[idx][cursors[idx]];
+        cursors[idx] += 1;
+        // Resume from the NEXT pool so the paired bench seat is a different paper.
+        rrIndex = (idx + 1) % pools.length;
+        return candidate;
+      }
     }
-  }
+    return null;
+  };
 
   const generatedBlocks: GeneratedBlock[] = [];
   let currentBlockNum = startBlockNumber;
 
   for (const room of rooms) {
-    if (streamA.length === 0 && streamB.length === 0) break;
+    if (remainingCount() === 0) break;
 
     const allocations: BenchSeat[] = [];
     const benchCount = room.benchCount;
 
     for (let bench = 1; bench <= benchCount; bench++) {
       // Allocate Position 1 (Left)
-      const leftCand = streamA.shift() || streamB.shift();
+      const leftCand = nextCandidate();
       if (leftCand) {
         allocations.push({
           benchNumber: bench,
@@ -126,8 +144,8 @@ export function generateSeatingArrangement(
         });
       }
 
-      // Allocate Position 2 (Right)
-      const rightCand = streamB.shift() || streamA.shift();
+      // Allocate Position 2 (Right) — different subject when available
+      const rightCand = nextCandidate();
       if (rightCand) {
         allocations.push({
           benchNumber: bench,
@@ -147,7 +165,8 @@ export function generateSeatingArrangement(
         });
       }
 
-      if (streamA.length === 0 && streamB.length === 0) break;
+      if (leftCand == null && rightCand == null) break;
+      if (remainingCount() === 0) break;
     }
 
     if (allocations.length > 0) {
@@ -169,6 +188,9 @@ export function generateSeatingArrangement(
     }
   }
 
-  const unallocated = [...streamA, ...streamB];
+  const unallocated: StudentCandidate[] = [];
+  pools.forEach((list, i) => {
+    unallocated.push(...list.slice(cursors[i]));
+  });
   return { blocks: generatedBlocks, unallocated };
 }

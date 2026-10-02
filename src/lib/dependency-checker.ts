@@ -387,10 +387,17 @@ export function checkStudentDependency(
   const dependentItems = [];
   const reasons: string[] = [];
 
-  // 1. Practical / Internal Marks recorded
-  const hasMarks = (context.practicalMarks || []).filter(
-    (m) => m.seatNo.trim().toUpperCase() === seatNo || (m.prnNumber && m.prnNumber.trim() === prn)
-  );
+  // 1. Practical / Internal Marks recorded for THIS paper
+  //    Matched on (Seat, Subject): a candidate appears once per paper, so a
+  //    seat-only match wrongly blocked deleting their other papers.
+  const studentSubject = student.subjectCode.trim().toUpperCase();
+  const hasMarks = (context.practicalMarks || []).filter((m) => {
+    const seatMatch = m.seatNo.trim().toUpperCase() === seatNo;
+    const prnMatch = !!m.prnNumber && m.prnNumber.trim() === prn;
+    if (!seatMatch && !prnMatch) return false;
+    if (!m.subjectCode) return true;
+    return m.subjectCode.trim().toUpperCase() === studentSubject;
+  });
 
   if (hasMarks.length > 0) {
     const lockedCount = hasMarks.filter((m) => m.isLocked).length;
@@ -416,8 +423,20 @@ export function checkStudentDependency(
     reasons.push(`Official SPPU Answer Book #${student.mainAnswerBookNum} is issued to this student`);
   }
 
-  // 3. Marked Present for Examination
-  if (student.attendance === "PRESENT") {
+  // 3. Marked Present in a generated examination block.
+  //    NOTE: PRESENT is the DEFAULT attendance value for every enrolled
+  //    candidate (candidate form, class-wise enrollment, SPPU import), so
+  //    treating it as a dependency blocked deletion of *every* candidate
+  //    during pre-exam planning. It now only blocks when the candidate is
+  //    actually seated & marked present in a generated block.
+  const isSeatedPresent = (context.blocks || []).some((b) =>
+    b.allocations.some(
+      (a) =>
+        a.registrationId === student.registrationId && a.attendance === "PRESENT",
+    ),
+  );
+
+  if (student.attendance === "PRESENT" && isSeatedPresent) {
     dependentItems.push({
       category: "Active Conduction Attendance Status",
       count: 1,
