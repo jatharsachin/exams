@@ -1,151 +1,34 @@
 // src/lib/storage-utils.ts
 /**
- * Enterprise-grade IndexedDB + LocalStorage storage layer.
- * Capable of storing 10,000+ student records, master records, and configuration
- * with instant indexing, backup export, and JSON restore.
+ * Public storage API of the examination system.
+ *
+ * The implementation lives in `src/lib/db/`:
+ *   - db/schema.ts  — one IndexedDB object store per collection + indexes
+ *   - db/diff.ts    — incremental write planner (only changed rows are saved)
+ *   - db/idb.ts     — open/upgrade/migrate + legacy (v1) blob migration
+ *   - db/persist.ts — load/save/health/reset with a serialised write queue
+ *
+ * This module keeps the historical import path (`@/lib/storage-utils`)
+ * working and adds the JSON backup helpers on top of it.
  */
 
-import { StudentCandidate, ClassroomCapacity } from "./seating-engine";
+import { DatabaseState } from "./db/schema";
 import {
-  MasterCourse,
-  MasterSubject,
-  MasterStaff,
-  MasterDepartment,
-  MasterClass,
-  InventoryRecord,
-  PracticalMarkRecord,
-  AcademicYearString,
-  UniversitySessionType,
-  DailySlotType,
-  RemunerationRateMaster,
-  DutyAssignmentRecord,
-  ExamScheduleEntry,
-  PaperSummaryRecord,
-  ExamResultRecord,
-  CollegeProfile,
-  ExamGrievanceRecord,
-  ExamOrderRecord,
-  ExamCycle,
-  RevaluationRecord,
-  UnfairMeansCase,
-  StockReceiptRecord,
-  StockIssueRecord,
-} from "./sample-data";
+  loadDatabaseState,
+  persistDatabaseState,
+  getDatabaseHealth,
+  resetDatabase,
+  DatabaseHealth,
+} from "./db/persist";
 
-const DB_NAME = "SPPU_EMS_DATABASE";
-const DB_VERSION = 1;
-const STORE_NAME = "ems_state";
-
-export interface DatabaseState {
-  academicYear: AcademicYearString;
-  examSession: UniversitySessionType;
-  slot: DailySlotType;
-  examDate: string;
-  students: StudentCandidate[];
-  rooms: ClassroomCapacity[];
-  courses: MasterCourse[];
-  subjects: MasterSubject[];
-  departments?: MasterDepartment[];
-  classes?: MasterClass[];
-  staff: MasterStaff[];
-  inventory: InventoryRecord[];
-  practicalMarks: PracticalMarkRecord[];
-  remunerationRates?: RemunerationRateMaster[];
-  dutyAssignments?: DutyAssignmentRecord[];
-  examTimetable?: ExamScheduleEntry[];
-  collegeProfile?: CollegeProfile;
-  grievances?: ExamGrievanceRecord[];
-  examOrders?: ExamOrderRecord[];
-examCycles?: ExamCycle[];
-  stockReceipts?: StockReceiptRecord[];
-  stockIssues?: StockIssueRecord[];
-  revaluations?: RevaluationRecord[];
-  unfairMeansCases?: UnfairMeansCase[];
-  paperSummary?: PaperSummaryRecord[];
-  examResults?: ExamResultRecord[];
-  lastSavedAt: string;
-}
-
-// Open or create IndexedDB
-function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    if (typeof window === "undefined" || !window.indexedDB) {
-      reject(new Error("IndexedDB is not supported in this environment."));
-      return;
-    }
-
-    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
-
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME);
-      }
-    };
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/**
- * Save complete application state to IndexedDB with LocalStorage fallback.
- */
-export async function persistDatabaseState(state: DatabaseState): Promise<boolean> {
-  state.lastSavedAt = new Date().toISOString();
-
-  try {
-    const db = await openDB();
-    return new Promise((resolve) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.put(state, "current_state");
-      req.onsuccess = () => resolve(true);
-      req.onerror = () => resolve(false);
-    });
-  } catch {
-    // Fallback to localStorage if IndexedDB is unavailable
-    try {
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("sppu_ems_fallback", JSON.stringify(state));
-        return true;
-      }
-    } catch (e) {
-      console.warn("Storage quota exceeded in localStorage fallback", e);
-    }
-    return false;
-  }
-}
-
-/**
- * Load application state from IndexedDB or LocalStorage.
- */
-export async function loadDatabaseState(): Promise<DatabaseState | null> {
-  try {
-    const db = await openDB();
-    return new Promise((resolve) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.get("current_state");
-      req.onsuccess = () => {
-        if (req.result) {
-          resolve(req.result as DatabaseState);
-        } else {
-          // Check localStorage fallback
-          const fb = window.localStorage.getItem("sppu_ems_fallback");
-          resolve(fb ? JSON.parse(fb) : null);
-        }
-      };
-      req.onerror = () => resolve(null);
-    });
-  } catch {
-    if (typeof window !== "undefined") {
-      const fb = window.localStorage.getItem("sppu_ems_fallback");
-      if (fb) return JSON.parse(fb);
-    }
-    return null;
-  }
-}
+export type { DatabaseState };
+export {
+  loadDatabaseState,
+  persistDatabaseState,
+  getDatabaseHealth,
+  resetDatabase,
+};
+export type { DatabaseHealth };
 
 /**
  * Exports complete database to a downloadable JSON file.
@@ -178,7 +61,11 @@ export function importDatabaseBackup(file: File): Promise<DatabaseState> {
         }
         resolve(parsed as DatabaseState);
       } catch (err) {
-        reject(new Error(`Failed to parse backup JSON: ${err instanceof Error ? err.message : String(err)}`));
+        reject(
+          new Error(
+            `Failed to parse backup JSON: ${err instanceof Error ? err.message : String(err)}`
+          )
+        );
       }
     };
     reader.onerror = () => reject(new Error("File reading error."));
@@ -189,7 +76,7 @@ export function importDatabaseBackup(file: File): Promise<DatabaseState> {
 /**
  * Generates an ultra-large, firm dataset of up to 10,000 students for testing scale and stress testing.
  */
-export function generateLargeScaleStudentDataset(targetCount: number = 2000): StudentCandidate[] {
+export function generateLargeScaleStudentDataset(targetCount: number = 2000): import("./seating-engine").StudentCandidate[] {
   const streams = [
     { code: "TYBSc CS", subCode: "CS-351", subName: "Operating Systems - I" },
     { code: "TYBCom", subCode: "BC-301", subName: "Business Regulatory Framework" },
@@ -222,7 +109,7 @@ export function generateLargeScaleStudentDataset(targetCount: number = 2000): St
     "GORAKH", "SOMNATH", "TUKARAM", "CHANDRAKANT", "BABAN", "SHIVAJI", "MOHAN"
   ];
 
-  const students: StudentCandidate[] = [];
+  const students: import("./seating-engine").StudentCandidate[] = [];
   const baseSeat = 10001;
   const basePRN = 1202100000;
 

@@ -90,6 +90,7 @@ import {
   exportDatabaseBackup,
   importDatabaseBackup,
 } from "@/lib/storage-utils";
+import { identityFromMaster } from "@/lib/data-service";
 
 import {
   parseSPPUUpload,
@@ -393,7 +394,8 @@ export default function ModernSPPUTerminalApp() {
         paperSummary,
         examResults,
         collegeProfile,
-examOrders,
+        examOrders,
+        examCycles,
         stockReceipts,
         stockIssues,
         academicYear,
@@ -421,7 +423,8 @@ export default function ModernSPPUTerminalApp() {
     paperSummary,
     examResults,
     collegeProfile,
-examOrders,
+    examOrders,
+    examCycles,
     stockReceipts,
     stockIssues,
     academicYear,
@@ -879,9 +882,32 @@ export default function ModernSPPUTerminalApp() {
   };
 
   // Candidate Form Definitions
+  // Single-entry rule: seat / PRN / name are entered ONCE in the candidate
+  // master — typing either number here re-derives the other two from it.
+  const identityFromTypedNumber = (val: unknown) => {
+    const id = identityFromMaster(students, String(val ?? ""), { exact: true });
+    return id
+      ? { seatNumber: id.seatNumber, prnNumber: id.prnNumber, studentName: id.studentName }
+      : undefined;
+  };
+
   const candidateFormFields: FormFieldDef[] = [
-    { key: "seatNumber", label: "University Seat Number", type: "text", required: true, placeholder: "e.g. 10001" },
-    { key: "prnNumber", label: "10-Digit University PRN", type: "text", required: true, placeholder: "e.g. 1192100001" },
+    {
+      key: "seatNumber",
+      label: "University Seat Number",
+      type: "text",
+      required: true,
+      placeholder: "e.g. 10001",
+      onChange: identityFromTypedNumber,
+    },
+    {
+      key: "prnNumber",
+      label: "10-Digit University PRN",
+      type: "text",
+      required: true,
+      placeholder: "e.g. 1192100001",
+      onChange: identityFromTypedNumber,
+    },
     { key: "studentName", label: "Full Candidate Name", type: "text", required: true, placeholder: "e.g. DESHMUKH AARAV VIKRAM" },
     {
       key: "courseCode",
@@ -1510,8 +1536,8 @@ export default function ModernSPPUTerminalApp() {
                 },
               ]
             : []),
-          { key: "seatNo", label: "Seat Number", type: "text" as const, required: true },
-          { key: "prnNumber", label: "PRN Number", type: "text" as const, required: true },
+          { key: "seatNo", label: "Seat Number", type: "text" as const, required: true, onChange: identityFromTypedNumber },
+          { key: "prnNumber", label: "PRN Number", type: "text" as const, required: true, onChange: identityFromTypedNumber },
           { key: "studentName", label: "Candidate Name", type: "text" as const, required: true },
           {
             key: "batch",

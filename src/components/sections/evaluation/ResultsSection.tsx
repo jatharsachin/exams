@@ -71,6 +71,10 @@ export default function ResultsSection({
     );
   }, [examResults, searchQuery]);
 
+  // 20,000-row guard: render results in pages, never the whole table.
+  const [rowLimit, setRowLimit] = useState(200);
+  const visible = filtered.slice(0, rowLimit);
+
   const passCount = examResults.filter((r) => r.result === "PASS").length;
   const failCount = examResults.filter((r) => r.result === "FAIL").length;
   const absentCount = examResults.filter((r) => r.result === "ABSENT").length;
@@ -314,7 +318,7 @@ export default function ResultsSection({
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((r, index) => {
+                {visible.map((r, index) => {
                   const matched = isMatched(r);
                   return (
                     <tr
@@ -358,6 +362,19 @@ export default function ResultsSection({
                     </tr>
                   );
                 })}
+                {visible.length < filtered.length && (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setRowLimit((l) => l + 500)}
+                        className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-navy-900 transition"
+                      >
+                        Showing {visible.length} of {filtered.length} results — Load next 500
+                      </button>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

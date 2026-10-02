@@ -20,6 +20,7 @@ import {
   Coins,
   Info,
   Plus,
+  Database as DatabaseIcon,
 } from "lucide-react";
 import {
   MasterDepartment,
@@ -36,6 +37,7 @@ import {
 import { ClassroomCapacity, StudentCandidate, GeneratedBlock } from "@/lib/seating-engine";
 import CollegeLogo from "./CollegeLogo";
 import SubTabBar from "./ui/SubTabBar";
+import DatabaseHealthPanel from "./DatabaseHealthPanel";
 import SPPULogo from "./SPPULogo";
 import DependencyBlockedModal from "./DependencyBlockedModal";
 import {
@@ -57,7 +59,8 @@ export type MasterTab =
   | "staff"
   | "remuneration"
   | "rooms"
-  | "profile";
+  | "profile"
+  | "database";
 
 /**
  * Step 1 of the masters: the editable college identity.
@@ -1120,6 +1123,7 @@ export default function MasterSettingsModal({
               { key: "staff", label: "Faculty & Staff", count: staff.length, icon: Users },
               { key: "rooms", label: "Classrooms & Halls", count: rooms.length, icon: Grid3X3 },
               { key: "remuneration", label: "Remuneration Rates", count: remunerationRates.length, icon: Coins },
+              { key: "database", label: "Database & Storage", icon: DatabaseIcon },
             ].map((tab, index) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.key;
@@ -1168,7 +1172,7 @@ export default function MasterSettingsModal({
           {/* Right Workspace Content Body with 2-Tab [ Main | Records ] System */}
           <div className="p-6 overflow-y-auto flex-1 space-y-4 bg-white text-slate-800">
             {/* 2-TAB HEADER (MAIN vs RECORDS) - EXACT LOOK AS REQUESTED */}
-            {activeTab !== "profile" && (
+            {activeTab !== "profile" && activeTab !== "database" && (
               <SubTabBar
                 tabs={[
                   { key: "main", label: "Main", mode: "Data Entry (Main)" },
@@ -2507,6 +2511,15 @@ export default function MasterSettingsModal({
                     </div>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* ================================================================
+                TAB: DATABASE & STORAGE
+            ================================================================ */}
+            {activeTab === "database" && (
+              <div className="p-5">
+                <DatabaseHealthPanel />
               </div>
             )}
 

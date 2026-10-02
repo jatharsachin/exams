@@ -120,6 +120,10 @@ export default function InternalMarksSection({
     });
   }, [filteredMarks, sortKey, sortDir]);
 
+  // 20,000-row guard: render marks in pages, never the whole table.
+  const [rowLimit, setRowLimit] = useState(200);
+  const visible = sortedMarks.slice(0, rowLimit);
+
   const selectedRecord = useMemo(() => {
     if (!selectedRecordKey) return null;
     return (
@@ -396,7 +400,7 @@ export default function InternalMarksSection({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {sortedMarks.map((row) => {
+              {visible.map((row) => {
                 const rowKey = recordKeyOf(row.seatNo, row.subjectCode);
                 const isSelected = selectedRecordKey === rowKey;
 
@@ -500,6 +504,19 @@ export default function InternalMarksSection({
                   </tr>
                 );
               })}
+                {visible.length < sortedMarks.length && (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setRowLimit((l) => l + 500)}
+                        className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-navy-900 transition"
+                      >
+                        Showing {visible.length} of {sortedMarks.length} mark records — Load next 500
+                      </button>
+                    </td>
+                  </tr>
+                )}
             </tbody>
           </table>
         </div>

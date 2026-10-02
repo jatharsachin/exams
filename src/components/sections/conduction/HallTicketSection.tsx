@@ -38,6 +38,10 @@ export default function HallTicketSection({
     );
   }, [students, searchQuery]);
 
+  // 20,000-row guard: render the namelist in pages, never the whole table.
+  const [rowLimit, setRowLimit] = useState(200);
+  const visible = filtered.slice(0, rowLimit);
+
   const distributedCount = students.filter(
     (s) => s.hallTicketDistributed,
   ).length;
@@ -228,7 +232,7 @@ export default function HallTicketSection({
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((s) => (
+                {visible.map((s) => (
                   <tr
                     key={s.registrationId}
                     className="border-b border-slate-200 hover:bg-slate-100/30"
@@ -292,6 +296,19 @@ export default function HallTicketSection({
                     </td>
                   </tr>
                 ))}
+                {visible.length < filtered.length && (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setRowLimit((l) => l + 500)}
+                        className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-navy-900 transition"
+                      >
+                        Showing {visible.length} of {filtered.length} candidates — Load next 500
+                      </button>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

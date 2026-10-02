@@ -19,6 +19,7 @@ import {
 import { StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 import UnifiedCrudModal, { FormFieldDef } from "@/components/UnifiedCrudModal";
+import { identityFromMaster } from "@/lib/data-service";
 import SubTabBar from "@/components/ui/SubTabBar";
 import BulkActionBar from "@/components/BulkActionBar";
 
@@ -158,6 +159,10 @@ export default function ClassWiseStudentsSection({
     });
   }, [filteredStudents, sortKey, sortDir]);
 
+  // 20,000-row guard: render the class roster in pages, never the whole table.
+  const [rowLimit, setRowLimit] = useState(200);
+  const visible = sortedStudents.slice(0, rowLimit);
+
   const toggleSort = (key: string) => {
     if (sortKey !== key) {
       setSortKey(key);
@@ -212,6 +217,34 @@ export default function ClassWiseStudentsSection({
     setSelectedStudentIds([]);
   };
 
+  /**
+   * Single-entry rule: seat / PRN / name exist once in the candidate master.
+   * Typing either number resolves the record and fills the other fields —
+   * including class and paper where the master already knows them.
+   */
+  const applyMasterIdentity = (value: string) => {
+    const id = identityFromMaster(students, value, { exact: true });
+    if (!id) return;
+    setEnrollForm((f) => ({
+      ...f,
+      seatNumber: id.seatNumber || f.seatNumber,
+      prnNumber: id.prnNumber || f.prnNumber,
+      studentName: id.studentName || f.studentName,
+      subjectCodes:
+        id.subjectCode && f.subjectCodes.length === 0 ? [id.subjectCode] : f.subjectCodes,
+    }));
+    if (id.classCode && classes.some((c) => c.code === id.classCode)) {
+      setSelectedClassCode(id.classCode);
+    }
+  };
+
+  const identityFromTypedNumber = (val: unknown) => {
+    const id = identityFromMaster(students, String(val ?? ""), { exact: true });
+    return id
+      ? { seatNumber: id.seatNumber, prnNumber: id.prnNumber, studentName: id.studentName }
+      : undefined;
+  };
+
   // Form Fields for Add / Edit Candidate in this Class
   const formFields: FormFieldDef[] = [
     {
@@ -220,6 +253,7 @@ export default function ClassWiseStudentsSection({
       type: "text",
       required: true,
       placeholder: "e.g. 12450",
+      onChange: identityFromTypedNumber,
     },
     {
       key: "prnNumber",
@@ -227,6 +261,7 @@ export default function ClassWiseStudentsSection({
       type: "text",
       required: true,
       placeholder: "e.g. 1202100450",
+      onChange: identityFromTypedNumber,
     },
     {
       key: "studentName",
@@ -498,6 +533,7 @@ export default function ClassWiseStudentsSection({
                     type="text"
                     value={enrollForm.seatNumber}
                     onChange={(e) => setEnrollForm({ ...enrollForm, seatNumber: e.target.value })}
+                    onBlur={() => applyMasterIdentity(enrollForm.seatNumber)}
                     placeholder="e.g. 12450"
                     required
                     className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 font-mono font-bold text-amber-600 outline-none uppercase"
@@ -512,6 +548,7 @@ export default function ClassWiseStudentsSection({
                     type="text"
                     value={enrollForm.prnNumber}
                     onChange={(e) => setEnrollForm({ ...enrollForm, prnNumber: e.target.value })}
+                    onBlur={() => applyMasterIdentity(enrollForm.prnNumber)}
                     placeholder="e.g. 1202100450"
                     required
                     className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 font-mono outline-none"
@@ -891,7 +928,7 @@ export default function ClassWiseStudentsSection({
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {sortedStudents.map((cand) => {
+              {visible.map((cand) => {
                 const isSelected = selectedStudentIds.includes(cand.registrationId);
 
                 return (
@@ -966,6 +1003,19 @@ export default function ClassWiseStudentsSection({
                   </tr>
                 );
               })}
+                {visible.length < sortedStudents.length && (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setRowLimit((l) => l + 500)}
+                        className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-navy-900 transition"
+                      >
+                        Showing {visible.length} of {sortedStudents.length} rows — Load next 500
+                      </button>
+                    </td>
+                  </tr>
+                )}
             </tbody>
           </table>
         </div>
