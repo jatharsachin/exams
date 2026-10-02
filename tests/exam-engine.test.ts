@@ -19,6 +19,8 @@ import {
   deriveCyclesFromTimetable,
   buildOrderBody,
   formatCycleRange,
+  buildIndividualDutyBody,
+  roleTag,
 } from "@/lib/exam-order-utils";
 import type { ExamOrderRecord, ExamScheduleEntry } from "@/lib/sample-data";
 import * as XLSX from "xlsx";
@@ -424,5 +426,82 @@ describe("examination cycles (10-12 day phases) & principal orders", () => {
     expect(body).toContain("5,000");
     expect(body).toContain("180");
     expect(body).toContain("Prof. A");
+  });
+});
+describe("individual duty orders", () => {
+  const ctx = {
+    academicYear: "2026-2027",
+    sessionName: "Winter Session (Oct/Nov 2026)",
+    centerCode: "0234",
+    collegeName: "BJ College",
+  };
+
+  it("maps duty roles to short filing tags", () => {
+    expect(roleTag("JUNIOR_SUPERVISOR")).toBe("JS");
+    expect(roleTag("SENIOR_SUPERVISOR_INT")).toBe("SS");
+    expect(roleTag("SENIOR_SUPERVISOR_EXT")).toBe("SX");
+    expect(roleTag("CLERK")).toBe("CLK");
+    expect(roleTag("WATERMAN")).toBe("PW");
+  });
+
+  it("addresses ONE person and lists only his own duty particulars", () => {
+    const body = buildIndividualDutyBody(
+      {
+        staffName: "Prof. S. V. Gadhe",
+        staffCode: "FAC-028",
+        role: "JUNIOR_SUPERVISOR",
+        department: "Computer Science",
+        examDate: "2026-10-05",
+        slot: "MORNING (10:00 - 13:00)",
+        blockNumber: 3,
+        roomNumber: "Hall-101",
+      },
+      ctx
+    );
+    expect(body).toContain("Prof. S. V. Gadhe");
+    expect(body).toContain("JUNIOR SUPERVISOR");
+    expect(body).toContain("Block #3 (Room Hall-101)");
+    expect(body).toContain("2026-10-05");
+    expect(body).toContain("FAC-028");
+    expect(body).toContain("RECEIVED AND SIGNED");
+    // must not contain anybody else's name
+    expect(body).not.toContain("Prof. B. K. Shinde");
+  });
+
+  it("mentions deputation when the person is external", () => {
+    const body = buildIndividualDutyBody(
+      {
+        staffName: "Dr. V. M. Shirole",
+        role: "SENIOR_SUPERVISOR_EXT",
+        isExternal: true,
+        externalCollege: "ACS College, Narayangaon",
+        examDate: "2026-10-05",
+        slot: "AFTERNOON (14:00 - 17:00)",
+      },
+      ctx
+    );
+    expect(body).toContain("ACS College, Narayangaon");
+    expect(body).toContain("deputation");
+    expect(body).toContain("Centre-wide");
+  });
+
+  it("numbers each person's order separately inside the same phase", () => {
+    const first = nextOrderNumber([], "2026-2027", "BJCA", "P1-JS");
+    const second = nextOrderNumber(
+      [{ orderNo: first } as ExamOrderRecord],
+      "2026-2027",
+      "BJCA",
+      "P1-JS"
+    );
+    const clerk = nextOrderNumber(
+      [{ orderNo: first } as ExamOrderRecord],
+      "2026-2027",
+      "BJCA",
+      "P1-CLK"
+    );
+    expect(first).toBe("BJCA/EX/2026-2027/P1-JS/001");
+    expect(second).toBe("BJCA/EX/2026-2027/P1-JS/002");
+    // a different designation keeps its own series
+    expect(clerk).toBe("BJCA/EX/2026-2027/P1-CLK/001");
   });
 });

@@ -33,6 +33,9 @@ import {
   deriveCyclesFromTimetable,
   formatCycleRange,
   cycleContainsDate,
+  buildIndividualDutyBody,
+  roleTag,
+  IndividualDuty,
 } from "@/lib/exam-order-utils";
 import BulkActionBar from "@/components/BulkActionBar";
 import SubTabBar from "@/components/ui/SubTabBar";
@@ -76,10 +79,27 @@ export default function PrincipalOrdersSection({
   receipts,
   issues,
 }: PrincipalOrdersSectionProps) {
-  const [tab, setTab] = useState<"cycles" | "draft" | "records">("cycles");
+  const [tab, setTab] = useState<"cycles" | "individual" | "draft" | "records">(
+    "cycles"
+  );
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [preview, setPreview] = useState<ExamOrderRecord | null>(null);
+  /** Cycle whose phase dates / roster is being edited */
+  const [cycleForIssue, setCycleForIssue] = useState<string>("");
+  const [selectedDuties, setSelectedDuties] = useState<string[]>([]);
+  const [editingCycleId, setEditingCycleId] = useState<string | null>(null);
+  const [cycleForm, setCycleForm] = useState<{
+    name: string;
+    startDate: string;
+    endDate: string;
+    note: string;
+  }>({
+    name: "Phase 1",
+    startDate: "",
+    endDate: "",
+    note: "",
+  });
 
   const emptyDraft = (cycle?: ExamCycle): ExamOrderRecord => {
     const tag = cycle ? cycleTag(cycle.name) : undefined;
@@ -118,18 +138,117 @@ export default function PrincipalOrdersSection({
             papers: b.subjectSummary.map((s) => s.subjectCode),
           }))
         );
-      const cycleDuties = duties
+      const cycleDutyRows = duties
         .filter((d) => inCycle(d.examDate))
         .map((d) => ({
-          role: d.role.replace(/_/g, " "),
-          staffName: d.staffName,
-          blockNumber: d.assignedBlockNumber,
+          ...d,
+          roomNumber:
+            d.assignedRoomNumber ??
+            (d.assignedBlockNumber
+              ? blocksByDate[d.examDate]?.find(
+                  (b) => b.blockNumber === d.assignedBlockNumber
+                )?.roomNumber
+              : undefined),
         }));
-      return { cycleBlocks, cycleDuties };
+      return { cycleBlocks, cycleDutyRows };
     };
     return build;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocksByDate, duties, cycles]);
+
+  /** Issues ONE order per person — duty orders are never combined. */
+  const issueIndividualDutyOrders = (cycle: ExamCycle) => {
+    const tag = cycleTag(cycle.name);
+    const { cycleDutyRows } = contextForCycle(cycle);
+    const rows = selectedDuties.length
+      ? cycleDutyRows.filter((d) => selectedDuties.includes(d.id))
+      : cycleDutyRows;
+
+    if (rows.length === 0) {
+      return;
+    }
+
+    const created: ExamOrderRecord[] = [];
+    rows.forEach((d) => {
+      const individual: IndividualDuty = {
+        staffName: d.staffName,
+        staffCode: d.employeeCode,
+        role: d.role,
+        department: d.department,
+        isExternal: d.isExternal,
+        externalCollege: d.externalCollegeName,
+        examDate: d.examDate,
+        slot: d.slot,
+        blockNumber: d.assignedBlockNumber,
+        roomNumber: d.roomNumber,
+      };
+      created.push({
+        id: `ord-${Date.now()}-${d.id}`,
+        orderNo: nextOrderNumber(
+          [...orders, ...created],
+          academicYear,
+          "BJCA",
+          `${tag}-${roleTag(d.role)}`
+        ),
+        orderType: "DUTY",
+        orderDate: new Date().toISOString().slice(0, 10),
+        academicYear,
+        sessionName,
+        cycleId: cycle.id,
+        cycleName: cycle.name,
+        cycleRange: formatCycleRange(cycle),
+        issuedToName: d.staffName,
+        issuedToCode: d.employeeCode,
+        issuedToRole: d.role.replace(/_/g, " "),
+        dutyDetails: [
+          {
+            examDate: d.examDate,
+            slot: d.slot,
+            blockNumber: d.assignedBlockNumber,
+            roomNumber: d.roomNumber,
+          },
+        ],
+        subject: `${cycle.name} — Examination Duty Order (${d.role.replace(/_/g, " ")})`,
+        body: buildIndividualDutyBody(individual, {
+          academicYear,
+          sessionName,
+          centerCode: collegeProfile.centerCode,
+          collegeName: collegeProfile.collegeName,
+        }),
+        issuedBy: collegeProfile.principalName,
+        countersignedBy: collegeProfile.ceoName,
+        status: "ISSUED",
+        createdAt: new Date().toISOString(),
+      });
+    });
+
+    onUpdateOrders([...created, ...orders]);
+    setSelectedDuties([]);
+    setPreview(created[0] ?? null);
+  };
+
+  const saveCycle = () => {
+    if (!cycleForm.name.trim() || !cycleForm.startDate || !cycleForm.endDate) {
+      return;
+    }
+    const rec: ExamCycle = {
+      id: editingCycleId ?? `cycle-${Date.now()}`,
+      name: cycleForm.name.trim(),
+      sessionName,
+      startDate: cycleForm.startDate,
+      endDate: cycleForm.endDate,
+      note: cycleForm.note.trim() || undefined,
+    };
+    onUpdateCycles(
+      editingCycleId
+        ? cycles.map((c) => (c.id === editingCycleId ? rec : c)).sort((a, b) =>
+            a.startDate.localeCompare(b.startDate)
+          )
+        : [...cycles, rec].sort((a, b) => a.startDate.localeCompare(b.startDate))
+    );
+    setEditingCycleId(null);
+    setCycleForm({ name: "Phase 1", startDate: "", endDate: "", note: "" });
+  };
 
   /** Live data snapshot used to draft the order text with real numbers. */
   const draftContext = useMemo(() => {
@@ -204,8 +323,17 @@ export default function PrincipalOrdersSection({
 
   const regenerateBody = (type: ExamOrderType, cycle?: ExamCycle) => {
     const t = EXAM_ORDER_TYPES.find((x) => x.key === type);
-    const scoped = cycle
-      ? { ...draftContext, blocks: contextForCycle(cycle).cycleBlocks, duties: contextForCycle(cycle).cycleDuties }
+    const cyc = cycle ? contextForCycle(cycle) : null;
+    const scoped = cyc
+      ? {
+          ...draftContext,
+          blocks: cyc.cycleBlocks,
+          duties: cyc.cycleDutyRows.map((d) => ({
+            role: d.role,
+            staffName: d.staffName,
+            blockNumber: d.assignedBlockNumber,
+          })),
+        }
       : draftContext;
     setDraft((d) => ({
       ...d,
@@ -221,7 +349,8 @@ export default function PrincipalOrdersSection({
    */
   const issueCycleOrders = (cycle: ExamCycle) => {
     const tag = cycleTag(cycle.name);
-    const { cycleBlocks, cycleDuties } = contextForCycle(cycle);
+    const { cycleBlocks, cycleDutyRows } = contextForCycle(cycle);
+      const cycleDuties = cycleDutyRows.map((d) => ({ role: d.role, staffName: d.staffName, blockNumber: d.assignedBlockNumber }));
     const scoped = { ...draftContext, blocks: cycleBlocks, duties: cycleDuties };
     const types: ExamOrderType[] = ["DUTY", "SEATING", "STRONG_ROOM"];
     const created: ExamOrderRecord[] = [];
@@ -288,6 +417,11 @@ export default function PrincipalOrdersSection({
             label: "Cycles (10-12 Day Phases)",
             count: cycles.length,
             mode: "Session Planning",
+          },
+          {
+            key: "individual",
+            label: "Individual Duty Orders",
+            mode: "Per-Person Orders",
           },
           { key: "draft", label: "Main (Draft Order)", mode: "Order Drafting" },
           {
@@ -360,6 +494,98 @@ export default function PrincipalOrdersSection({
             </button>
           </div>
 
+          {/* Manual phase (cycle) dates â€” the exam cell decides the phases */}
+          <div className="p-4 rounded-xl border border-brand-200 bg-brand-50/40 shadow-sm">
+            <h3 className="text-sm font-bold text-navy-900">
+              {editingCycleId ? "Edit Phase Dates" : "Add a Phase Manually"}
+            </h3>
+            <p className="text-[11px] text-slate-600 mb-3">
+              Phases are yours to decide â€” set the exact start and end dates of
+              every 10-12 day cycle. Orders are then issued afresh for each
+              phase.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <label className="block">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Phase Name
+                </span>
+                <input
+                  type="text"
+                  value={cycleForm.name}
+                  onChange={(e) =>
+                    setCycleForm({ ...cycleForm, name: e.target.value })
+                  }
+                  placeholder="Phase 1"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 outline-none focus:border-brand-600"
+                />
+              </label>
+              <label className="block">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Start Date
+                </span>
+                <input
+                  type="date"
+                  value={cycleForm.startDate}
+                  onChange={(e) =>
+                    setCycleForm({ ...cycleForm, startDate: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 outline-none focus:border-brand-600"
+                />
+              </label>
+              <label className="block">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  End Date
+                </span>
+                <input
+                  type="date"
+                  value={cycleForm.endDate}
+                  onChange={(e) =>
+                    setCycleForm({ ...cycleForm, endDate: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 outline-none focus:border-brand-600"
+                />
+              </label>
+              <label className="block">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Note
+                </span>
+                <input
+                  type="text"
+                  value={cycleForm.note}
+                  onChange={(e) =>
+                    setCycleForm({ ...cycleForm, note: e.target.value })
+                  }
+                  placeholder="e.g. First 12 days of winter"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 outline-none focus:border-brand-600"
+                />
+              </label>
+            </div>
+            <div className="flex items-center gap-2 mt-3">
+              <button
+                onClick={saveCycle}
+                className="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-black"
+              >
+                {editingCycleId ? "Update Phase" : "Add Phase"}
+              </button>
+              {editingCycleId && (
+                <button
+                  onClick={() => {
+                    setEditingCycleId(null);
+                    setCycleForm({
+                      name: "Phase 1",
+                      startDate: "",
+                      endDate: "",
+                      note: "",
+                    });
+                  }}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </div>
+
           {cycles.length === 0 ? (
             <div className="p-10 text-center text-slate-400 text-xs rounded-xl border border-slate-200 bg-white">
               No phases yet. Import the consolidated timetable first, then click{" "}
@@ -377,7 +603,8 @@ export default function PrincipalOrdersSection({
                       new Date(c.startDate).getTime()) /
                       86_400_000
                   ) + 1;
-                const { cycleBlocks, cycleDuties } = contextForCycle(c);
+                const { cycleBlocks, cycleDutyRows } = contextForCycle(c);
+                const cycleDuties = cycleDutyRows.map((d) => ({ role: d.role, staffName: d.staffName, blockNumber: d.assignedBlockNumber }));
                 return (
                   <div
                     key={c.id}
@@ -392,9 +619,33 @@ export default function PrincipalOrdersSection({
                           {formatCycleRange(c)} · {days} day{days === 1 ? "" : "s"}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-200 text-[10px] font-black">
-                        {cycleTag(c.name)}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-200 text-[10px] font-black">
+                          {cycleTag(c.name)}
+                        </span>
+                        <button
+                          onClick={() => {
+                            setEditingCycleId(c.id);
+                            setCycleForm({
+                              name: c.name,
+                              startDate: c.startDate,
+                              endDate: c.endDate,
+                              note: c.note ?? "",
+                            });
+                          }}
+                          className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-black text-slate-600"
+                        >
+                          Edit Dates
+                        </button>
+                        <button
+                          onClick={() =>
+                            onUpdateCycles(cycles.filter((x) => x.id !== c.id))
+                          }
+                          className="px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-[10px] font-black text-rose-600"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 text-center">
@@ -465,6 +716,177 @@ export default function PrincipalOrdersSection({
                 );
               })}
             </div>
+          )}
+        </div>
+      )}
+
+      {/* ---------------- INDIVIDUAL ORDERS TAB ---------------- */}
+      {tab === "individual" && (
+        <div className="space-y-3">
+          {cycles.length === 0 ? (
+            <div className="p-10 text-center text-slate-400 text-xs rounded-xl border border-slate-200 bg-white">
+              Create a phase first (Cycles tab) â€” individual duty orders are
+              issued phase by phase.
+            </div>
+          ) : (
+            <>
+              <div className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col lg:flex-row lg:items-end gap-3 shadow-sm">
+                <label className="block">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    Phase
+                  </span>
+                  <select
+                    value={cycleForIssue || cycles[0].id}
+                    onChange={(e) => {
+                      setCycleForIssue(e.target.value);
+                      setSelectedDuties([]);
+                    }}
+                    className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-navy-900 outline-none focus:border-brand-600"
+                  >
+                    {cycles.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({formatCycleRange(c)})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="text-[11px] text-slate-500 flex-1">
+                  Duty orders are issued <strong>one person per order</strong> â€”
+                  tick the staff to issue, or issue all. Each person gets his own
+                  order number, duty particulars and a signature block.
+                </p>
+                <button
+                  onClick={() => {
+                    const c =
+                      cycles.find((x) => x.id === (cycleForIssue || cycles[0].id)) ??
+                      cycles[0];
+                    issueIndividualDutyOrders(c);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-black flex items-center gap-1.5 shrink-0"
+                >
+                  <Stamp size={14} /> Issue{" "}
+                  {selectedDuties.length > 0
+                    ? `${selectedDuties.length} Selected`
+                    : "All Orders"}
+                </button>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                {(() => {
+                  const c =
+                    cycles.find(
+                      (x) => x.id === (cycleForIssue || cycles[0].id)
+                    ) ?? cycles[0];
+                  const { cycleDutyRows } = contextForCycle(c);
+                  const issuedFor = new Set(
+                    orders
+                      .filter((o) => o.cycleId === c.id && o.issuedToName)
+                      .map((o) => `${o.issuedToName}|${o.dutyDetails?.[0]?.examDate ?? ""}`)
+                  );
+                  if (cycleDutyRows.length === 0) {
+                    return (
+                      <div className="p-10 text-center text-slate-400 text-xs">
+                        No duty roster entries inside this phase&apos;s dates.
+                        Allocate duties in Duty Roster &amp; Orders first.
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs">
+                        <thead className="bg-slate-50">
+                          <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+                            <th className="py-3 px-3 w-10" />
+                            <th className="py-3 px-3">Staff</th>
+                            <th className="py-3 px-3">Role</th>
+                            <th className="py-3 px-3">Date</th>
+                            <th className="py-3 px-3">Session</th>
+                            <th className="py-3 px-3">Block / Room</th>
+                            <th className="py-3 px-3 text-center">Order</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {cycleDutyRows.map((d) => {
+                            const already = issuedFor.has(
+                              `${d.staffName}|${d.examDate}`
+                            );
+                            const key = `${d.staffName}|${d.examDate}`;
+                            return (
+                              <tr
+                                key={d.id}
+                                className={`border-b border-slate-100 ${
+                                  selectedDuties.includes(d.id)
+                                    ? "bg-brand-50/50"
+                                    : ""
+                                }`}
+                              >
+                                <td className="py-2.5 px-3">
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedDuties.includes(d.id)}
+                                    onChange={() =>
+                                      setSelectedDuties((prev) =>
+                                        prev.includes(d.id)
+                                          ? prev.filter((x) => x !== d.id)
+                                          : [...prev, d.id]
+                                      )
+                                    }
+                                    className="rounded border-slate-300 text-brand-700"
+                                  />
+                                </td>
+                                <td className="py-2.5 px-3">
+                                  <span className="font-bold text-navy-900">
+                                    {d.staffName}
+                                  </span>
+                                  <span className="block text-[10px] text-slate-500">
+                                    {d.employeeCode} Â· {d.department}
+                                    {d.externalCollegeName
+                                      ? ` Â· ${d.externalCollegeName}`
+                                      : ""}
+                                  </span>
+                                </td>
+                                <td className="py-2.5 px-3 text-slate-600">
+                                  {d.role.replace(/_/g, " ")}
+                                </td>
+                                <td className="py-2.5 px-3 font-mono text-slate-600">
+                                  {d.examDate}
+                                </td>
+                                <td className="py-2.5 px-3 text-slate-600">
+                                  {d.slot.startsWith("MORNING")
+                                    ? "Morning"
+                                    : "Afternoon"}
+                                </td>
+                                <td className="py-2.5 px-3 text-slate-700">
+                                  {d.assignedBlockNumber
+                                    ? `Block #${d.assignedBlockNumber}${
+                                        d.roomNumber
+                                          ? ` (${d.roomNumber})`
+                                          : ""
+                                      }`
+                                    : "Centre-wide"}
+                                </td>
+                                <td className="py-2.5 px-3 text-center">
+                                  {already ? (
+                                    <span className="px-2 py-1 rounded border bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-bold">
+                                      ISSUED
+                                    </span>
+                                  ) : (
+                                    <span className="px-2 py-1 rounded border bg-slate-100 text-slate-500 border-slate-200 text-[10px] font-bold">
+                                      PENDING
+                                    </span>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                            void key;
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
+              </div>
+            </>
           )}
         </div>
       )}

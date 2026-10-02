@@ -87,6 +87,82 @@ export function cycleTag(cycleName: string): string {
   return `P${digits ? digits[0] : "1"}`;
 }
 
+/** Short filing code per duty role, e.g. JUNIOR_SUPERVISOR -> JS. */
+export function roleTag(role: string): string {
+  const r = role.toUpperCase();
+  if (r.includes("JUNIOR")) return "JS";
+  if (r.includes("SENIOR") && r.includes("EXT")) return "SX";
+  if (r.includes("SENIOR")) return "SS";
+  if (r.includes("RELIEVER")) return "RL";
+  if (r.includes("CEO")) return "CEO";
+  if (r.includes("INCHARGE") || r.includes("PRINCIPAL")) return "CC";
+  if (r.includes("CLERK")) return "CLK";
+  if (r.includes("POON") || r.includes("WATERMAN") || r.includes("ATTENDANT"))
+    return "PW";
+  if (r.includes("SWEEPER")) return "SW";
+  return "EX";
+}
+
+export interface IndividualDuty {
+  staffName: string;
+  staffCode?: string;
+  role: string;
+  department?: string;
+  isExternal?: boolean;
+  externalCollege?: string;
+  examDate: string;
+  slot: string;
+  blockNumber?: number;
+  roomNumber?: string;
+}
+
+/**
+ * Order text for ONE person. Duty orders are issued individually — each
+ * supervisor / clerk / peon receives his own signed order, so the text
+ * addresses a single officer and lists only his own duty particulars.
+ */
+export function buildIndividualDutyBody(
+  duty: IndividualDuty,
+  ctx: { academicYear: string; sessionName: string; centerCode: string; collegeName: string }
+): string {
+  const where = duty.blockNumber
+    ? `Block #${duty.blockNumber}${duty.roomNumber ? ` (Room ${duty.roomNumber})` : ""}`
+    : duty.roomNumber
+    ? `Room ${duty.roomNumber}`
+    : "Examination Centre (Centre-wide duty)";
+
+  const external = duty.isExternal
+    ? `\nYou have been appointed as an external examiner/deputy from ${duty.externalCollege ?? "another college"} on deputation for this examination.`
+    : "";
+
+  return [
+    `You are hereby appointed on examination duty for ${ctx.sessionName} of Academic Year ${ctx.academicYear} as **${duty.role.replace(/_/g, " ")}** at Examination Centre ${ctx.centerCode}, ${ctx.collegeName}.${external}`,
+    "",
+    `DUTY PARTICULARS`,
+    `   Date of duty : ${duty.examDate}`,
+    `   Session      : ${duty.slot}`,
+    `   Place        : ${where}`,
+    duty.department ? `   Department   : ${duty.department}` : "",
+    duty.staffCode ? `   Employee code: ${duty.staffCode}` : "",
+    "",
+    `DUTIES AND RESPONSIBILITIES`,
+    "   1. Report to the examination centre at least 30 minutes before the commencement of the session and sign the attendance register.",
+    "   2. Verify the identity of each candidate against the hall ticket and the admit card before admitting the candidate to the hall.",
+    "   3. Maintain discipline inside the examination hall and ensure that no unfair means are practised.",
+    "   4. Do not leave the examination hall during the examination except under unavoidable circumstances, and in no case without prior permission of the Chief Conductor.",
+    "   5. Hand over the answer books issued to the candidates and submit the Junior Supervisor's Report (Form 1) along with the answer-book balance immediately after the session.",
+    "",
+    "This order is issued individually to you. Any refusal or negligence on your part will attract disciplinary action as per the University ordinances.",
+    "",
+    "RECEIVED AND SIGNED:",
+    "   ______________________________",
+    `   ${duty.staffName}  (${duty.role.replace(/_/g, " ")})`,
+    "   Date: ____________________",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 const DAY_MS = 86_400_000;
 
 /**

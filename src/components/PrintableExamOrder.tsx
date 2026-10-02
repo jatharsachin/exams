@@ -95,8 +95,73 @@ export default function PrintableExamOrder({
           the undersigned by the Governing Body of the College.
         </p>
 
+        {/* Issued-to block â€” individual duty orders go to one person */}
+        {order.issuedToName && (
+          <div className="border-2 border-black p-3 mb-3">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+              Issued To
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-bold">
+              <div>
+                <span className="block text-[9px] uppercase text-gray-600 font-semibold">
+                  Name
+                </span>
+                {order.issuedToName}
+              </div>
+              <div>
+                <span className="block text-[9px] uppercase text-gray-600 font-semibold">
+                  Designation
+                </span>
+                {order.issuedToRole ?? "-"}
+              </div>
+              <div>
+                <span className="block text-[9px] uppercase text-gray-600 font-semibold">
+                  Employee Code
+                </span>
+                {order.issuedToCode ?? "-"}
+              </div>
+              <div>
+                <span className="block text-[9px] uppercase text-gray-600 font-semibold">
+                  Phase
+                </span>
+                {order.cycleName ?? "-"}
+              </div>
+            </div>
+
+            {order.dutyDetails && order.dutyDetails.length > 0 && (
+              <table className="w-full mt-2.5 text-[11px] border border-black border-collapse">
+                <thead>
+                  <tr className="bg-gray-100">
+                    <th className="border border-black p-1.5 text-left">Date</th>
+                    <th className="border border-black p-1.5 text-left">Session</th>
+                    <th className="border border-black p-1.5 text-left">
+                      Block / Room
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {order.dutyDetails.map((d, i) => (
+                    <tr key={i}>
+                      <td className="border border-black p-1.5 font-mono">
+                        {d.examDate}
+                      </td>
+                      <td className="border border-black p-1.5">{d.slot}</td>
+                      <td className="border border-black p-1.5">
+                        {d.blockNumber
+                          ? `Block #${d.blockNumber}`
+                          : "Centre-wide"}
+                        {d.roomNumber ? ` (Room ${d.roomNumber})` : ""}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+
         {/* Body */}
-        <div className="text-[12px] leading-relaxed whitespace-pre-wrap border border-black p-3 min-h-[240px]">
+        <div className="text-[12px] leading-relaxed whitespace-pre-wrap border border-black p-3 min-h-[200px]">
           {order.body}
         </div>
 

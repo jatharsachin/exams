@@ -848,6 +848,17 @@ export interface ExamOrderRecord {
   cycleId?: string;
   cycleName?: string;
   cycleRange?: string;
+  /** Issued to a SINGLE person — duty orders are issued individually */
+  issuedToName?: string;
+  issuedToCode?: string;
+  issuedToRole?: string;
+  /** Individual duty particulars printed on the order */
+  dutyDetails?: {
+    examDate: string;
+    slot: string;
+    blockNumber?: number;
+    roomNumber?: string;
+  }[];
   /** e.g. Winter Session (Oct/Nov 2026) */
   sessionName: string;
   /** Short title printed on the order */
