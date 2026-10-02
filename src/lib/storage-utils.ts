@@ -24,6 +24,8 @@ import {
   ExamResultRecord,
   CollegeProfile,
   ExamGrievanceRecord,
+  ExamOrderRecord,
+  ExamCycle,
   RevaluationRecord,
   UnfairMeansCase,
   StockReceiptRecord,
@@ -53,6 +55,8 @@ export interface DatabaseState {
   examTimetable?: ExamScheduleEntry[];
   collegeProfile?: CollegeProfile;
   grievances?: ExamGrievanceRecord[];
+  examOrders?: ExamOrderRecord[];
+examCycles?: ExamCycle[];
   stockReceipts?: StockReceiptRecord[];
   stockIssues?: StockIssueRecord[];
   revaluations?: RevaluationRecord[];

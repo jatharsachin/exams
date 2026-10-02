@@ -807,6 +807,60 @@ export interface StockIssueRecord {
   remarks?: string;
 }
 
+/**
+ * Examination order issued by the college and signed by the Principal /
+ * Chief Conductor. The exam cell cannot function without these signed orders
+ * (duty, seating, strong room, result, copy case), so they are drafted from
+ * live data and kept on record.
+ */
+export type ExamOrderType =
+  | "DUTY"
+  | "SEATING"
+  | "STRONG_ROOM"
+  | "RESULT"
+  | "UNFAIR_MEANS"
+  | "REVALUATION";
+
+/**
+ * An examination CYCLE (phase). A winter/summer session runs about three
+ * months and is split into cycles of roughly 10-12 days. Fresh orders must be
+ * issued at the start of every cycle, so orders belong to a cycle — not merely
+ * to the academic year.
+ */
+export interface ExamCycle {
+  id: string;
+  /** e.g. "Phase 1" */
+  name: string;
+  sessionName: string;
+  startDate: string;
+  endDate: string;
+  note?: string;
+}
+
+export interface ExamOrderRecord {
+  id: string;
+  /** e.g. BJCA/EX/2026-27/P1/004 */
+  orderNo: string;
+  orderType: ExamOrderType;
+  orderDate: string;
+  academicYear: string;
+  /** Exam cycle (10-12 day phase) this order belongs to */
+  cycleId?: string;
+  cycleName?: string;
+  cycleRange?: string;
+  /** e.g. Winter Session (Oct/Nov 2026) */
+  sessionName: string;
+  /** Short title printed on the order */
+  subject: string;
+  /** Order text — auto-drafted from live data, fully editable */
+  body: string;
+  /** Principal / Chief Conductor */
+  issuedBy: string;
+  countersignedBy?: string;
+  status: "DRAFT" | "ISSUED";
+  createdAt: string;
+}
+
 export interface ExamGrievanceRecord {
   id: string;
   prnNumber: string;

@@ -29,6 +29,7 @@ export type NavItemKey =
   | "planning-class-students"
   | "planning-seating"
   // Conduction & Evaluation
+  | "exam-orders"
   | "conduction-liveblocks"
   | "execution-duties"
   | "evaluation-internal"
@@ -75,8 +76,9 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     id: "execution",
     title: "CONDUCTION",
     items: [
+      { key: "exam-orders", label: "Principal's Orders", icon: ScrollText },
       { key: "conduction-liveblocks", label: "Live Block Attendance", icon: CheckCircle2 },
-      { key: "execution-duties", label: "Duty Roster & Orders", icon: ScrollText },
+      { key: "execution-duties", label: "Duty Roster & Orders", icon: Users },
     ],
   },
   {

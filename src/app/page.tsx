@@ -39,6 +39,8 @@ import {
   COLLEGE_PROFILE,
   StockReceiptRecord,
   StockIssueRecord,
+  ExamOrderRecord,
+  ExamCycle,
   AcademicYearString,
   UniversitySessionType,
   DailySlotType,
@@ -79,6 +81,7 @@ import SupervisorRosterSection from "@/components/sections/planning/SupervisorRo
 import LiveAttendanceSection from "@/components/sections/conduction/LiveAttendanceSection";
 import InternalMarksSection from "@/components/sections/evaluation/InternalMarksSection";
 import ResultsSection from "@/components/sections/evaluation/ResultsSection";
+import PrincipalOrdersSection from "@/components/sections/orders/PrincipalOrdersSection";
 import StationeryAuditSection from "@/components/sections/audit/StationeryAuditSection";
 
 import {
@@ -172,6 +175,9 @@ export default function ModernSPPUTerminalApp() {
   // Strong-room registers
   const [stockReceipts, setStockReceipts] = useState<StockReceiptRecord[]>([]);
   const [stockIssues, setStockIssues] = useState<StockIssueRecord[]>([]);
+  // Principal-signed examination orders
+  const [examOrders, setExamOrders] = useState<ExamOrderRecord[]>([]);
+  const [examCycles, setExamCycles] = useState<ExamCycle[]>([]);
 
   // Save Status Flags for Visual Feedback
   const [isLayoutSaved, setIsLayoutSaved] = useState(true);
@@ -350,6 +356,8 @@ export default function ModernSPPUTerminalApp() {
           if (saved.collegeProfile) setCollegeProfile(saved.collegeProfile);
           if (saved.stockReceipts) setStockReceipts(saved.stockReceipts);
           if (saved.stockIssues) setStockIssues(saved.stockIssues);
+          if (saved.examOrders) setExamOrders(saved.examOrders);
+          if (saved.examCycles) setExamCycles(saved.examCycles);
           if (saved.paperSummary) setPaperSummary(saved.paperSummary);
           if (saved.examResults) setExamResults(saved.examResults);
           if (saved.academicYear) setAcademicYear(saved.academicYear);
@@ -385,6 +393,7 @@ export default function ModernSPPUTerminalApp() {
         paperSummary,
         examResults,
         collegeProfile,
+examOrders,
         stockReceipts,
         stockIssues,
         academicYear,
@@ -412,6 +421,7 @@ export default function ModernSPPUTerminalApp() {
     paperSummary,
     examResults,
     collegeProfile,
+examOrders,
     stockReceipts,
     stockIssues,
     academicYear,
@@ -468,6 +478,36 @@ export default function ModernSPPUTerminalApp() {
   }, [scopedStudents, rooms, isSeatingScoped, sessionSubjectCodes]);
 
   const activeBlock = seatingResult.blocks[selectedBlockIdx] || seatingResult.blocks[0] || null;
+
+  /**
+   * Seating blocks for EVERY exam date of the session — the exam orders must
+   * cover all dates of a 10-12 day phase, not only the date on the header.
+   */
+  const blocksByDate = useMemo(() => {
+    const out: Record<string, GeneratedBlock[]> = {};
+    const dates = Array.from(new Set(timetable.map((t) => t.examDate))).filter(
+      Boolean
+    );
+    dates.forEach((date) => {
+      const codes = Array.from(
+        new Set(
+          timetable
+            .filter((t) => t.examDate === date)
+            .map((t) => (t.subjectCode || "").trim().toUpperCase())
+            .filter(Boolean)
+        )
+      );
+      if (codes.length === 0) return;
+      const scoped = students.filter((s) =>
+        codes.includes((s.subjectCode || "").trim().toUpperCase())
+      );
+      out[date] = generateSeatingArrangement(scoped, rooms, 1, {
+        maxCandidatesPerBlock: 30,
+        subjectCodes: codes,
+      }).blocks;
+    });
+    return out;
+  }, [timetable, students, rooms]);
 
   // The selected block index can go stale when the session scope shrinks the
   // block list. Derive a safe index instead of setting state inside an effect.
@@ -788,6 +828,7 @@ export default function ModernSPPUTerminalApp() {
       paperSummary,
       examResults,
       collegeProfile,
+examOrders,
       stockReceipts,
       stockIssues,
       academicYear,
@@ -820,6 +861,8 @@ export default function ModernSPPUTerminalApp() {
       if (data.collegeProfile) setCollegeProfile(data.collegeProfile);
       if (data.stockReceipts) setStockReceipts(data.stockReceipts);
       if (data.stockIssues) setStockIssues(data.stockIssues);
+      if (data.examOrders) setExamOrders(data.examOrders);
+      if (data.examCycles) setExamCycles(data.examCycles);
       if (data.paperSummary) setPaperSummary(data.paperSummary);
       if (data.examResults) setExamResults(data.examResults);
       if (data.academicYear) setAcademicYear(data.academicYear);
@@ -1204,6 +1247,27 @@ export default function ModernSPPUTerminalApp() {
         {/* ====================================================================
             WORKFLOW SECTION 3: CONDUCTION DAY OPERATIONS
         ==================================================================== */}
+        {activeNavKey === "exam-orders" && (
+          <PrincipalOrdersSection
+            orders={examOrders}
+            onUpdateOrders={setExamOrders}
+            collegeProfile={collegeProfile}
+            academicYear={academicYear}
+            sessionName={sessionLabel}
+            examDate={examDate}
+            slot={slot}
+            cycles={examCycles}
+            onUpdateCycles={setExamCycles}
+            timetable={timetable}
+            blocksByDate={blocksByDate}
+            duties={dutyAssignments}
+            staff={staff}
+            students={students}
+            receipts={stockReceipts}
+            issues={stockIssues}
+          />
+        )}
+
         {activeNavKey === "conduction-liveblocks" && (
           <LiveAttendanceSection
             blocks={seatingResult.blocks}

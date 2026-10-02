@@ -13,6 +13,14 @@ import {
   parseSPPUResultsUpload,
   parseSPPUUpload,
 } from "@/lib/sppu-file-utils";
+import {
+  nextOrderNumber,
+  cycleTag,
+  deriveCyclesFromTimetable,
+  buildOrderBody,
+  formatCycleRange,
+} from "@/lib/exam-order-utils";
+import type { ExamOrderRecord, ExamScheduleEntry } from "@/lib/sample-data";
 import * as XLSX from "xlsx";
 
 const cand = (
@@ -275,5 +283,146 @@ describe("institutional profile", () => {
   it("exposes a single center code source of truth", () => {
     expect(COLLEGE_PROFILE.centerCode).toBe("0234");
     expect(COLLEGE_PROFILE.punCode).toBeTruthy();
+  });
+});
+
+describe("examination cycles (10-12 day phases) & principal orders", () => {
+  const entry = (date: string, subject = "CS-351"): ExamScheduleEntry => ({
+    id: `tt-${date}-${subject}`,
+    examDate: date,
+    slot: "MORNING (10:00 - 13:00)",
+    courseCode: "B.SC.",
+    subjectCode: subject,
+    subjectName: subject,
+    expectedStudents: 40,
+  });
+
+  it("splits a three-month session into ~12 day phases", () => {
+    // 40 exam days spread over ~3 months
+    const dates = Array.from({ length: 40 }, (_, i) => {
+      const d = new Date(Date.UTC(2026, 9, 1 + i * 2)); // every 2nd day
+      return d.toISOString().slice(0, 10);
+    });
+    const cycles = deriveCyclesFromTimetable(
+      dates.map((d) => entry(d)),
+      "Winter Session (Oct/Nov 2026)",
+      12
+    );
+    expect(cycles.length).toBeGreaterThanOrEqual(4);
+    expect(cycles[0].name).toBe("Phase 1");
+    expect(cycles[0].startDate).toBe("2026-10-01");
+    // phases must not overlap and must stay in order
+    cycles.forEach((c, i) => {
+      if (i > 0) expect(c.startDate >= cycles[i - 1].endDate).toBe(true);
+      expect(c.startDate <= c.endDate).toBe(true);
+    });
+  });
+
+  it("returns no cycles when the timetable is empty", () => {
+    expect(deriveCyclesFromTimetable([], "Winter")).toEqual([]);
+  });
+
+  it("builds a short cycle tag from the phase name", () => {
+    expect(cycleTag("Phase 1")).toBe("P1");
+    expect(cycleTag("Phase 12")).toBe("P12");
+  });
+
+  it("formats a cycle range as dd.mm.yyyy", () => {
+    expect(
+      formatCycleRange({
+        id: "c",
+        name: "Phase 1",
+        sessionName: "s",
+        startDate: "2026-10-01",
+        endDate: "2026-10-12",
+      })
+    ).toBe("01.10.2026 – 12.10.2026");
+  });
+
+  it("numbers orders per CYCLE so every phase restarts at 001", () => {
+    const base: ExamOrderRecord[] = [
+      {
+        id: "1",
+        orderNo: "BJCA/EX/2026-2027/P1/001",
+        orderType: "DUTY",
+        orderDate: "2026-10-01",
+        academicYear: "2026-2027",
+        sessionName: "Winter",
+        subject: "Duty",
+        body: "",
+        issuedBy: "Principal",
+        status: "ISSUED",
+        createdAt: "",
+      },
+      {
+        id: "2",
+        orderNo: "BJCA/EX/2026-2027/P1/002",
+        orderType: "SEATING",
+        orderDate: "2026-10-01",
+        academicYear: "2026-2027",
+        sessionName: "Winter",
+        subject: "Seating",
+        body: "",
+        issuedBy: "Principal",
+        status: "ISSUED",
+        createdAt: "",
+      },
+    ];
+    expect(nextOrderNumber(base, "2026-2027", "BJCA", "P1")).toBe(
+      "BJCA/EX/2026-2027/P1/003"
+    );
+    // Phase 2 starts fresh at 001 — a brand new set of orders is issued
+    expect(nextOrderNumber(base, "2026-2027", "BJCA", "P2")).toBe(
+      "BJCA/EX/2026-2027/P2/001"
+    );
+    // Without a cycle it falls back to the year series
+    expect(nextOrderNumber(base, "2026-2027")).toBe("BJCA/EX/2026-2027/001");
+  });
+
+  it("drafts a duty order that carries the real roster and block data", () => {
+    const body = buildOrderBody("DUTY", {
+      academicYear: "2026-2027",
+      sessionName: "Winter Session (Oct/Nov 2026)",
+      examDate: "2026-10-01",
+      slot: "MORNING (10:00 - 13:00)",
+      principalName: "Dr. Principal",
+      collegeName: "BJ College",
+      centerCode: "0234",
+      duties: [
+        { role: "JUNIOR SUPERVISOR", staffName: "Prof. A", blockNumber: 1 },
+        { role: "CLERK", staffName: "Mr. B" },
+      ],
+    });
+    expect(body).toContain("Winter Session (Oct/Nov 2026)");
+    expect(body).toContain("Prof. A — JUNIOR SUPERVISOR (Block #1)");
+    expect(body).toContain("Mr. B — CLERK");
+    expect(body).toContain("0234");
+    // warns the examiner when the roster is still empty
+    expect(
+      buildOrderBody("DUTY", {
+        academicYear: "2026-2027",
+        sessionName: "Winter",
+        principalName: "P",
+        collegeName: "C",
+        centerCode: "0234",
+      })
+    ).toContain("allocate duties before issuing");
+  });
+
+  it("drafts a strong-room order with received and issued quantities", () => {
+    const body = buildOrderBody("STRONG_ROOM", {
+      academicYear: "2026-2027",
+      sessionName: "Winter Session (Oct/Nov 2026)",
+      principalName: "P",
+      collegeName: "C",
+      centerCode: "0234",
+      receivedItems: [{ item: "32-Page Main Answer Book (SPPU)", quantity: 5000 }],
+      issuedItems: [
+        { item: "32-Page Main Answer Book (SPPU)", quantity: 180, to: "Prof. A" },
+      ],
+    });
+    expect(body).toContain("5,000");
+    expect(body).toContain("180");
+    expect(body).toContain("Prof. A");
   });
 });
