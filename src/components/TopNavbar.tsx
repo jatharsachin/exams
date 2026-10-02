@@ -93,8 +93,13 @@ export default function TopNavbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const sessionShortText =
-    examSession === "WINTER_OCT_NOV" ? `Winter ${academicYear.replace("20", "")}` : `Summer ${academicYear.replace("20", "")}`;
+  // SPPU naming: for AY 2026-2027 the winter (Oct/Nov) exam belongs to 2026 and
+  // the summer (Mar/Apr) exam to 2027 — never "Winter 2026-2027".
+  const [ayStart, ayEnd] = academicYear.split("-");
+  const sessionChipLabel =
+    examSession === "WINTER_OCT_NOV"
+      ? `Winter ${ayStart}`
+      : `Summer ${ayEnd ?? ayStart}`;
 
   const breadcrumb = React.useMemo(() => {
     const group = SIDEBAR_NAV_GROUPS.find((g) => g.items.some((i) => i.key === activeKey));
@@ -116,16 +121,20 @@ export default function TopNavbar({
 
   return (
     <header
-      className={`sticky top-0 z-30 h-16 border-b px-3 sm:px-6 flex items-center justify-between transition-all duration-300 ${
-        "bg-white border-slate-200 text-slate-900 shadow-xs"
+      className={`sticky top-0 z-30 border-b px-3 sm:px-6 flex items-center transition-all duration-300 ${
+        "bg-white border-slate-200 text-navy-900 shadow-xs"
       } ${sidebarOpen ? "lg:ml-72 md:ml-20 ml-0" : "md:ml-20 ml-0"}`}
     >
+      {/* Reference signature: university navy hairline across the very top */}
+      <div className="absolute inset-x-0 top-0 h-1 bg-navy-900" />
+      <div className="flex items-center justify-between w-full h-16">
+      {/* 1. LEFT: Toggle Button + Title, Breadcrumb & SPPU Subtitle */}
       {/* 1. LEFT: Toggle Button + Title, Breadcrumb & SPPU Subtitle */}
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <button
           onClick={onToggleSidebar}
           className={`p-2 rounded-xl border transition flex items-center justify-center shrink-0 ${
-            "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900"
+            "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-navy-900"
           }`}
           title="Toggle Navigation Menu"
           aria-label="Toggle Navigation Menu"
@@ -137,7 +146,7 @@ export default function TopNavbar({
           <div className="flex items-center gap-1.5 sm:gap-2">
             <h1
               className={`text-xs sm:text-sm md:text-base font-bold tracking-tight truncate ${
-                "text-slate-900"
+                "text-navy-900"
               }`}
             >
               SPPU Exam System
@@ -157,7 +166,7 @@ export default function TopNavbar({
                 onClick={breadcrumb.phase === "Reports & Dispatch" ? onNavigateDashboard : undefined}
                 className={`truncate max-w-[130px] ${
                   breadcrumb.phase === "Reports & Dispatch"
-                    ? "text-slate-500 hover:text-teal-700 hover:underline"
+                    ? "text-slate-500 hover:text-brand-700 hover:underline"
                     : "text-slate-400"
                 }`}
                 title={
@@ -169,7 +178,7 @@ export default function TopNavbar({
                 {breadcrumb.phase}
               </button>
               <ChevronRight size={11} className="shrink-0 text-slate-500" />
-              <span className={`font-semibold truncate max-w-[180px] ${"text-teal-700"}`}>
+              <span className={`font-semibold truncate max-w-[180px] ${"text-brand-700"}`}>
                 {breadcrumb.label}
               </span>
             </div>
@@ -195,7 +204,7 @@ export default function TopNavbar({
             placeholder="Search students, staff, subjects..."
             value={searchQuery}
             onChange={(e) => onChangeSearch(e.target.value)}
-            className={`w-48 lg:w-64 pl-9 pr-14 py-1.5 rounded-full text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition ${
+            className={`w-48 lg:w-64 pl-9 pr-14 py-1.5 rounded-full text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition ${
               "bg-slate-100 hover:bg-slate-150 focus:bg-white border border-transparent focus:border-slate-300 text-slate-800"
             }`}
           />
@@ -227,7 +236,7 @@ export default function TopNavbar({
               "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
             }`}
           >
-            <span>{sessionShortText}</span>
+            <span>{sessionChipLabel}</span>
             <ChevronDown size={13} className={"text-slate-400"} />
           </button>
 
@@ -285,29 +294,17 @@ export default function TopNavbar({
           )}
         </div>
 
-        {/* Year End Pill Button */}
-        <button
-          onClick={() => {
-            alert(`Year-End Archive & Session Rollover is active for Academic Year ${academicYear}. Database is backed up.`);
-          }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-700 hover:bg-emerald-700 text-slate-900 text-xs font-semibold shadow-xs transition"
-          title="Year-End Processing & Archival"
-        >
-          <CalendarCheck size={13} />
-          <span>Year End</span>
-        </button>
-
         {/* Notification Bell */}
         <div className="relative">
           <button
             onClick={() => setNotificationsOpen(!notificationsOpen)}
             className={`p-1.5 rounded-full transition relative ${
-              "hover:bg-slate-100 text-slate-600 hover:text-slate-900"
+              "hover:bg-slate-100 text-slate-600 hover:text-navy-900"
             }`}
             title="System Alerts & Notifications"
           >
             <Bell size={16} />
-            <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-teal-500 ring-2 ring-white" />
+            <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-brand-500 ring-2 ring-white" />
           </button>
 
           {notificationsOpen && (
@@ -317,8 +314,8 @@ export default function TopNavbar({
               }`}
             >
               <div className={`flex items-center justify-between border-b pb-2 ${"border-slate-100"}`}>
-                <span className={`font-bold ${"text-slate-900"}`}>Notifications</span>
-                <span className="text-[10px] bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded-full font-bold">
+                <span className={`font-bold ${"text-navy-900"}`}>Notifications</span>
+                <span className="text-[10px] bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded-full font-bold">
                   2 New
                 </span>
               </div>
@@ -342,13 +339,13 @@ export default function TopNavbar({
           target="_blank"
           rel="noopener noreferrer"
           className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-xs transition border ${
-            "bg-teal-50 hover:bg-teal-50 text-teal-700 border-teal-200"
+            "bg-brand-50 hover:bg-brand-50 text-brand-700 border-brand-200"
           }`}
           title="Open Official SPPU University Examination Portal (exam.unipune.ac.in)"
         >
-          <span className="h-2 w-2 rounded-full bg-teal-500" />
+          <span className="h-2 w-2 rounded-full bg-brand-500" />
           <span>SPPU Portal</span>
-          <ExternalLink size={11} className="text-teal-700" />
+          <ExternalLink size={11} className="text-brand-700" />
         </a>
 
         {/* Consolidated Settings Gear Dropdown */}
@@ -357,8 +354,8 @@ export default function TopNavbar({
             onClick={() => setSettingsOpen(!settingsOpen)}
             className={`p-1.5 rounded-full transition ${
               settingsOpen
-                ? "bg-slate-200 text-slate-900"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-slate-200 text-navy-900"
+                : "text-slate-600 hover:text-navy-900 hover:bg-slate-100"
             }`}
             title="Institutional Masters, Database Backup & Operational Tools"
           >
@@ -373,8 +370,8 @@ export default function TopNavbar({
               }`}
             >
               <div className={`flex items-center justify-between pb-2 border-b ${"border-slate-100"}`}>
-                <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${"text-slate-900"}`}>
-                  <Sliders size={14} className="text-amber-500" />
+                <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${"text-navy-900"}`}>
+                  <Sliders size={14} className="text-accent-600" />
                   <span>Center Settings & Tools</span>
                 </div>
                 <span className="text-[10px] text-slate-400 font-medium">Center 0234</span>
@@ -397,6 +394,24 @@ export default function TopNavbar({
                   </div>
                   <ChevronRight size={13} className={"text-amber-700"} />
                 </button>
+                <button
+                  onClick={() => {
+                    setSettingsOpen(false);
+                    alert(
+                      `Year-End Archive & Session Rollover for Academic Year ${academicYear}.\n\nDownload a database backup before rolling over, then switch the Academic Year from the header control.`
+                    );
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-xs font-semibold border ${
+                    "bg-brand-50 hover:bg-brand-100 border-brand-200 text-brand-800"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <CalendarCheck size={14} className={"text-brand-700"} />
+                    <span>Year-End Processing &amp; Archive</span>
+                  </div>
+                  <ChevronRight size={13} className={"text-brand-700"} />
+                </button>
+
                 <p className="text-[11px] text-slate-400 px-1">
                   Departments, Courses, Classes, Curriculum Subjects, Staff & Rooms.
                 </p>
@@ -439,7 +454,7 @@ export default function TopNavbar({
                     onClick={() => onChangeSlot("AFTERNOON (14:00 - 17:00)")}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition border ${
                       slot.startsWith("AFTERNOON")
-                        ? "bg-teal-700 text-slate-900 font-black border-teal-200 shadow-xs"
+                        ? "bg-brand-700 text-navy-900 font-black border-brand-200 shadow-xs"
                         : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
@@ -500,6 +515,7 @@ export default function TopNavbar({
             </div>
           )}
         </div>
+      </div>
       </div>
     </header>
   );

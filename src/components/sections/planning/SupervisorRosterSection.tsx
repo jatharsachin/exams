@@ -330,17 +330,17 @@ export default function SupervisorRosterSection({
   const getRoleBadge = (role: SPPUExamRole) => {
     switch (role) {
       case "CENTER_INCHARGE":
-        return { label: "Chief Conductor / Principal", color: "bg-teal-50 text-teal-800 border-teal-200" };
+        return { label: "Chief Conductor / Principal", color: "bg-brand-50 text-brand-800 border-brand-200" };
       case "CEO":
-        return { label: "Exam Officer (CEO)", color: "bg-teal-50 text-teal-800 border-teal-200" };
+        return { label: "Exam Officer (CEO)", color: "bg-brand-50 text-brand-800 border-brand-200" };
       case "SENIOR_SUPERVISOR_EXT":
         return { label: "Sr. Supervisor (External)", color: "bg-amber-50 text-amber-800 border-amber-200" };
       case "SENIOR_SUPERVISOR_INT":
-        return { label: "Sr. Supervisor (Internal)", color: "bg-teal-50 text-teal-800 border-teal-200" };
+        return { label: "Sr. Supervisor (Internal)", color: "bg-brand-50 text-brand-800 border-brand-200" };
       case "JUNIOR_SUPERVISOR":
-        return { label: "Junior Supervisor", color: "bg-teal-50 text-teal-700 border-teal-200" };
+        return { label: "Junior Supervisor", color: "bg-brand-50 text-brand-700 border-brand-200" };
       case "RELIEVER":
-        return { label: "Reliever Supervisor", color: "bg-teal-950 text-teal-300 border-teal-800" };
+        return { label: "Reliever Supervisor", color: "bg-brand-50 text-brand-300 border-brand-800" };
       case "EXAM_CLERK":
         return { label: "Exam Dispatch Clerk", color: "bg-slate-100 text-slate-600 border-slate-200" };
       case "WATERMAN_PEON":
@@ -359,15 +359,15 @@ export default function SupervisorRosterSection({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-teal-500/20 text-teal-700 border border-teal-200">
+              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-brand-500/20 text-brand-700 border border-brand-200">
                 SPPU Examination Ordinance
               </span>
               <span className="text-[10px] font-bold text-slate-500 font-mono">
                 {academicYear} • {sessionName}
               </span>
             </div>
-            <h2 className="text-base md:text-lg font-black text-slate-900 flex items-center gap-2 mt-1">
-              <Users size={20} className="text-teal-700" />
+            <h2 className="text-base md:text-lg font-black text-navy-900 flex items-center gap-2 mt-1">
+              <Users size={20} className="text-brand-700" />
               <span>Examination Duty Assignment & Remuneration Roster</span>
             </h2>
             <p className="text-xs text-slate-500">
@@ -379,7 +379,7 @@ export default function SupervisorRosterSection({
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={handleAutoAllocateDuties}
-              className="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-blue-950/40 transition hover:scale-[1.02]"
+              className="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-brand-950/40 transition hover:scale-[1.02]"
               title="Automatically allocate supervisors, relievers, clerks and peons to active blocks"
             >
               <PlusCircle size={14} />
@@ -397,7 +397,7 @@ export default function SupervisorRosterSection({
             {onOpenRemunerationBill && (
               <button
                 onClick={onOpenRemunerationBill}
-                className="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-amber-950/50 transition hover:scale-[1.02]"
+                className="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-amber-950/50 transition hover:scale-[1.02]"
               >
                 <Printer size={14} />
                 <span>SPPU Remuneration Bill</span>
@@ -433,15 +433,15 @@ export default function SupervisorRosterSection({
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <span className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1">
-              <Calendar size={11} className="text-teal-700" /> Session Date
+              <Calendar size={11} className="text-brand-700" /> Session Date
             </span>
-            <div className="font-mono font-black text-xs text-slate-900 mt-1">{examDate}</div>
-            <div className="text-[10px] text-teal-700 font-semibold mt-0.5">{slot.split("")[0]}</div>
+            <div className="font-mono font-black text-xs text-navy-900 mt-1">{examDate}</div>
+            <div className="text-[10px] text-brand-700 font-semibold mt-0.5">{slot.split("")[0]}</div>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <span className="text-[10px] uppercase font-bold text-slate-500">Total Appointees</span>
-            <div className="font-mono font-black text-base text-slate-900 mt-0.5">
+            <div className="font-mono font-black text-base text-navy-900 mt-0.5">
               {financialSummary.headCount} Staff
             </div>
             <div className="text-[10px] text-slate-500">
@@ -451,10 +451,10 @@ export default function SupervisorRosterSection({
 
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <span className="text-[10px] uppercase font-bold text-slate-500">Teaching Honorarium</span>
-            <div className="font-mono font-black text-sm text-teal-700 mt-1">
+            <div className="font-mono font-black text-sm text-brand-700 mt-1">
               ₹{financialSummary.teachingTotal.toLocaleString()}
             </div>
-            <div className="text-[10px] text-teal-700/80">Sr. & Jr. Supervisors</div>
+            <div className="text-[10px] text-brand-700/80">Sr. & Jr. Supervisors</div>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -473,11 +473,11 @@ export default function SupervisorRosterSection({
             <div className="text-[10px] text-amber-700/80">External Observers</div>
           </div>
 
-          <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 shadow-sm">
-            <span className="text-[10px] uppercase font-extrabold text-teal-800 flex items-center gap-1">
-              <Coins size={12} className="text-teal-700" /> Session Total
+          <div className="p-3 rounded-xl bg-brand-50 border border-brand-200 shadow-sm">
+            <span className="text-[10px] uppercase font-extrabold text-brand-800 flex items-center gap-1">
+              <Coins size={12} className="text-brand-700" /> Session Total
             </span>
-            <div className="font-mono font-black text-base text-teal-800 mt-0.5">
+            <div className="font-mono font-black text-base text-brand-800 mt-0.5">
               ₹{financialSummary.grandTotal.toLocaleString()}
             </div>
             <div className="text-[10px] text-slate-600">SPPU Approved Budget</div>
@@ -490,8 +490,8 @@ export default function SupervisorRosterSection({
             onClick={() => setActiveSubTab("session-duties")}
             className={`pb-2.5 px-3 font-bold text-xs border-b-2 transition flex items-center gap-1.5 ${
               activeSubTab === "session-duties"
-                ? "border-teal-400 text-teal-700"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-brand-400 text-brand-700"
+                : "border-transparent text-slate-500 hover:text-navy-900"
             }`}
           >
             <Clock size={13} />
@@ -502,8 +502,8 @@ export default function SupervisorRosterSection({
             onClick={() => setActiveSubTab("staff-ledger")}
             className={`pb-2.5 px-3 font-bold text-xs border-b-2 transition flex items-center gap-1.5 ${
               activeSubTab === "staff-ledger"
-                ? "border-teal-400 text-teal-700"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-brand-400 text-brand-700"
+                : "border-transparent text-slate-500 hover:text-navy-900"
             }`}
           >
             <Users size={13} />
@@ -518,14 +518,14 @@ export default function SupervisorRosterSection({
               <div className="p-8 rounded-xl border border-dashed border-slate-200 text-center space-y-3 bg-slate-50">
                 <Users size={32} className="mx-auto text-slate-500 opacity-60" />
                 <div>
-                  <h4 className="font-bold text-sm text-slate-900">No Duties Assigned for this Session Yet</h4>
+                  <h4 className="font-bold text-sm text-navy-900">No Duties Assigned for this Session Yet</h4>
                   <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
                     Click <strong>Auto-Allocate Session</strong> to automatically map Junior Supervisors to your {blocks.length} exam blocks, or manually assign staff.
                   </p>
                 </div>
                 <button
                   onClick={handleAutoAllocateDuties}
-                  className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-bold text-xs inline-flex items-center gap-2 transition"
+                  className="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-bold text-xs inline-flex items-center gap-2 transition"
                 >
                   <PlusCircle size={14} /> Auto-Allocate Now
                 </button>
@@ -572,10 +572,10 @@ export default function SupervisorRosterSection({
                               </span>
                             </td>
                             <td className="py-2.5 px-3">
-                              <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                              <div className="font-bold text-navy-900 flex items-center gap-1.5">
                                 <span>{duty.staffName}</span>
                                 {duty.isExternal && (
-                                  <span className="text-[9px] px-1.5 rounded bg-amber-400/20 text-amber-700 border border-amber-500/40 font-mono">
+                                  <span className="text-[9px] px-1.5 rounded bg-amber-400/20 text-amber-700 border border-accent-500/40 font-mono">
                                     EXTERNAL
                                   </span>
                                 )}
@@ -599,7 +599,7 @@ export default function SupervisorRosterSection({
                             <td className="py-2.5 px-3 text-right font-mono font-black text-slate-700">
                               ₹{fee}
                             </td>
-                            <td className="py-2.5 px-3 text-right font-mono text-teal-700">
+                            <td className="py-2.5 px-3 text-right font-mono text-brand-700">
                               {tada > 0 ? `₹${tada}` : "-"}
                             </td>
                             <td className="py-2.5 px-3 text-center">
@@ -643,7 +643,7 @@ export default function SupervisorRosterSection({
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
                 placeholder="Search staff by Name, Emp Code, Department..."
-                className="w-full sm:w-72 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-gray-500 outline-none focus:border-teal-400"
+                className="w-full sm:w-72 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-navy-900 placeholder-gray-500 outline-none focus:border-brand-400"
               />
               <span className="text-xs font-mono text-slate-500">
                 Showing {staff.length} Total Faculty & Staff Members
@@ -680,10 +680,10 @@ export default function SupervisorRosterSection({
                         return (
                           <tr key={st.id} className="hover:bg-slate-50 transition text-slate-700">
                             <td className="py-2.5 px-3 font-mono text-slate-500">{st.employeeCode}</td>
-                            <td className="py-2.5 px-3 font-bold text-slate-900">{st.fullName}</td>
+                            <td className="py-2.5 px-3 font-bold text-navy-900">{st.fullName}</td>
                             <td className="py-2.5 px-3 text-slate-600">{st.department}</td>
                             <td className="py-2.5 px-3 text-slate-500">{st.designation}</td>
-                            <td className="py-2.5 px-3 text-center font-bold text-teal-700 font-mono">
+                            <td className="py-2.5 px-3 text-center font-bold text-brand-700 font-mono">
                               {count} Session{count > 1 ? "s" : ""}
                             </td>
                             <td className="py-2.5 px-3 text-right font-mono font-black text-amber-600">
@@ -715,13 +715,13 @@ export default function SupervisorRosterSection({
         >
           <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-5 space-y-4 text-slate-700 shadow-sm animate-scaleUp">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                <UserCheck size={16} className="text-teal-700" />
+              <h3 className="text-sm font-black text-navy-900 flex items-center gap-2">
+                <UserCheck size={16} className="text-brand-700" />
                 <span>Assign Staff to Examination Duty</span>
               </h3>
               <button
                 onClick={() => setManualModalOpen(false)}
-                className="h-7 w-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-rose-600 transition font-bold"
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-navy-900 hover:bg-rose-600 transition font-bold"
                 title="Close (Esc)"
               >
                 ✕
@@ -734,7 +734,7 @@ export default function SupervisorRosterSection({
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as SPPUExamRole)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-navy-900 font-bold outline-none"
                 >
                   <option value="JUNIOR_SUPERVISOR">Junior Supervisor (Block Invigilator)</option>
                   <option value="RELIEVER">Reliever Supervisor (1 per 5 Blocks)</option>
@@ -751,7 +751,7 @@ export default function SupervisorRosterSection({
                 <select
                   value={newStaffId}
                   onChange={(e) => setNewStaffId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-navy-900 font-bold outline-none"
                 >
                   {staff.map((st) => (
                     <option key={st.id} value={st.id}>
@@ -767,7 +767,7 @@ export default function SupervisorRosterSection({
                   <select
                     value={newBlockNum}
                     onChange={(e) => setNewBlockNum(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-navy-900 font-bold outline-none"
                   >
                     {blocks.map((b) => (
                       <option key={b.blockNumber} value={b.blockNumber}>
@@ -788,7 +788,7 @@ export default function SupervisorRosterSection({
               </button>
               <button
                 onClick={handleAddManualDuty}
-                className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-bold text-xs flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-bold text-xs flex items-center gap-1.5"
               >
                 <Check size={14} /> Confirm Assignment
               </button>

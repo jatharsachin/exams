@@ -48,27 +48,27 @@ export default function ConfirmationModal({
           icon: <Trash2 size={24} className="text-rose-700" />,
           iconBg: "bg-rose-500/20 border-rose-500/40",
           border: "border-rose-200",
-          confirmBtn: "bg-rose-600 hover:bg-rose-500 text-slate-900 shadow-rose-900/40",
+          confirmBtn: "bg-rose-600 hover:bg-rose-500 text-navy-900 shadow-rose-900/40",
         };
       case "success":
         return {
           icon: <CheckCircle2 size={24} className="text-emerald-700" />,
           iconBg: "bg-emerald-500/20 border-emerald-500/40",
           border: "border-emerald-200",
-          confirmBtn: "bg-teal-700 hover:bg-teal-800 text-slate-900 shadow-emerald-900/40",
+          confirmBtn: "bg-brand-700 hover:bg-brand-800 text-navy-900 shadow-emerald-900/40",
         };
       case "info":
         return {
-          icon: <HelpCircle size={24} className="text-teal-700" />,
-          iconBg: "bg-teal-50 border-teal-300",
-          border: "border-teal-200",
-          confirmBtn: "bg-teal-700 hover:bg-teal-800 text-slate-900 shadow-sm",
+          icon: <HelpCircle size={24} className="text-brand-700" />,
+          iconBg: "bg-brand-50 border-brand-300",
+          border: "border-brand-200",
+          confirmBtn: "bg-brand-700 hover:bg-brand-800 text-navy-900 shadow-sm",
         };
       case "warning":
       default:
         return {
           icon: <AlertTriangle size={24} className="text-amber-600" />,
-          iconBg: "bg-amber-400/20 border-amber-500/40",
+          iconBg: "bg-amber-400/20 border-accent-500/40",
           border: "border-amber-200",
           confirmBtn: "bg-amber-400 hover:bg-amber-400 text-black shadow-amber-900/40 font-black",
         };
@@ -86,7 +86,7 @@ export default function ConfirmationModal({
         {/* Top Close Icon */}
         <button
           onClick={onCancel}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
+          className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-500 hover:text-navy-900 hover:bg-slate-100 transition"
           title="Close dialog (Esc)"
         >
           <X size={16} />
@@ -98,7 +98,7 @@ export default function ConfirmationModal({
             {vStyles.icon}
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-black text-slate-900">{title}</h3>
+            <h3 className="text-base font-black text-navy-900">{title}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">{message}</p>
             {subMessage && (
               <p className="text-[11px] text-slate-500 pt-1 font-mono">{subMessage}</p>
@@ -111,7 +111,7 @@ export default function ConfirmationModal({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 transition"
+            className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-navy-900 transition"
           >
             {cancelLabel}
           </button>

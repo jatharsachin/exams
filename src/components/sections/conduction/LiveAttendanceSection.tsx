@@ -107,7 +107,7 @@ export default function LiveAttendanceSection({
           <select
             value={selectedBlockIdx}
             onChange={(e) => onSelectBlockIdx(Number(e.target.value))}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 border border-emerald-500/40 text-slate-900 text-xs font-black outline-none cursor-pointer focus:border-teal-600"
+            className="px-3 py-1.5 rounded-xl bg-slate-50 border border-emerald-500/40 text-navy-900 text-xs font-black outline-none cursor-pointer focus:border-brand-600"
           >
             {blocks.map((blk, idx) => (
               <option key={blk.blockNumber} value={idx}>
@@ -124,7 +124,7 @@ export default function LiveAttendanceSection({
               placeholder="Find Seat / PRN / Name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-500 outline-none focus:border-teal-600"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-navy-900 placeholder:text-slate-500 outline-none focus:border-brand-600"
             />
           </div>
         </div>
@@ -210,7 +210,7 @@ export default function LiveAttendanceSection({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500">Total Seated</span>
-            <span className="text-lg font-black text-slate-900 font-mono">{blockStats.total}</span>
+            <span className="text-lg font-black text-navy-900 font-mono">{blockStats.total}</span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200 flex items-center justify-between">
@@ -264,7 +264,7 @@ export default function LiveAttendanceSection({
                   <td className="py-2.5 px-3 font-medium uppercase truncate max-w-[220px]">
                     {row.studentName}
                   </td>
-                  <td className="py-2.5 px-3 font-bold text-teal-700">{row.subjectCode}</td>
+                  <td className="py-2.5 px-3 font-bold text-brand-700">{row.subjectCode}</td>
                   <td className="py-2.5 px-3 text-center">
                     <button
                       onClick={() => onToggleAttendance(row.registrationId)}
@@ -276,10 +276,10 @@ export default function LiveAttendanceSection({
                       }
                       className={`px-3 py-1 rounded-lg font-black text-[11px] transition shadow-xs disabled:cursor-not-allowed ${
                         row.attendance === "PRESENT"
-                          ? "bg-teal-700 hover:bg-teal-800 text-slate-900"
+                          ? "bg-brand-700 hover:bg-brand-800 text-navy-900"
                           : row.attendance === "UNFAIR_MEANS"
-                          ? "bg-teal-700 text-slate-900"
-                          : "bg-rose-600 hover:bg-rose-500 text-slate-900"
+                          ? "bg-brand-700 text-navy-900"
+                          : "bg-rose-600 hover:bg-rose-500 text-navy-900"
                       }`}
                     >
                       {row.attendance === "PRESENT"
@@ -295,7 +295,7 @@ export default function LiveAttendanceSection({
                       value={row.mainAnswerBookNum || ""}
                       placeholder="Scan Barcode / Enter 32P #"
                       onChange={(e) => onUpdateAnswerBookNumber(row.registrationId, e.target.value)}
-                      className="w-full px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono outline-none focus:border-teal-600"
+                      className="w-full px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-navy-900 text-xs font-mono outline-none focus:border-brand-600"
                     />
                   </td>
                 </tr>

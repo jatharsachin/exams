@@ -212,7 +212,7 @@ export default function Sidebar({
             <div className="leading-tight truncate">
               <h2
                 className={`text-sm font-bold tracking-tight truncate ${
-                  "text-slate-900"
+                  "text-navy-900"
                 }`}
               >
                 Exam Management
@@ -228,15 +228,8 @@ export default function Sidebar({
           )}
         </div>
 
-        <button
-          onClick={onToggleOpen}
-          className={`p-1 rounded-lg border text-xs transition ${
-            "border-slate-200 hover:bg-slate-100 text-slate-500"
-          }`}
-          title={isOpen ? "Collapse Sidebar" : "Expand Sidebar"}
-        >
-          {isOpen ? "◀" : "▶"}
-        </button>
+        {/* Sidebar collapse lives in the top navbar hamburger only — a second
+            toggle here duplicated the same action. */}
       </div>
 
       {/* 2. Navigation Items Categorized by Section */}
@@ -253,8 +246,8 @@ export default function Sidebar({
                   onClick={() => toggleGroup(group.id)}
                   className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold tracking-wider uppercase transition ${
                     isPlanningGroup && isPlanningActive
-                      ? "text-teal-700"
-                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                      ? "text-brand-700"
+                      : "text-slate-500 hover:text-navy-900 hover:bg-slate-50"
                   }`}
                 >
                   <div className="flex items-center gap-1.5 truncate">
@@ -266,7 +259,7 @@ export default function Sidebar({
                     <span className="truncate">{group.title}</span>
                   </div>
                   {isPlanningGroup && isPlanningActive && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-teal-500 mr-1" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-500 mr-1" />
                   )}
                 </button>
               ) : (
@@ -295,7 +288,7 @@ export default function Sidebar({
                           target="_blank"
                           rel="noopener noreferrer"
                           className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
-                            "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                            "text-slate-600 hover:bg-slate-100 hover:text-navy-900"
                           }`}
                           title={item.label}
                         >
@@ -315,8 +308,8 @@ export default function Sidebar({
                         title={!isOpen ? item.label : undefined}
                         className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition border-l-2 ${
                           isItemActive
-                            ? "bg-teal-50 text-teal-800 font-semibold border-teal-600"
-                            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-transparent"
+                            ? "bg-brand-50 text-brand-800 font-semibold border-brand-600"
+                            : "text-slate-600 hover:bg-slate-50 hover:text-navy-900 font-medium border-transparent"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 truncate">
@@ -324,14 +317,14 @@ export default function Sidebar({
                             size={15}
                             className={
                               isItemActive
-                                ? "text-teal-700"
+                                ? "text-brand-700"
                                 : "text-slate-400"
                             }
                           />
                           {isOpen && <span className="truncate">{item.label}</span>}
                         </div>
                         {isOpen && isItemActive && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
                         )}
                       </button>
                     );
@@ -355,7 +348,7 @@ export default function Sidebar({
               "bg-slate-100/80 border-slate-200/60"
             }`}
           >
-            <div className="h-8 w-8 rounded-full bg-teal-700 text-slate-900 flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
+            <div className="h-8 w-8 rounded-full bg-brand-700 text-navy-900 flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
               N
             </div>
             <div className="leading-tight truncate">

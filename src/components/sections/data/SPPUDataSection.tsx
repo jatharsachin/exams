@@ -63,7 +63,7 @@ export default function SPPUDataSection({
       {/* Tab Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-2 rounded-xl bg-white border border-slate-200 shadow-sm">
         <div className="flex items-center gap-2 px-2">
-          <Layers size={16} className="text-teal-700" />
+          <Layers size={16} className="text-brand-700" />
           <span className="text-xs font-black uppercase tracking-wider text-slate-700">
             SPPU Data &amp; Records
           </span>
@@ -77,8 +77,8 @@ export default function SPPUDataSection({
                 onClick={() => setTab(key)}
                 className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-bold transition ${
                   active
-                    ? "bg-teal-700 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-white hover:text-slate-900"
+                    ? "bg-brand-700 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-white hover:text-navy-900"
                 }`}
               >
                 <Icon size={14} />
@@ -90,7 +90,7 @@ export default function SPPUDataSection({
         <div className="flex items-center gap-3 px-2 text-[11px] font-bold text-slate-500 whitespace-nowrap">
           <span>
             Candidates:{""}
-            <strong className="text-slate-900 font-mono">
+            <strong className="text-navy-900 font-mono">
               {students.length.toLocaleString()}
             </strong>
           </span>

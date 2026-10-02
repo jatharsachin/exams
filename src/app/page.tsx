@@ -36,6 +36,8 @@ import {
   PracticalMarkRecord,
   PaperSummaryRecord,
   ExamResultRecord,
+  CollegeProfile,
+  COLLEGE_PROFILE,
   AcademicYearString,
   UniversitySessionType,
   DailySlotType,
@@ -124,11 +126,18 @@ export default function ModernSPPUTerminalApp() {
   const [examSession, setExamSession] = useState<UniversitySessionType>("WINTER_OCT_NOV");
   const [examDate, setExamDate] = useState("2026-11-20");
   const [slot, setSlot] = useState<DailySlotType>("MORNING (10:00 - 13:00)");
-  const activeYear = examDate ? examDate.split("-")[0] : academicYear.split("-")[0];
+  // SPPU naming: for AY 2026-2027 the winter (Oct/Nov) exam is held in 2026 and
+  // the summer (Mar/Apr) exam in 2027 — so the session year comes from the
+  // academic year, never from a combined "2026-2027" string.
+  const [ayStartYear, ayEndYear] = academicYear.split("-");
+  const sessionYear =
+    examSession === "WINTER_OCT_NOV"
+      ? ayStartYear
+      : (ayEndYear ?? ayStartYear);
   const sessionLabel =
     examSession === "WINTER_OCT_NOV"
-      ? `Winter Session (Oct/Nov ${activeYear})`
-      : `Summer Session (Mar/Apr ${activeYear})`;
+      ? `Winter Session (Oct/Nov ${sessionYear})`
+      : `Summer Session (Mar/Apr ${sessionYear})`;
 
   // Candidates & Seating State
   const [students, setStudents] = useState<StudentCandidate[]>(generateSampleStudents());
@@ -155,6 +164,10 @@ export default function ModernSPPUTerminalApp() {
   const [timetable, setTimetable] = useState<ExamScheduleEntry[]>(SAMPLE_EXAM_TIMETABLE);
   const [paperSummary, setPaperSummary] = useState<PaperSummaryRecord[]>([]);
   const [examResults, setExamResults] = useState<ExamResultRecord[]>([]);
+  // Editable college identity (Masters -> College Profile)
+  const [collegeProfile, setCollegeProfile] = useState<CollegeProfile>({
+    ...COLLEGE_PROFILE,
+  });
 
   // Save Status Flags for Visual Feedback
   const [isLayoutSaved, setIsLayoutSaved] = useState(true);
@@ -330,6 +343,7 @@ export default function ModernSPPUTerminalApp() {
           if (saved.remunerationRates) setRemunerationRates(saved.remunerationRates);
           if (saved.dutyAssignments) setDutyAssignments(saved.dutyAssignments);
           if (saved.examTimetable) setTimetable(saved.examTimetable);
+          if (saved.collegeProfile) setCollegeProfile(saved.collegeProfile);
           if (saved.paperSummary) setPaperSummary(saved.paperSummary);
           if (saved.examResults) setExamResults(saved.examResults);
           if (saved.academicYear) setAcademicYear(saved.academicYear);
@@ -364,6 +378,7 @@ export default function ModernSPPUTerminalApp() {
         examTimetable: timetable,
         paperSummary,
         examResults,
+        collegeProfile,
         academicYear,
         examSession,
         slot,
@@ -388,6 +403,7 @@ export default function ModernSPPUTerminalApp() {
     timetable,
     paperSummary,
     examResults,
+    collegeProfile,
     academicYear,
     examSession,
     slot,
@@ -472,10 +488,13 @@ export default function ModernSPPUTerminalApp() {
   // 2. Change University Session (Winter / Summer)
   const handleRequestChangeExamSession = (newSession: UniversitySessionType) => {
     if (newSession === examSession) return;
+    const [startYear, endYear] = academicYear.split("-");
+    const targetYear =
+      newSession === "WINTER_OCT_NOV" ? startYear : (endYear ?? startYear);
     const label =
       newSession === "WINTER_OCT_NOV"
-        ? `Winter Session (Oct/Nov ${activeYear})`
-        : `Summer Session (Mar/Apr ${activeYear})`;
+        ? `Winter Session (Oct/Nov ${targetYear})`
+        : `Summer Session (Mar/Apr ${targetYear})`;
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Examination Session Switch",
@@ -859,6 +878,7 @@ export default function ModernSPPUTerminalApp() {
       examTimetable: timetable,
       paperSummary,
       examResults,
+      collegeProfile,
       academicYear,
       examSession,
       slot,
@@ -886,6 +906,7 @@ export default function ModernSPPUTerminalApp() {
       if (data.remunerationRates) setRemunerationRates(data.remunerationRates);
       if (data.dutyAssignments) setDutyAssignments(data.dutyAssignments);
       if (data.examTimetable) setTimetable(data.examTimetable);
+      if (data.collegeProfile) setCollegeProfile(data.collegeProfile);
       if (data.paperSummary) setPaperSummary(data.paperSummary);
       if (data.examResults) setExamResults(data.examResults);
       if (data.academicYear) setAcademicYear(data.academicYear);
@@ -1040,7 +1061,7 @@ export default function ModernSPPUTerminalApp() {
   return (
     <div
       className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${
-        "bg-[#f2f5f9] text-slate-900 selection:bg-teal-500/20 selection:text-slate-900"
+        "bg-[#f2f5f9] text-navy-900 selection:bg-brand-500/20 selection:text-navy-900"
       }`}
     >
       {/* 1. SIDEBAR NAVIGATION */}
@@ -1097,7 +1118,7 @@ export default function ModernSPPUTerminalApp() {
               integrityToast.type === "error"
                 ? "bg-rose-50 text-rose-800 border-rose-200"
                 : integrityToast.type === "info"
-                ? "bg-teal-50 text-blue-800 border-blue-200"
+                ? "bg-brand-50 text-navy-800 border-brand-200"
                 : "bg-emerald-50 text-emerald-800 border-emerald-200"
             }`}
           >
@@ -1124,12 +1145,8 @@ export default function ModernSPPUTerminalApp() {
             onExportBackup={handleExportBackup}
             onImportBackup={() => backupFileInputRef.current?.click()}
             onAutoProvisionRooms={handleAutoProvisionRooms}
-            onRequestChangeTerm={() =>
-              handleRequestChangeAcademicYear(
-                academicYear === "2026-2027" ? "2027-2028" : "2026-2027"
-              )
-            }
             capacityShortfall={capacityShortfall}
+            collegeProfile={collegeProfile}
           />
         )}
 
@@ -1139,7 +1156,7 @@ export default function ModernSPPUTerminalApp() {
             <div className="flex items-start gap-3">
               <AlertTriangle size={22} className="text-amber-600 shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+                <h3 className="font-bold text-sm text-navy-900 flex items-center gap-2">
                   <span>Classroom Capacity Shortfall Alert</span>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 font-bold">
                     {capacityShortfall.toLocaleString()} Students Need Seats
@@ -1155,7 +1172,7 @@ export default function ModernSPPUTerminalApp() {
             </div>
             <button
               onClick={handleAutoProvisionRooms}
-              className="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
+              className="px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-navy-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
               <Sparkles size={14} /> Auto-Provision Halls
             </button>
@@ -1276,6 +1293,7 @@ export default function ModernSPPUTerminalApp() {
             sessionName={sessionLabel}
             examDate={examDate}
             slot={slot}
+            collegeProfile={collegeProfile}
             isInline={true}
           />
         )}
@@ -1304,7 +1322,7 @@ export default function ModernSPPUTerminalApp() {
             {/* Quick Block Switcher Toolbar */}
             <div
               className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 shadow-xs ${
-                "bg-white border-slate-200 text-slate-900"
+                "bg-white border-slate-200 text-navy-900"
               }`}
             >
               <div className="flex items-center gap-3">
@@ -1315,7 +1333,7 @@ export default function ModernSPPUTerminalApp() {
                   value={selectedBlockIdx}
                   onChange={(e) => setSelectedBlockIdx(Number(e.target.value))}
                   className={`px-3 py-1.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${
-                    "bg-slate-50 border-slate-300 text-slate-900"
+                    "bg-slate-50 border-slate-300 text-navy-900"
                   }`}
                 >
                   {seatingResult.blocks.map((blk, idx) => (
@@ -1333,6 +1351,7 @@ export default function ModernSPPUTerminalApp() {
                 sessionName={sessionLabel}
                 examDate={examDate}
                 slot={slot}
+                collegeProfile={collegeProfile}
                 isInline={true}
               />
             ) : (
@@ -1350,6 +1369,7 @@ export default function ModernSPPUTerminalApp() {
             sessionName={sessionLabel}
             examDate={examDate}
             slot={slot}
+            collegeProfile={collegeProfile}
             isInline={true}
           />
         )}
@@ -1373,7 +1393,12 @@ export default function ModernSPPUTerminalApp() {
               setMarkModalOpen(true);
             }}
             onRequestDeleteMark={handleRequestDeleteMark}
-            onExportSPPU={() => exportSPPUMarksCSV(practicalMarks)}
+            onExportSPPU={() =>
+              exportSPPUMarksCSV(practicalMarks, {
+                centerCode: collegeProfile.centerCode,
+                punCode: collegeProfile.punCode,
+              })
+            }
             onSaveMarks={handleSaveMarks}
             isMarksSaved={isMarksSaved}
           />
@@ -1392,13 +1417,13 @@ export default function ModernSPPUTerminalApp() {
             <div className="p-3 rounded-xl bg-amber-50 text-amber-600 inline-block">
               <Award size={32} />
             </div>
-            <h2 className="text-base font-bold text-slate-900">Supervisory Staff Remuneration Bills (मानधन बिल)</h2>
+            <h2 className="text-base font-bold text-navy-900">Supervisory Staff Remuneration Bills (मानधन बिल)</h2>
             <p className="text-slate-500 text-xs">
               Auto-calculate duty allowances and generate signed remuneration payment vouchers as per Pune University approved rates.
             </p>
             <button
               onClick={() => setShowRemunerationModal(true)}
-              className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
+              className="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
             >
               <Printer size={15} />
               <span>Open Staff Remuneration Statement</span>
@@ -1424,7 +1449,7 @@ export default function ModernSPPUTerminalApp() {
                     href={formLink.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-blue-300 text-[11px] font-bold text-slate-600 hover:text-teal-700 transition"
+                    className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 hover:border-brand-300 text-[11px] font-bold text-slate-600 hover:text-brand-700 transition"
                   >
                     <ExternalLink size={12} className="shrink-0" />
                     <span className="truncate">{formLink.label}</span>
@@ -1635,6 +1660,8 @@ export default function ModernSPPUTerminalApp() {
         practicalMarks={practicalMarks}
         remunerationRates={remunerationRates}
         setRemunerationRates={setRemunerationRates}
+          collegeProfile={collegeProfile}
+          setCollegeProfile={setCollegeProfile}
       />
 
       {/* 5. Entrance Seat Finder Kiosk */}
@@ -1676,6 +1703,7 @@ export default function ModernSPPUTerminalApp() {
           sessionName={sessionLabel}
           examDate={examDate}
           slot={slot}
+          collegeProfile={collegeProfile}
           onClose={() => setShowCAPBundleModal(false)}
         />
       )}
@@ -1700,6 +1728,7 @@ export default function ModernSPPUTerminalApp() {
           sessionName={sessionLabel}
           examDate={examDate}
           slot={slot}
+          collegeProfile={collegeProfile}
           onClose={() => setShowRemunerationModal(false)}
         />
       )}

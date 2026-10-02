@@ -42,7 +42,7 @@ export default function BenchLayoutVisualizer({
           <div
             key={benchNum}
             className={`p-2 rounded border transition ${
-              "bg-white border-slate-300 hover:border-blue-600 shadow-xs"
+              "bg-white border-slate-300 hover:border-brand-600 shadow-xs"
             }`}
           >
             <div className="flex justify-between items-center pb-1 mb-1.5 border-b border-inherit text-[10px]">
@@ -57,12 +57,12 @@ export default function BenchLayoutVisualizer({
                   className={`p-2 rounded border flex flex-col justify-between text-[10px] ${
                     pair.left.attendance === "ABSENT"
                       ? "bg-rose-50/20 border-rose-200 text-rose-700"
-                      : "bg-teal-50 border-teal-300 text-slate-900"
+                      : "bg-brand-50 border-brand-300 text-navy-900"
                   }`}
                 >
                   <div>
                     <div className="flex justify-between items-center">
-                      <span className="font-bold text-teal-700">POS 1 (L)</span>
+                      <span className="font-bold text-brand-700">POS 1 (L)</span>
                       <span
                         onClick={() => onToggleAttendance(pair.left!.registrationId)}
                         className={`cursor-pointer px-1 py-0.2 rounded text-[8px] font-bold ${
@@ -82,7 +82,7 @@ export default function BenchLayoutVisualizer({
                     </div>
                   </div>
                   <div className="mt-2 pt-1 border-t border-inherit/30 flex justify-between items-center text-[9px]">
-                    <span className="font-semibold text-teal-700">{pair.left.subjectCode}</span>
+                    <span className="font-semibold text-brand-700">{pair.left.subjectCode}</span>
                     <span className="text-slate-500">{pair.left.courseCode}</span>
                   </div>
                 </div>
@@ -98,7 +98,7 @@ export default function BenchLayoutVisualizer({
                   className={`p-2 rounded border flex flex-col justify-between text-[10px] ${
                     pair.right.attendance === "ABSENT"
                       ? "bg-rose-50/20 border-rose-200 text-rose-700"
-                      : "bg-amber-50/50 border-amber-300 text-slate-900"
+                      : "bg-amber-50/50 border-amber-300 text-navy-900"
                   }`}
                 >
                   <div>
@@ -123,7 +123,7 @@ export default function BenchLayoutVisualizer({
                     </div>
                   </div>
                   <div className="mt-2 pt-1 border-t border-inherit/30 flex justify-between items-center text-[9px]">
-                    <span className="font-semibold text-teal-700">{pair.right.subjectCode}</span>
+                    <span className="font-semibold text-brand-700">{pair.right.subjectCode}</span>
                     <span className="text-slate-500">{pair.right.courseCode}</span>
                   </div>
                 </div>

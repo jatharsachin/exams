@@ -250,11 +250,12 @@ export function exportSPPUMarksCSV(
     internalTest: number;
     practicalExam: number;
     total: number;
-  }[]
+  }[],
+  profile?: { centerCode?: string; punCode?: string }
 ) {
   const exportRows = marks.map((m) => ({
-    "CENTER_CODE": COLLEGE_PROFILE.centerCode,
-    "COLLEGE_PUNCODE": COLLEGE_PROFILE.punCode,
+    "CENTER_CODE": profile?.centerCode || COLLEGE_PROFILE.centerCode,
+    "COLLEGE_PUNCODE": profile?.punCode || COLLEGE_PROFILE.punCode,
     "SEAT_NO": m.seatNo,
     "PRN": m.prnNumber,
     "STUDENT_NAME": m.studentName,
@@ -477,9 +478,10 @@ export function exportPaperSummaryStatement(
     universityCount: string;
     status: string;
   }[],
+  profile?: { centerCode?: string; punCode?: string }
 ) {
   const exportRows = rows.map((r) => ({
-    "CENTER_CODE": COLLEGE_PROFILE.centerCode,
+    "CENTER_CODE": profile?.centerCode || COLLEGE_PROFILE.centerCode,
     "SUBJECT_CODE": r.subjectCode,
     "SUBJECT_NAME": r.subjectName,
     "CANDIDATE_COUNT": r.collegeCount,

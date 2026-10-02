@@ -324,3 +324,26 @@ The previous pass converted *dark* styling to light but left **eight decorative 
 
 ### Verification
 `tsc` 0 · `eslint --max-warnings=0` 0 · `vitest` 19/19 · `next build` clean. A runtime hue audit (converting every element's computed `color` / `backgroundColor` / `borderColor` to a hue name) was run across **all 11 pages** — every page reports **clean** (no purple/indigo/sky/cyan/orange/pink/violet elements), console errors 0, and the roster badges/total card report identical teal surfaces.
+
+## [2026-09-23] Phase 15: Reference Token Matching, UX Corrections & Editable College Profile
+
+### Theme — matched to the BOD reference with real token values
+- **Design tokens in `globals.css`** (`@theme`) so the palette is defined once: brand teal `#178b85` (lightened at the user's request from `#127a76`), brand tint `#e8f4f2`, navy `#0b2545`, accent amber `#f0a020`, page surface `#f4f6f9`, hairline `#e2e8f0`.
+- **Form fields now match the reference**: soft blue-grey filled inputs (`#eef2f7`) with hairline borders that turn white + brand border on focus (global CSS, no per-component edits).
+- **Signature details adopted**: navy hairline strip across the top of the header, and the amber accent bar (62px) under the dashboard hero.
+- **Runtime verification**: computed styles read back as `#f4f6f9` page, `#127a76`→`#178b85` brand, `#e8f4f2` tint, `#0b2545` navy, `#eef2f7` inputs — exact reference matches.
+
+### UX corrections
+- **SPPU session naming fixed.** The header chip read "Winter 26-2027", which SPPU never uses: for AY 2026-2027 the winter (Oct/Nov) exam is **2026** and the summer (Mar/Apr) exam is **2027**. Both the chip and the label printed on Form 1 / CAP slips / remuneration bills now derive the year from the academic year — never from the exam-date string, which could previously print a future year (e.g. "Winter Oct/Nov 2027").
+- **"Year End" removed from the top bar** (it was a dead `alert()` button) and moved into the **Center Settings & Tools** menu as *Year-End Processing & Archive*.
+- **Duplicate sidebar toggle removed** — the sidebar's own ◀/▶ collapse button duplicated the top-bar hamburger; only the hamburger remains.
+- **Dashboard de-duplicated**: the *Academic Year* and *SPPU Exam Session* cards (with their own Switch buttons) were a second copy of the top-bar controls. They are replaced by a single read-only *Active Exam Conduction Slot* strip that shows AY + session as context with "Change from the top bar controls".
+
+### Masters — sequential setup order + editable identity
+- **Directory reordered by real dependency** (each step builds on the previous): 1 College Profile → 2 Departments → 3 Courses & Degrees → 4 Classes & Divisions → 5 Exam Subjects (NEP) → 6 Faculty & Staff → 7 Classrooms & Halls → 8 Remuneration Rates. Previously *Exam Subjects* was first even though it depends on classes, courses and departments. Each row carries a numbered step badge, and a hint explains the order. The modal now opens on step 1.
+- **College Profile is now editable** (was a read-only card with hardcoded `0234` / `CAAP014250`): 11 fields (trust, college name, address, **center code**, **PUNCODE**, established year, accreditation, affiliated university, principal, CEO, helpline) with validation, Reset-to-default and Save, plus a warning that center code/PUNCODE are printed on every SPPU document and uploaded to `intmarks.unipune.ac.in`.
+- **The identity now flows everywhere**: persisted (`DatabaseState.collegeProfile`, hydration, auto-save, JSON backup export/restore) and used by the dashboard hero, the SPPU marks export, the College Summary Statement export, and the printed documents — Junior Supervisor Report (Form 1), CAP Form A, Remuneration Bill and the Notice Board poster, all of which previously hardcoded the college name, address and codes.
+- **Lint-driven cleanup**: the profile editor was extracted into its own component (draft state in the modal re-rendered the whole modal on every keystroke) and dead `isDarkMode`/unused-prop leftovers removed.
+
+### Verification
+`tsc` 0 · `eslint --max-warnings=0` 0 · `vitest` 19/19 · `next build` clean · live browser: chip reads "Winter 2026", no Year-End button in the bar, 0 sidebar collapse toggles, dashboard context strip present, masters directory numbered 1→8 with College Profile first, profile inputs editable, and a live edit of the center code propagated to the dashboard immediately (test value reverted to `0234`).

@@ -7,6 +7,7 @@ import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
 import {
   COLLEGE_PROFILE,
+  CollegeProfile,
   MasterStaff,
   DutyAssignmentRecord,
   RemunerationRateMaster,
@@ -21,6 +22,8 @@ interface Props {
   sessionName: string;
   examDate: string;
   slot?: string;
+  /** Editable college identity — printed on the bill header */
+  collegeProfile?: CollegeProfile;
   onClose: () => void;
 }
 
@@ -68,6 +71,7 @@ export default function PrintableRemunerationBill({
   sessionName,
   examDate,
   slot,
+  collegeProfile = COLLEGE_PROFILE,
   onClose,
 }: Props) {
   const [filterCadre, setFilterCadre] = useState<"ALL" | "TEACHING" | "NON_TEACHING">("ALL");
@@ -221,12 +225,12 @@ export default function PrintableRemunerationBill({
       {/* Control Bar (Hidden on Print) */}
       <div className="w-full max-w-6xl bg-white border border-slate-200 p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm print:hidden">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-amber-500/20 text-amber-400">
+          <div className="p-2 rounded-lg bg-accent-500/20 text-amber-400">
             <Award size={22} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-extrabold text-slate-900">
+              <h2 className="text-sm font-extrabold text-navy-900">
                 SPPU Examination Remuneration & TA/DA Statement (मानधन व प्रवास भत्ता बिल)
               </h2>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
@@ -245,7 +249,7 @@ export default function PrintableRemunerationBill({
             <button
               onClick={() => setFilterCadre("ALL")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
-                filterCadre === "ALL" ? "bg-teal-700 text-slate-900 shadow" : "text-slate-500 hover:text-slate-900"
+                filterCadre === "ALL" ? "bg-brand-700 text-navy-900 shadow" : "text-slate-500 hover:text-navy-900"
               }`}
             >
               All Cadres ({staffBillList.length})
@@ -253,7 +257,7 @@ export default function PrintableRemunerationBill({
             <button
               onClick={() => setFilterCadre("TEACHING")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
-                filterCadre === "TEACHING" ? "bg-teal-700 text-slate-900 shadow" : "text-slate-500 hover:text-slate-900"
+                filterCadre === "TEACHING" ? "bg-brand-700 text-navy-900 shadow" : "text-slate-500 hover:text-navy-900"
               }`}
             >
               Teaching Staff
@@ -261,7 +265,7 @@ export default function PrintableRemunerationBill({
             <button
               onClick={() => setFilterCadre("NON_TEACHING")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
-                filterCadre === "NON_TEACHING" ? "bg-teal-700 text-slate-900 shadow" : "text-slate-500 hover:text-slate-900"
+                filterCadre === "NON_TEACHING" ? "bg-brand-700 text-navy-900 shadow" : "text-slate-500 hover:text-navy-900"
               }`}
             >
               Non-Teaching
@@ -278,14 +282,14 @@ export default function PrintableRemunerationBill({
 
           <button
             onClick={() => window.print()}
-            className="from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-slate-900 px-4 py-1.5 rounded-xl font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 transition hover:scale-[1.02]"
+            className="from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-navy-900 px-4 py-1.5 rounded-xl font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 transition hover:scale-[1.02]"
           >
             <Printer size={14} /> Print Formal Bill
           </button>
 
           <button
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-slate-900 hover:bg-rose-600 transition flex items-center gap-1 text-xs font-bold border border-slate-700 hover:border-rose-600"
+            className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-navy-900 hover:bg-rose-600 transition flex items-center gap-1 text-xs font-bold border border-slate-700 hover:border-rose-600"
             title="Close Window (Esc)"
           >
             <X size={16} />
@@ -302,18 +306,18 @@ export default function PrintableRemunerationBill({
             <CollegeLogo size={68} />
             <div className="text-center flex-1 px-4">
               <div className="text-[10px] font-bold tracking-wider uppercase text-gray-700">
-                {COLLEGE_PROFILE.trustName}
+                {collegeProfile.trustName}
               </div>
               <h1 className="text-xl font-black tracking-tight leading-tight uppercase">
-                {COLLEGE_PROFILE.collegeName}
+                {collegeProfile.collegeName}
               </h1>
               <p className="text-xs font-bold text-gray-800">
-                {COLLEGE_PROFILE.location}
+                {collegeProfile.location}
               </p>
               <div className="text-[11px] font-bold mt-1 text-gray-900 flex justify-center gap-3">
-                <span>Center Code: <strong>{COLLEGE_PROFILE.centerCode}</strong></span>
+                <span>Center Code: <strong>{collegeProfile.centerCode}</strong></span>
                 <span>•</span>
-                <span>PUNCODE: <strong>{COLLEGE_PROFILE.punCode}</strong></span>
+                <span>PUNCODE: <strong>{collegeProfile.punCode}</strong></span>
                 <span>•</span>
                 <span>Affiliated to Savitribai Phule Pune University (SPPU)</span>
               </div>

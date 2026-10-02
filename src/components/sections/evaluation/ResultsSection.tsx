@@ -121,7 +121,7 @@ export default function ResultsSection({
               <Trophy size={32} />
             </div>
             <div>
-              <h2 className="text-base font-black text-slate-900">
+              <h2 className="text-base font-black text-navy-900">
                 SPPU Examination Results
               </h2>
               <p className="text-slate-500 text-xs max-w-2xl mt-1">
@@ -145,14 +145,14 @@ export default function ResultsSection({
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
             >
               <Upload size={14} />
               <span>Upload SPPU Result Sheet</span>
             </button>
             <button
               onClick={downloadSPPUResultsTemplate}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200"
             >
               <FileSpreadsheet size={14} />
               <span>Template</span>
@@ -160,7 +160,7 @@ export default function ResultsSection({
             <button
               onClick={handleClear}
               disabled={examResults.length === 0}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Trash2 size={14} />
               <span>Clear</span>
@@ -184,7 +184,7 @@ export default function ResultsSection({
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               Result Records
             </span>
-            <div className="text-lg font-black text-slate-900 font-mono">
+            <div className="text-lg font-black text-navy-900 font-mono">
               {examResults.length}
             </div>
           </div>
@@ -208,7 +208,7 @@ export default function ResultsSection({
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               Pass %
             </span>
-            <div className="text-lg font-black text-slate-900 font-mono">
+            <div className="text-lg font-black text-navy-900 font-mono">
               {passPct}%
             </div>
           </div>
@@ -230,7 +230,7 @@ export default function ResultsSection({
       {/* Results Table */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h3 className="text-sm font-bold text-slate-900">
+          <h3 className="text-sm font-bold text-navy-900">
             Imported Result Sheet
           </h3>
           <div className="relative">
@@ -243,7 +243,7 @@ export default function ResultsSection({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search seat no / PRN / name..."
-              className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-amber-500 w-full sm:w-72"
+              className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-navy-900 placeholder-slate-500 focus:outline-none focus:border-accent-500 w-full sm:w-72"
             />
           </div>
         </div>
@@ -297,10 +297,10 @@ export default function ResultsSection({
                         matched ? "" : "bg-amber-400/5"
                       }`}
                     >
-                      <td className="px-4 py-3 font-mono text-teal-700">
+                      <td className="px-4 py-3 font-mono text-brand-700">
                         {r.prnNumber || "—"}
                       </td>
-                      <td className="px-4 py-3 font-mono font-bold text-slate-900">
+                      <td className="px-4 py-3 font-mono font-bold text-navy-900">
                         {r.seatNumber || "—"}
                       </td>
                       <td className="px-4 py-3 text-gray-200 font-semibold">
@@ -315,7 +315,7 @@ export default function ResultsSection({
                           {r.result}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-center font-mono text-slate-900 font-bold">
+                      <td className="px-4 py-3 text-center font-mono text-navy-900 font-bold">
                         {r.totalMarks || "—"}
                       </td>
                       <td className="px-4 py-3 text-center">

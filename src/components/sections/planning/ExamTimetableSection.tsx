@@ -575,11 +575,11 @@ export default function ExamTimetableSection({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-teal-700/20 text-teal-700 border border-teal-200">
+            <span className="p-2 rounded-xl bg-brand-700/20 text-brand-700 border border-brand-200">
               <Calendar className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <h2 className="text-xl font-bold text-navy-900 tracking-tight flex items-center gap-2">
                 <span>University Consolidated Timetable</span>
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 border border-emerald-200 font-semibold">
                   Multi-Course Combiner
@@ -596,7 +596,7 @@ export default function ExamTimetableSection({
           <button
             type="button"
             onClick={handleAutoGenerateFromMasters}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-slate-900 text-xs font-black shadow-lg shadow-sm transition transform active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-navy-900 text-xs font-black shadow-lg shadow-sm transition transform active:scale-95"
             title="Auto-builds complete multi-course university exam timetable from Master Subjects & Enrolled Students"
           >
             <Sparkles size={14} />
@@ -609,8 +609,8 @@ export default function ExamTimetableSection({
               onClick={() => setSubTab("main")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
                 subTab === "main"
-                  ? "bg-teal-700 text-slate-900 shadow-md"
-                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100/60"
+                  ? "bg-brand-700 text-navy-900 shadow-md"
+                  : "text-slate-400 hover:text-navy-900 hover:bg-slate-100/60"
               }`}
             >
               <Plus size={14} />
@@ -624,8 +624,8 @@ export default function ExamTimetableSection({
               onClick={() => setSubTab("records")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
                 subTab === "records"
-                  ? "bg-teal-700 text-slate-900 shadow-md"
-                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100/60"
+                  ? "bg-brand-700 text-navy-900 shadow-md"
+                  : "text-slate-400 hover:text-navy-900 hover:bg-slate-100/60"
               }`}
             >
               <Grid3X3 size={14} />
@@ -653,8 +653,8 @@ export default function ExamTimetableSection({
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-slate-200/70 bg-slate-100/40 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-teal-500" />
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                <span className="h-2 w-2 rounded-full bg-brand-500" />
+                <h3 className="text-sm font-bold text-navy-900 uppercase tracking-wider">
                   {editingId ? "Edit Scheduled Exam Paper" : "Schedule New Paper into University Timetable"}
                 </h3>
               </div>
@@ -662,7 +662,7 @@ export default function ExamTimetableSection({
                 <button
                   type="button"
                   onClick={handleResetForm}
-                  className="px-3 py-1 text-xs text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition"
+                  className="px-3 py-1 text-xs text-slate-400 hover:text-navy-900 hover:bg-slate-100 rounded-lg transition"
                 >
                   Clear Form
                 </button>
@@ -688,10 +688,10 @@ export default function ExamTimetableSection({
                     value={formState.examDate}
                     onChange={(e) => setFormState({ ...formState, examDate: e.target.value })}
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none"
                   />
                   <p className="mt-1 text-[11px] text-slate-400">
-                    Day: <span className="font-semibold text-teal-700">{getDayOfWeek(formState.examDate)}</span> ({formatDateDisplay(formState.examDate)})
+                    Day: <span className="font-semibold text-brand-700">{getDayOfWeek(formState.examDate)}</span> ({formatDateDisplay(formState.examDate)})
                   </p>
                 </div>
 
@@ -710,7 +710,7 @@ export default function ExamTimetableSection({
                           : "02.00pm to 04.00pm",
                       })
                     }
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-semibold"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none font-semibold"
                   >
                     <option value="MORNING (10:00 - 13:00)">Morning Session (10:00 - 13:00)</option>
                     <option value="AFTERNOON (14:00 - 17:00)">Afternoon Session (14:00 - 17:00)</option>
@@ -730,7 +730,7 @@ export default function ExamTimetableSection({
                     onChange={(e) => setFormState({ ...formState, timeRange: e.target.value })}
                     placeholder="e.g. 10.00am to 12.00pm"
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none"
                   />
                   {/* Quick Timing Chips */}
                   <div className="mt-1.5 flex flex-wrap gap-1">
@@ -743,8 +743,8 @@ export default function ExamTimetableSection({
                           onClick={() => setFormState({ ...formState, timeRange: tp.value })}
                           className={`px-2 py-0.5 rounded text-[10px] font-medium transition ${
                             formState.timeRange === tp.value
-                              ? "bg-teal-700 text-slate-900 font-bold"
-                              : "bg-slate-100 text-slate-400 hover:text-slate-900"
+                              ? "bg-brand-700 text-navy-900 font-bold"
+                              : "bg-slate-100 text-slate-400 hover:text-navy-900"
                           }`}
                         >
                           {tp.value}
@@ -763,7 +763,7 @@ export default function ExamTimetableSection({
                   <select
                     value={formState.courseCode}
                     onChange={(e) => setFormState({ ...formState, courseCode: e.target.value })}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-bold"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none font-bold"
                   >
                     <option value="B.SC.">B.SC.</option>
                     <option value="B.SC. (COMP)">B.SC. (COMP)</option>
@@ -790,7 +790,7 @@ export default function ExamTimetableSection({
                     onChange={(e) => setFormState({ ...formState, pattern: e.target.value })}
                     placeholder="e.g. 2019 or 2024 NEP"
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none"
                   />
                 </div>
 
@@ -801,7 +801,7 @@ export default function ExamTimetableSection({
                   <select
                     value={formState.sem}
                     onChange={(e) => setFormState({ ...formState, sem: e.target.value })}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-bold"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none font-bold"
                   >
                     {["I", "II", "III", "IV", "V", "VI", "VII", "VIII"].map((sm) => (
                       <option key={sm} value={sm}>
@@ -821,7 +821,7 @@ export default function ExamTimetableSection({
                     onChange={(e) => handleSubjectChange(e.target.value)}
                     placeholder="e.g. 36131, 36001, 502-CA"
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-mono font-bold text-amber-600"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none font-mono font-bold text-amber-600"
                   />
                 </div>
               </div>
@@ -838,7 +838,7 @@ export default function ExamTimetableSection({
                     onChange={(e) => setFormState({ ...formState, subjectName: e.target.value })}
                     placeholder="e.g. CH-601 PHYSICAL CHEMISTRY -II"
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-semibold uppercase"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none font-semibold uppercase"
                   />
                   {/* Subject Master suggestions */}
                   <div className="mt-1 flex items-center gap-1.5 overflow-x-auto text-[11px] text-slate-400">
@@ -868,7 +868,7 @@ export default function ExamTimetableSection({
                       setFormState({ ...formState, expectedStudents: Number(e.target.value) || 0 })
                     }
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-bold text-emerald-700"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none font-bold text-emerald-700"
                   />
                   <p className="mt-1 text-[10px] text-slate-400">
                     Appearing students
@@ -884,7 +884,7 @@ export default function ExamTimetableSection({
                     value={formState.qpdCode}
                     onChange={(e) => setFormState({ ...formState, qpdCode: e.target.value })}
                     placeholder="e.g. Q-8901"
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none"
                   />
                 </div>
               </div>
@@ -893,7 +893,7 @@ export default function ExamTimetableSection({
               <div className="flex items-center justify-between pt-4 border-t border-slate-200">
                 <div className="text-xs text-slate-400">
                   Total blocks needed for this paper alone:{""}
-                  <span className="font-bold text-slate-900">
+                  <span className="font-bold text-navy-900">
                     {Math.ceil((formState.expectedStudents || 0) / (blockDivisor || 30))} blocks
                   </span>{""}
                   (at {blockDivisor} per block)
@@ -909,7 +909,7 @@ export default function ExamTimetableSection({
                   </button>
                   <button
                     type="submit"
-                    className="flex items-center gap-2 px-6 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold shadow-lg shadow-blue-500/25 transition"
+                    className="flex items-center gap-2 px-6 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold shadow-lg shadow-brand-500/25 transition"
                   >
                     <Check size={15} />
                     <span>{editingId ? "Update Exam Entry" : "Add to Timetable Matrix"}</span>
@@ -920,8 +920,8 @@ export default function ExamTimetableSection({
           </div>
 
           {/* Quick Guidance Box */}
-          <div className="p-4 rounded-xl bg-slate-50/20 border border-teal-200/40 text-xs text-slate-600 space-y-2">
-            <div className="flex items-center gap-2 text-teal-700 font-bold">
+          <div className="p-4 rounded-xl bg-slate-50/20 border border-brand-200/40 text-xs text-slate-600 space-y-2">
+            <div className="flex items-center gap-2 text-brand-700 font-bold">
               <BookmarkCheck size={16} />
               <span>How SPPU Multi-Course Timetable Combining Works</span>
             </div>
@@ -948,7 +948,7 @@ export default function ExamTimetableSection({
                 onClick={() => setSessionFilter("ALL")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                   sessionFilter === "ALL"
-                    ? "bg-teal-700 text-slate-900 shadow-md"
+                    ? "bg-brand-700 text-navy-900 shadow-md"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -968,7 +968,7 @@ export default function ExamTimetableSection({
                 onClick={() => setSessionFilter("AFTERNOON")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                   sessionFilter === "AFTERNOON"
-                    ? "bg-teal-700 text-slate-900 font-black shadow-md"
+                    ? "bg-brand-700 text-navy-900 font-black shadow-md"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -986,7 +986,7 @@ export default function ExamTimetableSection({
                   placeholder="Filter subject, code, course..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-48 pl-9 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-teal-600"
+                  className="w-48 pl-9 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-navy-900 placeholder-slate-500 focus:outline-none focus:border-brand-600"
                 />
               </div>
 
@@ -1007,7 +1007,7 @@ export default function ExamTimetableSection({
               {/* Print Button */}
               <button
                 onClick={handlePrintTimetable}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200"
                 title="Print Official Timetable Sheet"
               >
                 <Printer size={14} />
@@ -1017,7 +1017,7 @@ export default function ExamTimetableSection({
               {/* Export to CSV */}
               <button
                 onClick={handleExportCSV}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition shadow-sm"
                 title="Download as Excel/CSV"
               >
                 <Download size={14} />
@@ -1034,7 +1034,7 @@ export default function ExamTimetableSection({
               />
               <button
                 onClick={() => importFileRef.current?.click()}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
                 title="Bulk import course-wise SPPU timetable (DATE, SESSION, COURSE, SUB_CODE, SUB_NAME, EXPECTED)"
               >
                 <Upload size={14} />
@@ -1042,7 +1042,7 @@ export default function ExamTimetableSection({
               </button>
               <button
                 onClick={downloadTimetableTemplate}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200"
                 title="Download timetable import template"
               >
                 <FileSpreadsheet size={14} />
@@ -1055,7 +1055,7 @@ export default function ExamTimetableSection({
                   handleResetForm();
                   setSubTab("main");
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
               >
                 <Plus size={14} />
                 <span>Add Paper</span>
@@ -1064,7 +1064,7 @@ export default function ExamTimetableSection({
           </div>
 
           {importFeedback && (
-            <p className="text-xs font-semibold text-teal-700">
+            <p className="text-xs font-semibold text-brand-700">
               {importFeedback}
             </p>
           )}
@@ -1073,11 +1073,11 @@ export default function ExamTimetableSection({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Exam Days</span>
-              <p className="text-xl font-black text-slate-900 mt-0.5">{stats.totalDays} Days</p>
+              <p className="text-xl font-black text-navy-900 mt-0.5">{stats.totalDays} Days</p>
             </div>
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distinct Papers</span>
-              <p className="text-xl font-black text-teal-700 mt-0.5">{stats.totalPapers} Papers</p>
+              <p className="text-xl font-black text-brand-700 mt-0.5">{stats.totalPapers} Papers</p>
             </div>
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Peak Single-Day Load</span>
@@ -1093,7 +1093,7 @@ export default function ExamTimetableSection({
           <div className="printable-timetable-sheet rounded-xl border border-slate-200/90 bg-slate-50/95 shadow-sm overflow-hidden print:border-black print:bg-white print:text-black">
             {/* Official University & College Letterhead */}
             <div className="p-6 text-center border-b border-slate-200/90 bg-slate-100/50 print:bg-white print:border-black print:pb-3">
-              <h3 className="text-base sm:text-lg font-black tracking-tight text-slate-900 print:text-black uppercase">
+              <h3 className="text-base sm:text-lg font-black tracking-tight text-navy-900 print:text-black uppercase">
                 {collegeHeader.university}
               </h3>
               <h4 className="text-sm sm:text-base font-bold text-slate-700 print:text-black mt-0.5">
@@ -1102,7 +1102,7 @@ export default function ExamTimetableSection({
               <p className="text-xs text-slate-400 print:text-black">
                 {collegeHeader.taluka}
               </p>
-              <div className="mt-3 inline-block px-4 py-1 rounded-full bg-teal-500/20 text-teal-700 border border-blue-400/30 text-xs sm:text-sm font-black uppercase tracking-wider print:bg-transparent print:border-black print:text-black">
+              <div className="mt-3 inline-block px-4 py-1 rounded-full bg-brand-500/20 text-brand-700 border border-brand-400/30 text-xs sm:text-sm font-black uppercase tracking-wider print:bg-transparent print:border-black print:text-black">
                 {collegeHeader.examHeading} (
                 {sessionFilter === "MORNING"
                   ? "Morning Session"
@@ -1181,9 +1181,9 @@ export default function ExamTimetableSection({
                               {isFirstRowOfDate && (
                                 <td
                                   rowSpan={group.rowCount}
-                                  className="py-3 px-2 border-r border-slate-200 text-center align-middle font-bold text-slate-900 print:text-black print:border-black bg-slate-50 print:bg-transparent"
+                                  className="py-3 px-2 border-r border-slate-200 text-center align-middle font-bold text-navy-900 print:text-black print:border-black bg-slate-50 print:bg-transparent"
                                 >
-                                  <div className="font-extrabold text-[11px] text-teal-700 print:text-black">
+                                  <div className="font-extrabold text-[11px] text-brand-700 print:text-black">
                                     {group.dayName}
                                   </div>
                                   <div className="text-[11px] font-mono text-slate-600 print:text-black">
@@ -1196,14 +1196,14 @@ export default function ExamTimetableSection({
                               {isFirstRowOfTime && (
                                 <td
                                   rowSpan={tg.items.length}
-                                  className="py-3 px-2 border-r border-slate-200 text-center align-middle font-medium text-teal-700 print:text-black print:border-black italic bg-slate-50 print:bg-transparent"
+                                  className="py-3 px-2 border-r border-slate-200 text-center align-middle font-medium text-brand-700 print:text-black print:border-black italic bg-slate-50 print:bg-transparent"
                                 >
                                   {tg.timeRange}
                                 </td>
                               )}
 
                               {/* 3. COURSE */}
-                              <td className="py-2.5 px-3 border-r border-slate-200 text-center font-bold text-slate-900 print:text-black print:border-black">
+                              <td className="py-2.5 px-3 border-r border-slate-200 text-center font-bold text-navy-900 print:text-black print:border-black">
                                 {entry.courseCode}
                               </td>
 
@@ -1223,7 +1223,7 @@ export default function ExamTimetableSection({
                               </td>
 
                               {/* 7. SUBJECT NAME */}
-                              <td className="py-2.5 px-4 border-r border-slate-200 text-left font-semibold text-slate-900 print:text-black print:border-black uppercase">
+                              <td className="py-2.5 px-4 border-r border-slate-200 text-left font-semibold text-navy-900 print:text-black print:border-black uppercase">
                                 {entry.subjectName}
                               </td>
 
@@ -1237,7 +1237,7 @@ export default function ExamTimetableSection({
                                 <>
                                   <td
                                     rowSpan={group.rowCount}
-                                    className="py-3 px-3 border-r border-slate-200 text-center align-middle font-black text-base text-slate-900 print:text-black print:border-black bg-slate-50 print:bg-transparent"
+                                    className="py-3 px-3 border-r border-slate-200 text-center align-middle font-black text-base text-navy-900 print:text-black print:border-black bg-slate-50 print:bg-transparent"
                                   >
                                     {group.totalStudents}
                                   </td>
@@ -1261,7 +1261,7 @@ export default function ExamTimetableSection({
                                 <div className="flex items-center justify-center gap-1">
                                   <button
                                     onClick={() => handleEditEntry(entry)}
-                                    className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-teal-700 transition"
+                                    className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-brand-700 transition"
                                     title="Edit Paper Entry"
                                   >
                                     <Edit2 size={13} />
@@ -1275,7 +1275,7 @@ export default function ExamTimetableSection({
                                   </button>
                                   <button
                                     onClick={() => onSetActiveExamSession(entry.examDate, entry.slot)}
-                                    className="p-1 rounded hover:bg-teal-700/30 text-slate-400 hover:text-teal-700 transition"
+                                    className="p-1 rounded hover:bg-brand-700/30 text-slate-400 hover:text-brand-700 transition"
                                     title="Activate Seating for this slot"
                                   >
                                     <Play size={13} />

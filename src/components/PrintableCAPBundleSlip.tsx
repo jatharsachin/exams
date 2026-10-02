@@ -5,7 +5,7 @@ import React, { useState, useEffect } from "react";
 import { Printer, X, Package, ChevronLeft, ChevronRight } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
-import { COLLEGE_PROFILE } from "@/lib/sample-data";
+import { COLLEGE_PROFILE, CollegeProfile } from "@/lib/sample-data";
 import { GeneratedBlock } from "@/lib/seating-engine";
 
 interface Props {
@@ -14,6 +14,8 @@ interface Props {
   sessionName: string;
   examDate: string;
   slot: string;
+  /** Editable college identity — printed on Form A */
+  collegeProfile?: CollegeProfile;
   onClose?: () => void;
   isInline?: boolean;
 }
@@ -24,6 +26,7 @@ export default function PrintableCAPBundleSlip({
   sessionName,
   examDate,
   slot,
+  collegeProfile = COLLEGE_PROFILE,
   onClose,
   isInline = false,
 }: Props) {
@@ -77,7 +80,7 @@ export default function PrintableCAPBundleSlip({
             <Package size={20} />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-slate-900">
+            <h2 className="text-sm font-extrabold text-navy-900">
               SPPU CAP Center Answer Book Packing Slip & Form-A
             </h2>
             <p className="text-slate-500 text-[11px]">
@@ -97,10 +100,10 @@ export default function PrintableCAPBundleSlip({
                 setSelectedSubject(e.target.value);
                 setActiveBundleIdx(0);
               }}
-              className="bg-transparent text-slate-900 font-bold outline-none cursor-pointer"
+              className="bg-transparent text-navy-900 font-bold outline-none cursor-pointer"
             >
               {subjectCodes.map((sc) => (
-                <option key={sc} value={sc} className="bg-slate-900 text-slate-900">
+                <option key={sc} value={sc} className="bg-slate-900 text-navy-900">
                   {sc}
                 </option>
               ))}
@@ -116,12 +119,12 @@ export default function PrintableCAPBundleSlip({
                 setScriptsPerBundle(Number(e.target.value));
                 setActiveBundleIdx(0);
               }}
-              className="bg-transparent text-slate-900 font-bold outline-none cursor-pointer"
+              className="bg-transparent text-navy-900 font-bold outline-none cursor-pointer"
             >
-              <option value={25} className="bg-slate-900 text-slate-900">25 Scripts</option>
-              <option value={30} className="bg-slate-900 text-slate-900">30 Scripts</option>
-              <option value={40} className="bg-slate-900 text-slate-900">40 Scripts</option>
-              <option value={50} className="bg-slate-900 text-slate-900">50 Scripts</option>
+              <option value={25} className="bg-slate-900 text-navy-900">25 Scripts</option>
+              <option value={30} className="bg-slate-900 text-navy-900">30 Scripts</option>
+              <option value={40} className="bg-slate-900 text-navy-900">40 Scripts</option>
+              <option value={50} className="bg-slate-900 text-navy-900">50 Scripts</option>
             </select>
           </div>
 
@@ -130,17 +133,17 @@ export default function PrintableCAPBundleSlip({
             <button
               disabled={activeBundleIdx === 0}
               onClick={() => setActiveBundleIdx((prev) => Math.max(0, prev - 1))}
-              className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30"
+              className="p-1 text-slate-500 hover:text-navy-900 disabled:opacity-30"
             >
               <ChevronLeft size={14} />
             </button>
-            <span className="text-slate-900 font-bold px-1">
+            <span className="text-navy-900 font-bold px-1">
               Bundle {activeBundleIdx + 1} / {totalBundles}
             </span>
             <button
               disabled={activeBundleIdx >= totalBundles - 1}
               onClick={() => setActiveBundleIdx((prev) => Math.min(totalBundles - 1, prev + 1))}
-              className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30"
+              className="p-1 text-slate-500 hover:text-navy-900 disabled:opacity-30"
             >
               <ChevronRight size={14} />
             </button>
@@ -148,7 +151,7 @@ export default function PrintableCAPBundleSlip({
 
           <button
             onClick={() => window.print()}
-            className="bg-emerald-600 hover:bg-emerald-700 text-slate-900 px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-md transition"
+            className="bg-emerald-600 hover:bg-emerald-700 text-navy-900 px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-md transition"
           >
             <Printer size={14} /> Print Bundle Slip
           </button>
@@ -156,7 +159,7 @@ export default function PrintableCAPBundleSlip({
           {onClose && (
             <button
               onClick={onClose}
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-rose-600 transition font-bold"
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-navy-900 hover:bg-rose-600 transition font-bold"
               title="Close Preview (Esc)"
               aria-label="Close"
             >
@@ -177,10 +180,10 @@ export default function PrintableCAPBundleSlip({
                 Dnyaneshwar Gramonnati Mandal&apos;s
               </div>
               <h1 className="text-lg font-black tracking-tight leading-tight uppercase">
-                {COLLEGE_PROFILE.collegeName}
+                {collegeProfile.collegeName}
               </h1>
               <p className="text-xs font-semibold text-gray-800">
-                {COLLEGE_PROFILE.location}
+                {collegeProfile.location}
               </p>
               <div className="text-[11px] font-bold mt-1 text-gray-900 flex justify-center gap-4">
                 <span>Center Code: <strong>0234</strong></span>
@@ -283,7 +286,7 @@ export default function PrintableCAPBundleSlip({
                   </span>
                   <span className="text-sm font-black">{c.seatNumber}</span>
                   {c.mainAnswerBookNum && (
-                    <span className="text-[9px] text-blue-700 block mt-0.5">
+                    <span className="text-[9px] text-brand-700 block mt-0.5">
                       {c.mainAnswerBookNum}
                     </span>
                   )}

@@ -6,6 +6,7 @@ import { GeneratedBlock } from "@/lib/seating-engine";
 import { Printer, X, Search, FileText, Grid, AlignLeft } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
+import { COLLEGE_PROFILE, CollegeProfile } from "@/lib/sample-data";
 
 interface Props {
   blocks: GeneratedBlock[];
@@ -13,6 +14,8 @@ interface Props {
   sessionName: string;
   examDate: string;
   slot: string;
+  /** Editable college identity — printed on the notice board poster */
+  collegeProfile?: CollegeProfile;
   onClose?: () => void;
   isInline?: boolean;
 }
@@ -22,6 +25,7 @@ export default function CentralNoticeBoardReport({
   sessionName,
   examDate,
   slot,
+  collegeProfile = COLLEGE_PROFILE,
   onClose,
   isInline = false,
 }: Props) {
@@ -99,7 +103,7 @@ export default function CentralNoticeBoardReport({
         <div className="shrink-0 bg-white border-b border-gray-300 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 print:hidden z-20">
           {/* Left: Window Title & Subtitle */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="p-2 rounded-xl bg-blue-100 text-blue-700 shrink-0">
+            <div className="p-2 rounded-xl bg-brand-50 text-brand-700 shrink-0">
               <FileText size={18} />
             </div>
             <div className="min-w-0">
@@ -122,7 +126,7 @@ export default function CentralNoticeBoardReport({
                 value={searchSeat}
                 onChange={(e) => setSearchSeat(e.target.value)}
                 placeholder="Find seat number..."
-                className="pl-8 pr-3 py-1.5 rounded-xl border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-blue-600 w-32 md:w-36"
+                className="pl-8 pr-3 py-1.5 rounded-xl border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-brand-600 w-32 md:w-36"
               />
               {searchSeat && (
                 <button
@@ -141,7 +145,7 @@ export default function CentralNoticeBoardReport({
                 onClick={() => setViewMode("boxes")}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold transition ${
                   viewMode === "boxes"
-                    ? "bg-white text-blue-700 shadow-xs"
+                    ? "bg-white text-brand-700 shadow-xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
                 title="Display seat numbers as clean individual boxes"
@@ -154,7 +158,7 @@ export default function CentralNoticeBoardReport({
                 onClick={() => setViewMode("comma")}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold transition ${
                   viewMode === "comma"
-                    ? "bg-white text-blue-700 shadow-xs"
+                    ? "bg-white text-brand-700 shadow-xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
                 title="Display seat numbers as comma-separated text"
@@ -167,7 +171,7 @@ export default function CentralNoticeBoardReport({
             {/* Print Button */}
             <button
               onClick={() => window.print()}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
+              className="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
               <Printer size={14} />
               <span className="hidden sm:inline">Print Notice</span>
@@ -207,16 +211,18 @@ export default function CentralNoticeBoardReport({
           </div>
           <div className="text-center flex-1">
             <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700">
-              Dnyaneshwar Gramonnati Mandal&apos;s
+              {collegeProfile.trustName}
             </p>
             <h1 className="text-lg font-black tracking-wide uppercase text-black">
-              Hon. Balasaheb Jadhav Arts, Commerce & Science College
+              {collegeProfile.collegeName}
             </h1>
             <p className="text-[11px] font-semibold text-gray-700">
-              Ale, Tal. Junnar, Dist. Pune - 412411 | Center Code: 0234 | Estd: 1993
+              {collegeProfile.location} | Center Code: {collegeProfile.centerCode} | Estd:{" "}
+              {collegeProfile.establishedYear}
             </p>
             <p className="text-xs font-bold text-gray-900 mt-1 uppercase">
-              Savitribai Phule Pune University Theory Examination - {displaySessionName}
+              {collegeProfile.affiliatedUniversity} Theory Examination -{" "}
+              {displaySessionName}
             </p>
             <div className="inline-block bg-black text-white px-6 py-1.5 text-sm font-black mt-2 uppercase tracking-widest rounded-xs">
               STUDENT SEATING ARRANGEMENT

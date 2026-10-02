@@ -6,12 +6,15 @@ import { Printer, X } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
+import { COLLEGE_PROFILE, CollegeProfile } from "@/lib/sample-data";
 
 interface Props {
   block: GeneratedBlock;
   sessionName: string;
   examDate: string;
   slot: string;
+  /** Editable college identity — printed on the Junior Supervisor report */
+  collegeProfile?: CollegeProfile;
   supervisorName?: string;
   onClose?: () => void;
   isInline?: boolean;
@@ -22,6 +25,7 @@ export default function PrintableBlockReport({
   sessionName,
   examDate,
   slot,
+  collegeProfile = COLLEGE_PROFILE,
   supervisorName = "Prof. S. V. Gadhe",
   onClose,
   isInline = false,
@@ -49,7 +53,7 @@ export default function PrintableBlockReport({
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
+              className="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
               <Printer size={14} />
               <span>Print Report (Ctrl+P)</span>
@@ -80,16 +84,17 @@ export default function PrintableBlockReport({
           </div>
           <div className="text-center flex-1">
             <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700">
-              Dnyaneshwar Gramonnati Mandal&apos;s
+              {collegeProfile.trustName}
             </p>
             <h1 className="text-base font-black tracking-wide uppercase text-black">
-              Hon. Balasaheb Jadhav Arts, Commerce & Science College
+              {collegeProfile.collegeName}
             </h1>
             <p className="text-[11px] font-semibold text-gray-700">
-              Ale, Tal. Junnar, Dist. Pune - 412411 | Center Code: 0234 | PunCode: CAAP014250 | Estd: 1993
+              {collegeProfile.location} | Center Code: {collegeProfile.centerCode} |
+              PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
             </p>
             <p className="text-[11px] font-bold text-gray-900 mt-0.5 uppercase">
-              Savitribai Phule Pune University Examination - {sessionName}
+              {collegeProfile.affiliatedUniversity} Examination - {sessionName}
             </p>
             <h2 className="text-xs font-black underline mt-1 tracking-wider uppercase">
               JUNIOR SUPERVISOR&apos;S REPORT & SEATING ATTENDANCE SHEET

@@ -11,7 +11,6 @@ import {
   Printer,
   FileSpreadsheet,
   Package,
-  Calendar,
   CalendarCheck,
   ScrollText,
   Clock,
@@ -24,7 +23,7 @@ import {
 } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
-import { COLLEGE_PROFILE, AcademicYearString, UniversitySessionType, DailySlotType } from "@/lib/sample-data";
+import { COLLEGE_PROFILE, CollegeProfile, AcademicYearString, UniversitySessionType, DailySlotType } from "@/lib/sample-data";
 import { GeneratedBlock, ClassroomCapacity, StudentCandidate } from "@/lib/seating-engine";
 import { NavItemKey } from "./Sidebar";
 
@@ -42,7 +41,8 @@ interface Props {
   onExportBackup: () => void;
   onImportBackup: () => void;
   onAutoProvisionRooms: () => void;
-  onRequestChangeTerm?: () => void;
+  /** Editable college identity (Masters -> College Profile) */
+  collegeProfile?: CollegeProfile;
   capacityShortfall: number;
 }
 
@@ -59,9 +59,9 @@ export default function DashboardView({
   onOpenMasters,
   onExportBackup,
   onAutoProvisionRooms,
-  onRequestChangeTerm,
+  collegeProfile = COLLEGE_PROFILE,
   capacityShortfall,
-  }: Props) {
+}: Props) {
   const totalCapacity = rooms.reduce((acc, r) => acc + r.benchCount * r.studentsPerBench, 0);
 
   // Group candidate count by course
@@ -75,14 +75,13 @@ export default function DashboardView({
 
   const isWinter = examSession === "WINTER_OCT_NOV";
   const sessionLabel = isWinter ? "Winter Session (Oct/Nov)" : "Summer Session (Mar/Apr)";
-  const sessionSub = isWinter ? "Theory & Practical Examination" : "Annual / Semester Examination";
 
   return (
     <div className="space-y-4 animate-fadeIn">
       {/* 1. HERO OPERATIONAL WELCOME BANNER */}
       <div
         className={`rounded-xl border p-6 transition-all ${
-          "bg-white border-slate-200/80 text-slate-900 shadow-xs"
+          "bg-white border-slate-200/80 text-navy-900 shadow-xs"
         }`}
       >
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -99,7 +98,7 @@ export default function DashboardView({
               <div className="flex items-center gap-2 flex-wrap">
                 <span
                   className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
-                    "bg-teal-50 text-teal-700 border-blue-200"
+                    "bg-brand-50 text-brand-700 border-brand-200"
                   }`}
                 >
                   Examination Control Cell
@@ -122,18 +121,20 @@ export default function DashboardView({
               </div>
               <h1
                 className={`text-xl md:text-2xl font-bold tracking-tight ${
-                  "text-slate-900"
+                  "text-navy-900"
                 }`}
               >
-                {COLLEGE_PROFILE.collegeName}
+                {collegeProfile.collegeName}
               </h1>
               <p
                 className={`text-xs font-medium ${
                   "text-slate-500"
                 }`}
               >
-                {COLLEGE_PROFILE.location} • Affiliated to Savitribai Phule Pune University (SPPU)
+                {collegeProfile.location} • Affiliated to {collegeProfile.affiliatedUniversity} • Center {collegeProfile.centerCode}
               </p>
+              {/* Reference signature accent bar */}
+              <span className="accent-bar mt-3" />
             </div>
           </div>
 
@@ -141,7 +142,7 @@ export default function DashboardView({
           <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto">
             <button
               onClick={onOpenSeatFinder}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 transition"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-brand-500/25 transition"
             >
               <Search size={15} />
               <span>Student Seat Finder Kiosk</span>
@@ -149,126 +150,31 @@ export default function DashboardView({
           </div>
         </div>
 
-        {/* PROMINENT ACADEMIC YEAR & SESSION HIGHLIGHT BAR */}
-        <div
-          className={`mt-5 pt-4 border-t grid grid-cols-1 md:grid-cols-3 gap-3 ${
-            "border-slate-100"
-          }`}
-        >
-          {/* Academic Year */}
-          <div
-            className={`p-3.5 rounded-xl border flex items-center justify-between ${
-              "bg-teal-50 border-teal-200"
-            }`}
-          >
+        {/* EXAMINATION CONTEXT (read-only â€” year & session are controlled from the top navbar) */}
+        <div className="mt-5 pt-4 border-t border-slate-100">
+          <div className="p-3.5 rounded-xl border bg-amber-50/50 border-amber-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="space-y-0.5">
-              <div
-                className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${
-                  "text-teal-700"
-                }`}
-              >
-                <Calendar size={13} />
-                <span>Academic Year</span>
+              <div className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 text-amber-700">
+                <Clock size={13} />
+                <span>Active Exam Conduction Slot</span>
               </div>
-              <div
-                className={`text-lg font-bold tracking-tight ${
-                  "text-slate-900"
-                }`}
-              >
-                AY {academicYear}
-              </div>
-              <div
-                className={`text-[10px] font-medium ${
-                  "text-teal-700"
-                }`}
-              >
-                Active Institutional Term
+              <div className="text-sm font-bold tracking-tight text-navy-900">{slot}</div>
+              <div className="text-[10px] font-medium text-amber-700/80">
+                <span>Date: {examDate}</span>
               </div>
             </div>
-            {onRequestChangeTerm && (
-              <button
-                onClick={onRequestChangeTerm}
-                className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition shadow-xs ${
-                  "bg-white border-teal-200 text-teal-700 hover:bg-teal-50"
-                }`}
-              >
-                Switch Year
-              </button>
-            )}
-          </div>
-
-          {/* University Exam Session */}
-          <div
-            className={`p-3.5 rounded-xl border flex items-center justify-between ${
-              "bg-teal-50 border-teal-200"
-            }`}
-          >
-            <div className="space-y-0.5">
-              <div
-                className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${
-                  "text-teal-700"
-                }`}
-              >
-                <Sparkles size={13} />
-                <span>SPPU Exam Session</span>
+            <div className="text-[11px] text-slate-500 leading-relaxed sm:text-right">
+              <div>
+                Academic Year <strong className="text-navy-900">AY {academicYear}</strong>
               </div>
-              <div
-                className={`text-base font-bold tracking-tight ${
-                  "text-slate-900"
-                }`}
-              >
-                {sessionLabel}
+              <div>
+                Session <strong className="text-navy-900">{sessionLabel}</strong>
               </div>
-              <div
-                className={`text-[10px] font-medium ${
-                  "text-teal-700"
-                }`}
-              >
-                {sessionSub}
-              </div>
-            </div>
-            {onRequestChangeTerm && (
-              <button
-                onClick={onRequestChangeTerm}
-                className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition shadow-xs ${
-                  "bg-white border-teal-200 text-teal-700 hover:bg-teal-50"
-                }`}
-              >
-                Switch Session
-              </button>
-            )}
-          </div>
-
-          {/* Daily Slot & Today's Paper Date */}
-          <div
-            className={`p-3.5 rounded-xl border space-y-0.5 ${
-              "bg-amber-50/50 border-amber-100"
-            }`}
-          >
-            <div
-              className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${
-                "text-amber-700"
-              }`}
-            >
-              <Clock size={13} />
-              <span>Active Exam Conduction Slot</span>
-            </div>
-            <div
-              className={`text-sm font-bold tracking-tight ${
-                "text-slate-900"
-              }`}
-            >
-              {slot}
-            </div>
-            <div
-              className={`text-[10px] font-medium flex items-center gap-1 ${
-                "text-amber-700/80"
-              }`}
-            >
-              <span>Date: {examDate}</span>
+              <div className="text-slate-400">Change from the top bar controls</div>
             </div>
           </div>
         </div>
+
       </div>
 
       {/* 2. CAPACITY SHORTFALL WARNING (DYNAMIC) */}
@@ -277,7 +183,7 @@ export default function DashboardView({
           <div className="flex items-start gap-3">
             <AlertTriangle size={22} className="text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+              <h3 className="font-bold text-sm text-navy-900 flex items-center gap-2">
                 <span>Classroom Capacity Shortfall Alert</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 font-bold">
                   {capacityShortfall.toLocaleString()} Students Unseated
@@ -291,7 +197,7 @@ export default function DashboardView({
           </div>
           <button
             onClick={onAutoProvisionRooms}
-            className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs transition shrink-0"
+            className="px-4 py-2 rounded-lg bg-brand-700 hover:bg-brand-800 text-navy-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs transition shrink-0"
           >
             <Sparkles size={14} /> Auto-Provision Classrooms
           </button>
@@ -304,21 +210,21 @@ export default function DashboardView({
         <div
           onClick={() => onNavigate("sppu-data")}
           className={`group cursor-pointer p-4 rounded-xl border transition-all relative overflow-hidden ${
-            "bg-white border-slate-200/80 hover:border-blue-400 hover:shadow-md"
+            "bg-white border-slate-200/80 hover:border-brand-400 hover:shadow-md"
           }`}
         >
           <div className="flex items-center justify-between">
-            <div className={`p-2.5 rounded-xl ${"bg-teal-50 text-teal-700"} group-hover:scale-105 transition`}>
+            <div className={`p-2.5 rounded-xl ${"bg-brand-50 text-brand-700"} group-hover:scale-105 transition`}>
               <UploadCloud size={20} />
             </div>
           </div>
-          <h3 className={`font-bold text-sm mt-3 group-hover:text-teal-700 transition ${"text-slate-900"}`}>
+          <h3 className={`font-bold text-sm mt-3 group-hover:text-brand-700 transition ${"text-navy-900"}`}>
             SPPU University Sync
           </h3>
           <p className={`text-xs mt-1 line-clamp-2 ${"text-slate-500"}`}>
             Import university student hall tickets, parse PRN/Seat numbers, and deduplicate records.
           </p>
-          <div className="mt-3 text-xs font-semibold text-teal-700 flex items-center gap-1 group-hover:translate-x-1 transition">
+          <div className="mt-3 text-xs font-semibold text-brand-700 flex items-center gap-1 group-hover:translate-x-1 transition">
             <span>Import Student Records</span>
             <ArrowRight size={13} />
           </div>
@@ -336,7 +242,7 @@ export default function DashboardView({
               <Layers size={20} />
             </div>
           </div>
-          <h3 className={`font-bold text-sm mt-3 group-hover:text-amber-600 transition ${"text-slate-900"}`}>
+          <h3 className={`font-bold text-sm mt-3 group-hover:text-amber-600 transition ${"text-navy-900"}`}>
             Exam Planning Hub
           </h3>
           <p className={`text-xs mt-1 line-clamp-2 ${"text-slate-500"}`}>
@@ -362,7 +268,7 @@ export default function DashboardView({
               <CheckCircle2 size={20} />
             </div>
           </div>
-          <h3 className={`font-bold text-sm mt-3 group-hover:text-emerald-700 transition ${"text-slate-900"}`}>
+          <h3 className={`font-bold text-sm mt-3 group-hover:text-emerald-700 transition ${"text-navy-900"}`}>
             Conduction &amp; Attendance
           </h3>
           <p className={`text-xs mt-1 line-clamp-2 ${"text-slate-500"}`}>
@@ -378,21 +284,21 @@ export default function DashboardView({
         <div
           onClick={() => onNavigate("conduction-cap-bundles")}
           className={`group cursor-pointer p-4 rounded-xl border transition-all relative overflow-hidden ${
-            "bg-white border-slate-200/80 hover:border-teal-400 hover:shadow-md"
+            "bg-white border-slate-200/80 hover:border-brand-400 hover:shadow-md"
           }`}
         >
           <div className="flex items-center justify-between">
-            <div className={`p-2.5 rounded-xl ${"bg-teal-50 text-teal-600"} group-hover:scale-105 transition`}>
+            <div className={`p-2.5 rounded-xl ${"bg-brand-50 text-brand-600"} group-hover:scale-105 transition`}>
               <Package size={20} />
             </div>
           </div>
-          <h3 className={`font-bold text-sm mt-3 group-hover:text-teal-400 transition ${"text-slate-900"}`}>
+          <h3 className={`font-bold text-sm mt-3 group-hover:text-brand-400 transition ${"text-navy-900"}`}>
             CAP Dispatch &amp; Billing
           </h3>
           <p className={`text-xs mt-1 line-clamp-2 ${"text-slate-500"}`}>
             Pack 25/30 script bundles for Pune University CAP center and generate supervisor remuneration bills.
           </p>
-          <div className="mt-3 text-xs font-semibold text-teal-400 flex items-center gap-1 group-hover:translate-x-1 transition">
+          <div className="mt-3 text-xs font-semibold text-brand-400 flex items-center gap-1 group-hover:translate-x-1 transition">
             <span>Form-A & Packing Slips</span>
             <ArrowRight size={13} />
           </div>
@@ -404,7 +310,7 @@ export default function DashboardView({
         {/* Total Candidates */}
         <div className={`p-4 rounded-xl border ${"bg-white border-slate-200/80 shadow-xs"}`}>
           <div className="text-[10px] uppercase font-bold text-slate-400">Total Enrolled</div>
-          <div className={`text-2xl font-bold mt-1 ${"text-slate-900"}`}>
+          <div className={`text-2xl font-bold mt-1 ${"text-navy-900"}`}>
             {students.length.toLocaleString()}
           </div>
           <div className="text-[10px] text-emerald-700 font-semibold mt-0.5 flex items-center gap-1">
@@ -415,7 +321,7 @@ export default function DashboardView({
         {/* Active Blocks */}
         <div className={`p-4 rounded-xl border ${"bg-white border-slate-200/80 shadow-xs"}`}>
           <div className="text-[10px] uppercase font-bold text-slate-400">Active Blocks</div>
-          <div className={`text-2xl font-bold mt-1 ${"text-teal-700"}`}>
+          <div className={`text-2xl font-bold mt-1 ${"text-brand-700"}`}>
             {blocks.length}
           </div>
           <div className="text-[10px] text-slate-400 font-medium mt-0.5">
@@ -426,7 +332,7 @@ export default function DashboardView({
         {/* Hall Capacity */}
         <div className={`p-4 rounded-xl border ${"bg-white border-slate-200/80 shadow-xs"}`}>
           <div className="text-[10px] uppercase font-bold text-slate-400">Total Seats</div>
-          <div className={`text-2xl font-bold mt-1 ${"text-teal-700"}`}>
+          <div className={`text-2xl font-bold mt-1 ${"text-brand-700"}`}>
             {totalCapacity.toLocaleString()}
           </div>
           <div className="text-[10px] text-slate-400 font-medium mt-0.5">
@@ -448,7 +354,7 @@ export default function DashboardView({
         {/* 32P Answer Books */}
         <div className="p-4 rounded-xl border border-slate-200/80 bg-white shadow-xs">
           <div className="text-[10px] uppercase font-bold text-slate-400">32P Answer Books</div>
-          <div className="text-2xl font-bold text-teal-700 mt-1">
+          <div className="text-2xl font-bold text-brand-700 mt-1">
             {students.length.toLocaleString()}
           </div>
           <div className="text-[10px] text-slate-500 font-medium mt-0.5">
@@ -471,7 +377,7 @@ export default function DashboardView({
 
       {/* 4.5 AUTO-GENERATED EXAMINATION REPORTS & DISPATCH SUITE */}
       <div className={`p-6 rounded-xl border transition-all ${
-        "bg-white border-slate-200/80 text-slate-900 shadow-xs"
+        "bg-white border-slate-200/80 text-navy-900 shadow-xs"
       }`}>
         <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4 mb-4 ${
           "border-slate-100"
@@ -503,24 +409,24 @@ export default function DashboardView({
           <div
             onClick={() => onNavigate("planning-timetable")}
             className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
-              "bg-slate-50 border-slate-200 hover:border-blue-400 hover:bg-white hover:shadow-md"
+              "bg-slate-50 border-slate-200 hover:border-brand-400 hover:bg-white hover:shadow-md"
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-teal-500/20 text-teal-700 group-hover:scale-110 transition">
+              <div className="p-2 rounded-lg bg-brand-500/20 text-brand-700 group-hover:scale-110 transition">
                 <CalendarCheck size={18} />
               </div>
               <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
                 Live Matrix
               </span>
             </div>
-            <h4 className="font-bold text-xs mt-2.5 group-hover:text-teal-700 transition">
+            <h4 className="font-bold text-xs mt-2.5 group-hover:text-brand-700 transition">
               Consolidated Timetable Matrix
             </h4>
             <p className={`text-[11px] mt-1 line-clamp-2 ${"text-slate-500"}`}>
               Multi-course combined schedule with auto Total Students &amp; Total Blocks rowspans.
             </p>
-            <div className="mt-3 text-[11px] font-bold text-teal-700 flex items-center gap-1 group-hover:translate-x-1 transition">
+            <div className="mt-3 text-[11px] font-bold text-brand-700 flex items-center gap-1 group-hover:translate-x-1 transition">
               <span>View &amp; Print Matrix</span>
               <ArrowRight size={12} />
             </div>
@@ -530,24 +436,24 @@ export default function DashboardView({
           <div
             onClick={() => onNavigate("planning-noticeboard")}
             className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
-              "bg-slate-50 border-slate-200 hover:border-teal-400 hover:bg-white hover:shadow-md"
+              "bg-slate-50 border-slate-200 hover:border-brand-400 hover:bg-white hover:shadow-md"
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-teal-50 text-teal-700 group-hover:scale-110 transition">
+              <div className="p-2 rounded-lg bg-brand-50 text-brand-700 group-hover:scale-110 transition">
                 <Printer size={18} />
               </div>
               <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
                 All Seat Nos
               </span>
             </div>
-            <h4 className="font-bold text-xs mt-2.5 group-hover:text-teal-700 transition">
+            <h4 className="font-bold text-xs mt-2.5 group-hover:text-brand-700 transition">
               Notice Board Seating Chart
             </h4>
             <p className={`text-[11px] mt-1 line-clamp-2 ${"text-slate-500"}`}>
               All candidate seat numbers listed per block &amp; room without range approximations.
             </p>
-            <div className="mt-3 text-[11px] font-bold text-teal-700 flex items-center gap-1 group-hover:translate-x-1 transition">
+            <div className="mt-3 text-[11px] font-bold text-brand-700 flex items-center gap-1 group-hover:translate-x-1 transition">
               <span>Generate Poster</span>
               <ArrowRight size={12} />
             </div>
@@ -584,24 +490,24 @@ export default function DashboardView({
           <div
             onClick={() => onNavigate("conduction-cap-bundles")}
             className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
-              "bg-slate-50 border-slate-200 hover:border-teal-400 hover:bg-white hover:shadow-md"
+              "bg-slate-50 border-slate-200 hover:border-brand-400 hover:bg-white hover:shadow-md"
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-teal-500/20 text-teal-400 group-hover:scale-110 transition">
+              <div className="p-2 rounded-lg bg-brand-500/20 text-brand-400 group-hover:scale-110 transition">
                 <Package size={18} />
               </div>
-              <span className="text-[10px] font-bold text-teal-400 bg-teal-500/10 px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-bold text-brand-400 bg-brand-500/10 px-1.5 py-0.5 rounded">
                 Form-A Slips
               </span>
             </div>
-            <h4 className="font-bold text-xs mt-2.5 group-hover:text-teal-400 transition">
+            <h4 className="font-bold text-xs mt-2.5 group-hover:text-brand-400 transition">
               CAP Bundle Packing Slips
             </h4>
             <p className={`text-[11px] mt-1 line-clamp-2 ${"text-slate-500"}`}>
               Chunked 25/30 answer book bundle wrappers with barcoded serial slips for University CAP.
             </p>
-            <div className="mt-3 text-[11px] font-bold text-teal-400 flex items-center gap-1 group-hover:translate-x-1 transition">
+            <div className="mt-3 text-[11px] font-bold text-brand-400 flex items-center gap-1 group-hover:translate-x-1 transition">
               <span>Print CAP Bundles</span>
               <ArrowRight size={12} />
             </div>
@@ -611,24 +517,24 @@ export default function DashboardView({
           <div
             onClick={() => onNavigate("execution-duties")}
             className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
-              "bg-slate-50 border-slate-200 hover:border-teal-400 hover:bg-white hover:shadow-md"
+              "bg-slate-50 border-slate-200 hover:border-brand-400 hover:bg-white hover:shadow-md"
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-teal-50 text-teal-700 group-hover:scale-110 transition">
+              <div className="p-2 rounded-lg bg-brand-50 text-brand-700 group-hover:scale-110 transition">
                 <ScrollText size={18} />
               </div>
-              <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-bold text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded">
                 Staff Duties
               </span>
             </div>
-            <h4 className="font-bold text-xs mt-2.5 group-hover:text-teal-700 transition">
+            <h4 className="font-bold text-xs mt-2.5 group-hover:text-brand-700 transition">
               Supervisor Duty Orders &amp; Bills
             </h4>
             <p className={`text-[11px] mt-1 line-clamp-2 ${"text-slate-500"}`}>
               Fair-share duty allocations, official appointment orders &amp; SPPU honorarium bills.
             </p>
-            <div className="mt-3 text-[11px] font-bold text-teal-700 flex items-center gap-1 group-hover:translate-x-1 transition">
+            <div className="mt-3 text-[11px] font-bold text-brand-700 flex items-center gap-1 group-hover:translate-x-1 transition">
               <span>Duty Roster &amp; Bills</span>
               <ArrowRight size={12} />
             </div>
@@ -642,7 +548,7 @@ export default function DashboardView({
         {/* Left: Stream Breakdown */}
         <div
           className={`lg:col-span-2 p-6 rounded-xl border space-y-3 shadow-xs ${
-            "bg-white border-slate-200/80 text-slate-900"
+            "bg-white border-slate-200/80 text-navy-900"
           }`}
         >
           <div
@@ -651,7 +557,7 @@ export default function DashboardView({
             }`}
           >
             <div>
-              <h3 className={`text-sm font-bold ${"text-slate-900"}`}>
+              <h3 className={`text-sm font-bold ${"text-navy-900"}`}>
                 Course &amp; Stream Candidate Distribution
               </h3>
               <p className={`text-xs ${"text-slate-500"}`}>
@@ -660,7 +566,7 @@ export default function DashboardView({
             </div>
             <span
               className={`text-xs font-bold px-2.5 py-1 rounded-full border ${
-                "text-teal-700 bg-teal-50 border-blue-200"
+                "text-brand-700 bg-brand-50 border-brand-200"
               }`}
             >
               {courseCounts.length} Active Streams
@@ -679,7 +585,7 @@ export default function DashboardView({
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold">{course}</span>
-                    <span className={`font-bold ${"text-slate-900"}`}>
+                    <span className={`font-bold ${"text-navy-900"}`}>
                       {count.toLocaleString()} ({pct}%)
                     </span>
                   </div>
@@ -689,7 +595,7 @@ export default function DashboardView({
                     }`}
                   >
                     <div
-                      className="h-full bg-teal-600 rounded-full"
+                      className="h-full bg-brand-600 rounded-full"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -702,7 +608,7 @@ export default function DashboardView({
         {/* Right: Quick Tools */}
         <div
           className={`p-6 rounded-xl border space-y-3 flex flex-col justify-between shadow-xs ${
-            "bg-white border-slate-200/80 text-slate-900"
+            "bg-white border-slate-200/80 text-navy-900"
           }`}
         >
           <div>
@@ -711,8 +617,8 @@ export default function DashboardView({
                 "border-slate-100"
               }`}
             >
-              <Sparkles size={16} className="text-amber-500" />
-              <h3 className={`text-sm font-bold ${"text-slate-900"}`}>
+              <Sparkles size={16} className="text-accent-600" />
+              <h3 className={`text-sm font-bold ${"text-navy-900"}`}>
                 Institutional Exam Tools
               </h3>
             </div>
@@ -728,7 +634,7 @@ export default function DashboardView({
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Sliders size={14} className="text-amber-500" />
+                  <Sliders size={14} className="text-accent-600" />
                   <span>Institutional Masters Setup</span>
                 </div>
                 <ArrowRight size={13} />
@@ -741,7 +647,7 @@ export default function DashboardView({
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Printer size={14} className="text-teal-700" />
+                  <Printer size={14} className="text-brand-700" />
                   <span>Notice Board Seating Chart</span>
                 </div>
                 <ArrowRight size={13} />
@@ -772,7 +678,7 @@ export default function DashboardView({
             </span>
             <button
               onClick={onExportBackup}
-              className="text-blue-500 hover:underline font-semibold flex items-center gap-1"
+              className="text-brand-600 hover:underline font-semibold flex items-center gap-1"
             >
               <Download size={12} /> Backup DB
             </button>

@@ -205,17 +205,17 @@ export default function PaperSummarySection({
       <div className="p-6 rounded-xl border border-slate-200 bg-white shadow-sm space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="p-3 rounded-xl bg-teal-50 text-teal-700">
+            <div className="p-3 rounded-xl bg-brand-50 text-brand-700">
               <ClipboardList size={32} />
             </div>
             <div>
-              <h2 className="text-base font-black text-slate-900">
+              <h2 className="text-base font-black text-navy-900">
                 College Summary Statement — Paper-wise Candidate Count
               </h2>
               <p className="text-slate-500 text-xs max-w-2xl mt-1">
                 Upload the SPPU subject-wise summary (with seat numbers) received
                 from the university —{""}
-                <span className="text-teal-700 font-mono">
+                <span className="text-brand-700 font-mono">
                   College Summary Statements &amp; Students Seating Arrangement
                 </span>{""}
                 (collegecirculars.unipune.ac.in). Counts are reconciled live
@@ -235,14 +235,14 @@ export default function PaperSummarySection({
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
             >
               <Upload size={14} />
               <span>Upload SPPU Summary</span>
             </button>
             <button
               onClick={downloadPaperSummaryTemplate}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200"
             >
               <FileSpreadsheet size={14} />
               <span>Template</span>
@@ -250,7 +250,7 @@ export default function PaperSummarySection({
             <button
               onClick={handleExport}
               disabled={rows.length === 0}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Download size={14} />
               <span>Export Statement</span>
@@ -258,7 +258,7 @@ export default function PaperSummarySection({
             <button
               onClick={handleClear}
               disabled={paperSummary.length === 0}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Trash2 size={14} />
               <span>Clear</span>
@@ -282,7 +282,7 @@ export default function PaperSummarySection({
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               SPPU Papers
             </span>
-            <div className="text-lg font-black text-slate-900 font-mono">
+            <div className="text-lg font-black text-navy-900 font-mono">
               {paperSummary.length}
             </div>
           </div>
@@ -290,7 +290,7 @@ export default function PaperSummarySection({
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               SPPU Candidates
             </span>
-            <div className="text-lg font-black text-slate-900 font-mono">
+            <div className="text-lg font-black text-navy-900 font-mono">
               {uniTotal}
             </div>
           </div>
@@ -298,7 +298,7 @@ export default function PaperSummarySection({
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               Our Candidates
             </span>
-            <div className="text-lg font-black text-slate-900 font-mono">
+            <div className="text-lg font-black text-navy-900 font-mono">
               {students.length}
             </div>
             <div className="text-[10px] font-bold text-slate-500 mt-0.5">
@@ -332,7 +332,7 @@ export default function PaperSummarySection({
       {/* Reconciliation Table */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h3 className="text-sm font-bold text-slate-900">
+          <h3 className="text-sm font-bold text-navy-900">
             Paper-wise Reconciliation
           </h3>
           <div className="relative">
@@ -345,7 +345,7 @@ export default function PaperSummarySection({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search subject code / name..."
-              className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-teal-600 w-full sm:w-64"
+              className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-navy-900 placeholder-slate-500 focus:outline-none focus:border-brand-600 w-full sm:w-64"
             />
           </div>
         </div>
@@ -412,16 +412,16 @@ export default function PaperSummarySection({
                       key={r.subjectCode}
                       className="border-b border-slate-200 hover:bg-slate-100/30"
                     >
-                      <td className="px-4 py-3 font-mono font-bold text-slate-900">
+                      <td className="px-4 py-3 font-mono font-bold text-navy-900">
                         {r.subjectCode}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
                         {r.subjectName}
                       </td>
-                      <td className="px-4 py-3 text-center font-mono text-teal-700 font-bold">
+                      <td className="px-4 py-3 text-center font-mono text-brand-700 font-bold">
                         {r.universityCount ?? "—"}
                       </td>
-                      <td className="px-4 py-3 text-center font-mono text-slate-900 font-bold">
+                      <td className="px-4 py-3 text-center font-mono text-navy-900 font-bold">
                         {r.collegeCount}
                       </td>
                       <td

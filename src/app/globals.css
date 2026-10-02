@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
 /* =====================================================================
-   SPPU BOD Online inspired design tokens (single light theme)
-   - Page surface: soft cool grey
-   - Cards: pure white with hairline borders + soft shadows
-   - Headings: deep navy
-   - Primary action / accent: university teal, with amber highlight
+   SPPU BOD Online design tokens (single light theme)
+   Sampled from the reference portal:
+     page surface  #f4f6f9      card            #ffffff
+     hairline      #e2e8f0      heading navy    #0b2545
+     body text     #475569      muted           #64748b
+     brand teal    #127a76      brand tint      #e8f4f2
+     accent amber  #f0a020      input fill      #eef2f7
 ===================================================================== */
 :root {
-  --background: #f2f5f9;
+  --background: #f4f6f9;
   --foreground: #0b2545;
   --surface: #ffffff;
-  --border: #e3e8ef;
-  --primary: #0e7c7b;
+  --border: #e2e8f0;
+  --brand: #178b85;
   --accent: #f0a020;
+  --input-fill: #eef2f7;
+}
+
+@theme {
+  /* Brand teal — the single interactive hue (lightened for a calmer surface) */
+  --color-brand-50: #e8f4f2;
+  --color-brand-100: #d5ebe8;
+  --color-brand-200: #b9dfda;
+  --color-brand-300: #93cdc7;
+  --color-brand-400: #5fb8b1;
+  --color-brand-500: #35a49d;
+  --color-brand-600: #1f9691;
+  --color-brand-700: #178b85;
+  --color-brand-800: #127570;
+  --color-brand-900: #0e5f5b;
+
+  /* University navy — headings and strong text */
+  --color-navy-700: #12345c;
+  --color-navy-800: #0e2b4c;
+  --color-navy-900: #0b2545;
+
+  /* Amber accent — the reference's signature underline / highlights */
+  --color-accent-400: #f6b455;
+  --color-accent-500: #f0a020;
+  --color-accent-600: #d98a12;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 body {
@@ -29,6 +57,30 @@ body {
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Reference form styling: soft blue-grey filled fields with hairline borders */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background-color: var(--input-fill);
+  border-color: #dbe3ec;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  background-color: #ffffff;
+  border-color: var(--brand);
+}
+
+/* Signature accent bar from the reference hero */
+.accent-bar {
+  display: block;
+  width: 62px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--accent);
 }
 
 /* Custom Clean Scrollbar (light) */

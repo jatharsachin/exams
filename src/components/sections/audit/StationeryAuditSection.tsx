@@ -21,7 +21,7 @@ export default function StationeryAuditSection({
       <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
-            <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+            <h2 className="text-base font-black text-navy-900 flex items-center gap-2">
               <Package size={18} className="text-rose-700" />
               <span>Answer Books & Security Barcode Seal Register</span>
             </h2>
@@ -74,12 +74,12 @@ export default function StationeryAuditSection({
               <tbody className="divide-y divide-slate-200">
                 {inventory.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50 transition text-slate-700">
-                    <td className="py-2.5 px-3 font-bold text-slate-900">{item.itemType}</td>
+                    <td className="py-2.5 px-3 font-bold text-navy-900">{item.itemType}</td>
                     <td className="py-2.5 px-3 text-slate-500">{item.description}</td>
                     <td className="py-2.5 px-3 text-right font-mono text-slate-600">
                       {item.openingStock.toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-teal-700 font-bold">
+                    <td className="py-2.5 px-3 text-right font-mono text-brand-700 font-bold">
                       {item.issuedToday.toLocaleString()}
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono text-amber-600 font-bold">

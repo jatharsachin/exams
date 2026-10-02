@@ -122,16 +122,16 @@ export default function UnifiedCrudModal({
         {/* Header */}
         <div
           className={`h-14 px-5 border-b flex items-center justify-between ${
-            "border-slate-100 bg-slate-50 text-slate-900"
+            "border-slate-100 bg-slate-50 text-navy-900"
           }`}
         >
           <div className="flex items-center gap-2">
             {mode === "delete" ? (
               <Trash2 size={18} className="text-rose-500" />
             ) : (
-              <span className="h-2 w-2 rounded-full bg-teal-500 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-brand-500 animate-pulse" />
             )}
-            <h3 className={`font-bold text-sm tracking-tight ${"text-slate-900"}`}>
+            <h3 className={`font-bold text-sm tracking-tight ${"text-navy-900"}`}>
               {title}
             </h3>
           </div>
@@ -189,14 +189,14 @@ export default function UnifiedCrudModal({
                       setFormData(updated);
                     }}
                     className={`w-full px-3 py-2 rounded-xl border outline-none text-xs font-semibold cursor-pointer transition ${
-                      "bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-teal-600"
+                      "bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-brand-600"
                     }`}
                   >
                     {f.options?.map((opt) => (
                       <option
                         key={opt.value}
                         value={opt.value}
-                        className={"bg-white text-slate-900"}
+                        className={"bg-white text-navy-900"}
                       >
                         {opt.label}
                       </option>
@@ -219,7 +219,7 @@ export default function UnifiedCrudModal({
                       setFormData(updated);
                     }}
                     className={`w-full px-3 py-2 rounded-xl border outline-none text-xs font-semibold transition ${
-                      "bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-teal-600 placeholder-slate-400"
+                      "bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-brand-600 placeholder-slate-400"
                     }`}
                   />
                 )}
@@ -244,10 +244,10 @@ export default function UnifiedCrudModal({
             </button>
             <button
               type="submit"
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold text-slate-900 transition flex items-center gap-1.5 shadow-xs ${
+              className={`px-4 py-1.5 rounded-xl text-xs font-bold text-navy-900 transition flex items-center gap-1.5 shadow-xs ${
                 mode === "delete"
                   ? "bg-rose-600 hover:bg-rose-700"
-                  : "bg-teal-700 hover:bg-teal-800"
+                  : "bg-brand-700 hover:bg-brand-800"
               }`}
             >
               {mode === "delete" ? (

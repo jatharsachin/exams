@@ -137,7 +137,27 @@ export interface PracticalMarkRecord {
   isLocked: boolean;
 }
 
-export const COLLEGE_PROFILE = {
+export interface CollegeProfile {
+  trustName: string;
+  collegeName: string;
+  location: string;
+  centerCode: string;
+  punCode: string;
+  establishedYear: string;
+  naacGrade: string;
+  affiliatedUniversity: string;
+  principalName: string;
+  ceoName: string;
+  helpline: string;
+}
+
+/**
+ * Default identity of the center. This is the *default* only — the live values
+ * are editable in Masters → College Profile and persisted with the database,
+ * because the center code and PUNCODE are printed on every SPPU document and
+ * uploaded to the university portal.
+ */
+export const COLLEGE_PROFILE: CollegeProfile = {
   trustName: "Dnyaneshwar Gramonnati Mandal's",
   collegeName: "Hon. Balasaheb Jadhav Arts, Commerce & Science College",
   location: "Ale, Tal. Junnar, Dist. Pune - 412411",
