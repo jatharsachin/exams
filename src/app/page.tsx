@@ -4,7 +4,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import {
   Printer,
-  Sparkles,
   AlertTriangle,
   CheckCircle2,
   Award,
@@ -770,26 +769,6 @@ export default function ModernSPPUTerminalApp() {
     showToast("Answer book deadstock ledger saved to database", "success");
   };
 
-  // Auto-Provision Classrooms
-  const handleAutoProvisionRooms = () => {
-    if (capacityShortfall <= 0) return;
-    const additionalBenchesNeeded = Math.ceil(capacityShortfall / 2);
-    const hallsToCreate = Math.ceil(additionalBenchesNeeded / 20);
-
-    const newHalls: ClassroomCapacity[] = [];
-    for (let i = 1; i <= hallsToCreate; i++) {
-      const roomNum = `Hall-${rooms.length + i}`;
-      newHalls.push({
-        id: `room-prov-${Date.now()}-${i}`,
-        roomNumber: roomNum,
-        benchCount: 20,
-        studentsPerBench: 2,
-      });
-    }
-
-    setRooms((prev) => [...prev, ...newHalls]);
-    showToast(`Auto-provisioned ${newHalls.length} halls (${newHalls.length * 40} seats)`, "success");
-  };
 
   // Backup & Restore
   const handleExportBackup = () => {
@@ -1078,7 +1057,6 @@ export default function ModernSPPUTerminalApp() {
             onOpenMasters={() => setShowMasterSettings(true)}
             onExportBackup={handleExportBackup}
             onImportBackup={() => backupFileInputRef.current?.click()}
-            onAutoProvisionRooms={handleAutoProvisionRooms}
             capacityShortfall={capacityShortfall}
             collegeProfile={collegeProfile}
           />
@@ -1104,12 +1082,6 @@ export default function ModernSPPUTerminalApp() {
                 </p>
               </div>
             </div>
-            <button
-              onClick={handleAutoProvisionRooms}
-              className="px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-navy-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
-            >
-              <Sparkles size={14} /> Auto-Provision Halls
-            </button>
           </div>
         )}
 
@@ -1166,7 +1138,6 @@ export default function ModernSPPUTerminalApp() {
               setCandidateModalMode("edit");
               setCandidateModalOpen(true);
             }}
-            onRequestDeleteStudent={handleRequestDeleteCandidate}
           />
         )}
 
@@ -1347,7 +1318,7 @@ export default function ModernSPPUTerminalApp() {
             </div>
             <h2 className="text-base font-bold text-navy-900">Supervisory Staff Remuneration Bills (मानधन बिल)</h2>
             <p className="text-slate-500 text-xs">
-              Auto-calculate duty allowances and generate signed remuneration payment vouchers as per Pune University approved rates.
+              Calculates duty allowances and generates signed remuneration payment vouchers as per Pune University approved rates.
             </p>
             <button
               onClick={() => setShowRemunerationModal(true)}
@@ -1448,7 +1419,7 @@ export default function ModernSPPUTerminalApp() {
             ? [
                 {
                   key: "candidateSelector",
-                  label: "Select Enrolled Student (Auto-Fills Details)",
+                  label: "Select Enrolled Student",
                   type: "select" as const,
                   options: [
                     { value: "", label: "-- Choose from Enrolled Students --" },

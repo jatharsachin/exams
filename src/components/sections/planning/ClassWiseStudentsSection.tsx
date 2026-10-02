@@ -5,11 +5,9 @@ import React, { useState, useMemo } from "react";
 import {
   BookOpen,
   Edit2,
-  Trash2,
   CheckCircle2,
   Search,
   GraduationCap,
-  Sparkles,
   Check,
   ClipboardCheck,
 } from "lucide-react";
@@ -22,6 +20,7 @@ import { StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 import UnifiedCrudModal, { FormFieldDef } from "@/components/UnifiedCrudModal";
 import SubTabBar from "@/components/ui/SubTabBar";
+import BulkActionBar from "@/components/BulkActionBar";
 
 interface ClassWiseStudentsSectionProps {
   classes: MasterClass[];
@@ -30,7 +29,6 @@ interface ClassWiseStudentsSectionProps {
   students: StudentCandidate[];
   onUpdateStudents: (students: StudentCandidate[]) => void;
   onOpenEditStudent?: (student: StudentCandidate) => void;
-  onRequestDeleteStudent?: (student: StudentCandidate) => void;
 }
 
 export default function ClassWiseStudentsSection({
@@ -39,7 +37,6 @@ export default function ClassWiseStudentsSection({
   subjects,
   students,
   onUpdateStudents,
-  onRequestDeleteStudent,
   }: ClassWiseStudentsSectionProps) {
   // Selected Class
   const [selectedClassCode, setSelectedClassCode] = useState<string>(
@@ -302,21 +299,6 @@ export default function ClassWiseStudentsSection({
     setEditingStudent(null);
   };
 
-  const handleEditInDirectForm = (cand: StudentCandidate) => {
-    setEditingRegistrationId(cand.registrationId);
-    setEnrollForm({
-      seatNumber: cand.seatNumber,
-      prnNumber: cand.prnNumber,
-      studentName: cand.studentName,
-      subjectCodes: [cand.subjectCode],
-      attendance: cand.attendance || "PRESENT",
-      concessionType: cand.concessionType || "NONE",
-      concessionNote: cand.concessionNote || "",
-    });
-    setSubTab("main");
-    setEnrollSuccessFeedback(`Loaded "${cand.studentName}" for editing.`);
-  };
-
   const handleResetDirectForm = () => {
     setEditingRegistrationId(null);
     setEnrollSuccessFeedback(null);
@@ -394,94 +376,6 @@ export default function ClassWiseStudentsSection({
     setTimeout(() => setEnrollSuccessFeedback(null), 3500);
   };
 
-  // Auto-Enroll all students in selected class across all master subjects
-  const handleAutoEnrollAllSubjects = () => {
-    if (classSubjects.length === 0) {
-      alert(`No subjects found matching ${selectedClassCode}. Please add subjects in Subject Master first.`);
-      return;
-    }
-
-    const existingStudentsInClass = students.filter((s) => s.classCode === selectedClassCode);
-
-    if (existingStudentsInClass.length > 0) {
-      const uniqueSeatsMap = new Map<string, StudentCandidate>();
-      existingStudentsInClass.forEach((st) => {
-        if (!uniqueSeatsMap.has(st.seatNumber)) {
-          uniqueSeatsMap.set(st.seatNumber, st);
-        }
-      });
-
-      const newEnrollments: StudentCandidate[] = [];
-      uniqueSeatsMap.forEach((stud) => {
-        classSubjects.forEach((sub) => {
-          const already = students.some(
-            (s) =>
-              s.classCode === selectedClassCode &&
-              s.seatNumber === stud.seatNumber &&
-              s.subjectCode === sub.subjectCode
-          );
-          if (!already) {
-            newEnrollments.push({
-              registrationId: `REG-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
-              seatNumber: stud.seatNumber,
-              prnNumber: stud.prnNumber,
-              studentName: stud.studentName,
-              courseCode: currentClass?.courseCode || stud.courseCode,
-              classCode: selectedClassCode,
-              subjectCode: sub.subjectCode,
-              subjectName: sub.name,
-              attendance: "PRESENT",
-            });
-          }
-        });
-      });
-
-      if (newEnrollments.length > 0) {
-        onUpdateStudents([...students, ...newEnrollments]);
-        setEnrollSuccessFeedback(`⚡ Auto-mapped ${newEnrollments.length} missing subject papers across candidates!`);
-      } else {
-        setEnrollSuccessFeedback("All candidates in this class are already fully enrolled across all subjects!");
-      }
-    } else {
-      const sampleNames = [
-        "Jadhav Rahul Suresh", "Patil Amit Ramesh", "Kadam Sneha Vikas", "Deshmukh Rohan Dilip",
-        "Shinde Pooja Ashok", "Pawar Omkar Ganesh", "Gaikwad Neha Sunil", "Chavan Akash Sanjay",
-        "Tambe Priyanka Mohan", "Bhosale Pratik Dattatray", "Sawant Rohit Prakash", "Kulkarni Tanvi Anil",
-        "Wagh Saurabh Vilas", "More Aniket Rajendra", "Gorde Divya Shankar", "Thorat Nikhil Baban",
-        "Joshi Siddharth Makarand", "Kale Rutuja Balasaheb", "Borse Tejas Ravindra", "Mandlik Akshay Pandurang",
-        "Gunjal Shubham Gorakh", "Auti Sandeep Babaji", "Lande Snehal Sanjay", "Khandagale Sachin Kisan"
-      ];
-
-      const baseSeatNum = selectedClassCode.includes("COM") ? 24101 : 12401;
-      const basePrn = 1202200100;
-      const newBatch: StudentCandidate[] = [];
-
-      sampleNames.forEach((name, idx) => {
-        const seatNo = String(baseSeatNum + idx);
-        const prnNo = String(basePrn + idx);
-
-        classSubjects.forEach((sub) => {
-          newBatch.push({
-            registrationId: `REG-AUTO-${selectedClassCode}-${seatNo}-${sub.subjectCode}`,
-            seatNumber: seatNo,
-            prnNumber: prnNo,
-            studentName: name,
-            courseCode: currentClass?.courseCode || "TYBSc CS",
-            classCode: selectedClassCode,
-            subjectCode: sub.subjectCode,
-            subjectName: sub.name,
-            attendance: "PRESENT",
-          });
-        });
-      });
-
-      onUpdateStudents([...students, ...newBatch]);
-      setEnrollSuccessFeedback(`⚡ Auto-provisioned full class roster with ${sampleNames.length} students across all ${classSubjects.length} subjects! Zero manual typing.`);
-    }
-
-    setTimeout(() => setEnrollSuccessFeedback(null), 4000);
-  };
-
   return (
     <div className="space-y-4 animate-fadeIn">
       {/* 1. TOP 2-TAB NAVIGATION BAR */}
@@ -501,15 +395,6 @@ export default function ClassWiseStudentsSection({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={handleAutoEnrollAllSubjects}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl from-emerald-600 to-brand-600 hover:from-emerald-500 hover:to-brand-500 text-navy-900 text-xs font-black shadow-lg shadow-sm transition transform active:scale-95"
-            title="Auto-enrolls candidates into all class subjects from Subject Master without manual entry"
-          >
-            <Sparkles size={13} />
-            <span>Auto-Enroll Class Subjects</span>
-          </button>
 
           {/* Exam form inward reconciliation */}
           <button
@@ -874,60 +759,54 @@ export default function ClassWiseStudentsSection({
         </div>
       </div>
 
-      {/* 2. CENTRALIZED COMMON ACTIONS TOOLBAR */}
-      {selectedStudentIds.length > 0 && (
-        <div className="p-3 px-4 rounded-xl bg-slate-50/60 border border-brand-300 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg animate-fadeIn">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-brand-400 animate-pulse" />
-            <span className="font-bold text-brand-700">
-              {selectedStudentIds.length} Candidate{selectedStudentIds.length > 1 ? "s" : ""} Selected
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                setBulkSubjectCode(classSubjects[0]?.subjectCode || "");
-                setBulkSubjectModalOpen(true);
-              }}
-              className="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-500 text-navy-900 font-bold text-xs flex items-center gap-1 shadow transition"
-            >
-              <BookOpen size={13} /> Assign Subject
-            </button>
-
-            {selectedStudentIds.length === 1 && (
-              <button
-                onClick={() => {
-                  const s = students.find((st) => st.registrationId === selectedStudentIds[0]);
-                  if (s) {
-                    setEditingStudent(s);
-                    setModalMode("edit");
-                    setIsModalOpen(true);
-                  }
-                }}
-                className="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-navy-900 font-bold text-xs flex items-center gap-1 shadow transition"
-              >
-                <Edit2 size={13} /> Edit Candidate
-              </button>
-            )}
-
-            <button
-              onClick={handleDeleteSelected}
-              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-navy-900 font-bold text-xs flex items-center gap-1 shadow transition"
-            >
-              <Trash2 size={13} /> Remove Selected
-            </button>
-
-            <button
-              onClick={() => setSelectedStudentIds([])}
-              className="px-2 py-1 rounded-lg text-slate-500 hover:text-navy-900"
-              title="Deselect all"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
+      {/* 2. COMMON ACTIONS TOOLBAR (shared pattern, delete asks for confirmation) */}
+      <BulkActionBar
+        selectedCount={selectedStudentIds.length}
+        totalCount={classStudents.length}
+        noun="candidate"
+        isAllSelected={
+          classStudents.length > 0 &&
+          selectedStudentIds.length === classStudents.length
+        }
+        onSelectAll={() => {
+          if (selectedStudentIds.length === classStudents.length) {
+            setSelectedStudentIds([]);
+          } else {
+            setSelectedStudentIds(classStudents.map((s) => s.registrationId));
+          }
+        }}
+        actions={[
+          {
+            key: "assign",
+            label: "Assign Subject",
+            icon: BookOpen,
+            variant: "brand",
+            onClick: () => {
+              setBulkSubjectCode(classSubjects[0]?.subjectCode || "");
+              setBulkSubjectModalOpen(true);
+            },
+          },
+          {
+            key: "edit",
+            label: "Edit Candidate",
+            icon: Edit2,
+            variant: "neutral",
+            onClick: () => {
+              const s = students.find(
+                (st) => st.registrationId === selectedStudentIds[0]
+              );
+              if (s) {
+                setEditingStudent(s);
+                setModalMode("edit");
+                setIsModalOpen(true);
+              }
+            },
+          },
+        ]}
+        confirmDelete={handleDeleteSelected}
+        deleteLabel="Remove Candidates"
+        onClearSelection={() => setSelectedStudentIds([])}
+      />
 
       {/* 3. ROSTER TABLE WITH COLUMN HEADER SORTING */}
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
@@ -1009,10 +888,7 @@ export default function ClassWiseStudentsSection({
                     <SortIndicator active={sortKey === "attendance"} direction={sortDir} />
                   </div>
                 </th>
-                <th className="py-3 px-3 w-20 text-center text-slate-400">
-                  Actions
-                </th>
-              </tr>
+                </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {sortedStudents.map((cand) => {
@@ -1086,26 +962,6 @@ export default function ClassWiseStudentsSection({
                       >
                         {cand.attendance || "PRESENT"}
                       </span>
-                    </td>
-                    <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center justify-center gap-1">
-                        <button
-                          onClick={() => handleEditInDirectForm(cand)}
-                          className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-brand-700 transition"
-                          title="Edit Candidate in Form"
-                        >
-                          <Edit2 size={13} />
-                        </button>
-                        {onRequestDeleteStudent && (
-                          <button
-                            onClick={() => onRequestDeleteStudent(cand)}
-                            className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-rose-700 transition"
-                            title="Delete Candidate"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        )}
-                      </div>
                     </td>
                   </tr>
                 );

@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Search,
   Printer,
-  Sparkles,
   Check,
   Download,
   BookmarkCheck,
@@ -325,89 +324,6 @@ export default function ExamTimetableSection({
     }
   };
 
-  // Auto-Generate Consolidated Timetable Matrix directly from Master Subjects & Enrolled Students
-  const handleAutoGenerateFromMasters = () => {
-    if (!subjects || subjects.length === 0) {
-      alert("No subjects found in Master Subjects. Please populate subjects first.");
-      return;
-    }
-
-    const theorySubjects = subjects.filter(
-      (s) => s.componentType === "THEORY" || !s.componentType || s.subjectType?.includes("Theory")
-    );
-
-    if (theorySubjects.length === 0) {
-      alert("No theory subjects found in Master Subjects.");
-      return;
-    }
-
-    const baseDate = activeExamDate || "2024-04-23";
-    const startDate = new Date(baseDate);
-
-    const subjectsPerCourse: Record<string, MasterSubject[]> = {};
-    theorySubjects.forEach((sub) => {
-      const c = sub.courseCode || "General";
-      if (!subjectsPerCourse[c]) subjectsPerCourse[c] = [];
-      subjectsPerCourse[c].push(sub);
-    });
-
-    const courseCodes = Object.keys(subjectsPerCourse);
-    const maxPapers = Math.max(...Object.values(subjectsPerCourse).map((arr) => arr.length), 1);
-    const generated: ExamScheduleEntry[] = [];
-
-    for (let pIdx = 0; pIdx < maxPapers; pIdx++) {
-      const curDate = new Date(startDate);
-      curDate.setDate(curDate.getDate() + pIdx * 2);
-      if (curDate.getDay() === 0) {
-        curDate.setDate(curDate.getDate() + 1);
-      }
-      const dateStr = curDate.toISOString().split("T")[0];
-      const dayName = getDayOfWeek(dateStr);
-
-      courseCodes.forEach((course, cIdx) => {
-        const sub = subjectsPerCourse[course]?.[pIdx];
-        if (!sub) return;
-
-        const isMorning = cIdx % 2 === 0 || course.includes("COMP") || course.includes("B.COM");
-        const slotName: DailySlotType = isMorning ? "MORNING (10:00 - 13:00)" : "AFTERNOON (14:00 - 17:00)";
-        const timeRangeStr = isMorning ? "10.00am to 12.00pm" : "02.00pm to 04.00pm";
-
-        const enrolledCount = students
-          ? students.filter(
-              (st) =>
-                st.subjectCode === sub.subjectCode ||
-                st.subjectName?.toLowerCase() === sub.name?.toLowerCase() ||
-                st.courseCode === sub.courseCode
-            ).length
-          : 0;
-
-        const finalCount = enrolledCount > 0 ? enrolledCount : (sub.credit ? Math.round(sub.credit * 15) : 30);
-
-        generated.push({
-          id: `tt-auto-${sub.subjectCode}-${dateStr}-${cIdx}`,
-          examDate: dateStr,
-          dayOfWeek: dayName,
-          slot: slotName,
-          timeRange: timeRangeStr,
-          courseCode: sub.courseCode || course,
-          pattern: sub.pattern || "2019",
-          sem: sub.semester || "VI",
-          subjectCode: sub.subjectCode,
-          subjectName: sub.name,
-          expectedStudents: finalCount,
-          actualEnrolled: finalCount,
-          qpdCode: `Q-${sub.subjectCode}`,
-          academicYear: "2026-2027",
-          sessionName: "Summer Session (Mar/Apr 2026)",
-        });
-      });
-    }
-
-    onUpdateTimetable(generated);
-    setSubTab("records");
-    setFormFeedback(`⚡ Successfully auto-generated consolidated timetable with ${generated.length} papers across ${maxPapers} dates from Master Subjects!`);
-  };
-
   // Filtered entries for Records view
   const filteredEntries = useMemo(() => {
     return timetable.filter((entry) => {
@@ -592,17 +508,6 @@ export default function ExamTimetableSection({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={handleAutoGenerateFromMasters}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-navy-900 text-xs font-black shadow-lg shadow-sm transition transform active:scale-95"
-            title="Auto-builds complete multi-course university exam timetable from Master Subjects & Enrolled Students"
-          >
-            <Sparkles size={14} />
-            <span>Auto-Generate from Masters</span>
-          </button>
-
-          {/* Application-wide tab pattern (shared SubTabBar) */}
           <SubTabBar
             className="mb-0 flex-1"
             tabs={[
@@ -828,7 +733,7 @@ export default function ExamTimetableSection({
                   />
                   {/* Subject Master suggestions */}
                   <div className="mt-1 flex items-center gap-1.5 overflow-x-auto text-[11px] text-slate-400">
-                    <span className="shrink-0 text-slate-500">Auto-fill from Master:</span>
+                    <span className="shrink-0 text-slate-500">Fill from Master:</span>
                     {subjects.slice(0, 5).map((sub) => (
                       <button
                         key={sub.id}

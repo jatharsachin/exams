@@ -40,7 +40,6 @@ interface Props {
   onOpenMasters: () => void;
   onExportBackup: () => void;
   onImportBackup: () => void;
-  onAutoProvisionRooms: () => void;
   /** Editable college identity (Masters -> College Profile) */
   collegeProfile?: CollegeProfile;
   capacityShortfall: number;
@@ -58,7 +57,6 @@ export default function DashboardView({
   onOpenSeatFinder,
   onOpenMasters,
   onExportBackup,
-  onAutoProvisionRooms,
   collegeProfile = COLLEGE_PROFILE,
   capacityShortfall,
 }: Props) {
@@ -195,12 +193,6 @@ export default function DashboardView({
               </p>
             </div>
           </div>
-          <button
-            onClick={onAutoProvisionRooms}
-            className="px-4 py-2 rounded-lg bg-brand-700 hover:bg-brand-800 text-navy-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs transition shrink-0"
-          >
-            <Sparkles size={14} /> Auto-Provision Classrooms
-          </button>
         </div>
       )}
 
@@ -375,7 +367,7 @@ export default function DashboardView({
         </div>
       </div>
 
-      {/* 4.5 AUTO-GENERATED EXAMINATION REPORTS & DISPATCH SUITE */}
+      {/* 4.5 EXAMINATION REPORTS & DISPATCH SUITE */}
       <div className={`p-6 rounded-xl border transition-all ${
         "bg-white border-slate-200/80 text-navy-900 shadow-xs"
       }`}>
@@ -388,7 +380,7 @@ export default function DashboardView({
                 <Sparkles size={18} />
               </span>
               <h3 className="text-base font-black tracking-tight">
-                Auto-Generated Examination Reports &amp; Dispatch Center
+                Examination Reports &amp; Dispatch Center
               </h3>
             </div>
             <p className={`text-xs mt-1 ${"text-slate-500"}`}>
@@ -399,7 +391,7 @@ export default function DashboardView({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-200 text-emerald-700 text-xs font-bold">
               <CheckCircle2 size={13} />
-              <span>Auto-Synced from Masters</span>
+              <span>Generated from Masters</span>
             </span>
           </div>
         </div>

@@ -134,7 +134,7 @@ export default function GrievanceSection({
   };
 
   /** Pull identity straight from the imported candidate list (PRN or seat). */
-  const autofillFromRegistry = (key: "prnNumber" | "seatNumber") => {
+  const fillFromRegistry = (key: "prnNumber" | "seatNumber") => {
     const val = (form[key] ?? "").trim();
     if (!val) return;
     const match = students.find((s) =>
@@ -251,7 +251,7 @@ export default function GrievanceSection({
                 type="text"
                 value={form.prnNumber ?? ""}
                 onChange={(e) => setForm({ ...form, prnNumber: e.target.value })}
-                onBlur={() => autofillFromRegistry("prnNumber")}
+                onBlur={() => fillFromRegistry("prnNumber")}
                 placeholder="1202100455"
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono outline-none focus:border-brand-600"
               />
@@ -264,7 +264,7 @@ export default function GrievanceSection({
                 type="text"
                 value={form.seatNumber ?? ""}
                 onChange={(e) => setForm({ ...form, seatNumber: e.target.value })}
-                onBlur={() => autofillFromRegistry("seatNumber")}
+                onBlur={() => fillFromRegistry("seatNumber")}
                 placeholder="12401"
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono outline-none focus:border-brand-600"
               />
