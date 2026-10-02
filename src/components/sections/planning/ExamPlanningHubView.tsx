@@ -72,7 +72,7 @@ export default function ExamPlanningHubView({
   renderClassStudentsSection,
   renderSupervisorRosterSection,
   renderBenchVisualizerSection,
-  isDarkMode = true,
+  isDarkMode = false,
 }: ExamPlanningHubProps) {
   const [activeTab, setActiveTab] = useState<PlanningSubTab>("plans");
   const [searchQuery, setSearchQuery] = useState("");
@@ -126,14 +126,14 @@ export default function ExamPlanningHubView({
     <div className="space-y-4 animate-fadeIn">
       {/* 1. TOP HEADER CARD */}
       <div
-        className={`rounded-2xl p-6 border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+        className={`rounded-xl p-6 border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
           isDarkMode
-            ? "bg-slate-900 border-slate-800 text-white"
+            ? "bg-slate-50 border-slate-200 text-slate-900"
             : "bg-white border-slate-200/80 text-slate-900"
         }`}
       >
         <div>
-          <h1 className={`text-2xl font-bold tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+          <h1 className={`text-2xl font-bold tracking-tight ${isDarkMode ? "text-slate-900" : "text-slate-900"}`}>
             Exam Planning Hub
           </h1>
           <p className={`text-xs mt-1 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
@@ -143,7 +143,7 @@ export default function ExamPlanningHubView({
 
         <button
           onClick={() => setIsCreatingPlanModalOpen(true)}
-          className="self-start sm:self-auto flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d96b27] to-[#c73e1d] hover:opacity-95 text-white text-xs md:text-sm font-semibold shadow-xs transition transform active:scale-95"
+          className="self-start sm:self-auto flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d96b27] to-[#c73e1d] hover:opacity-95 text-slate-900 text-xs md:text-sm font-semibold shadow-xs transition transform active:scale-95"
         >
           <Plus size={15} />
           <span>Create Exam Plan</span>
@@ -154,7 +154,7 @@ export default function ExamPlanningHubView({
       <div
         className={`rounded-xl border p-2 shadow-xs transition-all ${
           isDarkMode
-            ? "bg-slate-900 border-slate-800"
+            ? "bg-slate-50 border-slate-200"
             : "bg-white border-slate-200/80"
         }`}
       >
@@ -165,13 +165,13 @@ export default function ExamPlanningHubView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className={`w-full pl-3 pr-8 py-2 text-xs bg-transparent placeholder-slate-400 outline-none ${
-              isDarkMode ? "text-white" : "text-slate-700"
+              isDarkMode ? "text-slate-900" : "text-slate-700"
             }`}
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs"
             >
               ✕
             </button>
@@ -183,7 +183,7 @@ export default function ExamPlanningHubView({
       <div
         className={`rounded-xl border p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all ${
           isDarkMode
-            ? "bg-slate-900 border-slate-800 text-white"
+            ? "bg-slate-50 border-slate-200 text-slate-900"
             : "bg-white border-slate-200/80 text-slate-900"
         }`}
       >
@@ -197,12 +197,12 @@ export default function ExamPlanningHubView({
               onChange={(e) => setSelectedExamPlan(e.target.value)}
               className={`w-full px-3.5 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer appearance-none pr-8 transition ${
                 isDarkMode
-                  ? "bg-slate-800 border-slate-700 text-white focus:border-[#d96b27]"
+                  ? "bg-slate-100 border-slate-200 text-slate-900 focus:border-[#d96b27]"
                   : "bg-slate-100 hover:bg-slate-150 border-slate-200 text-slate-800"
               }`}
             >
               {createdPlans.map((p) => (
-                <option key={p.id} value={p.id} className={isDarkMode ? "bg-slate-800 text-white" : "bg-white text-slate-950"}>
+                <option key={p.id} value={p.id} className={isDarkMode ? "bg-slate-100 text-slate-900" : "bg-white text-slate-950"}>
                   {p.title}
                 </option>
               ))}
@@ -219,10 +219,10 @@ export default function ExamPlanningHubView({
           {/* Plans */}
           <div
             className={`border rounded-xl px-4 py-1.5 text-center min-w-[70px] ${
-              isDarkMode ? "bg-blue-950/40 border-blue-900/60" : "bg-blue-50/80 border-blue-100"
+              isDarkMode ? "bg-slate-50/40 border-blue-900/60" : "bg-teal-50 border-blue-100"
             }`}
           >
-            <div className={`text-base font-bold leading-tight ${isDarkMode ? "text-blue-300" : "text-blue-700"}`}>
+            <div className={`text-base font-bold leading-tight ${isDarkMode ? "text-teal-700" : "text-teal-700"}`}>
               {createdPlans.length}
             </div>
             <div className="text-[10px] font-semibold text-blue-500 uppercase">
@@ -236,7 +236,7 @@ export default function ExamPlanningHubView({
               isDarkMode ? "bg-purple-950/40 border-purple-900/60" : "bg-purple-50/80 border-purple-100"
             }`}
           >
-            <div className={`text-base font-bold leading-tight ${isDarkMode ? "text-purple-300" : "text-purple-700"}`}>
+            <div className={`text-base font-bold leading-tight ${isDarkMode ? "text-indigo-700" : "text-purple-700"}`}>
               {blocks.length}
             </div>
             <div className="text-[10px] font-semibold text-purple-500 uppercase">
@@ -247,10 +247,10 @@ export default function ExamPlanningHubView({
           {/* Seats */}
           <div
             className={`border rounded-xl px-4 py-1.5 text-center min-w-[70px] ${
-              isDarkMode ? "bg-emerald-950/40 border-emerald-900/60" : "bg-emerald-50/80 border-emerald-100"
+              isDarkMode ? "bg-emerald-50/40 border-emerald-900/60" : "bg-emerald-50/80 border-emerald-100"
             }`}
           >
-            <div className={`text-base font-bold leading-tight ${isDarkMode ? "text-emerald-300" : "text-emerald-700"}`}>
+            <div className={`text-base font-bold leading-tight ${isDarkMode ? "text-emerald-700" : "text-emerald-700"}`}>
               {totalSeatsAllocated > 0 ? totalSeatsAllocated : students.length}
             </div>
             <div className="text-[10px] font-semibold text-emerald-500 uppercase">
@@ -266,9 +266,9 @@ export default function ExamPlanningHubView({
           onClick={() => setActiveTab("plans")}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
             activeTab === "plans"
-              ? "bg-[#d96b27] text-white shadow-xs"
+              ? "bg-[#d96b27] text-slate-900 shadow-xs"
               : isDarkMode
-              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
+              ? "bg-slate-850 hover:bg-slate-100 text-slate-600 border border-slate-200"
               : "bg-slate-100 hover:bg-slate-200 text-slate-600"
           }`}
         >
@@ -279,9 +279,9 @@ export default function ExamPlanningHubView({
           onClick={() => setActiveTab("timetable")}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
             activeTab === "timetable"
-              ? "bg-[#d96b27] text-white shadow-xs"
+              ? "bg-[#d96b27] text-slate-900 shadow-xs"
               : isDarkMode
-              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
+              ? "bg-slate-850 hover:bg-slate-100 text-slate-600 border border-slate-200"
               : "bg-slate-100 hover:bg-slate-200 text-slate-600"
           }`}
         >
@@ -292,9 +292,9 @@ export default function ExamPlanningHubView({
           onClick={() => setActiveTab("students")}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
             activeTab === "students"
-              ? "bg-[#d96b27] text-white shadow-xs"
+              ? "bg-[#d96b27] text-slate-900 shadow-xs"
               : isDarkMode
-              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
+              ? "bg-slate-850 hover:bg-slate-100 text-slate-600 border border-slate-200"
               : "bg-slate-100 hover:bg-slate-200 text-slate-600"
           }`}
         >
@@ -305,9 +305,9 @@ export default function ExamPlanningHubView({
           onClick={() => setActiveTab("seating")}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
             activeTab === "seating"
-              ? "bg-[#d96b27] text-white shadow-xs"
+              ? "bg-[#d96b27] text-slate-900 shadow-xs"
               : isDarkMode
-              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
+              ? "bg-slate-850 hover:bg-slate-100 text-slate-600 border border-slate-200"
               : "bg-slate-100 hover:bg-slate-200 text-slate-600"
           }`}
         >
@@ -318,9 +318,9 @@ export default function ExamPlanningHubView({
           onClick={() => setActiveTab("blocks")}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
             activeTab === "blocks"
-              ? "bg-[#d96b27] text-white shadow-xs"
+              ? "bg-[#d96b27] text-slate-900 shadow-xs"
               : isDarkMode
-              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
+              ? "bg-slate-850 hover:bg-slate-100 text-slate-600 border border-slate-200"
               : "bg-slate-100 hover:bg-slate-200 text-slate-600"
           }`}
         >
@@ -331,9 +331,9 @@ export default function ExamPlanningHubView({
           onClick={() => setActiveTab("staffing")}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
             activeTab === "staffing"
-              ? "bg-[#d96b27] text-white shadow-xs"
+              ? "bg-[#d96b27] text-slate-900 shadow-xs"
               : isDarkMode
-              ? "bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-800"
+              ? "bg-slate-850 hover:bg-slate-100 text-slate-600 border border-slate-200"
               : "bg-slate-100 hover:bg-slate-200 text-slate-600"
           }`}
         >
@@ -343,9 +343,9 @@ export default function ExamPlanningHubView({
 
       {/* 5. TAB CONTENT CANVAS */}
       <div
-        className={`rounded-2xl border shadow-xs overflow-hidden transition-all ${
+        className={`rounded-xl border shadow-xs overflow-hidden transition-all ${
           isDarkMode
-            ? "bg-slate-900 border-slate-800 text-slate-200"
+            ? "bg-slate-50 border-slate-200 text-slate-700"
             : "bg-white border-slate-200/80 text-slate-900"
         }`}
       >
@@ -355,7 +355,7 @@ export default function ExamPlanningHubView({
             {filteredPlans.length === 0 ? (
               <div className="min-h-[300px] flex flex-col items-center justify-center text-center p-8 space-y-3">
                 <Calendar className="w-12 h-12 text-slate-500 stroke-1" />
-                <h3 className={`text-sm font-bold ${isDarkMode ? "text-slate-200" : "text-slate-800"}`}>
+                <h3 className={`text-sm font-bold ${isDarkMode ? "text-slate-700" : "text-slate-800"}`}>
                   No exam plans created
                 </h3>
                 <p className="text-xs text-slate-400 max-w-sm">
@@ -363,7 +363,7 @@ export default function ExamPlanningHubView({
                 </p>
                 <button
                   onClick={() => setIsCreatingPlanModalOpen(true)}
-                  className="mt-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#d96b27] to-[#c73e1d] text-white text-xs font-semibold shadow-xs"
+                  className="mt-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#d96b27] to-[#c73e1d] text-slate-900 text-xs font-semibold shadow-xs"
                 >
                   + Create Exam Plan
                 </button>
@@ -372,11 +372,11 @@ export default function ExamPlanningHubView({
               <div className="space-y-4">
                 <div
                   className={`flex items-center justify-between pb-3 border-b ${
-                    isDarkMode ? "border-slate-800" : "border-slate-100"
+                    isDarkMode ? "border-slate-200" : "border-slate-100"
                   }`}
                 >
                   <div>
-                    <h2 className={`text-base font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                    <h2 className={`text-base font-bold ${isDarkMode ? "text-slate-900" : "text-slate-900"}`}>
                       Active Examination Plans ({filteredPlans.length})
                     </h2>
                     <p className={`text-xs ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
@@ -385,7 +385,7 @@ export default function ExamPlanningHubView({
                   </div>
                   <button
                     onClick={onGenerateSeating}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-700 text-slate-900 text-xs font-semibold shadow-xs transition"
                   >
                     <Sparkles size={13} />
                     <span>Run Anti-Collusion Allocation</span>
@@ -396,13 +396,13 @@ export default function ExamPlanningHubView({
                   {filteredPlans.map((plan) => (
                     <div
                       key={plan.id}
-                      className={`p-5 rounded-2xl border transition ${
+                      className={`p-5 rounded-xl border transition ${
                         plan.id === selectedExamPlan
                           ? isDarkMode
                             ? "border-[#d96b27] bg-[#d96b27]/10 shadow-xs ring-1 ring-[#d96b27]/30"
                             : "border-[#d96b27] bg-amber-50/20 shadow-xs ring-1 ring-[#d96b27]/30"
                           : isDarkMode
-                          ? "border-slate-800 bg-slate-850/70 hover:border-slate-700 text-slate-200"
+                          ? "border-slate-200 bg-slate-850/70 hover:border-slate-200 text-slate-700"
                           : "border-slate-200 hover:border-slate-300 bg-white"
                       }`}
                     >
@@ -412,16 +412,16 @@ export default function ExamPlanningHubView({
                             className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                               plan.status === "READY"
                                 ? isDarkMode
-                                  ? "bg-emerald-950/60 text-emerald-400 border border-emerald-800"
+                                  ? "bg-emerald-50/60 text-emerald-700 border border-emerald-200"
                                   : "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                 : isDarkMode
-                                ? "bg-amber-950/60 text-amber-400 border border-amber-800"
+                                ? "bg-amber-50 text-amber-600 border border-amber-200"
                                 : "bg-amber-50 text-amber-700 border border-amber-200"
                             }`}
                           >
                             ● {plan.status}
                           </span>
-                          <h3 className={`font-bold text-sm mt-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                          <h3 className={`font-bold text-sm mt-2 ${isDarkMode ? "text-slate-900" : "text-slate-900"}`}>
                             {plan.title}
                           </h3>
                           <p className={`text-xs mt-0.5 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
@@ -432,17 +432,17 @@ export default function ExamPlanningHubView({
 
                       <div
                         className={`grid grid-cols-3 gap-2 mt-4 pt-3 border-t text-center ${
-                          isDarkMode ? "border-slate-800" : "border-slate-100"
+                          isDarkMode ? "border-slate-200" : "border-slate-100"
                         }`}
                       >
                         <div
                           className={`p-2 rounded-lg border ${
                             isDarkMode
-                              ? "bg-slate-800/80 border-slate-700/60"
+                              ? "bg-slate-100/80 border-slate-200"
                               : "bg-slate-50 border-slate-100"
                           }`}
                         >
-                          <div className={`text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-800"}`}>
+                          <div className={`text-xs font-bold ${isDarkMode ? "text-slate-900" : "text-slate-800"}`}>
                             {plan.candidateCount}
                           </div>
                           <div className="text-[10px] text-slate-400">Students</div>
@@ -450,11 +450,11 @@ export default function ExamPlanningHubView({
                         <div
                           className={`p-2 rounded-lg border ${
                             isDarkMode
-                              ? "bg-slate-800/80 border-slate-700/60"
+                              ? "bg-slate-100/80 border-slate-200"
                               : "bg-slate-50 border-slate-100"
                           }`}
                         >
-                          <div className={`text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-800"}`}>
+                          <div className={`text-xs font-bold ${isDarkMode ? "text-slate-900" : "text-slate-800"}`}>
                             {plan.blockCount}
                           </div>
                           <div className="text-[10px] text-slate-400">Blocks</div>
@@ -462,11 +462,11 @@ export default function ExamPlanningHubView({
                         <div
                           className={`p-2 rounded-lg border ${
                             isDarkMode
-                              ? "bg-slate-800/80 border-slate-700/60"
+                              ? "bg-slate-100/80 border-slate-200"
                               : "bg-slate-50 border-slate-100"
                           }`}
                         >
-                          <div className={`text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-800"}`}>
+                          <div className={`text-xs font-bold ${isDarkMode ? "text-slate-900" : "text-slate-800"}`}>
                             {rooms.length}
                           </div>
                           <div className="text-[10px] text-slate-400">Rooms</div>
@@ -487,7 +487,7 @@ export default function ExamPlanningHubView({
                             }}
                             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition ${
                               isDarkMode
-                                ? "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                                ? "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
                                 : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                             }`}
                           >
@@ -542,8 +542,8 @@ export default function ExamPlanningHubView({
 
       {/* MODAL: CREATE EXAM PLAN */}
       {isCreatingPlanModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-50 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-xl bg-white border border-slate-200 shadow-sm p-6 space-y-4 animate-fadeIn">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">
                 Create New Examination Plan
@@ -614,7 +614,7 @@ export default function ExamPlanningHubView({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#d96b27] to-[#c73e1d] text-white text-xs font-semibold shadow-xs"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#d96b27] to-[#c73e1d] text-slate-900 text-xs font-semibold shadow-xs"
                 >
                   Save &amp; Open Plan
                 </button>

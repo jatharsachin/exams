@@ -94,11 +94,17 @@ import {
   parseSPPUUpload,
   exportSPPUMarksCSV,
   downloadSPPUSampleTemplate,
+  buildImportDiff,
+  applyImportDiff,
+  ImportDiff,
 } from "@/lib/sppu-file-utils";
+import ImportDiffPreviewModal from "@/components/ImportDiffPreviewModal";
 
 export default function ModernSPPUTerminalApp() {
   // Theme & Layout (Dark Theme by default)
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  // Single light theme (SPPU BOD Online style). The former dark theme and its
+  // toggle have been removed from the application.
+  const isDarkMode = false;
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Dynamic Responsive Layout (Auto-adjusts for mobile, tablet, split-screen, and desktop)
@@ -407,15 +413,49 @@ export default function ModernSPPUTerminalApp() {
     return () => clearTimeout(timer);
   }, [triggerDatabaseSave]);
 
+  // Papers scheduled on the currently selected exam date + slot. Seating, duty
+  // roster, Form 1 and the notice board all follow this scope, so a multi-day
+  // exam never mixes another day's papers into the chart.
+  const sessionSubjectCodes = useMemo(() => {
+    const codes = timetable
+      .filter((t) => t.examDate === examDate && t.slot === slot)
+      .map((t) => (t.subjectCode || "").trim().toUpperCase())
+      .filter(Boolean);
+    return Array.from(new Set(codes));
+  }, [timetable, examDate, slot]);
+
+  // Falls back to ALL registered candidates when the selected date has no
+  // timetable entry (e.g. before the schedule is imported).
+  const isSeatingScoped = sessionSubjectCodes.length > 0;
+
+  const scopedStudents = useMemo(() => {
+    if (!isSeatingScoped) return students;
+    return students.filter((s) =>
+      sessionSubjectCodes.includes((s.subjectCode || "").trim().toUpperCase()),
+    );
+  }, [students, isSeatingScoped, sessionSubjectCodes]);
+
   // Seating Engine Calculation (Anti-Collusion Interleaving)
   const seatingResult = useMemo(() => {
     // Third argument is startBlockNumber — blocks must be numbered from 1.
     // (It previously received the block-size divisor 30, so every printed
     // Form 1 / notice board read "Block #30, #31, ...".)
-    return generateSeatingArrangement(students, rooms, 1);
-  }, [students, rooms]);
+    return generateSeatingArrangement(scopedStudents, rooms, 1, {
+      // SPPU allots max 30 candidates per block (1 junior supervisor per 30),
+      // so a 40-50 seat hall is split into consecutive blocks.
+      maxCandidatesPerBlock: 30,
+      subjectCodes: isSeatingScoped ? sessionSubjectCodes : undefined,
+    });
+  }, [scopedStudents, rooms, isSeatingScoped, sessionSubjectCodes]);
 
   const activeBlock = seatingResult.blocks[selectedBlockIdx] || seatingResult.blocks[0] || null;
+
+  // The selected block index can go stale when the session scope shrinks the
+  // block list. Derive a safe index instead of setting state inside an effect.
+  const safeBlockIdx =
+    seatingResult.blocks.length > 0
+      ? Math.min(selectedBlockIdx, seatingResult.blocks.length - 1)
+      : 0;
 
   // CONFIRMATION-WRAPPED HANDLERS
   // 1. Change Academic Year
@@ -554,31 +594,71 @@ export default function ModernSPPUTerminalApp() {
     });
   };
 
-  // File Upload Handler
+  // File Upload Handler — parses, then shows a reconciliation preview BEFORE
+  // writing. Nothing is committed until the user picks Merge or Replace.
+  const [pendingImport, setPendingImport] = useState<{
+    fileName: string;
+    parsed: StudentCandidate[];
+    diff: ImportDiff;
+  } | null>(null);
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     try {
       const buffer = await file.arrayBuffer();
-      const { students: parsedStudents, duplicateCount } = parseSPPUUpload(buffer);
+      const { students: parsedStudents, errors, duplicateCount } =
+        parseSPPUUpload(buffer);
       if (parsedStudents.length === 0) {
-        showToast("No valid student records found in file", "error");
+        showToast(
+          errors[0] || "No valid student records found in file",
+          "error",
+        );
         return;
       }
 
-      setStudents(parsedStudents);
-      setSelectedBlockIdx(0);
+      setPendingImport({
+        fileName: file.name,
+        parsed: parsedStudents,
+        diff: buildImportDiff(students, parsedStudents),
+      });
       setUploadMessage(
-        `Successfully imported ${parsedStudents.length.toLocaleString()} candidates (${duplicateCount} duplicate entries removed).`
+        `Parsed ${parsedStudents.length.toLocaleString()} rows from ${file.name}` +
+          (duplicateCount > 0 ? ` (${duplicateCount} in-file duplicate rows removed)` : "") +
+          (errors.length ? ` · ${errors.length} warning(s)` : "") +
+          " — review and confirm below.",
       );
-      showToast(`Imported ${parsedStudents.length} verified records`, "success");
-      triggerDatabaseSave();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Failed to parse file", "error");
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
+  };
+
+  const handleApplyImport = (mode: "MERGE" | "REPLACE") => {
+    if (!pendingImport) return;
+    const { students: nextStudents, applied, preserved } = applyImportDiff(
+      students,
+      pendingImport.parsed,
+      mode,
+    );
+    setStudents(nextStudents);
+    setSelectedBlockIdx(0);
+    const diff = pendingImport.diff;
+    setUploadMessage(
+      mode === "MERGE"
+        ? `Merged ${pendingImport.fileName}: ${diff.newCount} new, ${diff.updatedCount} updated, ${preserved} existing records preserved.`
+        : `Replaced candidate list with ${pendingImport.fileName}: ${nextStudents.length.toLocaleString()} records active.`,
+    );
+    showToast(
+      mode === "MERGE"
+        ? `Merged ${applied} change(s); attendance & answer books preserved`
+        : `Candidate list replaced (${nextStudents.length} records)`,
+      "success",
+    );
+    setPendingImport(null);
+    void triggerDatabaseSave();
   };
 
   // Attendance Toggle (PRESENT <-> ABSENT)
@@ -637,6 +717,47 @@ export default function ModernSPPUTerminalApp() {
     );
     setIsAttendanceSaved(false);
     setIsLayoutSaved(false);
+  };
+
+  // Bulk-assign sequential SPPU 32-page answer-book serials to the candidates of
+  // a block that have no serial yet. The starting serial continues from the
+  // highest serial already issued anywhere in the center.
+  const handleBulkAssignAnswerBooks = (block: GeneratedBlock) => {
+    const pending = block.allocations.filter(
+      (a) => !a.mainAnswerBookNum?.trim(),
+    );
+    if (pending.length === 0) {
+      showToast("Every candidate in this block already has a serial.", "info");
+      return;
+    }
+
+    // Highest numeric tail already in use (e.g. "32P-00123" -> 123)
+    let maxSerial = 0;
+    students.forEach((s) => {
+      const m = (s.mainAnswerBookNum || "").match(/(\d+)\s*$/);
+      if (m) maxSerial = Math.max(maxSerial, parseInt(m[1], 10));
+    });
+
+    const regIds = new Set(pending.map((a) => a.registrationId));
+    const nextFor = new Map<string, string>();
+    pending.forEach((a, i) => {
+      const serial = maxSerial + i + 1;
+      nextFor.set(a.registrationId, `32P-${String(serial).padStart(5, "0")}`);
+    });
+
+    setStudents((prev) =>
+      prev.map((s) =>
+        regIds.has(s.registrationId)
+          ? { ...s, mainAnswerBookNum: nextFor.get(s.registrationId) }
+          : s,
+      ),
+    );
+    setIsAttendanceSaved(false);
+    setIsLayoutSaved(false);
+    showToast(
+      `Assigned ${pending.length} answer-book serial(s) (${nextFor.get(pending[0].registrationId)} onwards).`,
+      "success",
+    );
   };
 
   // Practical Marks Entry Handlers
@@ -843,6 +964,16 @@ export default function ModernSPPUTerminalApp() {
       type: "text",
       placeholder: "e.g. Writer / Scribe + extra time, ground floor bench",
     },
+    {
+      key: "formStatus",
+      label: "Exam Form Inward Status (College)",
+      type: "select",
+      options: [
+        { value: "RECEIVED", label: "RECEIVED (Form with the college)" },
+        { value: "PENDING", label: "PENDING (Form not yet inwarded)" },
+      ],
+      defaultValue: "RECEIVED",
+    },
   ];
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -865,6 +996,7 @@ export default function ModernSPPUTerminalApp() {
             ? formData.concessionType
             : undefined,
         concessionNote: String(formData.concessionNote || "").trim() || undefined,
+        formStatus: formData.formStatus === "PENDING" ? "PENDING" : "RECEIVED",
       };
       const { clean } = deduplicateCandidates([...students, newCand]);
       setStudents(clean);
@@ -905,6 +1037,8 @@ export default function ModernSPPUTerminalApp() {
                   : undefined,
               concessionNote:
                 String(formData.concessionNote || "").trim() || undefined,
+              formStatus:
+                formData.formStatus === "PENDING" ? "PENDING" : "RECEIVED",
             };
           }
           return s;
@@ -920,8 +1054,8 @@ export default function ModernSPPUTerminalApp() {
     <div
       className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${
         isDarkMode
-          ? "bg-[#090d16] text-slate-100 selection:bg-blue-600/30 selection:text-white"
-          : "bg-[#f4f6fb] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900"
+          ? "bg-slate-100 text-slate-900 selection:bg-teal-700/30 selection:text-slate-900"
+          : "bg-[#f4f6fb] text-slate-900 selection:bg-teal-500/20 selection:text-slate-900"
       }`}
     >
       {/* 1. SIDEBAR NAVIGATION */}
@@ -956,7 +1090,6 @@ export default function ModernSPPUTerminalApp() {
         onImportBackup={() => backupFileInputRef.current?.click()}
         isSaved={isLayoutSaved}
         isDarkMode={isDarkMode}
-        onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
       />
 
       <input
@@ -976,11 +1109,11 @@ export default function ModernSPPUTerminalApp() {
         {/* GLOBAL INTEGRITY NOTIFICATION TOAST */}
         {integrityToast && (
           <div
-            className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-2 animate-fadeIn ${
+            className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-sm border text-xs font-bold flex items-center gap-2 animate-fadeIn ${
               integrityToast.type === "error"
                 ? "bg-rose-50 text-rose-800 border-rose-200"
                 : integrityToast.type === "info"
-                ? "bg-blue-50 text-blue-800 border-blue-200"
+                ? "bg-teal-50 text-blue-800 border-blue-200"
                 : "bg-emerald-50 text-emerald-800 border-emerald-200"
             }`}
           >
@@ -1019,7 +1152,7 @@ export default function ModernSPPUTerminalApp() {
 
         {/* WORKFLOW CAPACITY SHORTFALL ALERT (NON-DASHBOARD VIEWS) */}
         {activeNavKey !== "dashboard" && capacityShortfall > 0 && (
-          <div className="p-4 rounded-2xl border border-amber-300 bg-amber-50 text-amber-900 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fadeIn">
+          <div className="p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fadeIn">
             <div className="flex items-start gap-3">
               <AlertTriangle size={22} className="text-amber-600 shrink-0 mt-0.5" />
               <div>
@@ -1039,7 +1172,7 @@ export default function ModernSPPUTerminalApp() {
             </div>
             <button
               onClick={handleAutoProvisionRooms}
-              className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
+              className="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
             >
               <Sparkles size={14} /> Auto-Provision Halls
             </button>
@@ -1100,7 +1233,7 @@ export default function ModernSPPUTerminalApp() {
             renderSeatingSection={() => (
               <SeatingPlanningSection
                 blocks={seatingResult.blocks}
-                selectedBlockIdx={selectedBlockIdx}
+                selectedBlockIdx={safeBlockIdx}
                 onSelectBlockIdx={setSelectedBlockIdx}
                 onOpenAddCandidate={() => {
                   setSelectedCandidate(null);
@@ -1240,7 +1373,14 @@ export default function ModernSPPUTerminalApp() {
           <SeatingPlanningSection
             blocks={seatingResult.blocks}
             unallocated={seatingResult.unallocated}
-            selectedBlockIdx={selectedBlockIdx}
+            scopeLabel={
+              isSeatingScoped
+                ? `${examDate} · ${slot} · ${sessionSubjectCodes.length} paper(s)`
+                : `ALL registered papers (no timetable entry for ${examDate})`
+            }
+            scopedCandidateCount={scopedStudents.length}
+            totalCandidateCount={students.length}
+            selectedBlockIdx={safeBlockIdx}
             onSelectBlockIdx={setSelectedBlockIdx}
             onOpenAddCandidate={() => {
               setSelectedCandidate(null);
@@ -1296,7 +1436,7 @@ export default function ModernSPPUTerminalApp() {
         {activeNavKey === "conduction-liveblocks" && (
           <LiveAttendanceSection
             blocks={seatingResult.blocks}
-            selectedBlockIdx={selectedBlockIdx}
+            selectedBlockIdx={safeBlockIdx}
             onSelectBlockIdx={setSelectedBlockIdx}
             onToggleAttendance={handleToggleAttendance}
             onUpdateAnswerBookNumber={handleUpdateAnswerBookNumber}
@@ -1304,6 +1444,8 @@ export default function ModernSPPUTerminalApp() {
             onSaveAttendance={handleSaveAttendance}
             isAttendanceSaved={isAttendanceSaved}
             onMarkAllPresent={handleMarkBlockAttendanceAllPresent}
+            onBulkAssignAnswerBooks={handleBulkAssignAnswerBooks}
+            inventory={inventory}
           />
         )}
 
@@ -1311,8 +1453,8 @@ export default function ModernSPPUTerminalApp() {
           <div className="space-y-4">
             {/* Quick Block Switcher Toolbar */}
             <div
-              className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 shadow-xs ${
-                isDarkMode ? "bg-slate-900 border-slate-800 text-white" : "bg-white border-slate-200 text-slate-900"
+              className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 shadow-xs ${
+                isDarkMode ? "bg-slate-50 border-slate-200 text-slate-900" : "bg-white border-slate-200 text-slate-900"
               }`}
             >
               <div className="flex items-center gap-3">
@@ -1324,7 +1466,7 @@ export default function ModernSPPUTerminalApp() {
                   onChange={(e) => setSelectedBlockIdx(Number(e.target.value))}
                   className={`px-3 py-1.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${
                     isDarkMode
-                      ? "bg-slate-800 border-slate-700 text-white"
+                      ? "bg-slate-100 border-slate-200 text-slate-900"
                       : "bg-slate-50 border-slate-300 text-slate-900"
                   }`}
                 >
@@ -1412,8 +1554,8 @@ export default function ModernSPPUTerminalApp() {
         )}
 
         {(activeNavKey === "evaluation-remuneration" || activeNavKey === "finance-billing" || activeNavKey === "finance-budget" || activeNavKey === "finance-audit") && (
-          <div className="max-w-xl mx-auto p-8 rounded-2xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
-            <div className="p-3 rounded-2xl bg-amber-50 text-amber-600 inline-block">
+          <div className="max-w-xl mx-auto p-8 rounded-xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
+            <div className="p-3 rounded-xl bg-amber-50 text-amber-600 inline-block">
               <Award size={32} />
             </div>
             <h2 className="text-base font-bold text-slate-900">Supervisory Staff Remuneration Bills (मानधन बिल)</h2>
@@ -1422,7 +1564,7 @@ export default function ModernSPPUTerminalApp() {
             </p>
             <button
               onClick={() => setShowRemunerationModal(true)}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-700 hover:to-rose-700 text-white font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
+              className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
             >
               <Printer size={15} />
               <span>Open Staff Remuneration Statement</span>
@@ -1448,7 +1590,7 @@ export default function ModernSPPUTerminalApp() {
                     href={formLink.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-[11px] font-bold text-slate-600 hover:text-blue-700 transition"
+                    className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-blue-300 text-[11px] font-bold text-slate-600 hover:text-teal-700 transition"
                   >
                     <ExternalLink size={12} className="shrink-0" />
                     <span className="truncate">{formLink.label}</span>
@@ -1707,6 +1849,16 @@ export default function ModernSPPUTerminalApp() {
       )}
 
       {/* 9. Staff Honorarium Remuneration Modal */}
+      {pendingImport && (
+        <ImportDiffPreviewModal
+          isOpen={true}
+          diff={pendingImport.diff}
+          fileName={pendingImport.fileName}
+          onApply={handleApplyImport}
+          onCancel={() => setPendingImport(null)}
+        />
+      )}
+
       {showRemunerationModal && (
         <PrintableRemunerationBill
           staffList={staff}

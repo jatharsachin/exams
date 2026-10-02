@@ -7,7 +7,167 @@ import {
   ExamResultRecord,
   ExamScheduleEntry,
   DailySlotType,
+  COLLEGE_PROFILE,
 } from "./sample-data";
+
+/**
+ * Import reconciliation model.
+ *
+ * A candidate row is uniquely identified by (Seat Number, Subject) — the same
+ * student legitimately appears once per paper with the same seat number.
+ */
+export type ImportRowStatus = "NEW" | "UPDATED" | "UNCHANGED" | "ORPHANED";
+
+export interface ImportDiffRow {
+  status: ImportRowStatus;
+  seatNumber: string;
+  subjectCode: string;
+  studentName: string;
+  /** Fields that differ, for UPDATED rows */
+  changes?: string[];
+  existing?: StudentCandidate;
+  incoming?: StudentCandidate;
+}
+
+export interface ImportDiff {
+  rows: ImportDiffRow[];
+  newCount: number;
+  updatedCount: number;
+  unchangedCount: number;
+  orphanedCount: number;
+  /** Records present in the current database but absent from the uploaded file */
+  orphaned: StudentCandidate[];
+}
+
+/** Identity key: seat number is SPPU's per-paper identifier. */
+function importKeyOf(c: {
+  seatNumber: string;
+  subjectCode: string;
+  prnNumber?: string;
+}): string {
+  const seat = (c.seatNumber || "").trim().toUpperCase();
+  const subject = (c.subjectCode || "").trim().toUpperCase();
+  return seat
+    ? `SEAT:${seat}|SUB:${subject}`
+    : `PRN:${(c.prnNumber || "").trim()}|SUB:${subject}`;
+}
+
+/**
+ * Builds a row-by-row comparison between the uploaded SPPU file and the
+ * candidates already stored, so the user can review the effect of an import
+ * BEFORE anything is written.
+ */
+export function buildImportDiff(
+  existing: StudentCandidate[],
+  incoming: StudentCandidate[]
+): ImportDiff {
+  const existingByKey = new Map<string, StudentCandidate>();
+  existing.forEach((c) => existingByKey.set(importKeyOf(c), c));
+
+  const incomingKeys = new Set<string>();
+  const rows: ImportDiffRow[] = [];
+
+  incoming.forEach((inc) => {
+    const key = importKeyOf(inc);
+    incomingKeys.add(key);
+    const prev = existingByKey.get(key);
+
+    if (!prev) {
+      rows.push({
+        status: "NEW",
+        seatNumber: inc.seatNumber,
+        subjectCode: inc.subjectCode,
+        studentName: inc.studentName,
+        incoming: inc,
+      });
+      return;
+    }
+
+    const changes: string[] = [];
+    if (prev.studentName.trim() !== inc.studentName.trim())
+      changes.push(`name "${prev.studentName}" → "${inc.studentName}"`);
+    if (prev.prnNumber.trim() !== inc.prnNumber.trim())
+      changes.push(`PRN "${prev.prnNumber}" → "${inc.prnNumber}"`);
+    if (prev.courseCode.trim() !== inc.courseCode.trim())
+      changes.push(`course "${prev.courseCode}" → "${inc.courseCode}"`);
+    if ((prev.subjectName || "").trim() !== (inc.subjectName || "").trim())
+      changes.push(`paper name "${prev.subjectName}" → "${inc.subjectName}"`);
+
+    rows.push({
+      status: changes.length > 0 ? "UPDATED" : "UNCHANGED",
+      seatNumber: inc.seatNumber,
+      subjectCode: inc.subjectCode,
+      studentName: inc.studentName,
+      changes,
+      existing: prev,
+      incoming: inc,
+    });
+  });
+
+  const orphaned = existing.filter((c) => !incomingKeys.has(importKeyOf(c)));
+
+  return {
+    rows,
+    newCount: rows.filter((r) => r.status === "NEW").length,
+    updatedCount: rows.filter((r) => r.status === "UPDATED").length,
+    unchangedCount: rows.filter((r) => r.status === "UNCHANGED").length,
+    orphanedCount: orphaned.length,
+    orphaned,
+  };
+}
+
+/**
+ * Applies an import diff to the current candidate list.
+ *
+ * MERGE  — upserts new/updated rows and KEEPS everything not present in the
+ *          file. Operational data recorded on existing rows (attendance,
+ *          answer-book barcode, hall-ticket distribution, concessions) is
+ *          always preserved; only identity fields are refreshed.
+ * REPLACE — the uploaded file becomes the entire candidate list (the previous
+ *          behaviour, which silently destroyed attendance & answer-book data).
+ */
+export function applyImportDiff(
+  existing: StudentCandidate[],
+  incoming: StudentCandidate[],
+  mode: "MERGE" | "REPLACE"
+): { students: StudentCandidate[]; applied: number; preserved: number } {
+  if (mode === "REPLACE") {
+    const { clean } = deduplicateCandidates(incoming);
+    return { students: clean, applied: clean.length, preserved: 0 };
+  }
+
+  const diff = buildImportDiff(existing, incoming);
+  const byKey = new Map<string, StudentCandidate>();
+  existing.forEach((c) => byKey.set(importKeyOf(c), c));
+
+  let applied = 0;
+  incoming.forEach((inc) => {
+    const key = importKeyOf(inc);
+    const prev = byKey.get(key);
+    if (!prev) {
+      byKey.set(key, inc);
+      applied += 1;
+      return;
+    }
+    // Refresh identity fields only; keep conduction/operational state.
+    byKey.set(key, {
+      ...prev,
+      studentName: inc.studentName,
+      prnNumber: inc.prnNumber,
+      courseCode: inc.courseCode,
+      subjectCode: inc.subjectCode,
+      subjectName: inc.subjectName,
+      classCode: inc.classCode ?? prev.classCode,
+    });
+  });
+
+  const { clean } = deduplicateCandidates(Array.from(byKey.values()));
+  return {
+    students: clean,
+    applied,
+    preserved: existing.length - diff.newCount,
+  };
+}
 
 /**
  * Parses user-uploaded Excel/CSV files in SPPU format.
@@ -93,8 +253,8 @@ export function exportSPPUMarksCSV(
   }[]
 ) {
   const exportRows = marks.map((m) => ({
-    "CENTER_CODE": "0234",
-    "COLLEGE_PUNCODE": "CAAP014250",
+    "CENTER_CODE": COLLEGE_PROFILE.centerCode,
+    "COLLEGE_PUNCODE": COLLEGE_PROFILE.punCode,
     "SEAT_NO": m.seatNo,
     "PRN": m.prnNumber,
     "STUDENT_NAME": m.studentName,
@@ -319,7 +479,7 @@ export function exportPaperSummaryStatement(
   }[],
 ) {
   const exportRows = rows.map((r) => ({
-    "CENTER_CODE": "0234",
+    "CENTER_CODE": COLLEGE_PROFILE.centerCode,
     "SUBJECT_CODE": r.subjectCode,
     "SUBJECT_NAME": r.subjectName,
     "CANDIDATE_COUNT": r.collegeCount,

@@ -902,9 +902,9 @@ export default function MasterSettingsModal({
       onClick={(e) => {
         if (e.target === e.currentTarget && !blockedResult) onClose();
       }}
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fadeIn"
+      className="fixed inset-0 z-50 bg-slate-50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fadeIn"
     >
-      <div className="w-full max-w-6xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] bg-white text-slate-800">
+      <div className="w-full max-w-6xl rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col max-h-[92vh] bg-white text-slate-800">
         {/* Modal Header */}
         <div className="h-16 px-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
@@ -938,7 +938,7 @@ export default function MasterSettingsModal({
             )}
             <button
               onClick={onClose}
-              className="h-8 px-3 rounded-lg border border-slate-300 text-slate-600 hover:text-white hover:bg-rose-600 hover:border-rose-600 transition flex items-center gap-1.5 text-xs font-bold"
+              className="h-8 px-3 rounded-lg border border-slate-300 text-slate-600 hover:text-slate-900 hover:bg-rose-600 hover:border-rose-600 transition flex items-center gap-1.5 text-xs font-bold"
               title="Close Masters Setup (Esc)"
             >
               <X size={15} />
@@ -976,18 +976,18 @@ export default function MasterSettingsModal({
                   }}
                   className={`flex items-center justify-between px-3 py-2.5 rounded-xl font-bold text-xs transition text-left ${
                     isActive
-                      ? "bg-white text-blue-700 border border-slate-200 shadow-xs"
+                      ? "bg-white text-teal-700 border border-slate-200 shadow-xs"
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    <Icon size={16} className={isActive ? "text-blue-600" : "text-slate-400"} />
+                    <Icon size={16} className={isActive ? "text-teal-700" : "text-slate-400"} />
                     <span className="truncate">{tab.label}</span>
                   </div>
                   {tab.count !== undefined && (
                     <span
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
-                        isActive ? "bg-blue-600 text-white font-bold" : "bg-slate-200 text-slate-600"
+                        isActive ? "bg-teal-700 text-slate-900 font-bold" : "bg-slate-200 text-slate-600"
                       }`}
                     >
                       {tab.count}
@@ -1009,7 +1009,7 @@ export default function MasterSettingsModal({
                     onClick={() => setSubTab("main")}
                     className={`px-8 py-2 text-xs font-bold transition rounded-t-lg border-t-2 ${
                       subTab === "main"
-                        ? "bg-white text-blue-700 border-blue-600 border-x border-slate-200 shadow-xs"
+                        ? "bg-white text-teal-700 border-blue-600 border-x border-slate-200 shadow-xs"
                         : "bg-transparent text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100"
                     }`}
                   >
@@ -1020,7 +1020,7 @@ export default function MasterSettingsModal({
                     onClick={() => setSubTab("records")}
                     className={`px-8 py-2 text-xs font-bold transition rounded-t-lg border-t-2 ${
                       subTab === "records"
-                        ? "bg-white text-blue-700 border-blue-600 border-x border-slate-200 shadow-xs"
+                        ? "bg-white text-teal-700 border-blue-600 border-x border-slate-200 shadow-xs"
                         : "bg-transparent text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100"
                     }`}
                   >
@@ -1028,9 +1028,9 @@ export default function MasterSettingsModal({
                   </button>
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 pb-1.5 flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-teal-700" />
                   <span>Submenu Mode:</span>
-                  <span className="text-blue-700 font-bold uppercase">
+                  <span className="text-teal-700 font-bold uppercase">
                     {subTab === "main" ? "Data Entry (Main)" : "Records Ledger"}
                   </span>
                 </div>
@@ -1044,7 +1044,7 @@ export default function MasterSettingsModal({
               <div className="space-y-4">
                 {/* 1. MAIN TAB: EXACT FORM FROM USER SCREENSHOT */}
                 {subTab === "main" && (
-                  <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-6 space-y-4 animate-fadeIn">
+                  <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-6 space-y-4 animate-fadeIn">
                     <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                       <div>
                         <h3 className="text-sm font-bold text-slate-900">
@@ -1054,7 +1054,7 @@ export default function MasterSettingsModal({
                           According to Savitribai Phule Pune University NEP 2020 Curriculum
                         </p>
                       </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-blue-200">
                         NEP Framework
                       </span>
                     </div>
@@ -1272,7 +1272,7 @@ export default function MasterSettingsModal({
                         <button
                           type="button"
                           onClick={handleSaveSubject}
-                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs shadow-xs transition"
+                          className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-bold text-xs shadow-xs transition"
                         >
                           {editingSubjectId ? "💾 Update Subject" : "💾 Save Subject"}
                         </button>
@@ -1289,7 +1289,7 @@ export default function MasterSettingsModal({
                       <button
                         type="button"
                         onClick={() => setSubTab("records")}
-                        className="text-xs text-blue-600 hover:underline font-bold"
+                        className="text-xs text-teal-700 hover:underline font-bold"
                       >
                         View All Records ({subjects.length}) ➔
                       </button>
@@ -1317,7 +1317,7 @@ export default function MasterSettingsModal({
                           handleResetSubjectForm();
                           setSubTab("main");
                         }}
-                        className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
+                        className="px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-700 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
                       >
                         <Plus size={14} /> Add New Subject (Main Tab)
                       </button>
@@ -1325,8 +1325,8 @@ export default function MasterSettingsModal({
 
                     {/* Centralized Action Bar */}
                     {selectedId && (
-                      <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs animate-fadeIn">
-                        <span className="font-semibold text-blue-900">
+                      <div className="p-2.5 rounded-xl bg-teal-50 border border-blue-200 flex items-center justify-between text-xs animate-fadeIn">
+                        <span className="font-semibold text-slate-900">
                           Selected Subject: <strong>{subjects.find((s) => s.id === selectedId)?.subjectCode}</strong> -{" "}
                           {subjects.find((s) => s.id === selectedId)?.name}
                         </span>
@@ -1336,13 +1336,13 @@ export default function MasterSettingsModal({
                               const s = subjects.find((sub) => sub.id === selectedId);
                               if (s) handleEditSubjectInForm(s);
                             }}
-                            className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1 shadow-xs"
+                            className="px-3 py-1 rounded-lg bg-teal-700 hover:bg-teal-700 text-slate-900 font-bold text-xs flex items-center gap-1 shadow-xs"
                           >
                             <Edit2 size={12} /> Edit in Main Form
                           </button>
                           <button
                             onClick={handleDeleteSelected}
-                            className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1 shadow-xs"
+                            className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-slate-900 font-bold text-xs flex items-center gap-1 shadow-xs"
                           >
                             <Trash2 size={12} /> Delete Subject
                           </button>
@@ -1356,7 +1356,7 @@ export default function MasterSettingsModal({
                       </div>
                     )}
 
-                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+                    <div className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold text-xs">
@@ -1384,12 +1384,12 @@ export default function MasterSettingsModal({
                               onClick={() => setSelectedId(selectedId === sub.id ? null : sub.id)}
                               className={`cursor-pointer transition ${
                                 selectedId === sub.id
-                                  ? "bg-blue-50/80 font-medium"
+                                  ? "bg-teal-50 font-medium"
                                   : "hover:bg-slate-50 text-slate-800"
                               }`}
                             >
                               <td className="py-2 px-3 text-center text-slate-400 text-[10px]">{idx + 1}</td>
-                              <td className="py-2 px-3 font-mono font-bold text-blue-700">{sub.subjectCode}</td>
+                              <td className="py-2 px-3 font-mono font-bold text-teal-700">{sub.subjectCode}</td>
                               <td className="py-2 px-3 font-semibold text-slate-900">{sub.name}</td>
                               <td className="py-2 px-3 font-medium text-slate-600">{sub.classCode || sub.courseCode}</td>
                               <td className="py-2 px-3 text-slate-500">{sub.semester || "Semester I"}</td>
@@ -1397,7 +1397,7 @@ export default function MasterSettingsModal({
                                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                   sub.componentType === "PRACTICAL" || sub.subjectType === "Practical Paper"
                                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                    : "bg-blue-50 text-blue-700 border border-blue-200"
+                                    : "bg-teal-50 text-teal-700 border border-blue-200"
                                 }`}>
                                   {sub.subjectType || sub.componentType}
                                 </span>
@@ -1429,7 +1429,7 @@ export default function MasterSettingsModal({
             {activeTab === "classes" && (
               <div className="space-y-4">
                 {subTab === "main" && (
-                  <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-6 space-y-4 animate-fadeIn">
+                  <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-6 space-y-4 animate-fadeIn">
                     <h3 className="text-sm font-bold text-slate-900">
                       {editingClassId ? "Edit Class / Division" : "Add New Class & Division"}
                     </h3>
@@ -1512,7 +1512,7 @@ export default function MasterSettingsModal({
                         <button
                           type="button"
                           onClick={handleSaveClass}
-                          className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs"
+                          className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-700 text-slate-900 font-bold text-xs shadow-xs"
                         >
                           {editingClassId ? "💾 Update Class" : "💾 Save Class"}
                         </button>
@@ -1524,7 +1524,7 @@ export default function MasterSettingsModal({
                           🔄 Clear / New
                         </button>
                       </div>
-                      <button onClick={() => setSubTab("records")} className="text-xs text-blue-600 font-bold hover:underline">
+                      <button onClick={() => setSubTab("records")} className="text-xs text-teal-700 font-bold hover:underline">
                         View Records ({classes.length}) ➔
                       </button>
                     </div>
@@ -1549,15 +1549,15 @@ export default function MasterSettingsModal({
                           handleResetClassForm();
                           setSubTab("main");
                         }}
-                        className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs"
+                        className="px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-700 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs"
                       >
                         <Plus size={14} /> Add New Class (Main Tab)
                       </button>
                     </div>
 
                     {selectedId && (
-                      <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-blue-900">
+                      <div className="p-2.5 rounded-xl bg-teal-50 border border-blue-200 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-900">
                           Selected Class: <strong>{classes.find((c) => c.id === selectedId)?.code}</strong>
                         </span>
                         <div className="flex items-center gap-2">
@@ -1566,11 +1566,11 @@ export default function MasterSettingsModal({
                               const c = classes.find((cl) => cl.id === selectedId);
                               if (c) handleEditClassInForm(c);
                             }}
-                            className="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs"
+                            className="px-3 py-1 rounded-lg bg-teal-700 text-slate-900 font-bold text-xs"
                           >
                             <Edit2 size={12} /> Edit in Form
                           </button>
-                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs">
+                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-slate-900 font-bold text-xs">
                             <Trash2 size={12} /> Delete
                           </button>
                           <button onClick={() => setSelectedId(null)} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs">✕</button>
@@ -1578,7 +1578,7 @@ export default function MasterSettingsModal({
                       </div>
                     )}
 
-                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+                    <div className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold text-xs">
@@ -1596,14 +1596,14 @@ export default function MasterSettingsModal({
                               key={cls.id}
                               onClick={() => setSelectedId(selectedId === cls.id ? null : cls.id)}
                               className={`cursor-pointer transition ${
-                                selectedId === cls.id ? "bg-blue-50/80 font-medium" : "hover:bg-slate-50 text-slate-800"
+                                selectedId === cls.id ? "bg-teal-50 font-medium" : "hover:bg-slate-50 text-slate-800"
                               }`}
                             >
-                              <td className="py-2 px-3 font-mono font-bold text-blue-700">{cls.code}</td>
+                              <td className="py-2 px-3 font-mono font-bold text-teal-700">{cls.code}</td>
                               <td className="py-2 px-3 font-semibold text-slate-900">{cls.name}</td>
                               <td className="py-2 px-3 text-slate-600">{cls.yearLevel}</td>
                               <td className="py-2 px-3 text-slate-500">{cls.semester}</td>
-                              <td className="py-2 px-3 text-blue-600 font-medium">{cls.courseCode}</td>
+                              <td className="py-2 px-3 text-teal-700 font-medium">{cls.courseCode}</td>
                               <td className="py-2 px-3 text-center font-bold text-emerald-600 font-mono">{cls.capacity}</td>
                             </tr>
                           ))}
@@ -1621,7 +1621,7 @@ export default function MasterSettingsModal({
             {activeTab === "courses" && (
               <div className="space-y-4">
                 {subTab === "main" && (
-                  <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-6 space-y-4 animate-fadeIn">
+                  <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-6 space-y-4 animate-fadeIn">
                     <h3 className="text-sm font-bold text-slate-900">
                       {editingCourseId ? "Edit Programme / Course" : "Add New Programme & Degree"}
                     </h3>
@@ -1680,14 +1680,14 @@ export default function MasterSettingsModal({
                     </div>
                     <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <button type="button" onClick={handleSaveCourse} className="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">
+                        <button type="button" onClick={handleSaveCourse} className="px-5 py-2.5 rounded-xl bg-teal-700 text-slate-900 font-bold text-xs">
                           {editingCourseId ? "💾 Update Course" : "💾 Save Course"}
                         </button>
                         <button type="button" onClick={handleResetCourseForm} className="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-xs">
                           🔄 Clear / New
                         </button>
                       </div>
-                      <button onClick={() => setSubTab("records")} className="text-xs text-blue-600 font-bold hover:underline">
+                      <button onClick={() => setSubTab("records")} className="text-xs text-teal-700 font-bold hover:underline">
                         View Records ({courses.length}) ➔
                       </button>
                     </div>
@@ -1707,21 +1707,21 @@ export default function MasterSettingsModal({
                           className="w-full pl-9 pr-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800"
                         />
                       </div>
-                      <button onClick={() => { handleResetCourseForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs">
+                      <button onClick={() => { handleResetCourseForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-teal-700 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs">
                         <Plus size={14} /> Add New Course (Main Tab)
                       </button>
                     </div>
 
                     {selectedId && (
-                      <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-blue-900">
+                      <div className="p-2.5 rounded-xl bg-teal-50 border border-blue-200 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-900">
                           Selected Course: <strong>{courses.find((c) => c.id === selectedId)?.shortName}</strong>
                         </span>
                         <div className="flex items-center gap-2">
-                          <button onClick={() => { const crs = courses.find((c) => c.id === selectedId); if (crs) handleEditCourseInForm(crs); }} className="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs">
+                          <button onClick={() => { const crs = courses.find((c) => c.id === selectedId); if (crs) handleEditCourseInForm(crs); }} className="px-3 py-1 rounded-lg bg-teal-700 text-slate-900 font-bold text-xs">
                             <Edit2 size={12} /> Edit in Form
                           </button>
-                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs">
+                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-slate-900 font-bold text-xs">
                             <Trash2 size={12} /> Delete
                           </button>
                           <button onClick={() => setSelectedId(null)} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs">✕</button>
@@ -1729,7 +1729,7 @@ export default function MasterSettingsModal({
                       </div>
                     )}
 
-                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+                    <div className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold text-xs">
@@ -1745,9 +1745,9 @@ export default function MasterSettingsModal({
                             <tr
                               key={c.id}
                               onClick={() => setSelectedId(selectedId === c.id ? null : c.id)}
-                              className={`cursor-pointer transition ${selectedId === c.id ? "bg-blue-50/80 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
+                              className={`cursor-pointer transition ${selectedId === c.id ? "bg-teal-50 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
                             >
-                              <td className="py-2 px-3 font-mono font-bold text-blue-700">{c.code}</td>
+                              <td className="py-2 px-3 font-mono font-bold text-teal-700">{c.code}</td>
                               <td className="py-2 px-3 font-semibold text-slate-900">{c.name}</td>
                               <td className="py-2 px-3 text-slate-600 font-bold">{c.shortName}</td>
                               <td className="py-2 px-3 text-slate-500">{c.pattern}</td>
@@ -1768,7 +1768,7 @@ export default function MasterSettingsModal({
             {activeTab === "departments" && (
               <div className="space-y-4">
                 {subTab === "main" && (
-                  <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-6 space-y-4 animate-fadeIn">
+                  <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-6 space-y-4 animate-fadeIn">
                     <h3 className="text-sm font-bold text-slate-900">
                       {editingDeptId ? "Edit Department" : "Add New Academic Department"}
                     </h3>
@@ -1819,14 +1819,14 @@ export default function MasterSettingsModal({
                     </div>
                     <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <button type="button" onClick={handleSaveDepartment} className="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">
+                        <button type="button" onClick={handleSaveDepartment} className="px-5 py-2.5 rounded-xl bg-teal-700 text-slate-900 font-bold text-xs">
                           {editingDeptId ? "💾 Update Department" : "💾 Save Department"}
                         </button>
                         <button type="button" onClick={handleResetDeptForm} className="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-xs">
                           🔄 Clear / New
                         </button>
                       </div>
-                      <button onClick={() => setSubTab("records")} className="text-xs text-blue-600 font-bold hover:underline">
+                      <button onClick={() => setSubTab("records")} className="text-xs text-teal-700 font-bold hover:underline">
                         View Records ({departments.length}) ➔
                       </button>
                     </div>
@@ -1846,21 +1846,21 @@ export default function MasterSettingsModal({
                           className="w-full pl-9 pr-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800"
                         />
                       </div>
-                      <button onClick={() => { handleResetDeptForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs">
+                      <button onClick={() => { handleResetDeptForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-teal-700 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs">
                         <Plus size={14} /> Add New Department (Main Tab)
                       </button>
                     </div>
 
                     {selectedId && (
-                      <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-blue-900">
+                      <div className="p-2.5 rounded-xl bg-teal-50 border border-blue-200 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-900">
                           Selected Dept: <strong>{departments.find((d) => d.id === selectedId)?.name}</strong>
                         </span>
                         <div className="flex items-center gap-2">
-                          <button onClick={() => { const d = departments.find((dp) => dp.id === selectedId); if (d) handleEditDeptInForm(d); }} className="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs">
+                          <button onClick={() => { const d = departments.find((dp) => dp.id === selectedId); if (d) handleEditDeptInForm(d); }} className="px-3 py-1 rounded-lg bg-teal-700 text-slate-900 font-bold text-xs">
                             <Edit2 size={12} /> Edit in Form
                           </button>
-                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs">
+                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-slate-900 font-bold text-xs">
                             <Trash2 size={12} /> Delete
                           </button>
                           <button onClick={() => setSelectedId(null)} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs">✕</button>
@@ -1868,7 +1868,7 @@ export default function MasterSettingsModal({
                       </div>
                     )}
 
-                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+                    <div className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold text-xs">
@@ -1884,9 +1884,9 @@ export default function MasterSettingsModal({
                             <tr
                               key={dept.id}
                               onClick={() => setSelectedId(selectedId === dept.id ? null : dept.id)}
-                              className={`cursor-pointer transition ${selectedId === dept.id ? "bg-blue-50/80 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
+                              className={`cursor-pointer transition ${selectedId === dept.id ? "bg-teal-50 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
                             >
-                              <td className="py-2 px-3 font-mono font-bold text-blue-700">{dept.code}</td>
+                              <td className="py-2 px-3 font-mono font-bold text-teal-700">{dept.code}</td>
                               <td className="py-2 px-3 font-semibold text-slate-900">{dept.name}</td>
                               <td className="py-2 px-3 text-slate-700">{dept.hodName}</td>
                               <td className="py-2 px-3 text-purple-700 font-medium">{dept.stream}</td>
@@ -1907,7 +1907,7 @@ export default function MasterSettingsModal({
             {activeTab === "staff" && (
               <div className="space-y-4">
                 {subTab === "main" && (
-                  <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-6 space-y-4 animate-fadeIn">
+                  <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-6 space-y-4 animate-fadeIn">
                     <h3 className="text-sm font-bold text-slate-900">
                       {editingStaffId ? "Edit Staff Member" : "Add Faculty / Supervisory Staff"}
                     </h3>
@@ -1977,14 +1977,14 @@ export default function MasterSettingsModal({
                     </div>
                     <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <button type="button" onClick={handleSaveStaff} className="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">
+                        <button type="button" onClick={handleSaveStaff} className="px-5 py-2.5 rounded-xl bg-teal-700 text-slate-900 font-bold text-xs">
                           {editingStaffId ? "💾 Update Staff" : "💾 Save Staff Member"}
                         </button>
                         <button type="button" onClick={handleResetStaffForm} className="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-xs">
                           🔄 Clear / New
                         </button>
                       </div>
-                      <button onClick={() => setSubTab("records")} className="text-xs text-blue-600 font-bold hover:underline">
+                      <button onClick={() => setSubTab("records")} className="text-xs text-teal-700 font-bold hover:underline">
                         View Records ({staff.length}) ➔
                       </button>
                     </div>
@@ -2004,21 +2004,21 @@ export default function MasterSettingsModal({
                           className="w-full pl-9 pr-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800"
                         />
                       </div>
-                      <button onClick={() => { handleResetStaffForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs">
+                      <button onClick={() => { handleResetStaffForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-teal-700 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs">
                         <Plus size={14} /> Add New Staff (Main Tab)
                       </button>
                     </div>
 
                     {selectedId && (
-                      <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-blue-900">
+                      <div className="p-2.5 rounded-xl bg-teal-50 border border-blue-200 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-900">
                           Selected Staff: <strong>{staff.find((s) => s.id === selectedId)?.fullName}</strong>
                         </span>
                         <div className="flex items-center gap-2">
-                          <button onClick={() => { const st = staff.find((s) => s.id === selectedId); if (st) handleEditStaffInForm(st); }} className="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs">
+                          <button onClick={() => { const st = staff.find((s) => s.id === selectedId); if (st) handleEditStaffInForm(st); }} className="px-3 py-1 rounded-lg bg-teal-700 text-slate-900 font-bold text-xs">
                             <Edit2 size={12} /> Edit in Form
                           </button>
-                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs">
+                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-slate-900 font-bold text-xs">
                             <Trash2 size={12} /> Delete
                           </button>
                           <button onClick={() => setSelectedId(null)} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs">✕</button>
@@ -2026,7 +2026,7 @@ export default function MasterSettingsModal({
                       </div>
                     )}
 
-                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+                    <div className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold text-xs">
@@ -2043,9 +2043,9 @@ export default function MasterSettingsModal({
                             <tr
                               key={st.id}
                               onClick={() => setSelectedId(selectedId === st.id ? null : st.id)}
-                              className={`cursor-pointer transition ${selectedId === st.id ? "bg-blue-50/80 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
+                              className={`cursor-pointer transition ${selectedId === st.id ? "bg-teal-50 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
                             >
-                              <td className="py-2 px-3 font-mono font-bold text-blue-700">{st.employeeCode}</td>
+                              <td className="py-2 px-3 font-mono font-bold text-teal-700">{st.employeeCode}</td>
                               <td className="py-2 px-3 font-semibold text-slate-900">{st.fullName}</td>
                               <td className="py-2 px-3 text-slate-700">{st.designation}</td>
                               <td className="py-2 px-3 text-slate-600">{st.department}</td>
@@ -2071,7 +2071,7 @@ export default function MasterSettingsModal({
             {activeTab === "rooms" && (
               <div className="space-y-4">
                 {subTab === "main" && (
-                  <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-6 space-y-4 animate-fadeIn">
+                  <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-6 space-y-4 animate-fadeIn">
                     <h3 className="text-sm font-bold text-slate-900">
                       {editingRoomId ? "Edit Examination Classroom" : "Add Examination Hall / Classroom"}
                     </h3>
@@ -2119,14 +2119,14 @@ export default function MasterSettingsModal({
                     </div>
                     <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <button type="button" onClick={handleSaveRoom} className="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">
+                        <button type="button" onClick={handleSaveRoom} className="px-5 py-2.5 rounded-xl bg-teal-700 text-slate-900 font-bold text-xs">
                           {editingRoomId ? "💾 Update Room" : "💾 Save Classroom"}
                         </button>
                         <button type="button" onClick={handleResetRoomForm} className="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-xs">
                           🔄 Clear / New
                         </button>
                       </div>
-                      <button onClick={() => setSubTab("records")} className="text-xs text-blue-600 font-bold hover:underline">
+                      <button onClick={() => setSubTab("records")} className="text-xs text-teal-700 font-bold hover:underline">
                         View Records ({rooms.length}) ➔
                       </button>
                     </div>
@@ -2146,21 +2146,21 @@ export default function MasterSettingsModal({
                           className="w-full pl-9 pr-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800"
                         />
                       </div>
-                      <button onClick={() => { handleResetRoomForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs">
+                      <button onClick={() => { handleResetRoomForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-teal-700 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs">
                         <Plus size={14} /> Add New Room (Main Tab)
                       </button>
                     </div>
 
                     {selectedId && (
-                      <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-blue-900">
+                      <div className="p-2.5 rounded-xl bg-teal-50 border border-blue-200 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-900">
                           Selected Room: <strong>{rooms.find((r) => r.id === selectedId)?.roomNumber}</strong>
                         </span>
                         <div className="flex items-center gap-2">
-                          <button onClick={() => { const rm = rooms.find((r) => r.id === selectedId); if (rm) handleEditRoomInForm(rm); }} className="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs">
+                          <button onClick={() => { const rm = rooms.find((r) => r.id === selectedId); if (rm) handleEditRoomInForm(rm); }} className="px-3 py-1 rounded-lg bg-teal-700 text-slate-900 font-bold text-xs">
                             <Edit2 size={12} /> Edit in Form
                           </button>
-                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs">
+                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-slate-900 font-bold text-xs">
                             <Trash2 size={12} /> Delete
                           </button>
                           <button onClick={() => setSelectedId(null)} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs">✕</button>
@@ -2168,7 +2168,7 @@ export default function MasterSettingsModal({
                       </div>
                     )}
 
-                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+                    <div className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold text-xs">
@@ -2183,9 +2183,9 @@ export default function MasterSettingsModal({
                             <tr
                               key={rm.id}
                               onClick={() => setSelectedId(selectedId === rm.id ? null : rm.id)}
-                              className={`cursor-pointer transition ${selectedId === rm.id ? "bg-blue-50/80 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
+                              className={`cursor-pointer transition ${selectedId === rm.id ? "bg-teal-50 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
                             >
-                              <td className="py-2 px-3 font-mono font-bold text-blue-700">{rm.roomNumber}</td>
+                              <td className="py-2 px-3 font-mono font-bold text-teal-700">{rm.roomNumber}</td>
                               <td className="py-2 px-3 font-medium text-slate-800">{rm.building}</td>
                               <td className="py-2 px-3 text-center font-bold text-slate-700">{rm.benchCount}</td>
                               <td className="py-2 px-3 text-center font-bold text-emerald-600 font-mono">
@@ -2207,7 +2207,7 @@ export default function MasterSettingsModal({
             {activeTab === "remuneration" && (
               <div className="space-y-4">
                 {subTab === "main" && (
-                  <div className="bg-slate-50/70 border border-slate-200 rounded-2xl p-6 space-y-4 animate-fadeIn">
+                  <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-6 space-y-4 animate-fadeIn">
                     <h3 className="text-sm font-bold text-slate-900">
                       {editingRemunId ? "Edit Remuneration Rate" : "Add SPPU Remuneration Rate (मानधन दर)"}
                     </h3>
@@ -2267,14 +2267,14 @@ export default function MasterSettingsModal({
                     </div>
                     <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <button type="button" onClick={handleSaveRemuneration} className="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">
+                        <button type="button" onClick={handleSaveRemuneration} className="px-5 py-2.5 rounded-xl bg-teal-700 text-slate-900 font-bold text-xs">
                           {editingRemunId ? "💾 Update Rate" : "💾 Save Remuneration Rate"}
                         </button>
                         <button type="button" onClick={handleResetRemunForm} className="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-xs">
                           🔄 Clear / New
                         </button>
                       </div>
-                      <button onClick={() => setSubTab("records")} className="text-xs text-blue-600 font-bold hover:underline">
+                      <button onClick={() => setSubTab("records")} className="text-xs text-teal-700 font-bold hover:underline">
                         View Records ({remunerationRates.length}) ➔
                       </button>
                     </div>
@@ -2294,21 +2294,21 @@ export default function MasterSettingsModal({
                           className="w-full pl-9 pr-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800"
                         />
                       </div>
-                      <button onClick={() => { handleResetRemunForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs">
+                      <button onClick={() => { handleResetRemunForm(); setSubTab("main"); }} className="px-3.5 py-1.5 rounded-xl bg-teal-700 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-xs">
                         <Plus size={14} /> Add New Rate (Main Tab)
                       </button>
                     </div>
 
                     {selectedId && (
-                      <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-blue-900">
+                      <div className="p-2.5 rounded-xl bg-teal-50 border border-blue-200 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-900">
                           Selected Role: <strong>{remunerationRates.find((r) => r.id === selectedId)?.roleTitle}</strong>
                         </span>
                         <div className="flex items-center gap-2">
-                          <button onClick={() => { const rate = remunerationRates.find((r) => r.id === selectedId); if (rate) handleEditRemunInForm(rate); }} className="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs">
+                          <button onClick={() => { const rate = remunerationRates.find((r) => r.id === selectedId); if (rate) handleEditRemunInForm(rate); }} className="px-3 py-1 rounded-lg bg-teal-700 text-slate-900 font-bold text-xs">
                             <Edit2 size={12} /> Edit in Form
                           </button>
-                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs">
+                          <button onClick={handleDeleteSelected} className="px-3 py-1 rounded-lg bg-rose-600 text-slate-900 font-bold text-xs">
                             <Trash2 size={12} /> Delete
                           </button>
                           <button onClick={() => setSelectedId(null)} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs">✕</button>
@@ -2316,8 +2316,8 @@ export default function MasterSettingsModal({
                       </div>
                     )}
 
-                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
-                      <p className="px-3 py-2 bg-blue-50/60 border-b border-slate-200 text-[11px] text-slate-500">
+                    <div className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+                      <p className="px-3 py-2 bg-teal-50 border-b border-slate-200 text-[11px] text-slate-500">
                         Honorarium rates as per SPPU Notification 20-12-2019
                         (Revised Rates of Remuneration for Examination Work,
                         W.E.F. AY 2019-20). Circular PDFs:{" "}
@@ -2325,7 +2325,7 @@ export default function MasterSettingsModal({
                           href="https://exam.unipune.ac.in/Pages/Download_Circular.html"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-bold text-blue-600 underline"
+                          className="font-bold text-teal-700 underline"
                         >
                           exam.unipune.ac.in Download Circulars
                         </a>
@@ -2346,7 +2346,7 @@ export default function MasterSettingsModal({
                             <tr
                               key={rate.id}
                               onClick={() => setSelectedId(selectedId === rate.id ? null : rate.id)}
-                              className={`cursor-pointer transition ${selectedId === rate.id ? "bg-blue-50/80 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
+                              className={`cursor-pointer transition ${selectedId === rate.id ? "bg-teal-50 font-medium" : "hover:bg-slate-50 text-slate-800"}`}
                             >
                               <td className="py-2 px-3 font-semibold text-slate-900">{rate.roleTitle}</td>
                               <td className="py-2 px-3 text-slate-600">{rate.category}</td>
@@ -2368,9 +2368,9 @@ export default function MasterSettingsModal({
             ================================================================ */}
             {activeTab === "profile" && (
               <div className="space-y-4 animate-fadeIn">
-                <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-4">
+                <div className="p-6 rounded-xl border border-slate-200 bg-slate-50/60 space-y-4">
                   <div className="flex items-center gap-4">
-                    <div className="p-2 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center -space-x-2">
+                    <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center -space-x-2">
                       <CollegeLogo size={48} />
                       <SPPULogo size={42} />
                     </div>
@@ -2383,7 +2383,7 @@ export default function MasterSettingsModal({
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-3 border-t border-slate-200">
                     <div className="p-3 rounded-xl bg-white border border-slate-200">
                       <div className="text-[10px] uppercase font-bold text-slate-400">Center Code</div>
-                      <div className="text-base font-bold text-blue-700 font-mono mt-0.5">0234</div>
+                      <div className="text-base font-bold text-teal-700 font-mono mt-0.5">0234</div>
                     </div>
                     <div className="p-3 rounded-xl bg-white border border-slate-200">
                       <div className="text-[10px] uppercase font-bold text-slate-400">PUNCODE</div>

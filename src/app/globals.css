@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
+/* =====================================================================
+   SPPU BOD Online inspired design tokens (single light theme)
+   - Page surface: soft cool grey
+   - Cards: pure white with hairline borders + soft shadows
+   - Headings: deep navy
+   - Primary action / accent: university teal, with amber highlight
+===================================================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f2f5f9;
+  --foreground: #0b2545;
+  --surface: #ffffff;
+  --border: #e3e8ef;
+  --primary: #0e7c7b;
+  --accent: #f0a020;
 }
 
 @theme inline {
@@ -12,38 +23,31 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: #090d16;
-  color: #e2e8f0;
+  background: var(--background);
+  color: var(--foreground);
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom Clean Scrollbar for dark theme */
+/* Custom Clean Scrollbar (light) */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0f17;
+  background: #eef1f6;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #c3ccd9;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #a3b0c2;
 }
 
 @media print {

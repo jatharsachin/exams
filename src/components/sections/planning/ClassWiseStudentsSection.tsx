@@ -13,6 +13,7 @@ import {
   GraduationCap,
   Sparkles,
   Check,
+  ClipboardCheck,
 } from "lucide-react";
 import {
   MasterClass,
@@ -41,7 +42,7 @@ export default function ClassWiseStudentsSection({
   students,
   onUpdateStudents,
   onRequestDeleteStudent,
-  isDarkMode = true,
+  isDarkMode = false,
 }: ClassWiseStudentsSectionProps) {
   // Selected Class
   const [selectedClassCode, setSelectedClassCode] = useState<string>(
@@ -68,6 +69,19 @@ export default function ClassWiseStudentsSection({
   });
   const [editingRegistrationId, setEditingRegistrationId] = useState<string | null>(null);
   const [enrollSuccessFeedback, setEnrollSuccessFeedback] = useState<string | null>(null);
+
+  // College exam-form inward tracking (examinward.unipune.ac.in)
+  const pendingFormCount = students.filter(
+    (s) => s.formStatus === "PENDING"
+  ).length;
+
+  const handleMarkAllFormsReceived = () => {
+    onUpdateStudents(
+      students.map((s) => (s.formStatus === "PENDING" ? { ...s, formStatus: "RECEIVED" } : s))
+    );
+    setEnrollSuccessFeedback("All pending exam forms marked as received.");
+    setTimeout(() => setEnrollSuccessFeedback(null), 3500);
+  };
 
   // Single Add / Edit Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -474,13 +488,13 @@ export default function ClassWiseStudentsSection({
   return (
     <div className="space-y-4 animate-fadeIn">
       {/* 1. TOP 2-TAB NAVIGATION BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400">
+          <div className="p-2 rounded-xl bg-teal-50 text-teal-700">
             <GraduationCap size={22} />
           </div>
           <div>
-            <h2 className="text-base font-black text-white flex items-center gap-2">
+            <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
               <span>Class-Wise Student & Subject Enrollment Center</span>
             </h2>
             <p className="text-xs text-slate-400">
@@ -493,21 +507,36 @@ export default function ClassWiseStudentsSection({
           <button
             type="button"
             onClick={handleAutoEnrollAllSubjects}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black shadow-lg shadow-emerald-950/40 transition transform active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-900 text-xs font-black shadow-lg shadow-emerald-950/40 transition transform active:scale-95"
             title="Auto-enrolls candidates into all class subjects from Subject Master without manual entry"
           >
             <Sparkles size={13} />
             <span>Auto-Enroll Class Subjects</span>
           </button>
 
+          {/* Exam form inward reconciliation */}
+          <button
+            type="button"
+            onClick={handleMarkAllFormsReceived}
+            disabled={pendingFormCount === 0}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed"
+            title={`${pendingFormCount} candidate(s) whose exam form is not yet inwarded`}
+          >
+            <ClipboardCheck size={13} />
+            <span>
+              Forms Pending: {pendingFormCount}
+              {pendingFormCount > 0 ? " — Mark All Received" : ""}
+            </span>
+          </button>
+
           {/* 2-Tab [ Main | Records ] */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800 shadow-inner">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-50 border border-slate-200 shadow-inner">
             <button
               onClick={() => setSubTab("main")}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
                 subTab === "main"
-                  ? "bg-blue-600 text-white shadow-md"
-                  : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                  ? "bg-teal-700 text-slate-900 shadow-md"
+                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100/60"
               }`}
             >
               <Plus size={13} />
@@ -517,13 +546,13 @@ export default function ClassWiseStudentsSection({
               onClick={() => setSubTab("records")}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
                 subTab === "records"
-                  ? "bg-blue-600 text-white shadow-md"
-                  : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                  ? "bg-teal-700 text-slate-900 shadow-md"
+                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100/60"
               }`}
             >
               <Users size={13} />
               <span>Records (Roster)</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-slate-300">
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-100 text-[10px] text-slate-600">
                 {classStudents.length}
               </span>
             </button>
@@ -537,17 +566,17 @@ export default function ClassWiseStudentsSection({
       {subTab === "main" && (
         <div className="space-y-4">
           {enrollSuccessFeedback && (
-            <div className="flex items-center gap-2 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs animate-fadeIn">
+            <div className="flex items-center gap-2 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-200 text-emerald-700 text-xs animate-fadeIn">
               <CheckCircle2 size={16} className="shrink-0" />
               <span>{enrollSuccessFeedback}</span>
             </div>
           )}
 
-          <div className="rounded-2xl border border-slate-800 bg-[#0d121c] p-6 shadow-xl space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-blue-500" />
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                <span className="h-2 w-2 rounded-full bg-teal-500" />
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                   {editingRegistrationId ? "Edit Candidate Record" : `Quick Candidate Enrollment for ${selectedClassCode}`}
                 </h3>
               </div>
@@ -555,14 +584,14 @@ export default function ClassWiseStudentsSection({
                 <button
                   type="button"
                   onClick={handleResetDirectForm}
-                  className="px-3 py-1 text-xs text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+                  className="px-3 py-1 text-xs text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition"
                 >
                   Clear Form
                 </button>
                 <button
                   type="button"
                   onClick={() => setSubTab("records")}
-                  className="px-3 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition font-medium"
+                  className="px-3 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition font-medium"
                 >
                   View Class Roster →
                 </button>
@@ -573,7 +602,7 @@ export default function ClassWiseStudentsSection({
               {/* Row 1: Target Class, Seat No, PRN */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Target Class Division *
                   </label>
                   <select
@@ -582,7 +611,7 @@ export default function ClassWiseStudentsSection({
                       setSelectedClassCode(e.target.value);
                       setSelectedStudentIds([]);
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-bold"
                   >
                     {classes.map((cls) => (
                       <option key={cls.code} value={cls.code}>
@@ -593,7 +622,7 @@ export default function ClassWiseStudentsSection({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     University Seat Number *
                   </label>
                   <input
@@ -602,12 +631,12 @@ export default function ClassWiseStudentsSection({
                     onChange={(e) => setEnrollForm({ ...enrollForm, seatNumber: e.target.value })}
                     placeholder="e.g. 12450"
                     required
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white font-mono font-bold text-amber-400 outline-none uppercase"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 font-mono font-bold text-amber-600 outline-none uppercase"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     10-Digit University PRN *
                   </label>
                   <input
@@ -616,7 +645,7 @@ export default function ClassWiseStudentsSection({
                     onChange={(e) => setEnrollForm({ ...enrollForm, prnNumber: e.target.value })}
                     placeholder="e.g. 1202100450"
                     required
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white font-mono outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 font-mono outline-none"
                   />
                 </div>
               </div>
@@ -624,7 +653,7 @@ export default function ClassWiseStudentsSection({
               {/* Row 2: Candidate Full Name & Attendance */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Candidate Full Name (As per Hall Ticket) *
                   </label>
                   <input
@@ -633,7 +662,7 @@ export default function ClassWiseStudentsSection({
                     onChange={(e) => setEnrollForm({ ...enrollForm, studentName: e.target.value })}
                     placeholder="e.g. SHINDE OMKAR RAJESH"
                     required
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white font-bold outline-none uppercase"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 font-bold outline-none uppercase"
                   />
                 </div>
 
@@ -644,7 +673,7 @@ export default function ClassWiseStudentsSection({
                   <select
                     value={enrollForm.attendance}
                     onChange={(e) => setEnrollForm({ ...enrollForm, attendance: e.target.value as typeof enrollForm.attendance })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-bold"
                   >
                     <option value="PRESENT">✓ PRESENT</option>
                     <option value="ABSENT">✗ ABSENT</option>
@@ -667,7 +696,7 @@ export default function ClassWiseStudentsSection({
                         concessionType: e.target.value as typeof enrollForm.concessionType,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-bold"
                   >
                     <option value="NONE">— No Concession —</option>
                     <option value="DIVYANG">DIVYANG (Specially-Abled)</option>
@@ -685,7 +714,7 @@ export default function ClassWiseStudentsSection({
                       setEnrollForm({ ...enrollForm, concessionNote: e.target.value })
                     }
                     placeholder="e.g. Writer / Scribe + extra time, ground floor bench"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none"
                   />
                 </div>
               </div>
@@ -693,7 +722,7 @@ export default function ClassWiseStudentsSection({
               {/* Row 3: Enrolled Subjects Checklist */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider">
                     Select Subjects to Enroll For ({enrollForm.subjectCodes.length} selected) *
                   </label>
                   <div className="flex items-center gap-2">
@@ -705,7 +734,7 @@ export default function ClassWiseStudentsSection({
                           subjectCodes: classSubjects.map((s) => s.subjectCode),
                         })
                       }
-                      className="text-[11px] font-semibold text-blue-400 hover:text-blue-300"
+                      className="text-[11px] font-semibold text-teal-700 hover:text-teal-700"
                     >
                       Select All ({classSubjects.length})
                     </button>
@@ -713,14 +742,14 @@ export default function ClassWiseStudentsSection({
                     <button
                       type="button"
                       onClick={() => setEnrollForm({ ...enrollForm, subjectCodes: [] })}
-                      className="text-[11px] font-semibold text-slate-400 hover:text-white"
+                      className="text-[11px] font-semibold text-slate-400 hover:text-slate-900"
                     >
                       Clear All
                     </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 p-3 rounded-xl bg-slate-950/60 border border-slate-800 max-h-48 overflow-y-auto custom-scrollbar">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 p-3 rounded-xl bg-white/60 border border-slate-200 max-h-48 overflow-y-auto custom-scrollbar">
                   {classSubjects.map((sub) => {
                     const isChecked = enrollForm.subjectCodes.includes(sub.subjectCode);
                     return (
@@ -728,8 +757,8 @@ export default function ClassWiseStudentsSection({
                         key={sub.id}
                         className={`flex items-start gap-2.5 p-2 rounded-lg cursor-pointer transition border text-xs ${
                           isChecked
-                            ? "bg-blue-950/40 border-blue-500/50 text-white font-medium"
-                            : "bg-slate-900/40 border-slate-800 text-slate-400 hover:text-slate-200"
+                            ? "bg-slate-50/40 border-blue-500/50 text-slate-900 font-medium"
+                            : "bg-slate-50 border-slate-200 text-slate-400 hover:text-slate-700"
                         }`}
                       >
                         <input
@@ -750,10 +779,10 @@ export default function ClassWiseStudentsSection({
                               });
                             }
                           }}
-                          className="mt-0.5 rounded border-slate-700 bg-slate-900 text-blue-500 cursor-pointer"
+                          className="mt-0.5 rounded border-slate-200 bg-slate-50 text-blue-500 cursor-pointer"
                         />
                         <div className="leading-tight truncate">
-                          <span className="font-mono font-bold text-amber-400 mr-1.5">
+                          <span className="font-mono font-bold text-amber-600 mr-1.5">
                             {sub.subjectCode}
                           </span>
                           <span className="truncate">{sub.name}</span>
@@ -766,17 +795,17 @@ export default function ClassWiseStudentsSection({
               </div>
 
               {/* Form Action Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={handleResetDirectForm}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition"
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition"
                 >
                   Reset Form
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-900/30 transition"
+                  className="flex items-center gap-2 px-6 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold shadow-lg shadow-blue-900/30 transition"
                 >
                   <Check size={15} />
                   <span>{editingRegistrationId ? "Update Candidate" : "Enroll Candidate Across Selected Papers"}</span>
@@ -793,12 +822,12 @@ export default function ClassWiseStudentsSection({
       {subTab === "records" && (
         <div className="space-y-4">
       {/* 2. TOP CLASS SELECTOR & CAPACITY HUD */}
-      <div className="p-4 rounded-2xl border border-slate-800 bg-[#0d121c] space-y-4 shadow-xl">
+      <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
 
         {/* Class Selection & Quick Info Pill */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-xs font-black uppercase tracking-wider text-cyan-400">
+            <span className="text-xs font-black uppercase tracking-wider text-teal-700">
               Select Class:
             </span>
             <select
@@ -808,7 +837,7 @@ export default function ClassWiseStudentsSection({
                 setSelectedStudentIds([]);
                 setSelectedSubjectFilter("ALL");
               }}
-              className="px-3 py-2 rounded-xl bg-[#111827] border border-cyan-500/40 text-xs font-black text-white outline-none cursor-pointer focus:border-cyan-400"
+              className="px-3 py-2 rounded-xl bg-slate-50 border border-teal-300 text-xs font-black text-slate-900 outline-none cursor-pointer focus:border-teal-400"
             >
               {classes.map((cls) => (
                 <option key={cls.code} value={cls.code}>
@@ -821,7 +850,7 @@ export default function ClassWiseStudentsSection({
             <select
               value={selectedSubjectFilter}
               onChange={(e) => setSelectedSubjectFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[#111827] border border-slate-700 text-xs font-bold text-slate-200 outline-none cursor-pointer focus:border-cyan-400"
+              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-teal-400"
             >
               <option value="ALL">All Enrolled Subjects</option>
               {classSubjects.map((s) => (
@@ -833,13 +862,13 @@ export default function ClassWiseStudentsSection({
 
             {/* Candidate Search */}
             <div className="relative w-48 sm:w-56">
-              <Search size={13} className="absolute left-3 top-2.5 text-gray-400" />
+              <Search size={13} className="absolute left-3 top-2.5 text-slate-500" />
               <input
                 type="text"
                 placeholder="Search candidate / seat..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#111827] border border-slate-700 text-xs text-white placeholder:text-gray-500 outline-none focus:border-cyan-400"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-500 outline-none focus:border-teal-400"
               />
             </div>
           </div>
@@ -847,14 +876,14 @@ export default function ClassWiseStudentsSection({
           {/* Capacity Stats */}
           {currentClass && (
             <div className="flex items-center gap-3 text-xs">
-              <span className="px-2.5 py-1 rounded-lg bg-[#111827] border border-slate-800 text-gray-300 font-mono">
-                Intake: <strong className="text-white">{currentClass.capacity}</strong>
+              <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-mono">
+                Intake: <strong className="text-slate-900">{currentClass.capacity}</strong>
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-[#111827] border border-slate-800 text-gray-300 font-mono">
-                Enrolled: <strong className="text-cyan-400">{classStudents.length}</strong>
+              <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-mono">
+                Enrolled: <strong className="text-teal-700">{classStudents.length}</strong>
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-[#111827] border border-slate-800 text-gray-300 font-mono">
-                Subjects: <strong className="text-purple-400">{classSubjects.length}</strong>
+              <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-mono">
+                Subjects: <strong className="text-indigo-700">{classSubjects.length}</strong>
               </span>
             </div>
           )}
@@ -863,7 +892,7 @@ export default function ClassWiseStudentsSection({
 
       {/* 2. CENTRALIZED COMMON ACTIONS TOOLBAR */}
       {selectedStudentIds.length > 0 && (
-        <div className="p-3 px-4 rounded-xl bg-blue-950/60 border border-blue-500/50 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg animate-fadeIn">
+        <div className="p-3 px-4 rounded-xl bg-slate-50/60 border border-blue-500/50 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg animate-fadeIn">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
             <span className="font-bold text-blue-200">
@@ -877,7 +906,7 @@ export default function ClassWiseStudentsSection({
                 setBulkSubjectCode(classSubjects[0]?.subjectCode || "");
                 setBulkSubjectModalOpen(true);
               }}
-              className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1 shadow transition"
+              className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-slate-900 font-bold text-xs flex items-center gap-1 shadow transition"
             >
               <BookOpen size={13} /> Assign Subject
             </button>
@@ -892,7 +921,7 @@ export default function ClassWiseStudentsSection({
                     setIsModalOpen(true);
                   }
                 }}
-                className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1 shadow transition"
+                className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-slate-900 font-bold text-xs flex items-center gap-1 shadow transition"
               >
                 <Edit2 size={13} /> Edit Candidate
               </button>
@@ -900,14 +929,14 @@ export default function ClassWiseStudentsSection({
 
             <button
               onClick={handleDeleteSelected}
-              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1 shadow transition"
+              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-slate-900 font-bold text-xs flex items-center gap-1 shadow transition"
             >
               <Trash2 size={13} /> Remove Selected
             </button>
 
             <button
               onClick={() => setSelectedStudentIds([])}
-              className="px-2 py-1 rounded-lg text-gray-400 hover:text-white"
+              className="px-2 py-1 rounded-lg text-slate-500 hover:text-slate-900"
               title="Deselect all"
             >
               ✕
@@ -917,12 +946,12 @@ export default function ClassWiseStudentsSection({
       )}
 
       {/* 3. ROSTER TABLE WITH COLUMN HEADER SORTING */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0d121c] overflow-hidden shadow-2xl">
-        <div className="p-3 px-4 border-b border-slate-800 bg-[#111827] flex items-center justify-between">
-          <span className="text-xs font-bold text-white uppercase tracking-wider">
+      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <div className="p-3 px-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
             {selectedClassCode} Student Registry ({sortedStudents.length} Students)
           </span>
-          <span className="text-[11px] text-gray-400">
+          <span className="text-[11px] text-slate-500">
             Click column headers to sort • Select checkboxes for bulk actions
           </span>
         </div>
@@ -930,7 +959,7 @@ export default function ClassWiseStudentsSection({
         <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="sticky top-0 z-10 shadow-xs">
-              <tr className="border-b border-slate-800 bg-[#0b0f17] text-gray-400 font-bold uppercase text-[10px] tracking-wider select-none">
+              <tr className="border-b border-slate-200 bg-slate-100 text-slate-500 font-bold uppercase text-[10px] tracking-wider select-none">
                 <th className="py-3 px-3 w-10 text-center">
                   <input
                     type="checkbox"
@@ -939,12 +968,12 @@ export default function ClassWiseStudentsSection({
                       selectedStudentIds.length === sortedStudents.length
                     }
                     onChange={handleSelectAll}
-                    className="rounded border-slate-700 bg-slate-900 text-blue-500 cursor-pointer"
+                    className="rounded border-slate-200 bg-slate-50 text-blue-500 cursor-pointer"
                   />
                 </th>
                 <th
                   onClick={() => toggleSort("seatNumber")}
-                  className="py-3 px-3 w-28 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-28 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>Seat No</span>
@@ -953,7 +982,7 @@ export default function ClassWiseStudentsSection({
                 </th>
                 <th
                   onClick={() => toggleSort("prnNumber")}
-                  className="py-3 px-3 w-32 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-32 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>PRN Number</span>
@@ -962,7 +991,7 @@ export default function ClassWiseStudentsSection({
                 </th>
                 <th
                   onClick={() => toggleSort("studentName")}
-                  className="py-3 px-3 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>Candidate Full Name</span>
@@ -971,7 +1000,7 @@ export default function ClassWiseStudentsSection({
                 </th>
                 <th
                   onClick={() => toggleSort("subjectCode")}
-                  className="py-3 px-3 w-32 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-32 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>Subject Code</span>
@@ -980,7 +1009,7 @@ export default function ClassWiseStudentsSection({
                 </th>
                 <th
                   onClick={() => toggleSort("subjectName")}
-                  className="py-3 px-3 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>Subject / Paper Name</span>
@@ -989,7 +1018,7 @@ export default function ClassWiseStudentsSection({
                 </th>
                 <th
                   onClick={() => toggleSort("attendance")}
-                  className="py-3 px-3 w-24 text-center cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-24 text-center cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center justify-center">
                     <span>Status</span>
@@ -1001,7 +1030,7 @@ export default function ClassWiseStudentsSection({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-slate-200">
               {sortedStudents.map((cand) => {
                 const isSelected = selectedStudentIds.includes(cand.registrationId);
 
@@ -1011,8 +1040,8 @@ export default function ClassWiseStudentsSection({
                     onClick={() => toggleSelectOne(cand.registrationId)}
                     className={`cursor-pointer transition ${
                       isSelected
-                        ? "bg-blue-950/40 text-white font-medium"
-                        : "hover:bg-[#161f30] text-slate-300"
+                        ? "bg-slate-50/40 text-slate-900 font-medium"
+                        : "hover:bg-slate-50 text-slate-600"
                     }`}
                   >
                     <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
@@ -1020,14 +1049,14 @@ export default function ClassWiseStudentsSection({
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleSelectOne(cand.registrationId)}
-                        className="rounded border-slate-700 bg-slate-900 text-blue-500 cursor-pointer"
+                        className="rounded border-slate-200 bg-slate-50 text-blue-500 cursor-pointer"
                       />
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-amber-400">
+                    <td className="py-2.5 px-3 font-mono font-bold text-amber-600">
                       {cand.seatNumber}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-gray-400">{cand.prnNumber}</td>
-                    <td className="py-2.5 px-3 font-bold uppercase text-white">
+                    <td className="py-2.5 px-3 font-mono text-slate-500">{cand.prnNumber}</td>
+                    <td className="py-2.5 px-3 font-bold uppercase text-slate-900">
                       {cand.studentName}
                       {cand.concessionType && (
                         <span
@@ -1039,8 +1068,8 @@ export default function ClassWiseStudentsSection({
                           }
                           className={`ml-2 px-1.5 py-0.5 rounded text-[9px] font-black border align-middle cursor-help ${
                             cand.concessionType === "DIVYANG"
-                              ? "bg-cyan-950 text-cyan-300 border-cyan-800"
-                              : "bg-fuchsia-950 text-fuchsia-300 border-fuchsia-800"
+                              ? "bg-teal-50 text-teal-700 border-teal-200"
+                              : "bg-indigo-50 text-indigo-700 border-indigo-200"
                           }`}
                         >
                           {cand.concessionType === "DIVYANG"
@@ -1048,19 +1077,27 @@ export default function ClassWiseStudentsSection({
                             : "⚕ MEDICAL"}
                         </span>
                       )}
+                      {cand.formStatus === "PENDING" && (
+                        <span
+                          title="Exam form not yet inwarded at the college"
+                          className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-black border align-middle bg-amber-50 text-amber-700 border-amber-200"
+                        >
+                          FORM PENDING
+                        </span>
+                      )}
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-purple-400">
+                    <td className="py-2.5 px-3 font-mono font-bold text-indigo-700">
                       {cand.subjectCode}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-300">{cand.subjectName}</td>
+                    <td className="py-2.5 px-3 text-slate-600">{cand.subjectName}</td>
                     <td className="py-2.5 px-3 text-center">
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           cand.attendance === "PRESENT"
-                            ? "bg-emerald-950 text-emerald-400 border border-emerald-800"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : cand.attendance === "UNFAIR_MEANS"
-                            ? "bg-amber-950 text-amber-400 border border-amber-800"
-                            : "bg-rose-950 text-rose-400 border border-rose-800"
+                            ? "bg-amber-950 text-amber-600 border border-amber-200"
+                            : "bg-rose-50 text-rose-700 border border-rose-200"
                         }`}
                       >
                         {cand.attendance || "PRESENT"}
@@ -1070,7 +1107,7 @@ export default function ClassWiseStudentsSection({
                       <div className="flex items-center justify-center gap-1">
                         <button
                           onClick={() => handleEditInDirectForm(cand)}
-                          className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-blue-400 transition"
+                          className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-teal-700 transition"
                           title="Edit Candidate in Form"
                         >
                           <Edit2 size={13} />
@@ -1078,7 +1115,7 @@ export default function ClassWiseStudentsSection({
                         {onRequestDeleteStudent && (
                           <button
                             onClick={() => onRequestDeleteStudent(cand)}
-                            className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-rose-400 transition"
+                            className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-rose-700 transition"
                             title="Delete Candidate"
                           >
                             <Trash2 size={13} />
@@ -1099,31 +1136,31 @@ export default function ClassWiseStudentsSection({
       {/* 4. BULK SUBJECT ASSIGNMENT MODAL */}
       {bulkSubjectModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#0d121c] border border-slate-700 rounded-2xl p-5 space-y-4 text-slate-200 shadow-2xl animate-scaleUp">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-black text-white flex items-center gap-2">
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-5 space-y-4 text-slate-700 shadow-sm animate-scaleUp">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
                 <BookOpen size={16} className="text-indigo-400" />
                 <span>Assign Subject to {selectedStudentIds.length} Candidate(s)</span>
               </h3>
               <button
                 onClick={() => setBulkSubjectModalOpen(false)}
-                className="text-gray-400 hover:text-white"
+                className="text-slate-500 hover:text-slate-900"
               >
                 ✕
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <p className="text-gray-400">
+              <p className="text-slate-500">
                 Select the examination paper to map for all selected students in{" "}
-                <strong className="text-white">{selectedClassCode}</strong>:
+                <strong className="text-slate-900">{selectedClassCode}</strong>:
               </p>
               <div>
-                <label className="block text-gray-400 font-bold mb-1">Select Subject:</label>
+                <label className="block text-slate-500 font-bold mb-1">Select Subject:</label>
                 <select
                   value={bulkSubjectCode}
                   onChange={(e) => setBulkSubjectCode(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111827] border border-slate-700 text-white font-bold outline-none cursor-pointer"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold outline-none cursor-pointer"
                 >
                   {classSubjects.map((sub) => (
                     <option key={sub.subjectCode} value={sub.subjectCode}>
@@ -1134,16 +1171,16 @@ export default function ClassWiseStudentsSection({
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
               <button
                 onClick={() => setBulkSubjectModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 text-gray-300 font-bold text-xs"
+                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs"
               >
                 Cancel
               </button>
               <button
                 onClick={handleApplyBulkSubject}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-900 font-bold text-xs flex items-center gap-1.5"
               >
                 <Check size={14} /> Apply Subject Mapping
               </button>

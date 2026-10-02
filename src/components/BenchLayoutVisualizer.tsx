@@ -1,4 +1,4 @@
-// src/components/BenchLayoutVisualizer.tsx
+﻿// src/components/BenchLayoutVisualizer.tsx
 "use client";
 
 import React from "react";
@@ -33,7 +33,7 @@ export default function BenchLayoutVisualizer({
       <div
         className={`w-full py-2 text-center rounded border font-black uppercase text-[11px] tracking-widest ${
           isDarkMode
-            ? "bg-[#161b22] border-[#30363d] text-emerald-400"
+            ? "bg-[#161b22] border-[#30363d] text-emerald-700"
             : "bg-slate-200 border-slate-300 text-emerald-800"
         }`}
       >
@@ -52,8 +52,8 @@ export default function BenchLayoutVisualizer({
             }`}
           >
             <div className="flex justify-between items-center pb-1 mb-1.5 border-b border-inherit text-[10px]">
-              <span className="font-extrabold text-gray-400">BENCH #{benchNum}</span>
-              <span className="text-[9px] text-gray-500 font-semibold">2-SEATER DESK</span>
+              <span className="font-extrabold text-slate-500">BENCH #{benchNum}</span>
+              <span className="text-[9px] text-slate-500 font-semibold">2-SEATER DESK</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -62,27 +62,27 @@ export default function BenchLayoutVisualizer({
                 <div
                   className={`p-2 rounded border flex flex-col justify-between text-[10px] ${
                     pair.left.attendance === "ABSENT"
-                      ? "bg-rose-950/20 border-rose-800 text-rose-300"
+                      ? "bg-rose-50/20 border-rose-200 text-rose-700"
                       : isDarkMode
-                      ? "bg-[#161b22] border-cyan-800/40 text-slate-200"
+                      ? "bg-[#161b22] border-teal-200/40 text-slate-700"
                       : "bg-cyan-50/50 border-cyan-300 text-slate-900"
                   }`}
                 >
                   <div>
                     <div className="flex justify-between items-center">
-                      <span className="font-bold text-cyan-400">POS 1 (L)</span>
+                      <span className="font-bold text-teal-700">POS 1 (L)</span>
                       <span
                         onClick={() => onToggleAttendance(pair.left!.registrationId)}
                         className={`cursor-pointer px-1 py-0.2 rounded text-[8px] font-bold ${
                           pair.left.attendance === "PRESENT"
-                            ? "bg-emerald-950 text-emerald-400"
-                            : "bg-rose-950 text-rose-400"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-rose-50 text-rose-700"
                         }`}
                       >
                         {pair.left.attendance}
                       </span>
                     </div>
-                    <div className="font-mono font-extrabold text-amber-400 text-xs mt-0.5">
+                    <div className="font-mono font-extrabold text-amber-600 text-xs mt-0.5">
                       {pair.left.seatNumber}
                     </div>
                     <div className="truncate font-medium text-[9px] uppercase mt-0.5">
@@ -90,8 +90,8 @@ export default function BenchLayoutVisualizer({
                     </div>
                   </div>
                   <div className="mt-2 pt-1 border-t border-inherit/30 flex justify-between items-center text-[9px]">
-                    <span className="font-semibold text-purple-400">{pair.left.subjectCode}</span>
-                    <span className="text-gray-400">{pair.left.courseCode}</span>
+                    <span className="font-semibold text-indigo-700">{pair.left.subjectCode}</span>
+                    <span className="text-slate-500">{pair.left.courseCode}</span>
                   </div>
                 </div>
               ) : (
@@ -105,27 +105,27 @@ export default function BenchLayoutVisualizer({
                 <div
                   className={`p-2 rounded border flex flex-col justify-between text-[10px] ${
                     pair.right.attendance === "ABSENT"
-                      ? "bg-rose-950/20 border-rose-800 text-rose-300"
+                      ? "bg-rose-50/20 border-rose-200 text-rose-700"
                       : isDarkMode
-                      ? "bg-[#161b22] border-amber-800/40 text-slate-200"
+                      ? "bg-[#161b22] border-amber-200/40 text-slate-700"
                       : "bg-amber-50/50 border-amber-300 text-slate-900"
                   }`}
                 >
                   <div>
                     <div className="flex justify-between items-center">
-                      <span className="font-bold text-amber-400">POS 2 (R)</span>
+                      <span className="font-bold text-amber-600">POS 2 (R)</span>
                       <span
                         onClick={() => onToggleAttendance(pair.right!.registrationId)}
                         className={`cursor-pointer px-1 py-0.2 rounded text-[8px] font-bold ${
                           pair.right.attendance === "PRESENT"
-                            ? "bg-emerald-950 text-emerald-400"
-                            : "bg-rose-950 text-rose-400"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-rose-50 text-rose-700"
                         }`}
                       >
                         {pair.right.attendance}
                       </span>
                     </div>
-                    <div className="font-mono font-extrabold text-amber-400 text-xs mt-0.5">
+                    <div className="font-mono font-extrabold text-amber-600 text-xs mt-0.5">
                       {pair.right.seatNumber}
                     </div>
                     <div className="truncate font-medium text-[9px] uppercase mt-0.5">
@@ -133,8 +133,8 @@ export default function BenchLayoutVisualizer({
                     </div>
                   </div>
                   <div className="mt-2 pt-1 border-t border-inherit/30 flex justify-between items-center text-[9px]">
-                    <span className="font-semibold text-purple-400">{pair.right.subjectCode}</span>
-                    <span className="text-gray-400">{pair.right.courseCode}</span>
+                    <span className="font-semibold text-indigo-700">{pair.right.subjectCode}</span>
+                    <span className="text-slate-500">{pair.right.courseCode}</span>
                   </div>
                 </div>
               ) : (

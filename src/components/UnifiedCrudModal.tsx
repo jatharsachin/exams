@@ -113,13 +113,13 @@ export default function UnifiedCrudModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
+      className="fixed inset-0 z-50 bg-white/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden transition-all ${
+        className={`w-full max-w-md rounded-xl border shadow-sm overflow-hidden transition-all ${
           isDarkMode
-            ? "bg-[#0f172a] border-slate-750 text-slate-100 shadow-black/80"
+            ? "bg-slate-50 border-slate-750 text-slate-900 shadow-black/80"
             : "bg-white border-slate-200 text-slate-800"
         }`}
       >
@@ -127,7 +127,7 @@ export default function UnifiedCrudModal({
         <div
           className={`h-14 px-5 border-b flex items-center justify-between ${
             isDarkMode
-              ? "border-slate-800 bg-slate-900/90 text-white"
+              ? "border-slate-200 bg-slate-50/90 text-slate-900"
               : "border-slate-100 bg-slate-50 text-slate-900"
           }`}
         >
@@ -135,9 +135,9 @@ export default function UnifiedCrudModal({
             {mode === "delete" ? (
               <Trash2 size={18} className="text-rose-500" />
             ) : (
-              <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-teal-500 animate-pulse" />
             )}
-            <h3 className={`font-bold text-sm tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+            <h3 className={`font-bold text-sm tracking-tight ${isDarkMode ? "text-slate-900" : "text-slate-900"}`}>
               {title}
             </h3>
           </div>
@@ -145,7 +145,7 @@ export default function UnifiedCrudModal({
             onClick={onClose}
             className={`p-1.5 rounded-lg transition ${
               isDarkMode
-                ? "text-slate-400 hover:text-white hover:bg-slate-800"
+                ? "text-slate-400 hover:text-slate-900 hover:bg-slate-100"
                 : "text-slate-400 hover:text-slate-700 hover:bg-slate-200"
             }`}
           >
@@ -156,18 +156,18 @@ export default function UnifiedCrudModal({
         {/* Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
           {error && (
-            <div className="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
-              <AlertTriangle size={14} className="shrink-0 text-rose-400" />
+            <div className="p-2.5 rounded-lg bg-rose-500/15 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+              <AlertTriangle size={14} className="shrink-0 text-rose-700" />
               <span>{error}</span>
             </div>
           )}
 
           {mode === "delete" ? (
             <div className="py-2 space-y-2 text-center">
-              <p className={`text-sm font-medium ${isDarkMode ? "text-slate-200" : "text-slate-800"}`}>
+              <p className={`text-sm font-medium ${isDarkMode ? "text-slate-700" : "text-slate-800"}`}>
                 Are you sure you want to delete this record?
               </p>
-              <p className="text-xs text-rose-400 font-semibold">
+              <p className="text-xs text-rose-700 font-semibold">
                 This action is permanent to maintain Single Source of Truth integrity.
               </p>
             </div>
@@ -198,15 +198,15 @@ export default function UnifiedCrudModal({
                     }}
                     className={`w-full px-3 py-2 rounded-xl border outline-none text-xs font-semibold cursor-pointer transition ${
                       isDarkMode
-                        ? "bg-slate-900 border-slate-700 text-white focus:bg-slate-950 focus:border-blue-500"
-                        : "bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-blue-500"
+                        ? "bg-slate-50 border-slate-200 text-slate-900 focus:bg-white focus:border-teal-600"
+                        : "bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-teal-600"
                     }`}
                   >
                     {f.options?.map((opt) => (
                       <option
                         key={opt.value}
                         value={opt.value}
-                        className={isDarkMode ? "bg-slate-900 text-white" : "bg-white text-slate-900"}
+                        className={isDarkMode ? "bg-slate-50 text-slate-900" : "bg-white text-slate-900"}
                       >
                         {opt.label}
                       </option>
@@ -230,8 +230,8 @@ export default function UnifiedCrudModal({
                     }}
                     className={`w-full px-3 py-2 rounded-xl border outline-none text-xs font-semibold transition ${
                       isDarkMode
-                        ? "bg-slate-900 border-slate-700 text-white focus:bg-slate-950 focus:border-blue-500 placeholder-slate-500"
-                        : "bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-blue-500 placeholder-slate-400"
+                        ? "bg-slate-50 border-slate-200 text-slate-900 focus:bg-white focus:border-teal-600 placeholder-slate-500"
+                        : "bg-slate-50 border-slate-300 text-slate-800 focus:bg-white focus:border-teal-600 placeholder-slate-400"
                     }`}
                   />
                 )}
@@ -242,7 +242,7 @@ export default function UnifiedCrudModal({
           {/* Footer Actions */}
           <div
             className={`pt-3 border-t flex items-center justify-end gap-2 ${
-              isDarkMode ? "border-slate-800" : "border-slate-100"
+              isDarkMode ? "border-slate-200" : "border-slate-100"
             }`}
           >
             <button
@@ -250,7 +250,7 @@ export default function UnifiedCrudModal({
               onClick={onClose}
               className={`px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition ${
                 isDarkMode
-                  ? "border-slate-700 text-slate-300 hover:bg-slate-800"
+                  ? "border-slate-200 text-slate-600 hover:bg-slate-100"
                   : "border-slate-200 text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -258,10 +258,10 @@ export default function UnifiedCrudModal({
             </button>
             <button
               type="submit"
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold text-white transition flex items-center gap-1.5 shadow-xs ${
+              className={`px-4 py-1.5 rounded-xl text-xs font-bold text-slate-900 transition flex items-center gap-1.5 shadow-xs ${
                 mode === "delete"
                   ? "bg-rose-600 hover:bg-rose-700"
-                  : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                  : "bg-teal-700 hover:bg-teal-800"
               }`}
             >
               {mode === "delete" ? (

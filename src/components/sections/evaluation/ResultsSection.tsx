@@ -23,10 +23,10 @@ interface ResultsSectionProps {
 }
 
 function resultBadgeClass(result: string): string {
-  if (result === "PASS") return "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
-  if (result === "FAIL") return "bg-rose-500/10 text-rose-400 border-rose-500/30";
-  if (result === "ABSENT") return "bg-amber-500/10 text-amber-400 border-amber-500/30";
-  return "bg-slate-500/10 text-slate-300 border-slate-500/30";
+  if (result === "PASS") return "bg-emerald-50 text-emerald-700 border-emerald-200";
+  if (result === "FAIL") return "bg-rose-50 text-rose-700 border-rose-200";
+  if (result === "ABSENT") return "bg-amber-50 text-amber-600 border-amber-200";
+  return "bg-slate-500/10 text-slate-600 border-slate-500/30";
 }
 
 export default function ResultsSection({
@@ -114,19 +114,19 @@ export default function ResultsSection({
   return (
     <div className="space-y-5 animate-fadeIn">
       {/* Header */}
-      <div className="p-6 rounded-2xl border border-slate-800 bg-[#0d121c] shadow-xl space-y-4">
+      <div className="p-6 rounded-xl border border-slate-200 bg-white shadow-sm space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-400">
+            <div className="p-3 rounded-xl bg-amber-50 text-amber-600">
               <Trophy size={32} />
             </div>
             <div>
-              <h2 className="text-base font-black text-white">
+              <h2 className="text-base font-black text-slate-900">
                 SPPU Examination Results
               </h2>
-              <p className="text-gray-400 text-xs max-w-2xl mt-1">
+              <p className="text-slate-500 text-xs max-w-2xl mt-1">
                 Import result sheets / pass lists received from SPPU (
-                <span className="text-amber-400 font-mono">
+                <span className="text-amber-600 font-mono">
                   onlineresults.unipune.ac.in
                 </span>
                 ) to close the exam loop — track pass/fail performance and detect
@@ -145,14 +145,14 @@ export default function ResultsSection({
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition"
             >
               <Upload size={14} />
               <span>Upload SPPU Result Sheet</span>
             </button>
             <button
               onClick={downloadSPPUResultsTemplate}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition border border-slate-700"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200"
             >
               <FileSpreadsheet size={14} />
               <span>Template</span>
@@ -160,7 +160,7 @@ export default function ResultsSection({
             <button
               onClick={handleClear}
               disabled={examResults.length === 0}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition border border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Trash2 size={14} />
               <span>Clear</span>
@@ -171,7 +171,7 @@ export default function ResultsSection({
         {message && (
           <p
             className={`text-xs font-semibold ${
-              messageType === "ok" ? "text-emerald-400" : "text-rose-400"
+              messageType === "ok" ? "text-emerald-700" : "text-rose-700"
             }`}
           >
             {message}
@@ -180,45 +180,45 @@ export default function ResultsSection({
 
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
-            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               Result Records
             </span>
-            <div className="text-lg font-black text-white font-mono">
+            <div className="text-lg font-black text-slate-900 font-mono">
               {examResults.length}
             </div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
-            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               Pass
             </span>
-            <div className="text-lg font-black text-emerald-400 font-mono">
+            <div className="text-lg font-black text-emerald-700 font-mono">
               {passCount}
             </div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
-            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               Fail / Absent
             </span>
-            <div className="text-lg font-black text-rose-400 font-mono">
+            <div className="text-lg font-black text-rose-700 font-mono">
               {failCount} / {absentCount}
             </div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
-            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               Pass %
             </span>
-            <div className="text-lg font-black text-white font-mono">
+            <div className="text-lg font-black text-slate-900 font-mono">
               {passPct}%
             </div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#111827] border border-slate-700/60">
-            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               Not in Our Records
             </span>
             <div
               className={`text-lg font-black font-mono ${
-                unmatchedCount > 0 ? "text-amber-400" : "text-emerald-400"
+                unmatchedCount > 0 ? "text-amber-600" : "text-emerald-700"
               }`}
             >
               {unmatchedCount}
@@ -228,9 +228,9 @@ export default function ResultsSection({
       </div>
 
       {/* Results Table */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0d121c] shadow-xl overflow-hidden">
-        <div className="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h3 className="text-sm font-bold text-white">
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <h3 className="text-sm font-bold text-slate-900">
             Imported Result Sheet
           </h3>
           <div className="relative">
@@ -243,7 +243,7 @@ export default function ResultsSection({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search seat no / PRN / name..."
-              className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 w-full sm:w-72"
+              className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-amber-500 w-full sm:w-72"
             />
           </div>
         </div>
@@ -266,7 +266,7 @@ export default function ResultsSection({
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-slate-800 bg-slate-900/60">
+                <tr className="border-b border-slate-200 bg-slate-50">
                   <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     PRN
                   </th>
@@ -293,14 +293,14 @@ export default function ResultsSection({
                   return (
                     <tr
                       key={`${r.prnNumber || "x"}-${r.seatNumber || "y"}-${index}`}
-                      className={`border-b border-slate-800/60 hover:bg-slate-800/30 ${
-                        matched ? "" : "bg-amber-500/5"
+                      className={`border-b border-slate-200 hover:bg-slate-100/30 ${
+                        matched ? "" : "bg-amber-400/5"
                       }`}
                     >
-                      <td className="px-4 py-3 font-mono text-cyan-400">
+                      <td className="px-4 py-3 font-mono text-teal-700">
                         {r.prnNumber || "—"}
                       </td>
-                      <td className="px-4 py-3 font-mono font-bold text-white">
+                      <td className="px-4 py-3 font-mono font-bold text-slate-900">
                         {r.seatNumber || "—"}
                       </td>
                       <td className="px-4 py-3 text-gray-200 font-semibold">
@@ -315,16 +315,16 @@ export default function ResultsSection({
                           {r.result}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-center font-mono text-white font-bold">
+                      <td className="px-4 py-3 text-center font-mono text-slate-900 font-bold">
                         {r.totalMarks || "—"}
                       </td>
                       <td className="px-4 py-3 text-center">
                         {matched ? (
-                          <span className="px-2 py-1 rounded-md border bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] font-bold">
+                          <span className="px-2 py-1 rounded-md border bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-bold">
                             YES
                           </span>
                         ) : (
-                          <span className="px-2 py-1 rounded-md border bg-amber-500/10 text-amber-400 border-amber-500/30 text-[10px] font-bold">
+                          <span className="px-2 py-1 rounded-md border bg-amber-50 text-amber-600 border-amber-200 text-[10px] font-bold">
                             NOT FOUND
                           </span>
                         )}

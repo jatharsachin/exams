@@ -17,6 +17,12 @@ export interface StudentCandidate {
   concessionType?: "DIVYANG" | "MEDICAL";
   /** Concession facility details, e.g. "Writer + extra time, ground floor bench" */
   concessionNote?: string;
+  /**
+   * College exam-form inward status (examinward.unipune.ac.in). Lets the exam
+   * cell reconcile the forms it holds against the SPPU candidate count before
+   * the exam. Undefined = not tracked yet (treated as received).
+   */
+  formStatus?: "RECEIVED" | "PENDING";
 }
 
 export interface ClassroomCapacity {
@@ -58,18 +64,38 @@ export interface GeneratedBlock {
 /**
  * Deterministic seating allocator with Anti-Collusion Interleaving.
  * Places different courses/subjects on Left and Right of each bench.
+ *
+ * Options:
+ *  - `maxCandidatesPerBlock`: SPPU allots a maximum of 30 candidates per exam
+ *    block (1 junior supervisor per 30). A room larger than that is therefore
+ *    split into multiple consecutive blocks instead of one oversized block,
+ *    which keeps Form 1, the duty roster and remuneration bills correct.
+ *  - `subjectCodes`: restrict allocation to the papers scheduled on a given
+ *    exam date + slot, so a multi-day chart never mixes other days' papers.
  */
 export function generateSeatingArrangement(
   students: StudentCandidate[],
   rooms: ClassroomCapacity[],
-  startBlockNumber = 1
+  startBlockNumber = 1,
+  options: {
+    maxCandidatesPerBlock?: number;
+    subjectCodes?: string[];
+  } = {}
 ): { blocks: GeneratedBlock[]; unallocated: StudentCandidate[] } {
-  // 1. Group candidates by subjectCode
+  const maxPerBlock = Math.max(1, options.maxCandidatesPerBlock ?? 30);
+  const scope = options.subjectCodes
+    ? new Set(options.subjectCodes.map((c) => c.trim().toUpperCase()))
+    : null;
+
+  // 1. Group candidates by subjectCode (optionally scoped to one exam session)
   const subjectPools = new Map<string, StudentCandidate[]>();
   for (const s of students) {
-    const list = subjectPools.get(s.subjectCode) || [];
+    const code = (s.subjectCode || "").trim();
+    if (scope && !scope.has(code.toUpperCase())) continue;
+    const key = code.toUpperCase();
+    const list = subjectPools.get(key) || [];
     list.push(s);
-    subjectPools.set(s.subjectCode, list);
+    subjectPools.set(key, list);
   }
 
   // Sort each pool numerically by Seat Number
@@ -77,9 +103,9 @@ export function generateSeatingArrangement(
     list.sort((a, b) => a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true }));
   }
 
-  // Sort subjects descending by candidate count
+  // Sort subjects descending by candidate count, then by code for determinism
   const sortedSubjects = Array.from(subjectPools.entries()).sort(
-    (a, b) => b[1].length - a[1].length
+    (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])
   );
 
   // Round-robin subject rotation.
@@ -116,76 +142,69 @@ export function generateSeatingArrangement(
   const generatedBlocks: GeneratedBlock[] = [];
   let currentBlockNum = startBlockNumber;
 
+  const toBenchSeat = (
+    cand: StudentCandidate,
+    benchNumber: number,
+    positionOnBench: 1 | 2
+  ): BenchSeat => ({
+    benchNumber,
+    positionOnBench,
+    registrationId: cand.registrationId,
+    seatNumber: cand.seatNumber,
+    prnNumber: cand.prnNumber,
+    studentName: cand.studentName,
+    courseCode: cand.courseCode,
+    classCode: cand.classCode,
+    subjectCode: cand.subjectCode,
+    subjectName: cand.subjectName,
+    attendance: cand.attendance || "PRESENT",
+    mainAnswerBookNum: cand.mainAnswerBookNum || "",
+    concessionType: cand.concessionType,
+    concessionNote: cand.concessionNote,
+  });
+
   for (const room of rooms) {
     if (remainingCount() === 0) break;
 
-    const allocations: BenchSeat[] = [];
-    const benchCount = room.benchCount;
+    const roomCapacity = room.benchCount * room.studentsPerBench;
+    // A room can host several SPPU blocks (max 30 candidates per block).
+    const blockCapacity = Math.min(roomCapacity, maxPerBlock);
+    let allocations: BenchSeat[] = [];
 
-    for (let bench = 1; bench <= benchCount; bench++) {
-      // Allocate Position 1 (Left)
-      const leftCand = nextCandidate();
-      if (leftCand) {
-        allocations.push({
-          benchNumber: bench,
-          positionOnBench: 1,
-          registrationId: leftCand.registrationId,
-          seatNumber: leftCand.seatNumber,
-          prnNumber: leftCand.prnNumber,
-          studentName: leftCand.studentName,
-          courseCode: leftCand.courseCode,
-          classCode: leftCand.classCode,
-          subjectCode: leftCand.subjectCode,
-          subjectName: leftCand.subjectName,
-          attendance: leftCand.attendance || "PRESENT",
-          mainAnswerBookNum: leftCand.mainAnswerBookNum || "",
-          concessionType: leftCand.concessionType,
-          concessionNote: leftCand.concessionNote,
-        });
-      }
-
-      // Allocate Position 2 (Right) — different subject when available
-      const rightCand = nextCandidate();
-      if (rightCand) {
-        allocations.push({
-          benchNumber: bench,
-          positionOnBench: 2,
-          registrationId: rightCand.registrationId,
-          seatNumber: rightCand.seatNumber,
-          prnNumber: rightCand.prnNumber,
-          studentName: rightCand.studentName,
-          courseCode: rightCand.courseCode,
-          classCode: rightCand.classCode,
-          subjectCode: rightCand.subjectCode,
-          subjectName: rightCand.subjectName,
-          attendance: rightCand.attendance || "PRESENT",
-          mainAnswerBookNum: rightCand.mainAnswerBookNum || "",
-          concessionType: rightCand.concessionType,
-          concessionNote: rightCand.concessionNote,
-        });
-      }
-
-      if (leftCand == null && rightCand == null) break;
-      if (remainingCount() === 0) break;
-    }
-
-    if (allocations.length > 0) {
-      // Compute summary
+    const flushBlock = () => {
+      if (allocations.length === 0) return;
       const subMap: Record<string, number> = {};
       allocations.forEach((a) => {
         subMap[a.subjectCode] = (subMap[a.subjectCode] || 0) + 1;
       });
-
       generatedBlocks.push({
         blockNumber: currentBlockNum++,
         classroomId: room.id,
         roomNumber: room.roomNumber,
         totalAllocated: allocations.length,
-        maxCapacity: room.benchCount * room.studentsPerBench,
+        maxCapacity: blockCapacity,
         allocations,
-        subjectSummary: Object.entries(subMap).map(([subjectCode, count]) => ({ subjectCode, count })),
+        subjectSummary: Object.entries(subMap).map(
+          ([subjectCode, count]) => ({ subjectCode, count })
+        ),
       });
+      allocations = [];
+    };
+
+    for (let bench = 1; bench <= room.benchCount; bench++) {
+      if (remainingCount() === 0) break;
+
+      // Position 1 (Left) then Position 2 (Right) — different subject when available
+      const leftCand = nextCandidate();
+      if (leftCand) allocations.push(toBenchSeat(leftCand, bench, 1));
+      const rightCand = nextCandidate();
+      if (rightCand) allocations.push(toBenchSeat(rightCand, bench, 2));
+
+      // SPPU block ceiling reached — close this block and open the next one
+      if (allocations.length >= blockCapacity) flushBlock();
     }
+
+    flushBlock();
   }
 
   const unallocated: StudentCandidate[] = [];

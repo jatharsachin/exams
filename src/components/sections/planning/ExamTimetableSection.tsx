@@ -573,16 +573,16 @@ export default function ExamTimetableSection({
   return (
     <div className="space-y-6">
       {/* 1. Header with Title and 2-Tab Navigation */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-700/60">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <span className="p-2 rounded-xl bg-teal-700/20 text-teal-700 border border-teal-200">
               <Calendar className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+              <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
                 <span>University Consolidated Timetable</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 border border-emerald-200 font-semibold">
                   Multi-Course Combiner
                 </span>
               </h2>
@@ -597,7 +597,7 @@ export default function ExamTimetableSection({
           <button
             type="button"
             onClick={handleAutoGenerateFromMasters}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-black shadow-lg shadow-amber-950/40 transition transform active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-slate-900 text-xs font-black shadow-lg shadow-amber-950/40 transition transform active:scale-95"
             title="Auto-builds complete multi-course university exam timetable from Master Subjects & Enrolled Students"
           >
             <Sparkles size={14} />
@@ -605,13 +605,13 @@ export default function ExamTimetableSection({
           </button>
 
           {/* 2-Tab [ Main (Schedule Entry Form) | Records (University Combined Table) ] */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-700/80 shadow-inner">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-inner">
             <button
               onClick={() => setSubTab("main")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
                 subTab === "main"
-                  ? "bg-blue-600 text-white shadow-md"
-                  : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                  ? "bg-teal-700 text-slate-900 shadow-md"
+                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100/60"
               }`}
             >
               <Plus size={14} />
@@ -625,13 +625,13 @@ export default function ExamTimetableSection({
               onClick={() => setSubTab("records")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
                 subTab === "records"
-                  ? "bg-blue-600 text-white shadow-md"
-                  : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                  ? "bg-teal-700 text-slate-900 shadow-md"
+                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100/60"
               }`}
             >
               <Grid3X3 size={14} />
               <span>Records (Combined Timetable)</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] text-slate-300">
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-100 text-[10px] text-slate-600">
                 {timetable.length}
               </span>
             </button>
@@ -645,17 +645,17 @@ export default function ExamTimetableSection({
       {subTab === "main" && (
         <div className="space-y-6">
           {formFeedback && (
-            <div className="flex items-center gap-2 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs animate-fadeIn">
+            <div className="flex items-center gap-2 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-200 text-emerald-700 text-xs animate-fadeIn">
               <CheckCircle2 size={16} className="shrink-0" />
               <span>{formFeedback}</span>
             </div>
           )}
 
-          <div className="rounded-2xl border border-slate-700/80 bg-slate-900/90 shadow-xl overflow-hidden">
-            <div className="p-4 border-b border-slate-700/70 bg-slate-800/40 flex items-center justify-between">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 shadow-sm overflow-hidden">
+            <div className="p-4 border-b border-slate-200/70 bg-slate-100/40 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-blue-500" />
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                <span className="h-2 w-2 rounded-full bg-teal-500" />
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                   {editingId ? "Edit Scheduled Exam Paper" : "Schedule New Paper into University Timetable"}
                 </h3>
               </div>
@@ -663,14 +663,14 @@ export default function ExamTimetableSection({
                 <button
                   type="button"
                   onClick={handleResetForm}
-                  className="px-3 py-1 text-xs text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+                  className="px-3 py-1 text-xs text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition"
                 >
                   Clear Form
                 </button>
                 <button
                   type="button"
                   onClick={() => setSubTab("records")}
-                  className="px-3 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition font-medium"
+                  className="px-3 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition font-medium"
                 >
                   View Matrix →
                 </button>
@@ -681,7 +681,7 @@ export default function ExamTimetableSection({
               {/* Row 1: Date, Day Preview & Session Slot */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Examination Date *
                   </label>
                   <input
@@ -689,15 +689,15 @@ export default function ExamTimetableSection({
                     value={formState.examDate}
                     onChange={(e) => setFormState({ ...formState, examDate: e.target.value })}
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none"
                   />
                   <p className="mt-1 text-[11px] text-slate-400">
-                    Day: <span className="font-semibold text-blue-400">{getDayOfWeek(formState.examDate)}</span> ({formatDateDisplay(formState.examDate)})
+                    Day: <span className="font-semibold text-teal-700">{getDayOfWeek(formState.examDate)}</span> ({formatDateDisplay(formState.examDate)})
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     University Session Slot *
                   </label>
                   <select
@@ -711,7 +711,7 @@ export default function ExamTimetableSection({
                           : "02.00pm to 04.00pm",
                       })
                     }
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-semibold"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-semibold"
                   >
                     <option value="MORNING (10:00 - 13:00)">Morning Session (10:00 - 13:00)</option>
                     <option value="AFTERNOON (14:00 - 17:00)">Afternoon Session (14:00 - 17:00)</option>
@@ -722,7 +722,7 @@ export default function ExamTimetableSection({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Paper Timing Interval *
                   </label>
                   <input
@@ -731,7 +731,7 @@ export default function ExamTimetableSection({
                     onChange={(e) => setFormState({ ...formState, timeRange: e.target.value })}
                     placeholder="e.g. 10.00am to 12.00pm"
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none"
                   />
                   {/* Quick Timing Chips */}
                   <div className="mt-1.5 flex flex-wrap gap-1">
@@ -744,8 +744,8 @@ export default function ExamTimetableSection({
                           onClick={() => setFormState({ ...formState, timeRange: tp.value })}
                           className={`px-2 py-0.5 rounded text-[10px] font-medium transition ${
                             formState.timeRange === tp.value
-                              ? "bg-blue-600 text-white font-bold"
-                              : "bg-slate-800 text-slate-400 hover:text-white"
+                              ? "bg-teal-700 text-slate-900 font-bold"
+                              : "bg-slate-100 text-slate-400 hover:text-slate-900"
                           }`}
                         >
                           {tp.value}
@@ -758,13 +758,13 @@ export default function ExamTimetableSection({
               {/* Row 2: Course, Pattern, Semester & Paper Code */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Course / Degree *
                   </label>
                   <select
                     value={formState.courseCode}
                     onChange={(e) => setFormState({ ...formState, courseCode: e.target.value })}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-bold"
                   >
                     <option value="B.SC.">B.SC.</option>
                     <option value="B.SC. (COMP)">B.SC. (COMP)</option>
@@ -782,7 +782,7 @@ export default function ExamTimetableSection({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Curriculum Pattern *
                   </label>
                   <input
@@ -791,18 +791,18 @@ export default function ExamTimetableSection({
                     onChange={(e) => setFormState({ ...formState, pattern: e.target.value })}
                     placeholder="e.g. 2019 or 2024 NEP"
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Semester Roman *
                   </label>
                   <select
                     value={formState.sem}
                     onChange={(e) => setFormState({ ...formState, sem: e.target.value })}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-bold"
                   >
                     {["I", "II", "III", "IV", "V", "VI", "VII", "VIII"].map((sm) => (
                       <option key={sm} value={sm}>
@@ -813,7 +813,7 @@ export default function ExamTimetableSection({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     SPPU Paper Code *
                   </label>
                   <input
@@ -822,7 +822,7 @@ export default function ExamTimetableSection({
                     onChange={(e) => handleSubjectChange(e.target.value)}
                     placeholder="e.g. 36131, 36001, 502-CA"
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-mono font-bold text-amber-400"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-mono font-bold text-amber-600"
                   />
                 </div>
               </div>
@@ -830,7 +830,7 @@ export default function ExamTimetableSection({
               {/* Row 3: Subject Name (Full Width), Expected Students & QPD Code */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-8">
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Subject / Paper Title (Full Name) *
                   </label>
                   <input
@@ -839,7 +839,7 @@ export default function ExamTimetableSection({
                     onChange={(e) => setFormState({ ...formState, subjectName: e.target.value })}
                     placeholder="e.g. CH-601 PHYSICAL CHEMISTRY -II"
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-semibold uppercase"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-semibold uppercase"
                   />
                   {/* Subject Master suggestions */}
                   <div className="mt-1 flex items-center gap-1.5 overflow-x-auto text-[11px] text-slate-400">
@@ -849,7 +849,7 @@ export default function ExamTimetableSection({
                         key={sub.id}
                         type="button"
                         onClick={() => handleSubjectChange(sub.subjectCode)}
-                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 truncate max-w-[140px]"
+                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 truncate max-w-[140px]"
                       >
                         {sub.subjectCode} - {sub.name}
                       </button>
@@ -858,7 +858,7 @@ export default function ExamTimetableSection({
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Total Students *
                   </label>
                   <input
@@ -869,7 +869,7 @@ export default function ExamTimetableSection({
                       setFormState({ ...formState, expectedStudents: Number(e.target.value) || 0 })
                     }
                     required
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none font-bold text-emerald-400"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none font-bold text-emerald-700"
                   />
                   <p className="mt-1 text-[10px] text-slate-400">
                     Appearing students
@@ -885,16 +885,16 @@ export default function ExamTimetableSection({
                     value={formState.qpdCode}
                     onChange={(e) => setFormState({ ...formState, qpdCode: e.target.value })}
                     placeholder="e.g. Q-8901"
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-blue-500 text-xs text-white outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-teal-600 text-xs text-slate-900 outline-none"
                   />
                 </div>
               </div>
 
               {/* Form Action Buttons */}
-              <div className="flex items-center justify-between pt-4 border-t border-slate-800">
+              <div className="flex items-center justify-between pt-4 border-t border-slate-200">
                 <div className="text-xs text-slate-400">
                   Total blocks needed for this paper alone:{" "}
-                  <span className="font-bold text-white">
+                  <span className="font-bold text-slate-900">
                     {Math.ceil((formState.expectedStudents || 0) / (blockDivisor || 30))} blocks
                   </span>{" "}
                   (at {blockDivisor} per block)
@@ -904,13 +904,13 @@ export default function ExamTimetableSection({
                   <button
                     type="button"
                     onClick={handleResetForm}
-                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition"
+                    className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition"
                   >
                     Reset Form
                   </button>
                   <button
                     type="submit"
-                    className="flex items-center gap-2 px-6 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-500/25 transition"
+                    className="flex items-center gap-2 px-6 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold shadow-lg shadow-blue-500/25 transition"
                   >
                     <Check size={15} />
                     <span>{editingId ? "Update Exam Entry" : "Add to Timetable Matrix"}</span>
@@ -921,8 +921,8 @@ export default function ExamTimetableSection({
           </div>
 
           {/* Quick Guidance Box */}
-          <div className="p-4 rounded-2xl bg-blue-950/20 border border-blue-800/40 text-xs text-slate-300 space-y-2">
-            <div className="flex items-center gap-2 text-blue-400 font-bold">
+          <div className="p-4 rounded-xl bg-slate-50/20 border border-teal-200/40 text-xs text-slate-600 space-y-2">
+            <div className="flex items-center gap-2 text-teal-700 font-bold">
               <BookmarkCheck size={16} />
               <span>How SPPU Multi-Course Timetable Combining Works</span>
             </div>
@@ -939,7 +939,7 @@ export default function ExamTimetableSection({
       {subTab === "records" && (
         <div className="space-y-6">
           {/* Top Control Bar */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 shadow-md">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-md">
             {/* Session Filter Tabs (Morning, Afternoon, All) */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
@@ -949,8 +949,8 @@ export default function ExamTimetableSection({
                 onClick={() => setSessionFilter("ALL")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                   sessionFilter === "ALL"
-                    ? "bg-blue-600 text-white shadow-md"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    ? "bg-teal-700 text-slate-900 shadow-md"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
                 All Combined Sessions
@@ -959,8 +959,8 @@ export default function ExamTimetableSection({
                 onClick={() => setSessionFilter("MORNING")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                   sessionFilter === "MORNING"
-                    ? "bg-amber-500 text-slate-950 font-black shadow-md"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    ? "bg-amber-400 text-slate-950 font-black shadow-md"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
                 <span>🌅 Morning Session</span>
@@ -969,8 +969,8 @@ export default function ExamTimetableSection({
                 onClick={() => setSessionFilter("AFTERNOON")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                   sessionFilter === "AFTERNOON"
-                    ? "bg-indigo-600 text-white font-black shadow-md"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    ? "bg-indigo-600 text-slate-900 font-black shadow-md"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
                 <span>🌇 Afternoon Session</span>
@@ -987,12 +987,12 @@ export default function ExamTimetableSection({
                   placeholder="Filter subject, code, course..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-48 pl-9 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                  className="w-48 pl-9 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-teal-600"
                 />
               </div>
 
               {/* Block Divisor setting */}
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs text-slate-600">
                 <span className="text-[11px] text-slate-400">Cap/Block:</span>
                 <input
                   type="number"
@@ -1000,7 +1000,7 @@ export default function ExamTimetableSection({
                   max="100"
                   value={blockDivisor}
                   onChange={(e) => setBlockDivisor(Number(e.target.value) || 30)}
-                  className="w-12 bg-transparent text-center font-bold text-amber-400 focus:outline-none"
+                  className="w-12 bg-transparent text-center font-bold text-amber-600 focus:outline-none"
                   title="Students per Block Divisor"
                 />
               </div>
@@ -1008,7 +1008,7 @@ export default function ExamTimetableSection({
               {/* Print Button */}
               <button
                 onClick={handlePrintTimetable}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition border border-slate-700"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200"
                 title="Print Official Timetable Sheet"
               >
                 <Printer size={14} />
@@ -1018,7 +1018,7 @@ export default function ExamTimetableSection({
               {/* Export to CSV */}
               <button
                 onClick={handleExportCSV}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition shadow-sm"
                 title="Download as Excel/CSV"
               >
                 <Download size={14} />
@@ -1035,7 +1035,7 @@ export default function ExamTimetableSection({
               />
               <button
                 onClick={() => importFileRef.current?.click()}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition"
                 title="Bulk import course-wise SPPU timetable (DATE, SESSION, COURSE, SUB_CODE, SUB_NAME, EXPECTED)"
               >
                 <Upload size={14} />
@@ -1043,7 +1043,7 @@ export default function ExamTimetableSection({
               </button>
               <button
                 onClick={downloadTimetableTemplate}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition border border-slate-700"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition border border-slate-200"
                 title="Download timetable import template"
               >
                 <FileSpreadsheet size={14} />
@@ -1056,7 +1056,7 @@ export default function ExamTimetableSection({
                   handleResetForm();
                   setSubTab("main");
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 text-xs font-bold transition"
               >
                 <Plus size={14} />
                 <span>Add Paper</span>
@@ -1065,45 +1065,45 @@ export default function ExamTimetableSection({
           </div>
 
           {importFeedback && (
-            <p className="text-xs font-semibold text-cyan-400">
+            <p className="text-xs font-semibold text-teal-700">
               {importFeedback}
             </p>
           )}
 
           {/* Quick Summary KPIs */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/60">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Exam Days</span>
-              <p className="text-xl font-black text-white mt-0.5">{stats.totalDays} Days</p>
+              <p className="text-xl font-black text-slate-900 mt-0.5">{stats.totalDays} Days</p>
             </div>
-            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/60">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distinct Papers</span>
-              <p className="text-xl font-black text-blue-400 mt-0.5">{stats.totalPapers} Papers</p>
+              <p className="text-xl font-black text-teal-700 mt-0.5">{stats.totalPapers} Papers</p>
             </div>
-            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/60">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Peak Single-Day Load</span>
-              <p className="text-xl font-black text-emerald-400 mt-0.5">{stats.peakStudents} Students</p>
+              <p className="text-xl font-black text-emerald-700 mt-0.5">{stats.peakStudents} Students</p>
             </div>
-            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/60">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Max Concurrent Blocks</span>
-              <p className="text-xl font-black text-amber-400 mt-0.5">{stats.maxBlocks} Blocks Req.</p>
+              <p className="text-xl font-black text-amber-600 mt-0.5">{stats.maxBlocks} Blocks Req.</p>
             </div>
           </div>
 
           {/* THE OFFICIAL PRINTABLE / HIGH-PRECISION UNIVERSITY COMBINED TIMETABLE SHEET */}
-          <div className="printable-timetable-sheet rounded-2xl border border-slate-700/90 bg-slate-900/95 shadow-2xl overflow-hidden print:border-black print:bg-white print:text-black">
+          <div className="printable-timetable-sheet rounded-xl border border-slate-200/90 bg-slate-50/95 shadow-sm overflow-hidden print:border-black print:bg-white print:text-black">
             {/* Official University & College Letterhead */}
-            <div className="p-6 text-center border-b border-slate-700/90 bg-slate-800/50 print:bg-white print:border-black print:pb-3">
-              <h3 className="text-base sm:text-lg font-black tracking-tight text-white print:text-black uppercase">
+            <div className="p-6 text-center border-b border-slate-200/90 bg-slate-100/50 print:bg-white print:border-black print:pb-3">
+              <h3 className="text-base sm:text-lg font-black tracking-tight text-slate-900 print:text-black uppercase">
                 {collegeHeader.university}
               </h3>
-              <h4 className="text-sm sm:text-base font-bold text-slate-200 print:text-black mt-0.5">
+              <h4 className="text-sm sm:text-base font-bold text-slate-700 print:text-black mt-0.5">
                 {collegeHeader.college}
               </h4>
               <p className="text-xs text-slate-400 print:text-black">
                 {collegeHeader.taluka}
               </p>
-              <div className="mt-3 inline-block px-4 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xs sm:text-sm font-black uppercase tracking-wider print:bg-transparent print:border-black print:text-black">
+              <div className="mt-3 inline-block px-4 py-1 rounded-full bg-teal-500/20 text-teal-700 border border-blue-400/30 text-xs sm:text-sm font-black uppercase tracking-wider print:bg-transparent print:border-black print:text-black">
                 {collegeHeader.examHeading} (
                 {sessionFilter === "MORNING"
                   ? "Morning Session"
@@ -1118,35 +1118,35 @@ export default function ExamTimetableSection({
             <div className="overflow-x-auto max-h-[700px] overflow-y-auto">
               <table className="w-full text-xs text-left border-collapse print:text-[10px]">
                 <thead className="sticky top-0 z-10 shadow-xs print:static">
-                  <tr className="bg-slate-800 text-slate-200 uppercase font-black tracking-wider border-b border-slate-700 print:bg-gray-100 print:text-black print:border-black">
-                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-28">
+                  <tr className="bg-slate-100 text-slate-700 uppercase font-black tracking-wider border-b border-slate-200 print:bg-gray-100 print:text-black print:border-black">
+                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-28">
                       DATE
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-36">
+                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-36">
                       TIME
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-24">
+                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-24">
                       COURSE
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-700 text-center print:border-black w-16">
+                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black w-16">
                       PATTERN
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-700 text-center print:border-black w-14">
+                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black w-14">
                       SEM
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-24">
+                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-24">
                       PAPER CODE
                     </th>
-                    <th className="py-3 px-4 border-r border-slate-700 text-left print:border-black">
+                    <th className="py-3 px-4 border-r border-slate-200 text-left print:border-black">
                       SUBJECT
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-24">
+                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-24">
                       TOTAL STUDENTS
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-20 font-black">
+                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-20 font-black">
                       TOTAL
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-700 text-center print:border-black w-20 font-black">
+                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-20 font-black">
                       TOTAL BLOCK
                     </th>
                     <th className="py-3 px-3 text-center print:hidden w-24">
@@ -1154,7 +1154,7 @@ export default function ExamTimetableSection({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800 print:divide-black">
+                <tbody className="divide-y divide-slate-200 print:divide-black">
                   {dateGroups.length === 0 ? (
                     <tr>
                       <td colSpan={11} className="py-12 text-center text-slate-500">
@@ -1176,18 +1176,18 @@ export default function ExamTimetableSection({
                           return (
                             <tr
                               key={entry.id}
-                              className="hover:bg-slate-800/40 transition border-b border-slate-800/80 print:border-black"
+                              className="hover:bg-slate-100/40 transition border-b border-slate-200/80 print:border-black"
                             >
                               {/* 1. DATE (Row-spanned for the entire date) */}
                               {isFirstRowOfDate && (
                                 <td
                                   rowSpan={group.rowCount}
-                                  className="py-3 px-2 border-r border-slate-700 text-center align-middle font-bold text-white print:text-black print:border-black bg-slate-900/60 print:bg-transparent"
+                                  className="py-3 px-2 border-r border-slate-200 text-center align-middle font-bold text-slate-900 print:text-black print:border-black bg-slate-50 print:bg-transparent"
                                 >
-                                  <div className="font-extrabold text-[11px] text-blue-400 print:text-black">
+                                  <div className="font-extrabold text-[11px] text-teal-700 print:text-black">
                                     {group.dayName}
                                   </div>
-                                  <div className="text-[11px] font-mono text-slate-300 print:text-black">
+                                  <div className="text-[11px] font-mono text-slate-600 print:text-black">
                                     {group.formattedDate}
                                   </div>
                                 </td>
@@ -1197,39 +1197,39 @@ export default function ExamTimetableSection({
                               {isFirstRowOfTime && (
                                 <td
                                   rowSpan={tg.items.length}
-                                  className="py-3 px-2 border-r border-slate-700 text-center align-middle font-medium text-sky-300 print:text-black print:border-black italic bg-slate-900/30 print:bg-transparent"
+                                  className="py-3 px-2 border-r border-slate-200 text-center align-middle font-medium text-sky-300 print:text-black print:border-black italic bg-slate-50 print:bg-transparent"
                                 >
                                   {tg.timeRange}
                                 </td>
                               )}
 
                               {/* 3. COURSE */}
-                              <td className="py-2.5 px-3 border-r border-slate-700 text-center font-bold text-white print:text-black print:border-black">
+                              <td className="py-2.5 px-3 border-r border-slate-200 text-center font-bold text-slate-900 print:text-black print:border-black">
                                 {entry.courseCode}
                               </td>
 
                               {/* 4. PATTERN */}
-                              <td className="py-2.5 px-2 border-r border-slate-700 text-center font-medium text-slate-300 print:text-black print:border-black">
+                              <td className="py-2.5 px-2 border-r border-slate-200 text-center font-medium text-slate-600 print:text-black print:border-black">
                                 {entry.pattern || "2019"}
                               </td>
 
                               {/* 5. SEM */}
-                              <td className="py-2.5 px-2 border-r border-slate-700 text-center font-bold text-slate-200 print:text-black print:border-black">
+                              <td className="py-2.5 px-2 border-r border-slate-200 text-center font-bold text-slate-700 print:text-black print:border-black">
                                 {entry.sem || "VI"}
                               </td>
 
                               {/* 6. PAPER CODE */}
-                              <td className="py-2.5 px-3 border-r border-slate-700 text-center font-mono font-bold text-amber-400 print:text-black print:border-black">
+                              <td className="py-2.5 px-3 border-r border-slate-200 text-center font-mono font-bold text-amber-600 print:text-black print:border-black">
                                 {entry.subjectCode}
                               </td>
 
                               {/* 7. SUBJECT NAME */}
-                              <td className="py-2.5 px-4 border-r border-slate-700 text-left font-semibold text-slate-100 print:text-black print:border-black uppercase">
+                              <td className="py-2.5 px-4 border-r border-slate-200 text-left font-semibold text-slate-900 print:text-black print:border-black uppercase">
                                 {entry.subjectName}
                               </td>
 
                               {/* 8. TOTAL STUDENTS FOR THIS PAPER */}
-                              <td className="py-2.5 px-3 border-r border-slate-700 text-center font-bold text-emerald-400 print:text-black print:border-black">
+                              <td className="py-2.5 px-3 border-r border-slate-200 text-center font-bold text-emerald-700 print:text-black print:border-black">
                                 {entry.actualEnrolled || entry.expectedStudents}
                               </td>
 
@@ -1238,7 +1238,7 @@ export default function ExamTimetableSection({
                                 <>
                                   <td
                                     rowSpan={group.rowCount}
-                                    className="py-3 px-3 border-r border-slate-700 text-center align-middle font-black text-base text-white print:text-black print:border-black bg-slate-900/60 print:bg-transparent"
+                                    className="py-3 px-3 border-r border-slate-200 text-center align-middle font-black text-base text-slate-900 print:text-black print:border-black bg-slate-50 print:bg-transparent"
                                   >
                                     {group.totalStudents}
                                   </td>
@@ -1246,7 +1246,7 @@ export default function ExamTimetableSection({
                                   {/* 10. TOTAL BLOCK (Row-spanned across all courses on that date) */}
                                   <td
                                     rowSpan={group.rowCount}
-                                    className="py-3 px-3 border-r border-slate-700 text-center align-middle font-black text-base text-amber-400 print:text-black print:border-black bg-slate-900/60 print:bg-transparent"
+                                    className="py-3 px-3 border-r border-slate-200 text-center align-middle font-black text-base text-amber-600 print:text-black print:border-black bg-slate-50 print:bg-transparent"
                                   >
                                     {group.totalBlocks}
                                   </td>
@@ -1262,21 +1262,21 @@ export default function ExamTimetableSection({
                                 <div className="flex items-center justify-center gap-1">
                                   <button
                                     onClick={() => handleEditEntry(entry)}
-                                    className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-blue-400 transition"
+                                    className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-teal-700 transition"
                                     title="Edit Paper Entry"
                                   >
                                     <Edit2 size={13} />
                                   </button>
                                   <button
                                     onClick={() => handleDeleteEntry(entry)}
-                                    className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-rose-400 transition"
+                                    className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-rose-700 transition"
                                     title="Delete with Dependency Check"
                                   >
                                     <Trash2 size={13} />
                                   </button>
                                   <button
                                     onClick={() => onSetActiveExamSession(entry.examDate, entry.slot)}
-                                    className="p-1 rounded hover:bg-blue-600/30 text-slate-400 hover:text-blue-300 transition"
+                                    className="p-1 rounded hover:bg-teal-700/30 text-slate-400 hover:text-teal-700 transition"
                                     title="Activate Seating for this slot"
                                   >
                                     <Play size={13} />
@@ -1294,11 +1294,11 @@ export default function ExamTimetableSection({
             </div>
 
             {/* Bottom Footer Note */}
-            <div className="p-4 border-t border-slate-800 bg-slate-950/40 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3 print:text-[9px] print:border-black print:bg-transparent print:text-black">
+            <div className="p-4 border-t border-slate-200 bg-white/40 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3 print:text-[9px] print:border-black print:bg-transparent print:text-black">
               <div>
                 * Total Block count is calculated dynamically based on {blockDivisor} candidates per classroom block.
               </div>
-              <div className="font-semibold text-slate-300 print:text-black">
+              <div className="font-semibold text-slate-600 print:text-black">
                 Exam Section - Savitribai Phule Pune University Center 0234
               </div>
             </div>

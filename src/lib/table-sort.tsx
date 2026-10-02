@@ -69,7 +69,7 @@ export function SortIndicator({
     return <span className="opacity-30 ml-1 text-[10px]">⇅</span>;
   }
   return (
-    <span className="text-cyan-400 ml-1 font-bold text-[11px]">
+    <span className="text-teal-700 ml-1 font-bold text-[11px]">
       {direction === "asc" ? "▲" : "▼"}
     </span>
   );

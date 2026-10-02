@@ -132,14 +132,14 @@ export default function InternalMarksSection({
   return (
     <div className="space-y-4 animate-fadeIn">
       {/* 1. TOP CONTROLS & SAVE BAR */}
-      <div className="p-4 rounded-2xl border border-slate-800 bg-[#0d121c] flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xl">
+      <div className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-3 flex-wrap">
           <div>
-            <h2 className="text-base font-black text-white flex items-center gap-2">
-              <Award size={18} className="text-amber-400" />
+            <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+              <Award size={18} className="text-amber-600" />
               <span>Continuous Internal & Practical Marks Entry</span>
             </h2>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-slate-500">
               Interactive mark entry with auto-sum, lock status, and automated database sync
             </p>
           </div>
@@ -149,7 +149,7 @@ export default function InternalMarksSection({
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={onOpenAddMark}
-            className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition"
+            className="px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-md transition"
           >
             <Plus size={14} />
             <span>Add Student Marks</span>
@@ -157,7 +157,7 @@ export default function InternalMarksSection({
 
           <button
             onClick={onExportSPPU}
-            className="px-3.5 py-1.5 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-700 flex items-center gap-1.5 transition"
+            className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-amber-700 font-bold text-xs border border-slate-200 flex items-center gap-1.5 transition"
           >
             <FileSpreadsheet size={14} />
             <span>Export SPPU (.xlsx)</span>
@@ -168,13 +168,13 @@ export default function InternalMarksSection({
             onClick={onSaveMarks}
             className={`px-4 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-lg transition ${
               isMarksSaved
-                ? "bg-emerald-950 text-emerald-300 border border-emerald-700 hover:bg-emerald-900"
+                ? "bg-emerald-50 text-emerald-700 border border-emerald-700 hover:bg-emerald-50"
                 : "bg-emerald-500 hover:bg-emerald-400 text-black animate-pulse"
             }`}
           >
             {isMarksSaved ? (
               <>
-                <Check size={14} className="text-emerald-400" />
+                <Check size={14} className="text-emerald-700" />
                 <span>Marks Saved</span>
               </>
             ) : (
@@ -188,17 +188,17 @@ export default function InternalMarksSection({
       </div>
 
       {/* 2. FILTER & DROPDOWN TOOLBAR */}
-      <div className="p-3 px-4 rounded-xl border border-slate-800 bg-[#111827] flex flex-wrap items-center justify-between gap-3">
+      <div className="p-3 px-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
           {/* Quick Search */}
           <div className="relative w-48 sm:w-56">
-            <Search size={13} className="absolute left-3 top-2.5 text-gray-400" />
+            <Search size={13} className="absolute left-3 top-2.5 text-slate-500" />
             <input
               type="text"
               placeholder="Search Seat / PRN / Name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#0b0f17] border border-slate-700 text-xs text-white placeholder:text-gray-500 outline-none focus:border-amber-400"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-500 outline-none focus:border-amber-400"
             />
           </div>
 
@@ -206,7 +206,7 @@ export default function InternalMarksSection({
           <select
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-[#0b0f17] border border-slate-700 text-xs font-bold text-slate-200 outline-none cursor-pointer focus:border-amber-400"
+            className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-amber-400"
           >
             <option value="ALL">All Subjects ({uniqueSubjects.length})</option>
             {uniqueSubjects.map((sub) => (
@@ -220,7 +220,7 @@ export default function InternalMarksSection({
           <select
             value={batchFilter}
             onChange={(e) => setBatchFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-[#0b0f17] border border-slate-700 text-xs font-bold text-slate-200 outline-none cursor-pointer focus:border-amber-400"
+            className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-amber-400"
           >
             <option value="ALL">All Batches ({uniqueBatches.length})</option>
             {uniqueBatches.map((b) => (
@@ -234,7 +234,7 @@ export default function InternalMarksSection({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-[#0b0f17] border border-slate-700 text-xs font-bold text-slate-200 outline-none cursor-pointer focus:border-amber-400"
+            className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-amber-400"
           >
             <option value="ALL">All Lock Statuses</option>
             <option value="EDITABLE">Editable Only (Draft)</option>
@@ -242,18 +242,18 @@ export default function InternalMarksSection({
           </select>
         </div>
 
-        <div className="text-xs text-gray-400 font-mono">
-          Showing <strong className="text-amber-400">{sortedMarks.length}</strong> of {marks.length} candidates
+        <div className="text-xs text-slate-500 font-mono">
+          Showing <strong className="text-amber-600">{sortedMarks.length}</strong> of {marks.length} candidates
         </div>
       </div>
 
       {/* 3. CENTRALIZED COMMON ACTION BAR */}
       {selectedRecord && (
-        <div className="p-3 px-4 rounded-xl bg-amber-950/60 border border-amber-500/50 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg animate-fadeIn">
+        <div className="p-3 px-4 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg animate-fadeIn">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
             <span className="font-bold text-amber-200">Selected Candidate:</span>
-            <span className="font-mono bg-amber-900/80 px-2 py-0.5 rounded text-white font-black">
+            <span className="font-mono bg-amber-50 px-2 py-0.5 rounded text-slate-900 font-black">
               Seat {selectedRecord.seatNo} — {selectedRecord.studentName} ({selectedRecord.batch})
             </span>
           </div>
@@ -265,8 +265,8 @@ export default function InternalMarksSection({
               }
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow transition ${
                 selectedRecord.isLocked
-                  ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                  : "bg-amber-600 hover:bg-amber-500 text-white"
+                  ? "bg-teal-700 hover:bg-teal-800 text-slate-900"
+                  : "bg-teal-700 hover:bg-amber-400 text-slate-900"
               }`}
             >
               {selectedRecord.isLocked ? (
@@ -282,21 +282,21 @@ export default function InternalMarksSection({
 
             <button
               onClick={() => onOpenEditMark(selectedRecord)}
-              className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1 shadow transition"
+              className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-slate-900 font-bold text-xs flex items-center gap-1 shadow transition"
             >
               <Edit2 size={13} /> Edit Details
             </button>
 
             <button
               onClick={() => onRequestDeleteMark(selectedRecord)}
-              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1 shadow transition"
+              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-slate-900 font-bold text-xs flex items-center gap-1 shadow transition"
             >
               <Trash2 size={13} /> Delete
             </button>
 
             <button
               onClick={() => setSelectedRecordKey(null)}
-              className="px-2 py-1 rounded-lg text-gray-400 hover:text-white"
+              className="px-2 py-1 rounded-lg text-slate-500 hover:text-slate-900"
               title="Deselect"
             >
               ✕
@@ -306,15 +306,15 @@ export default function InternalMarksSection({
       )}
 
       {/* 4. MARKS TABLE WITH COLUMN HEADER SORTING */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0d121c] overflow-hidden shadow-2xl">
+      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         <div className="overflow-x-auto max-h-[650px] overflow-y-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="sticky top-0 z-10 shadow-xs">
-              <tr className="border-b border-slate-800 bg-[#111827] text-gray-400 font-bold uppercase text-[10px] tracking-wider select-none">
+              <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider select-none">
                 <th className="py-3 px-3 w-10 text-center">#</th>
                 <th
                   onClick={() => toggleSort("seatNo")}
-                  className="py-3 px-3 w-28 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-28 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>Seat No</span>
@@ -323,7 +323,7 @@ export default function InternalMarksSection({
                 </th>
                 <th
                   onClick={() => toggleSort("prnNumber")}
-                  className="py-3 px-3 w-32 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-32 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>PRN Number</span>
@@ -332,7 +332,7 @@ export default function InternalMarksSection({
                 </th>
                 <th
                   onClick={() => toggleSort("studentName")}
-                  className="py-3 px-3 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>Candidate Name</span>
@@ -341,7 +341,7 @@ export default function InternalMarksSection({
                 </th>
                 <th
                   onClick={() => toggleSort("batch")}
-                  className="py-3 px-3 w-24 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-24 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>Batch</span>
@@ -350,7 +350,7 @@ export default function InternalMarksSection({
                 </th>
                 <th
                   onClick={() => toggleSort("subjectCode")}
-                  className="py-3 px-3 w-28 cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-28 cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center">
                     <span>Subject</span>
@@ -359,7 +359,7 @@ export default function InternalMarksSection({
                 </th>
                 <th
                   onClick={() => toggleSort("internalTest")}
-                  className="py-3 px-3 w-28 text-center cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-28 text-center cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center justify-center">
                     <span>In-Sem (15)</span>
@@ -368,7 +368,7 @@ export default function InternalMarksSection({
                 </th>
                 <th
                   onClick={() => toggleSort("practicalExam")}
-                  className="py-3 px-3 w-28 text-center cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-28 text-center cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center justify-center">
                     <span>Practical (35)</span>
@@ -377,7 +377,7 @@ export default function InternalMarksSection({
                 </th>
                 <th
                   onClick={() => toggleSort("total")}
-                  className="py-3 px-3 w-20 text-center cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-20 text-center cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center justify-center">
                     <span>Total (50)</span>
@@ -386,7 +386,7 @@ export default function InternalMarksSection({
                 </th>
                 <th
                   onClick={() => toggleSort("isLocked")}
-                  className="py-3 px-3 w-28 text-center cursor-pointer hover:text-white transition"
+                  className="py-3 px-3 w-28 text-center cursor-pointer hover:text-slate-900 transition"
                 >
                   <div className="flex items-center justify-center">
                     <span>Lock Status</span>
@@ -395,7 +395,7 @@ export default function InternalMarksSection({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-slate-200">
               {sortedMarks.map((row) => {
                 const rowKey = recordKeyOf(row.seatNo, row.subjectCode);
                 const isSelected = selectedRecordKey === rowKey;
@@ -406,8 +406,8 @@ export default function InternalMarksSection({
                     onClick={() => setSelectedRecordKey(isSelected ? null : rowKey)}
                     className={`cursor-pointer transition ${
                       isSelected
-                        ? "bg-amber-950/40 text-white font-medium"
-                        : "hover:bg-[#161f30] text-slate-200"
+                        ? "bg-amber-50 text-slate-900 font-medium"
+                        : "hover:bg-slate-50 text-slate-700"
                     }`}
                   >
                     <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
@@ -415,22 +415,22 @@ export default function InternalMarksSection({
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => setSelectedRecordKey(isSelected ? null : rowKey)}
-                        className="rounded border-slate-700 bg-slate-900 text-amber-500 cursor-pointer"
+                        className="rounded border-slate-200 bg-slate-50 text-amber-500 cursor-pointer"
                       />
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-amber-400">
+                    <td className="py-2.5 px-3 font-mono font-bold text-amber-600">
                       {row.seatNo}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-gray-400">{row.prnNumber}</td>
+                    <td className="py-2.5 px-3 font-mono text-slate-500">{row.prnNumber}</td>
                     <td className="py-2.5 px-3 font-medium uppercase truncate max-w-[200px]">
                       {row.studentName}
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
                         {row.batch}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-purple-400">
+                    <td className="py-2.5 px-3 font-mono font-bold text-indigo-700">
                       {row.subjectCode}
                     </td>
                     <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
@@ -445,8 +445,8 @@ export default function InternalMarksSection({
                         }
                         className={`w-16 px-2 py-1 rounded-lg border text-center font-bold text-xs outline-none ${
                           row.isLocked
-                            ? "opacity-50 cursor-not-allowed bg-transparent border-transparent text-gray-400"
-                            : "bg-[#111827] border-slate-700 text-white focus:border-amber-400"
+                            ? "opacity-50 cursor-not-allowed bg-transparent border-transparent text-slate-500"
+                            : "bg-slate-50 border-slate-200 text-slate-900 focus:border-amber-400"
                         }`}
                       />
                     </td>
@@ -467,12 +467,12 @@ export default function InternalMarksSection({
                         }
                         className={`w-16 px-2 py-1 rounded-lg border text-center font-bold text-xs outline-none ${
                           row.isLocked
-                            ? "opacity-50 cursor-not-allowed bg-transparent border-transparent text-gray-400"
-                            : "bg-[#111827] border-slate-700 text-white focus:border-amber-400"
+                            ? "opacity-50 cursor-not-allowed bg-transparent border-transparent text-slate-500"
+                            : "bg-slate-50 border-slate-200 text-slate-900 focus:border-amber-400"
                         }`}
                       />
                     </td>
-                    <td className="py-2.5 px-3 text-center font-black text-sm text-emerald-400 font-mono">
+                    <td className="py-2.5 px-3 text-center font-black text-sm text-emerald-700 font-mono">
                       {row.total}
                     </td>
                     <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
@@ -480,8 +480,8 @@ export default function InternalMarksSection({
                         onClick={() => onToggleLock(row.seatNo, row.subjectCode)}
                         className={`px-2 py-0.5 rounded text-[10px] font-bold flex items-center justify-center gap-1 mx-auto transition ${
                           row.isLocked
-                            ? "bg-rose-950 text-rose-300 border border-rose-800"
-                            : "bg-emerald-950 text-emerald-300 border border-emerald-800"
+                            ? "bg-rose-50 text-rose-700 border border-rose-200"
+                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
                         }`}
                       >
                         {row.isLocked ? (
