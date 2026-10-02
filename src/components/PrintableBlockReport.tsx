@@ -75,7 +75,7 @@ export default function PrintableBlockReport({
         </div>
 
         {/* Scrollable Report Content */}
-        <div className={isInline ? "p-6 sm:p-8 print:p-0" : "overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible"}>
+        <div className={isInline ? "print-sheet p-6 sm:p-8 print:p-0" : "print-sheet overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible"}>
 
         {/* SPPU Official College Header */}
         <div className="border-b-2 border-black pb-3 mb-4 flex items-center justify-between gap-4">
@@ -215,7 +215,6 @@ export default function PrintableBlockReport({
           <div className="grid grid-cols-4 gap-2">
             <div>Total Answer Books Received: ________</div>
             <div>Total Answer Books Used: ________</div>
-            <div>Total Supplements Used: ________</div>
             <div>Unused / Returned Books: ________</div>
             <div>Present Candidates: ________</div>
             <div>Absent Candidates: ________</div>

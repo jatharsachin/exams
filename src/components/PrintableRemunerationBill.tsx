@@ -299,7 +299,7 @@ export default function PrintableRemunerationBill({
       </div>
 
       {/* Printable Sheet (Formal SPPU Circular Format) */}
-      <div className="w-full max-w-6xl bg-white text-black p-8 rounded-xl shadow-sm print:shadow-none print:m-0 print:p-4 border border-slate-300 print:border-none">
+      <div className="print-sheet w-full bg-white text-black p-8 rounded-xl shadow-sm print:shadow-none print:m-0 print:p-0 border border-slate-300 print:border-none">
         {/* Letterhead Header */}
         <div className="border-b-2 border-black pb-3 mb-4">
           <div className="flex items-center justify-between">

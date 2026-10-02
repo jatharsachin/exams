@@ -35,6 +35,7 @@ import {
 } from "@/lib/sample-data";
 import { ClassroomCapacity, StudentCandidate, GeneratedBlock } from "@/lib/seating-engine";
 import CollegeLogo from "./CollegeLogo";
+import SubTabBar from "./ui/SubTabBar";
 import SPPULogo from "./SPPULogo";
 import DependencyBlockedModal from "./DependencyBlockedModal";
 import {
@@ -1168,39 +1169,19 @@ export default function MasterSettingsModal({
           <div className="p-6 overflow-y-auto flex-1 space-y-4 bg-white text-slate-800">
             {/* 2-TAB HEADER (MAIN vs RECORDS) - EXACT LOOK AS REQUESTED */}
             {activeTab !== "profile" && (
-              <div className="flex items-center justify-between border-b border-slate-200 mb-4 bg-slate-50/80 px-4 pt-2 rounded-t-xl">
-                <div className="flex items-center gap-1 -mb-px">
-                  <button
-                    type="button"
-                    onClick={() => setSubTab("main")}
-                    className={`px-8 py-2 text-xs font-bold transition rounded-t-lg border-t-2 ${
-                      subTab === "main"
-                        ? "bg-white text-brand-700 border-brand-600 border-x border-slate-200 shadow-xs"
-                        : "bg-transparent text-slate-600 border-transparent hover:text-navy-900 hover:bg-slate-100"
-                    }`}
-                  >
-                    Main
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSubTab("records")}
-                    className={`px-8 py-2 text-xs font-bold transition rounded-t-lg border-t-2 ${
-                      subTab === "records"
-                        ? "bg-white text-brand-700 border-brand-600 border-x border-slate-200 shadow-xs"
-                        : "bg-transparent text-slate-600 border-transparent hover:text-navy-900 hover:bg-slate-100"
-                    }`}
-                  >
-                    Records ({currentRecordsCount})
-                  </button>
-                </div>
-                <div className="text-[11px] font-semibold text-slate-500 pb-1.5 flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-700" />
-                  <span>Submenu Mode:</span>
-                  <span className="text-brand-700 font-bold uppercase">
-                    {subTab === "main" ? "Data Entry (Main)" : "Records Ledger"}
-                  </span>
-                </div>
-              </div>
+              <SubTabBar
+                tabs={[
+                  { key: "main", label: "Main", mode: "Data Entry (Main)" },
+                  {
+                    key: "records",
+                    label: "Records",
+                    count: currentRecordsCount,
+                    mode: "Records Ledger",
+                  },
+                ]}
+                active={subTab}
+                onChange={setSubTab}
+              />
             )}
 
             {/* ================================================================

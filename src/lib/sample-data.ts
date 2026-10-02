@@ -610,7 +610,6 @@ export function generateSampleDuties(): DutyAssignmentRecord[] {
 export const SAMPLE_INVENTORY: InventoryRecord[] = [
   { id: "inv1", itemType: "32-Page Main Answer Book (SPPU)", description: "Standard SPPU Theory booklet with OMR bar & serial", openingStock: 5000, issuedToday: 180, used: 172, spoiled: 2, balanceStock: 4818 },
   { id: "inv2", itemType: "24-Page Main Answer Book (SPPU)", description: "B.A. / B.Com non-mathematical theory exams", openingStock: 4000, issuedToday: 120, used: 118, spoiled: 0, balanceStock: 3880 },
-  { id: "inv3", itemType: "4-Page Supplement Sheet", description: "Continuation sheets for numerical/problem papers", openingStock: 8000, issuedToday: 45, used: 41, spoiled: 1, balanceStock: 7954 },
   { id: "inv4", itemType: "SPPU Barcode Stickers (Identity Mask)", description: "Uni-directional Barcode serial sticker per student", openingStock: 5000, issuedToday: 300, used: 290, spoiled: 2, balanceStock: 4698 },
   { id: "inv5", itemType: "SPPU Hollow Craft Stickers (Black)", description: "Security holographic sticker pasted over barcode", openingStock: 5000, issuedToday: 300, used: 290, spoiled: 1, balanceStock: 4699 },
 ];
@@ -755,6 +754,113 @@ export interface ExamResultRecord {
   result: string;
   /** Total marks / SGPA kept as string for flexibility */
   totalMarks: string;
+}
+
+/**
+ * Exam grievance raised by a student — the college publishes a grievance form
+ * (www.bjcollegeale.com/exam_grievance.php) and the exam cell must resolve it
+ * within 15 days of receipt.
+ */
+/**
+ * Goods inwarded from the university (SPPU Godown / Examination Department) —
+ * answer sheets and security barcodes received at the college strong room.
+ */
+export interface StockReceiptRecord {
+  id: string;
+  receiptDate: string;
+  itemType: string;
+  quantity: number;
+  serialFrom?: string;
+  serialTo?: string;
+  /** SPPU Godown / University Examination Dept / Central Office / Other */
+  source: string;
+  /** University challan / receipt / bill number */
+  receiptNo: string;
+  vehicleNo?: string;
+  receivedBy: string;
+  remarks?: string;
+}
+
+/**
+ * Stationary handed over to staff at exam time — who received how many
+ * answer sheets / barcodes for which block, and what came back unused.
+ */
+export interface StockIssueRecord {
+  id: string;
+  issueDate: string;
+  examDate: string;
+  slot: string;
+  itemType: string;
+  quantity: number;
+  serialFrom?: string;
+  serialTo?: string;
+  blockNumber?: number;
+  roomNumber?: string;
+  /** Person receiving the stock (supervisor / clerk / peon) */
+  issuedToName: string;
+  issuedToCode?: string;
+  issuedToRole?: string;
+  /** Person issuing from the strong room */
+  issuedBy: string;
+  returnedQuantity?: number;
+  returnedDate?: string;
+  remarks?: string;
+}
+
+export interface ExamGrievanceRecord {
+  id: string;
+  prnNumber: string;
+  seatNumber?: string;
+  studentName: string;
+  faculty: string;
+  year: string;
+  category:
+    | "MARKS_MISMATCH"
+    | "HALL_TICKET"
+    | "ABSENT_MARKING"
+    | "PAPER_ISSUE"
+    | "REVALUATION_INFO"
+    | "OTHER";
+  description: string;
+  receivedDate: string;
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "REJECTED";
+  assignedTo?: string;
+  resolutionNote?: string;
+  resolvedDate?: string;
+}
+
+/** SPPU photocopy / revaluation form inwarded at the college. */
+export interface RevaluationRecord {
+  id: string;
+  prnNumber: string;
+  seatNumber?: string;
+  studentName: string;
+  subjectCode: string;
+  formType: "PHOTOCOPY" | "REVALUATION" | "BOTH";
+  formNumber?: string;
+  amountPaid: number;
+  inwardDate: string;
+  status: "INWARDED" | "SENT_TO_UNIVERSITY" | "RESULT_AWAITED" | "RETURNED";
+  resultDate?: string;
+  remarks?: string;
+}
+
+/** Unfair means / copy case under SPPU Ordinance 0.259. */
+export interface UnfairMeansCase {
+  id: string;
+  prnNumber: string;
+  seatNumber?: string;
+  studentName: string;
+  subjectCode: string;
+  blockNumber?: number;
+  examDate: string;
+  slot: string;
+  nature: "COPYING" | "SMUGGLING" | "IMPERSONATION" | "OTHER";
+  reportedBy: string;
+  actionTaken: string;
+  referenceNo: string;
+  reportedDate: string;
+  status: "REPORTED" | "INQUIRY" | "FORWARDED_TO_UNIVERSITY" | "CLOSED";
 }
 
 export interface ExamScheduleEntry {

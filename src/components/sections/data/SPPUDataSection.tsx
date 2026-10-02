@@ -2,7 +2,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { FolderSync, ClipboardList, Ticket, Layers } from "lucide-react";
+import SubTabBar from "@/components/ui/SubTabBar";
+
 import { PaperSummaryRecord, MasterSubject } from "@/lib/sample-data";
 import { StudentCandidate } from "@/lib/seating-engine";
 import SPPUImportSection from "@/components/sections/import/SPPUImportSection";
@@ -27,12 +28,6 @@ interface SPPUDataSectionProps {
   onUpdatePaperSummary: (records: PaperSummaryRecord[]) => void;
   onUpdateStudents: (students: StudentCandidate[]) => void;
 }
-
-const TABS: { key: DataTab; label: string; Icon: typeof FolderSync }[] = [
-  { key: "import", label: "Import SPPU Namelist", Icon: FolderSync },
-  { key: "summary", label: "Paper Summary (SPPU)", Icon: ClipboardList },
-  { key: "halltickets", label: "Hall Ticket Distribution", Icon: Ticket },
-];
 
 /**
  * One home for every file the university sends the college:
@@ -60,59 +55,51 @@ export default function SPPUDataSection({
 
   return (
     <div className="space-y-5 animate-fadeIn">
-      {/* Tab Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-2 rounded-xl bg-white border border-slate-200 shadow-sm">
-        <div className="flex items-center gap-2 px-2">
-          <Layers size={16} className="text-brand-700" />
-          <span className="text-xs font-black uppercase tracking-wider text-slate-700">
-            SPPU Data &amp; Records
-          </span>
-        </div>
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-50 border border-slate-200 flex-1">
-          {TABS.map(({ key, label, Icon }) => {
-            const active = tab === key;
-            return (
-              <button
-                key={key}
-                onClick={() => setTab(key)}
-                className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-bold transition ${
-                  active
-                    ? "bg-brand-700 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-white hover:text-navy-900"
-                }`}
-              >
-                <Icon size={14} />
-                <span className="truncate">{label}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex items-center gap-3 px-2 text-[11px] font-bold text-slate-500 whitespace-nowrap">
+      {/* Application-wide tab pattern (shared SubTabBar) */}
+      <div className="px-4 pt-3 bg-white border border-slate-200 rounded-xl shadow-sm">
+        <SubTabBar
+          className="border-b-0 mb-0 bg-transparent px-0"
+          tabs={[
+            { key: "import", label: "Import SPPU Namelist", mode: "Data Intake" },
+            {
+              key: "summary",
+              label: "Paper Summary (SPPU)",
+              count: paperSummary.length,
+              mode: "Summary Register",
+            },
+            {
+              key: "halltickets",
+              label: "Hall Ticket Distribution",
+              count: distributed,
+              mode: "Distribution Register",
+            },
+          ]}
+          active={tab}
+          onChange={setTab}
+        />
+      </div>
+
+      <div className="flex items-center gap-3 px-1 text-[11px] font-bold text-slate-500">
+        <span>
+          Candidates:{" "}
+          <strong className="text-navy-900 font-mono">
+            {students.length.toLocaleString()}
+          </strong>
+        </span>
+        {tab !== "halltickets" && (
           <span>
-            Candidates:{""}
-            <strong className="text-navy-900 font-mono">
-              {students.length.toLocaleString()}
-            </strong>
+            Hall tickets:{" "}
+            <strong className="text-emerald-600 font-mono">{distributed}</strong>
           </span>
-          {tab !== "halltickets" && (
-            <span>
-              Hall tickets:{""}
-              <strong className="text-emerald-600 font-mono">
-                {distributed}
-              </strong>
-            </span>
-          )}
-          <span>
-            Forms pending:{""}
-            <strong
-              className={
-                pendingForms > 0 ? "text-amber-600" : "text-emerald-600"
-              }
-            >
-              {pendingForms}
-            </strong>
-          </span>
-        </div>
+        )}
+        <span>
+          Forms pending:{" "}
+          <strong
+            className={pendingForms > 0 ? "text-amber-600" : "text-emerald-600"}
+          >
+            {pendingForms}
+          </strong>
+        </span>
       </div>
 
       {/* Active panel */}

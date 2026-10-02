@@ -69,7 +69,7 @@ export default function PrintableCAPBundleSlip({
     <div
       className={
         isInline
-          ? "w-full max-w-4xl mx-auto space-y-4 animate-fadeIn"
+          ? "print-sheet w-full mx-auto space-y-4 animate-fadeIn"
           : "fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col justify-start items-center p-4 overflow-y-auto print:p-0 print:bg-white"
       }
     >

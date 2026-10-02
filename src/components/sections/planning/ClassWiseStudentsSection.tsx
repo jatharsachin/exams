@@ -3,9 +3,7 @@
 
 import React, { useState, useMemo } from "react";
 import {
-  Users,
   BookOpen,
-  Plus,
   Edit2,
   Trash2,
   CheckCircle2,
@@ -23,6 +21,7 @@ import {
 import { StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 import UnifiedCrudModal, { FormFieldDef } from "@/components/UnifiedCrudModal";
+import SubTabBar from "@/components/ui/SubTabBar";
 
 interface ClassWiseStudentsSectionProps {
   classes: MasterClass[];
@@ -527,34 +526,21 @@ export default function ClassWiseStudentsSection({
             </span>
           </button>
 
-          {/* 2-Tab [ Main | Records ] */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-50 border border-slate-200 shadow-inner">
-            <button
-              onClick={() => setSubTab("main")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
-                subTab === "main"
-                  ? "bg-brand-700 text-navy-900 shadow-md"
-                  : "text-slate-400 hover:text-navy-900 hover:bg-slate-100/60"
-              }`}
-            >
-              <Plus size={13} />
-              <span>Main (Quick Form)</span>
-            </button>
-            <button
-              onClick={() => setSubTab("records")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
-                subTab === "records"
-                  ? "bg-brand-700 text-navy-900 shadow-md"
-                  : "text-slate-400 hover:text-navy-900 hover:bg-slate-100/60"
-              }`}
-            >
-              <Users size={13} />
-              <span>Records (Roster)</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-100 text-[10px] text-slate-600">
-                {classStudents.length}
-              </span>
-            </button>
-          </div>
+          {/* Application-wide tab pattern (shared SubTabBar) */}
+          <SubTabBar
+            className="mb-0 flex-1"
+            tabs={[
+              { key: "main", label: "Main (Quick Form)", mode: "Data Entry (Main)" },
+              {
+                key: "records",
+                label: "Records (Roster)",
+                count: classStudents.length,
+                mode: "Records Ledger",
+              },
+            ]}
+            active={subTab}
+            onChange={setSubTab}
+          />
         </div>
       </div>
 

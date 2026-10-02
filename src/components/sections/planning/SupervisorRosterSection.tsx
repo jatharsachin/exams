@@ -9,12 +9,12 @@ import {
   Check,
   Printer,
   Calendar,
-  Clock,
   Plus,
-  Trash2,
   UserCheck,
   Coins,
 } from "lucide-react";
+import BulkActionBar from "@/components/BulkActionBar";
+import SubTabBar from "@/components/ui/SubTabBar";
 import {
   MasterStaff,
   RemunerationRateMaster,
@@ -55,6 +55,7 @@ export default function SupervisorRosterSection({
   isRosterSaved = true,
 }: SupervisorRosterSectionProps) {
   const [activeSubTab, setActiveSubTab] = useState<"session-duties" | "staff-ledger">("session-duties");
+  const [selectedDutyIds, setSelectedDutyIds] = useState<string[]>([]);
   const [filterQuery, setFilterQuery] = useState("");
   const [manualModalOpen, setManualModalOpen] = useState(false);
   const [newRole, setNewRole] = useState<SPPUExamRole>("JUNIOR_SUPERVISOR");
@@ -484,36 +485,64 @@ export default function SupervisorRosterSection({
           </div>
         </div>
 
-        {/* View Toggle Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pt-1">
-          <button
-            onClick={() => setActiveSubTab("session-duties")}
-            className={`pb-2.5 px-3 font-bold text-xs border-b-2 transition flex items-center gap-1.5 ${
-              activeSubTab === "session-duties"
-                ? "border-brand-400 text-brand-700"
-                : "border-transparent text-slate-500 hover:text-navy-900"
-            }`}
-          >
-            <Clock size={13} />
-            <span>Active Session Duty Allocations ({currentSessionDuties.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveSubTab("staff-ledger")}
-            className={`pb-2.5 px-3 font-bold text-xs border-b-2 transition flex items-center gap-1.5 ${
-              activeSubTab === "staff-ledger"
-                ? "border-brand-400 text-brand-700"
-                : "border-transparent text-slate-500 hover:text-navy-900"
-            }`}
-          >
-            <Users size={13} />
-            <span>All Staff Registry & Cumulative Ledger ({staff.length})</span>
-          </button>
-        </div>
+        {/* Application-wide tab pattern */}
+        <SubTabBar
+          tabs={[
+            {
+              key: "session-duties",
+              label: "Active Session Duty Allocations",
+              count: currentSessionDuties.length,
+              mode: "Duty Allocation",
+            },
+            {
+              key: "staff-ledger",
+              label: "All Staff Registry & Cumulative Ledger",
+              count: staff.length,
+              mode: "Records Ledger",
+            },
+          ]}
+          active={activeSubTab}
+          onChange={setActiveSubTab}
+        />
 
         {/* TAB 1: ACTIVE SESSION DUTY ALLOCATIONS */}
         {activeSubTab === "session-duties" && (
           <div className="space-y-3">
+            {currentSessionDuties.length > 0 && (
+              <BulkActionBar
+                selectedCount={selectedDutyIds.length}
+                totalCount={currentSessionDuties.length}
+                noun="duty"
+                isAllSelected={
+                  currentSessionDuties.length > 0 &&
+                  selectedDutyIds.length === currentSessionDuties.length
+                }
+                onSelectAll={() =>
+                  setSelectedDutyIds(
+                    selectedDutyIds.length === currentSessionDuties.length
+                      ? []
+                      : currentSessionDuties.map((d) => d.id)
+                  )
+                }
+                actions={[
+                  {
+                    key: "reported",
+                    label: "Mark Reported",
+                    variant: "brand",
+                    onClick: () => {
+                      selectedDutyIds.forEach((id) => handleToggleAttendance(id));
+                      setSelectedDutyIds([]);
+                    },
+                  },
+                ]}
+                confirmDelete={() => {
+                  selectedDutyIds.forEach((id) => handleRemoveDuty(id));
+                  setSelectedDutyIds([]);
+                }}
+                onClearSelection={() => setSelectedDutyIds([])}
+                deleteLabel="Remove Duties"
+              />
+            )}
             {currentSessionDuties.length === 0 ? (
               <div className="p-8 rounded-xl border border-dashed border-slate-200 text-center space-y-3 bg-slate-50">
                 <Users size={32} className="mx-auto text-slate-500 opacity-60" />
@@ -615,13 +644,18 @@ export default function SupervisorRosterSection({
                               </button>
                             </td>
                             <td className="py-2.5 px-3 text-center">
-                              <button
-                                onClick={() => handleRemoveDuty(duty.id)}
-                                className="p-1 rounded text-slate-500 hover:text-rose-700 hover:bg-slate-100 transition"
-                                title="Remove Duty Assignment"
-                              >
-                                <Trash2 size={13} />
-                              </button>
+                              <input
+                                type="checkbox"
+                                checked={selectedDutyIds.includes(duty.id)}
+                                onChange={() =>
+                                  setSelectedDutyIds((prev) =>
+                                    prev.includes(duty.id)
+                                      ? prev.filter((x) => x !== duty.id)
+                                      : [...prev, duty.id]
+                                  )
+                                }
+                                className="rounded border-slate-300 text-brand-700"
+                              />
                             </td>
                           </tr>
                         );

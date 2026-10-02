@@ -12,9 +12,7 @@ import {
   Check,
   FileText,
   AlertTriangle,
-  Grid3X3,
 } from "lucide-react";
-import BenchLayoutVisualizer from "@/components/BenchLayoutVisualizer";
 import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 
@@ -37,8 +35,6 @@ interface SeatingPlanningSectionProps {
   onRequestDeleteCandidate: (student: StudentCandidate) => void;
   onPrintBlock: (block: GeneratedBlock) => void;
   onOpenCentralNotice: () => void;
-  onToggleAttendance: (regId: string) => void;
-  onUpdateAnswerBookNumber: (regId: string, bookNo: string) => void;
   onSaveSeatingLayout: () => void;
   isLayoutSaved?: boolean;
 }
@@ -56,17 +52,12 @@ export default function SeatingPlanningSection({
   onRequestDeleteCandidate,
   onPrintBlock,
   onOpenCentralNotice,
-  onToggleAttendance,
-  onUpdateAnswerBookNumber,
   onSaveSeatingLayout,
   isLayoutSaved = true,
 }: SeatingPlanningSectionProps) {
   const [tableSearch, setTableSearch] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("ALL");
-  const [attendanceFilter, setAttendanceFilter] = useState("ALL");
-  const [positionFilter, setPositionFilter] = useState("ALL");
   const [selectedRegId, setSelectedRegId] = useState<string | null>(null);
-  const [showBenchLayout, setShowBenchLayout] = useState(false);
 
   // Sorting
   const [sortKey, setSortKey] = useState<string>("benchNumber");
@@ -96,19 +87,13 @@ export default function SeatingPlanningSection({
         a.seatNumber.toLowerCase().includes(q) ||
         a.prnNumber.toLowerCase().includes(q) ||
         a.studentName.toLowerCase().includes(q) ||
-        a.subjectCode.toLowerCase().includes(q) ||
-        String(a.benchNumber).includes(q);
+        a.subjectCode.toLowerCase().includes(q);
 
       const matchesSubject = subjectFilter === "ALL" || a.subjectCode === subjectFilter;
-      const matchesAttendance = attendanceFilter === "ALL" || a.attendance === attendanceFilter;
-      const matchesPos =
-        positionFilter === "ALL" ||
-        (positionFilter === "LEFT" && a.positionOnBench === 1) ||
-        (positionFilter === "RIGHT" && a.positionOnBench === 2);
 
-      return matchesSearch && matchesSubject && matchesAttendance && matchesPos;
+      return matchesSearch && matchesSubject;
     });
-  }, [activeBlock, tableSearch, subjectFilter, attendanceFilter, positionFilter]);
+  }, [activeBlock, tableSearch, subjectFilter]);
 
   // Sorted allocations
   const sortedAllocations = useMemo(() => {
@@ -234,18 +219,6 @@ export default function SeatingPlanningSection({
           {activeBlock && (
             <>
               <button
-                onClick={() => setShowBenchLayout((v) => !v)}
-                className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition ${
-                  showBenchLayout
-                    ? "bg-brand-50 text-brand-800 border border-brand-300"
-                    : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
-                }`}
-                title="2D classroom bench map for the selected block"
-              >
-                <Grid3X3 size={14} />
-                <span>2D Bench Layout</span>
-              </button>
-              <button
                 onClick={() => onPrintBlock(activeBlock)}
                 className="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-bold text-xs flex items-center gap-1.5 shadow-md transition"
               >
@@ -318,58 +291,15 @@ export default function SeatingPlanningSection({
             </select>
           )}
 
-          {/* Attendance Status Filter */}
-          <select
-            value={attendanceFilter}
-            onChange={(e) => setAttendanceFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-brand-400"
-          >
-            <option value="ALL">All Attendance Status</option>
-            <option value="PRESENT">Present Only</option>
-            <option value="ABSENT">Absent Only</option>
-            <option value="UNFAIR_MEANS">Unfair Means Only</option>
-          </select>
-
-          {/* Position Filter (Left vs Right) */}
-          <select
-            value={positionFilter}
-            onChange={(e) => setPositionFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-brand-400"
-          >
-            <option value="ALL">All Positions (L & R)</option>
-            <option value="LEFT">Left Seats (Position 1)</option>
-            <option value="RIGHT">Right Seats (Position 2)</option>
-          </select>
-        </div>
 
         {activeBlock && (
           <div className="text-xs text-slate-500 font-mono">
             Showing <strong className="text-brand-700">{sortedAllocations.length}</strong> of {activeBlock.allocations.length} seated
           </div>
         )}
+        </div>
       </div>
 
-      {/* 2b. OPTIONAL 2D BENCH LAYOUT (classroom map) */}
-      {showBenchLayout && activeBlock && (
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-navy-900">
-              2D Bench Layout — Block #{activeBlock.blockNumber} (Room{""}
-              {activeBlock.roomNumber})
-            </h3>
-            <button
-              onClick={() => setShowBenchLayout(false)}
-              className="text-xs font-bold text-slate-500 hover:text-navy-900"
-            >
-              Hide
-            </button>
-          </div>
-          <BenchLayoutVisualizer
-            block={activeBlock}
-            onToggleAttendance={onToggleAttendance}
-          />
-        </div>
-      )}
 
       {/* 3. CENTRALIZED COMMON ACTION BAR */}
       {selectedSeat && (
@@ -383,17 +313,6 @@ export default function SeatingPlanningSection({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => onToggleAttendance(selectedSeat.registrationId)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow transition ${
-                selectedSeat.attendance === "PRESENT"
-                  ? "bg-rose-600 hover:bg-rose-500 text-navy-900"
-                  : "bg-brand-700 hover:bg-brand-800 text-navy-900"
-              }`}
-            >
-              {selectedSeat.attendance === "PRESENT" ? "Mark Absent" : "Mark Present"}
-            </button>
-
             <button
               onClick={() =>
                 onOpenEditCandidate({
@@ -449,24 +368,6 @@ export default function SeatingPlanningSection({
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider select-none">
                 <th className="py-3 px-3 w-10 text-center">#</th>
                 <th
-                  onClick={() => toggleSort("benchNumber")}
-                  className="py-3 px-3 w-20 text-center cursor-pointer hover:text-navy-900 transition"
-                >
-                  <div className="flex items-center justify-center">
-                    <span>Bench</span>
-                    <SortIndicator active={sortKey === "benchNumber"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
-                  onClick={() => toggleSort("positionOnBench")}
-                  className="py-3 px-2 w-14 text-center cursor-pointer hover:text-navy-900 transition"
-                >
-                  <div className="flex items-center justify-center">
-                    <span>Pos</span>
-                    <SortIndicator active={sortKey === "positionOnBench"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
                   onClick={() => toggleSort("seatNumber")}
                   className="py-3 px-3 w-28 cursor-pointer hover:text-navy-900 transition"
                 >
@@ -511,16 +412,6 @@ export default function SeatingPlanningSection({
                     <SortIndicator active={sortKey === "subjectCode"} direction={sortDir} />
                   </div>
                 </th>
-                <th
-                  onClick={() => toggleSort("attendance")}
-                  className="py-3 px-3 w-24 text-center cursor-pointer hover:text-navy-900 transition"
-                >
-                  <div className="flex items-center justify-center">
-                    <span>Attendance</span>
-                    <SortIndicator active={sortKey === "attendance"} direction={sortDir} />
-                  </div>
-                </th>
-                <th className="py-3 px-3 w-40">32P Answer Book #</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -545,20 +436,6 @@ export default function SeatingPlanningSection({
                         className="rounded border-slate-200 bg-slate-50 text-brand-700 cursor-pointer"
                       />
                     </td>
-                    <td className="py-2.5 px-3 text-center font-bold text-slate-500 font-mono">
-                      {row.benchNumber}
-                    </td>
-                    <td className="py-2.5 px-2 text-center">
-                      <span
-                        className={`px-1.5 py-0.5 rounded font-black text-[9px] ${
-                          row.positionOnBench === 1
-                            ? "bg-brand-50 text-brand-700 border border-brand-200"
-                            : "bg-amber-950 text-amber-700 border border-amber-200"
-                        }`}
-                      >
-                        {row.positionOnBench === 1 ? "L" : "R"}
-                      </span>
-                    </td>
                     <td className="py-2.5 px-3 font-bold text-amber-600 font-mono">
                       {row.seatNumber}
                     </td>
@@ -573,27 +450,6 @@ export default function SeatingPlanningSection({
                     </td>
                     <td className="py-2.5 px-3 font-bold text-brand-700">
                       {row.subjectCode}
-                    </td>
-                    <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        onClick={() => onToggleAttendance(row.registrationId)}
-                        className={`px-2 py-0.5 rounded font-bold text-[10px] transition ${
-                          row.attendance === "PRESENT"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-50"
-                            : "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-900"
-                        }`}
-                      >
-                        {row.attendance}
-                      </button>
-                    </td>
-                    <td className="py-2.5 px-3" onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="text"
-                        value={row.mainAnswerBookNum || ""}
-                        placeholder="Scan Barcode / Enter #"
-                        onChange={(e) => onUpdateAnswerBookNumber(row.registrationId, e.target.value)}
-                        className="w-full px-2 py-1 rounded bg-slate-50 border border-slate-200 text-navy-900 text-[11px] font-mono outline-none focus:border-brand-400"
-                      />
                     </td>
                   </tr>
                 );

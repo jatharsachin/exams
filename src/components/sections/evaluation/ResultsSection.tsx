@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
   Search,
 } from "lucide-react";
+import SubTabBar from "@/components/ui/SubTabBar";
 import { ExamResultRecord } from "@/lib/sample-data";
 import { StudentCandidate } from "@/lib/seating-engine";
 import {
@@ -36,6 +37,7 @@ export default function ResultsSection({
 }: ResultsSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<"summary" | "records">("summary");
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"ok" | "err">("ok");
 
@@ -178,7 +180,28 @@ export default function ResultsSection({
           </p>
         )}
 
-        {/* KPIs */}
+        {/* Application-wide tab pattern (shared SubTabBar) */}
+      <SubTabBar
+        tabs={[
+          {
+            key: "summary",
+            label: "Main (Result Summary)",
+            mode: "Performance",
+          },
+          {
+            key: "records",
+            label: "Records (Imported Sheet)",
+            count: examResults.length,
+            mode: "Records Ledger",
+          },
+        ]}
+        active={activeTab}
+        onChange={setActiveTab}
+      />
+
+      {activeTab === "summary" && (
+        <>
+      {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
@@ -225,8 +248,11 @@ export default function ResultsSection({
             </div>
           </div>
         </div>
-      </div>
+        </>
+      )}
 
+      {activeTab === "records" && (
+        <>
       {/* Results Table */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -336,6 +362,9 @@ export default function ResultsSection({
             </table>
           </div>
         )}
+      </div>
+        </>
+      )}
       </div>
     </div>
   );

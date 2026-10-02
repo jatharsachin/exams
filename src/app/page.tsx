@@ -38,6 +38,8 @@ import {
   ExamResultRecord,
   CollegeProfile,
   COLLEGE_PROFILE,
+  StockReceiptRecord,
+  StockIssueRecord,
   AcademicYearString,
   UniversitySessionType,
   DailySlotType,
@@ -168,6 +170,9 @@ export default function ModernSPPUTerminalApp() {
   const [collegeProfile, setCollegeProfile] = useState<CollegeProfile>({
     ...COLLEGE_PROFILE,
   });
+  // Strong-room registers
+  const [stockReceipts, setStockReceipts] = useState<StockReceiptRecord[]>([]);
+  const [stockIssues, setStockIssues] = useState<StockIssueRecord[]>([]);
 
   // Save Status Flags for Visual Feedback
   const [isLayoutSaved, setIsLayoutSaved] = useState(true);
@@ -344,6 +349,8 @@ export default function ModernSPPUTerminalApp() {
           if (saved.dutyAssignments) setDutyAssignments(saved.dutyAssignments);
           if (saved.examTimetable) setTimetable(saved.examTimetable);
           if (saved.collegeProfile) setCollegeProfile(saved.collegeProfile);
+          if (saved.stockReceipts) setStockReceipts(saved.stockReceipts);
+          if (saved.stockIssues) setStockIssues(saved.stockIssues);
           if (saved.paperSummary) setPaperSummary(saved.paperSummary);
           if (saved.examResults) setExamResults(saved.examResults);
           if (saved.academicYear) setAcademicYear(saved.academicYear);
@@ -379,6 +386,8 @@ export default function ModernSPPUTerminalApp() {
         paperSummary,
         examResults,
         collegeProfile,
+        stockReceipts,
+        stockIssues,
         academicYear,
         examSession,
         slot,
@@ -404,6 +413,8 @@ export default function ModernSPPUTerminalApp() {
     paperSummary,
     examResults,
     collegeProfile,
+    stockReceipts,
+    stockIssues,
     academicYear,
     examSession,
     slot,
@@ -674,33 +685,6 @@ export default function ModernSPPUTerminalApp() {
   };
 
   // Attendance Toggle (PRESENT <-> ABSENT)
-  const handleToggleAttendance = (registrationId: string) => {
-    // UNFAIR_MEANS is a disciplinary record (SPPU Ordinance 0.259). The old
-    // PRESENT<->ABSENT toggle silently overwrote it with PRESENT on first
-    // click, erasing the copy-case record. It now requires an explicit edit.
-    const target = students.find((s) => s.registrationId === registrationId);
-    if (target?.attendance === "UNFAIR_MEANS") {
-      showToast(
-        `UNFAIR MEANS record for ${target.studentName} cannot be cleared here — change it from the candidate editor.`,
-        "error",
-      );
-      return;
-    }
-    setStudents((prev) =>
-      prev.map((s) => {
-        if (s.registrationId === registrationId) {
-          return {
-            ...s,
-            attendance: s.attendance === "PRESENT" ? "ABSENT" : "PRESENT",
-          };
-        }
-        return s;
-      })
-    );
-    setIsAttendanceSaved(false);
-    setIsLayoutSaved(false);
-  };
-
   // Mark all candidates in block as PRESENT
   const handleMarkBlockAttendanceAllPresent = (block: GeneratedBlock) => {
     const regIds = new Set(block.allocations.map((a) => a.registrationId));
@@ -717,60 +701,6 @@ export default function ModernSPPUTerminalApp() {
     showToast(`Marked all ${block.allocations.length} candidates in Block #${block.blockNumber} as PRESENT`, "success");
   };
 
-  // Main Answer Book Barcode Assignment
-  const handleUpdateAnswerBookNumber = (registrationId: string, bookNo: string) => {
-    setStudents((prev) =>
-      prev.map((s) => {
-        if (s.registrationId === registrationId) {
-          return { ...s, mainAnswerBookNum: bookNo };
-        }
-        return s;
-      })
-    );
-    setIsAttendanceSaved(false);
-    setIsLayoutSaved(false);
-  };
-
-  // Bulk-assign sequential SPPU 32-page answer-book serials to the candidates of
-  // a block that have no serial yet. The starting serial continues from the
-  // highest serial already issued anywhere in the center.
-  const handleBulkAssignAnswerBooks = (block: GeneratedBlock) => {
-    const pending = block.allocations.filter(
-      (a) => !a.mainAnswerBookNum?.trim(),
-    );
-    if (pending.length === 0) {
-      showToast("Every candidate in this block already has a serial.", "info");
-      return;
-    }
-
-    // Highest numeric tail already in use (e.g. "32P-00123" -> 123)
-    let maxSerial = 0;
-    students.forEach((s) => {
-      const m = (s.mainAnswerBookNum || "").match(/(\d+)\s*$/);
-      if (m) maxSerial = Math.max(maxSerial, parseInt(m[1], 10));
-    });
-
-    const regIds = new Set(pending.map((a) => a.registrationId));
-    const nextFor = new Map<string, string>();
-    pending.forEach((a, i) => {
-      const serial = maxSerial + i + 1;
-      nextFor.set(a.registrationId, `32P-${String(serial).padStart(5, "0")}`);
-    });
-
-    setStudents((prev) =>
-      prev.map((s) =>
-        regIds.has(s.registrationId)
-          ? { ...s, mainAnswerBookNum: nextFor.get(s.registrationId) }
-          : s,
-      ),
-    );
-    setIsAttendanceSaved(false);
-    setIsLayoutSaved(false);
-    showToast(
-      `Assigned ${pending.length} answer-book serial(s) (${nextFor.get(pending[0].registrationId)} onwards).`,
-      "success",
-    );
-  };
 
   // Practical Marks Entry Handlers
   // Marks rows are per (Seat, Subject) — matching on seat alone edited/locked
@@ -879,6 +809,8 @@ export default function ModernSPPUTerminalApp() {
       paperSummary,
       examResults,
       collegeProfile,
+      stockReceipts,
+      stockIssues,
       academicYear,
       examSession,
       slot,
@@ -907,6 +839,8 @@ export default function ModernSPPUTerminalApp() {
       if (data.dutyAssignments) setDutyAssignments(data.dutyAssignments);
       if (data.examTimetable) setTimetable(data.examTimetable);
       if (data.collegeProfile) setCollegeProfile(data.collegeProfile);
+      if (data.stockReceipts) setStockReceipts(data.stockReceipts);
+      if (data.stockIssues) setStockIssues(data.stockIssues);
       if (data.paperSummary) setPaperSummary(data.paperSummary);
       if (data.examResults) setExamResults(data.examResults);
       if (data.academicYear) setAcademicYear(data.academicYear);
@@ -1262,8 +1196,6 @@ export default function ModernSPPUTerminalApp() {
             onRequestDeleteCandidate={handleRequestDeleteCandidate}
             onPrintBlock={(blk) => setPrintBlock(blk)}
             onOpenCentralNotice={() => setShowCentralNotice(true)}
-            onToggleAttendance={handleToggleAttendance}
-            onUpdateAnswerBookNumber={handleUpdateAnswerBookNumber}
             onSaveSeatingLayout={handleSaveSeatingLayout}
             isLayoutSaved={isLayoutSaved}
           />
@@ -1306,14 +1238,10 @@ export default function ModernSPPUTerminalApp() {
             blocks={seatingResult.blocks}
             selectedBlockIdx={safeBlockIdx}
             onSelectBlockIdx={setSelectedBlockIdx}
-            onToggleAttendance={handleToggleAttendance}
-            onUpdateAnswerBookNumber={handleUpdateAnswerBookNumber}
             onPrintBlockReport={(blk) => setPrintBlock(blk)}
             onSaveAttendance={handleSaveAttendance}
             isAttendanceSaved={isAttendanceSaved}
             onMarkAllPresent={handleMarkBlockAttendanceAllPresent}
-            onBulkAssignAnswerBooks={handleBulkAssignAnswerBooks}
-            inventory={inventory}
           />
         )}
 
@@ -1472,6 +1400,14 @@ export default function ModernSPPUTerminalApp() {
             inventory={inventory}
             onSaveInventory={handleSaveInventory}
             isInventorySaved={isInventorySaved}
+            receipts={stockReceipts}
+            onUpdateReceipts={setStockReceipts}
+            issues={stockIssues}
+            onUpdateIssues={setStockIssues}
+            blocks={seatingResult.blocks.map((b) => ({
+              blockNumber: b.blockNumber,
+              roomNumber: b.roomNumber,
+            }))}
           />
         )}
       </main>

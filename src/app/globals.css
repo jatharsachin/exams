@@ -102,17 +102,109 @@ textarea:focus {
   background: #a3b0c2;
 }
 
+/* =====================================================================
+   A4 PRINT SYSTEM
+   Every report is laid out for A4 portrait: a fixed 190mm printable
+   column (210mm page − 10mm margins), repeating table headers on each
+   page, unsplittable rows, and exact background printing for seals.
+===================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+.print-sheet {
+  width: 190mm;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #000000;
+  font-size: 10pt;
+  line-height: 1.35;
+}
+
 @media print {
-  body, html, main {
+  html,
+  body {
     background: #ffffff !important;
     color: #000000 !important;
+    width: 210mm;
+    margin: 0 auto;
   }
-  aside, header, nav, .print\:hidden {
+
+  aside,
+  header,
+  nav,
+  .print\:hidden {
     display: none !important;
   }
-  @page {
-    margin: 0.8cm;
-    size: A4 portrait;
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  /* Keep the report itself exactly one A4 column wide */
+  .print-sheet,
+  .print-sheet * {
+    max-width: 100% !important;
+  }
+
+  /* Table behaviour: repeat headers, never split a row across pages */
+  .print-sheet table,
+  table {
+    width: 100% !important;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .print-sheet thead,
+  thead {
+    display: table-header-group;
+  }
+
+  .print-sheet tfoot,
+  tfoot {
+    display: table-footer-group;
+  }
+
+  .print-sheet tr,
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-sheet thead th {
+    background: #f1f5f9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Long names / addresses must wrap instead of stretching the table */
+  .print-sheet td,
+  .print-sheet th {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    vertical-align: top;
+  }
+
+  /* Anything explicitly page-breakable */
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Preserve colours of seals, badges and shaded cells */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 

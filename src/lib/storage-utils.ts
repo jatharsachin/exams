@@ -23,6 +23,11 @@ import {
   PaperSummaryRecord,
   ExamResultRecord,
   CollegeProfile,
+  ExamGrievanceRecord,
+  RevaluationRecord,
+  UnfairMeansCase,
+  StockReceiptRecord,
+  StockIssueRecord,
 } from "./sample-data";
 
 const DB_NAME = "SPPU_EMS_DATABASE";
@@ -47,6 +52,11 @@ export interface DatabaseState {
   dutyAssignments?: DutyAssignmentRecord[];
   examTimetable?: ExamScheduleEntry[];
   collegeProfile?: CollegeProfile;
+  grievances?: ExamGrievanceRecord[];
+  stockReceipts?: StockReceiptRecord[];
+  stockIssues?: StockIssueRecord[];
+  revaluations?: RevaluationRecord[];
+  unfairMeansCases?: UnfairMeansCase[];
   paperSummary?: PaperSummaryRecord[];
   examResults?: ExamResultRecord[];
   lastSavedAt: string;

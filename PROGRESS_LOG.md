@@ -347,3 +347,33 @@ The previous pass converted *dark* styling to light but left **eight decorative 
 
 ### Verification
 `tsc` 0 · `eslint --max-warnings=0` 0 · `vitest` 19/19 · `next build` clean · live browser: chip reads "Winter 2026", no Year-End button in the bar, 0 sidebar collapse toggles, dashboard context strip present, masters directory numbered 1→8 with College Profile first, profile inputs editable, and a live edit of the center code propagated to the dashboard immediately (test value reverted to `0234`).
+
+## [2026-09-23] Phase 16: College/University Site Analysis - Strong Room Registers, Tab System, A4 Printing & UI Simplification
+
+### Analyzed both live sites
+- **exam.unipune.ac.in** (College Login) - portals a center actually uses: Godown stationery requisition, Strong Room stationary / printed question papers, exam-form inward, intmarks, Hall Ticket / Jr. Supervisor Report / Ordinance 163, Missing Marks Entry, Online Migration, Photocopy & Revaluation inward.
+- **www.bjcollegeale.com** (Cloudflare-protected; loaded via browser) - college Examination section: Exam Handbook, CIE code of conduct, Eligibility, Schedules, Time Table, Hall tickets, Results (Internal + External, faculty-wise), Unfair (Copy Case), Photocopy & Verification, and an **Exam Grievance form** with a stated **15-day resolution** policy (PRN, faculty, year, problem, help required).
+- **Gaps closed:** goods-inward register, exam-time handover register, grievance SLA, A4 pagination, unified tabs and bulk actions.
+
+### New: strong-room registers (Answer Sheets & Barcodes)
+- **Goods Inward from University** - date, item, quantity, serial range, source (SPPU Godown / University Exam Dept / printed locally), challan/receipt no., vehicle, received-by, remarks.
+- **Handover to Staff** - exam date/slot, block and room (auto-filled from generated blocks), item, quantity, serial range, handed-over-to (name, employee code, designation), issued-by, returned quantity and date.
+- The **Stock Ledger** now derives its *Received* and *Issued* columns from these registers, so ledger, audits and strong-room inspection always agree. KPIs: received, handed over, returned, outstanding with staff. Both registers export to one workbook (Goods_Inward + Exam_Handover). Persisted with the database and included in JSON backup.
+
+### Unified tab system (application-wide)
+- New shared **SubTabBar** - the exact Masters modal pattern (Main / Records (N) plus a Submenu Mode indicator) - now used by Masters, Consolidated Timetable, Class-Wise Students, Duty Roster & Orders, Live Block Attendance, SPPU Data & Records, Answer Book Deadstock and SPPU Results, so no screen invents its own tab styling. Live Block Attendance and SPPU Results gained a genuine second view (Block Summary ledger / Result Records).
+
+### Common bulk actions (no per-row edit/delete icons)
+- New shared **BulkActionBar**: select-all, selection count, Edit Selected and other actions, with destructive actions behind an inline confirmation ("Delete N grievances? Yes, delete / Cancel") that auto-cancels if the selection changes. Applied to the inward/handover registers, grievance register, timetable papers and duty roster; remaining tables already act on a selected row via a common bar.
+
+### A4 printing for every report
+- @page A4 portrait with 10mm margins, a 190mm fixed print column, repeating table headers (table-header-group), unsplittable rows (break-inside avoid), fixed table layout with word wrapping, exact background printing for seals, and .print-sheet / .print-page-break / .print-avoid-break helpers. Applied to Form 1, CAP Form A, Remuneration Bill, Notice Board poster and the Consolidated Timetable.
+
+### Simplifications requested
+- **Live Block Attendance:** Attendance Status and 32P barcode columns removed with their orphaned auto-serial button, deadstock chip and filters.
+- **Seating Arrangement:** Bench, Pos (L/R), Attendance and 32P Answer Book columns removed along with attendance/position filters; 2D Bench Layout removed entirely (BenchLayoutVisualizer deleted).
+- **Supplementary exams removed** - SPPU no longer conducts them, so the "Total Supplements Used" line on Form 1 and the "4-Page Supplement Sheet" stock item are gone.
+
+### Verification
+	sc 0, eslint --max-warnings=0 0, itest 19/19, 
+ext build clean; live browser walk (Seating, Live Attendance, Duty Roster, Deadstock, SPPU Data) shows the shared tab bar on every screen with 0 console errors.

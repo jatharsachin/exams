@@ -10,42 +10,31 @@ import {
   Save,
   Check,
   Sparkles,
-  Zap,
-  Package,
 } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
-import { InventoryRecord } from "@/lib/sample-data";
+import SubTabBar from "@/components/ui/SubTabBar";
 
 interface LiveAttendanceSectionProps {
   blocks: GeneratedBlock[];
   selectedBlockIdx: number;
   onSelectBlockIdx: (idx: number) => void;
-  onToggleAttendance: (regId: string) => void;
-  onUpdateAnswerBookNumber: (regId: string, bookNo: string) => void;
   onPrintBlockReport: (block: GeneratedBlock) => void;
   onSaveAttendance: () => void;
   isAttendanceSaved?: boolean;
   onMarkAllPresent?: (block: GeneratedBlock) => void;
-  /** Assigns sequential SPPU 32-page answer-book serials to un-numbered candidates */
-  onBulkAssignAnswerBooks?: (block: GeneratedBlock) => void;
-  /** Answer-book deadstock ledger (for stock-aware serial suggestions) */
-  inventory?: InventoryRecord[];
 }
 
 export default function LiveAttendanceSection({
   blocks,
   selectedBlockIdx,
   onSelectBlockIdx,
-  onToggleAttendance,
-  onUpdateAnswerBookNumber,
   onPrintBlockReport,
   onSaveAttendance,
   isAttendanceSaved = true,
   onMarkAllPresent,
-  onBulkAssignAnswerBooks,
-  inventory,
 }: LiveAttendanceSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<"register" | "summary">("register");
 
   const activeBlock = blocks[selectedBlockIdx] || null;
 
@@ -73,31 +62,78 @@ export default function LiveAttendanceSection({
     );
   }, [activeBlock, searchQuery]);
 
-  /**
-   * Answer-book serial intelligence: how many candidates in this block still
-   * need a serial, and how many 32-page books remain in the deadstock ledger.
-   */
-  const answerBookStats = React.useMemo(() => {
-    const pending = activeBlock
-      ? activeBlock.allocations.filter((a) => !a.mainAnswerBookNum?.trim()).length
-      : 0;
-    const issued = activeBlock
-      ? activeBlock.allocations.filter((a) => a.mainAnswerBookNum?.trim()).length
-      : 0;
-    const stockItem = (inventory ?? []).find((i) =>
-      /answer\s*book|32\s*page|32p|main answer/i.test(`${i.itemType} ${i.description}`),
-    );
-    return {
-      pending,
-      issued,
-      balance: stockItem?.balanceStock ?? null,
-      stockLabel: stockItem ? `${stockItem.description}` : null,
-      overIssued: stockItem ? issued > stockItem.balanceStock : false,
-    };
-  }, [activeBlock, inventory]);
-
   return (
     <div className="space-y-4 animate-fadeIn">
+      {/* Application-wide tab pattern (shared SubTabBar) */}
+      <SubTabBar
+        tabs={[
+          {
+            key: "register",
+            label: "Main (Attendance Register)",
+            mode: "Live Conduction",
+          },
+          {
+            key: "summary",
+            label: "Records (Block Summary)",
+            count: blocks.length,
+            mode: "Records Ledger",
+          },
+        ]}
+        active={activeTab}
+        onChange={setActiveTab}
+      />
+
+      {activeTab === "summary" && (
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <table className="w-full text-xs">
+            <thead className="bg-slate-50">
+              <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+                <th className="py-3 px-3">Block</th>
+                <th className="py-3 px-3">Room</th>
+                <th className="py-3 px-3 text-right">Candidates</th>
+                <th className="py-3 px-3 text-right">Capacity</th>
+                <th className="py-3 px-3">Papers in Block</th>
+              </tr>
+            </thead>
+            <tbody>
+              {blocks.map((b) => (
+                <tr
+                  key={b.blockNumber}
+                  onClick={() => {
+                    onSelectBlockIdx(blocks.indexOf(b));
+                    setActiveTab("register");
+                  }}
+                  className="border-b border-slate-100 hover:bg-slate-50 cursor-pointer"
+                >
+                  <td className="py-2.5 px-3 font-black text-navy-900">
+                    Block #{b.blockNumber}
+                  </td>
+                  <td className="py-2.5 px-3 text-slate-600">{b.roomNumber}</td>
+                  <td className="py-2.5 px-3 text-right font-mono font-black text-brand-700">
+                    {b.totalAllocated}
+                  </td>
+                  <td className="py-2.5 px-3 text-right font-mono text-slate-600">
+                    {b.maxCapacity}
+                  </td>
+                  <td className="py-2.5 px-3 text-slate-500">
+                    {b.subjectSummary.map((s) => s.subjectCode).join(", ")}
+                  </td>
+                </tr>
+              ))}
+              {blocks.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="p-8 text-center text-slate-400">
+                    No exam blocks generated yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {activeTab === "register" && (
+        <>
       {/* 1. TOP HEADER & BLOCK SELECTOR */}
       <div className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-3 flex-wrap">
@@ -144,33 +180,6 @@ export default function LiveAttendanceSection({
                 </button>
               )}
 
-              {/* Sequential 32-page answer-book serials for un-numbered candidates */}
-              {onBulkAssignAnswerBooks && answerBookStats.pending > 0 && (
-                <button
-                  onClick={() => onBulkAssignAnswerBooks(activeBlock)}
-                  className="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-900/90 text-amber-700 border border-amber-200 font-bold text-xs flex items-center gap-1.5 transition"
-                  title={`Assign sequential serials to ${answerBookStats.pending} candidate(s) without a serial`}
-                >
-                  <Zap size={14} className="text-amber-600" />
-                  <span>Auto-fill {answerBookStats.pending} Serial{answerBookStats.pending === 1 ? "" : "s"}</span>
-                </button>
-              )}
-
-              {/* Deadstock-aware stock chip */}
-              {answerBookStats.stockLabel && (
-                <span
-                  title={`${answerBookStats.stockLabel} — balance ${answerBookStats.balance}`}
-                  className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 ${
-                    answerBookStats.overIssued
-                      ? "bg-rose-50/70 text-rose-700 border-rose-200"
-                      : "bg-slate-50 text-slate-600 border-slate-200"
-                  }`}
-                >
-                  <Package size={13} />
-                  {answerBookStats.issued} issued / {answerBookStats.balance ?? "—"} in stock
-                  {answerBookStats.overIssued && " — EXCEEDS STOCK"}
-                </span>
-              )}
 
               <button
                 onClick={() => onPrintBlockReport(activeBlock)}
@@ -233,7 +242,7 @@ export default function LiveAttendanceSection({
         </div>
       )}
 
-      {/* 3. CANDIDATE ATTENDANCE & BARCODE TRACKER TABLE */}
+      {/* 3. CANDIDATE REGISTER TABLE */}
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
           <table className="w-full text-left border-collapse text-xs">
@@ -244,8 +253,6 @@ export default function LiveAttendanceSection({
                 <th className="py-3 px-3 w-32">PRN Number</th>
                 <th className="py-3 px-3">Candidate Name</th>
                 <th className="py-3 px-3 w-24">Subject</th>
-                <th className="py-3 px-3 w-32 text-center">Attendance Status</th>
-                <th className="py-3 px-3 w-48">32P Answer Book Barcode #</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -265,45 +272,14 @@ export default function LiveAttendanceSection({
                     {row.studentName}
                   </td>
                   <td className="py-2.5 px-3 font-bold text-brand-700">{row.subjectCode}</td>
-                  <td className="py-2.5 px-3 text-center">
-                    <button
-                      onClick={() => onToggleAttendance(row.registrationId)}
-                      disabled={row.attendance === "UNFAIR_MEANS"}
-                      title={
-                        row.attendance === "UNFAIR_MEANS"
-                          ? "Unfair means / copy case (SPPU Ordinance 0.259) — locked"
-                          : "Toggle attendance"
-                      }
-                      className={`px-3 py-1 rounded-lg font-black text-[11px] transition shadow-xs disabled:cursor-not-allowed ${
-                        row.attendance === "PRESENT"
-                          ? "bg-brand-700 hover:bg-brand-800 text-navy-900"
-                          : row.attendance === "UNFAIR_MEANS"
-                          ? "bg-brand-700 text-navy-900"
-                          : "bg-rose-600 hover:bg-rose-500 text-navy-900"
-                      }`}
-                    >
-                      {row.attendance === "PRESENT"
-                        ? "✓ PRESENT"
-                        : row.attendance === "UNFAIR_MEANS"
-                        ? "⚠ UNFAIR MEANS"
-                        : "✗ ABSENT"}
-                    </button>
-                  </td>
-                  <td className="py-2.5 px-3">
-                    <input
-                      type="text"
-                      value={row.mainAnswerBookNum || ""}
-                      placeholder="Scan Barcode / Enter 32P #"
-                      onChange={(e) => onUpdateAnswerBookNumber(row.registrationId, e.target.value)}
-                      className="w-full px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-navy-900 text-xs font-mono outline-none focus:border-brand-600"
-                    />
-                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

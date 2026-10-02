@@ -5,16 +5,12 @@ import React, { useState, useMemo, useRef } from "react";
 import {
   Calendar,
   Plus,
-  Edit2,
-  Trash2,
   CheckCircle2,
   Search,
-  Play,
   Printer,
   Sparkles,
   Check,
   Download,
-  Grid3X3,
   BookmarkCheck,
   Upload,
   FileSpreadsheet,
@@ -36,6 +32,8 @@ import {
   downloadTimetableTemplate,
 } from "@/lib/sppu-file-utils";
 import DependencyBlockedModal from "@/components/DependencyBlockedModal";
+import SubTabBar from "@/components/ui/SubTabBar";
+import BulkActionBar from "@/components/BulkActionBar";
 
 interface ExamTimetableSectionProps {
   timetable: ExamScheduleEntry[];
@@ -129,6 +127,7 @@ export default function ExamTimetableSection({
   const [formFeedback, setFormFeedback] = useState<string | null>(null);
   const importFileRef = useRef<HTMLInputElement>(null);
   const [importFeedback, setImportFeedback] = useState<string | null>(null);
+  const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
 
   // Bulk import of SPPU course-wise timetable sheets (Excel/CSV)
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -603,38 +602,25 @@ export default function ExamTimetableSection({
             <span>Auto-Generate from Masters</span>
           </button>
 
-          {/* 2-Tab [ Main (Schedule Entry Form) | Records (University Combined Table) ] */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-inner">
-            <button
-              onClick={() => setSubTab("main")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
-                subTab === "main"
-                  ? "bg-brand-700 text-navy-900 shadow-md"
-                  : "text-slate-400 hover:text-navy-900 hover:bg-slate-100/60"
-              }`}
-            >
-              <Plus size={14} />
-              <span>Main (Schedule Paper)</span>
-              {editingId && (
-                <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
-              )}
-            </button>
-
-            <button
-              onClick={() => setSubTab("records")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
-                subTab === "records"
-                  ? "bg-brand-700 text-navy-900 shadow-md"
-                  : "text-slate-400 hover:text-navy-900 hover:bg-slate-100/60"
-              }`}
-            >
-              <Grid3X3 size={14} />
-              <span>Records (Combined Timetable)</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-100 text-[10px] text-slate-600">
-                {timetable.length}
-              </span>
-            </button>
-          </div>
+          {/* Application-wide tab pattern (shared SubTabBar) */}
+          <SubTabBar
+            className="mb-0 flex-1"
+            tabs={[
+              {
+                key: "main",
+                label: "Main (Schedule Paper)",
+                mode: "Data Entry (Main)",
+              },
+              {
+                key: "records",
+                label: "Records (Combined Timetable)",
+                count: timetable.length,
+                mode: "Records Ledger",
+              },
+            ]}
+            active={subTab}
+            onChange={setSubTab}
+          />
         </div>
       </div>
 
@@ -1090,7 +1076,56 @@ export default function ExamTimetableSection({
           </div>
 
           {/* THE OFFICIAL PRINTABLE / HIGH-PRECISION UNIVERSITY COMBINED TIMETABLE SHEET */}
-          <div className="printable-timetable-sheet rounded-xl border border-slate-200/90 bg-slate-50/95 shadow-sm overflow-hidden print:border-black print:bg-white print:text-black">
+          <div className="print:hidden mb-3">
+            <BulkActionBar
+              selectedCount={selectedEntryIds.length}
+              totalCount={filteredEntries.length}
+              noun="paper"
+              isAllSelected={
+                filteredEntries.length > 0 &&
+                selectedEntryIds.length === filteredEntries.length
+              }
+              onSelectAll={() =>
+                setSelectedEntryIds(
+                  selectedEntryIds.length === filteredEntries.length
+                    ? []
+                    : filteredEntries.map((t) => t.id)
+                )
+              }
+              actions={[
+                {
+                  key: "edit",
+                  label: "Edit Selected",
+                  variant: "neutral",
+                  onClick: () => {
+                    const entry = timetable.find((t) => t.id === selectedEntryIds[0]);
+                    if (entry) handleEditEntry(entry);
+                  },
+                },
+                {
+                  key: "activate",
+                  label: "Activate Session",
+                  variant: "brand",
+                  onClick: () => {
+                    const entry = timetable.find((t) => t.id === selectedEntryIds[0]);
+                    if (entry)
+                      onSetActiveExamSession(entry.examDate, entry.slot);
+                  },
+                },
+              ]}
+              confirmDelete={() => {
+                selectedEntryIds.forEach((id) => {
+                  const entry = timetable.find((t) => t.id === id);
+                  if (entry) handleDeleteEntry(entry);
+                });
+                setSelectedEntryIds([]);
+              }}
+              onClearSelection={() => setSelectedEntryIds([])}
+              deleteLabel="Delete Papers"
+            />
+          </div>
+
+          <div className="print-sheet printable-timetable-sheet rounded-xl border border-slate-200/90 bg-slate-50/95 shadow-sm overflow-hidden print:border-black print:bg-white print:text-black">
             {/* Official University & College Letterhead */}
             <div className="p-6 text-center border-b border-slate-200/90 bg-slate-100/50 print:bg-white print:border-black print:pb-3">
               <h3 className="text-base sm:text-lg font-black tracking-tight text-navy-900 print:text-black uppercase">
@@ -1148,9 +1183,7 @@ export default function ExamTimetableSection({
                     <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-20 font-black">
                       TOTAL BLOCK
                     </th>
-                    <th className="py-3 px-3 text-center print:hidden w-24">
-                      ACTIONS
-                    </th>
+                    <th className="py-3 px-3 text-center print:hidden w-10"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 print:divide-black">
@@ -1256,31 +1289,20 @@ export default function ExamTimetableSection({
                                 </>
                               )}
 
-                              {/* 11. ACTIONS (print:hidden) */}
+                              {/* 11. SELECTION CHECKBOX (actions live in the common bulk bar) */}
                               <td className="py-2.5 px-2 text-center print:hidden">
-                                <div className="flex items-center justify-center gap-1">
-                                  <button
-                                    onClick={() => handleEditEntry(entry)}
-                                    className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-brand-700 transition"
-                                    title="Edit Paper Entry"
-                                  >
-                                    <Edit2 size={13} />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteEntry(entry)}
-                                    className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-rose-700 transition"
-                                    title="Delete with Dependency Check"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                  <button
-                                    onClick={() => onSetActiveExamSession(entry.examDate, entry.slot)}
-                                    className="p-1 rounded hover:bg-brand-700/30 text-slate-400 hover:text-brand-700 transition"
-                                    title="Activate Seating for this slot"
-                                  >
-                                    <Play size={13} />
-                                  </button>
-                                </div>
+                                <input
+                                  type="checkbox"
+                                  checked={selectedEntryIds.includes(entry.id)}
+                                  onChange={() =>
+                                    setSelectedEntryIds((prev) =>
+                                      prev.includes(entry.id)
+                                        ? prev.filter((x) => x !== entry.id)
+                                        : [...prev, entry.id]
+                                    )
+                                  }
+                                  className="rounded border-slate-300 text-brand-700"
+                                />
                               </td>
                             </tr>
                           );

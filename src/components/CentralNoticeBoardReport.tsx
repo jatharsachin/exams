@@ -86,7 +86,7 @@ export default function CentralNoticeBoardReport({
     <div
       className={
         isInline
-          ? "w-full max-w-5xl mx-auto space-y-4 animate-fadeIn"
+          ? "print-sheet w-full mx-auto space-y-4 animate-fadeIn"
           : "fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static"
       }
     >
@@ -200,7 +200,7 @@ export default function CentralNoticeBoardReport({
         {/* ====================================================================
             SCROLLABLE REPORT DOCUMENT BODY (Always stays inside viewing area)
         ==================================================================== */}
-        <div className={isInline ? "p-6 sm:p-8 print:p-0" : "overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible"}>
+        <div className={isInline ? "print-sheet p-6 sm:p-8 print:p-0" : "print-sheet overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible"}>
 
         {/* ====================================================================
             OFFICIAL SPPU & COLLEGE LETTERHEAD
