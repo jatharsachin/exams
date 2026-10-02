@@ -214,10 +214,10 @@ export default function PaperSummarySection({
               </h2>
               <p className="text-slate-500 text-xs max-w-2xl mt-1">
                 Upload the SPPU subject-wise summary (with seat numbers) received
-                from the university —{" "}
+                from the university —{""}
                 <span className="text-teal-700 font-mono">
                   College Summary Statements &amp; Students Seating Arrangement
-                </span>{" "}
+                </span>{""}
                 (collegecirculars.unipune.ac.in). Counts are reconciled live
                 against candidates registered in this software, and the statement
                 can be exported for submission.
@@ -302,7 +302,7 @@ export default function PaperSummarySection({
               {students.length}
             </div>
             <div className="text-[10px] font-bold text-slate-500 mt-0.5">
-              Forms pending:{" "}
+              Forms pending:{""}
               <span
                 className={
                   pendingForms > 0 ? "text-amber-600" : "text-emerald-600"

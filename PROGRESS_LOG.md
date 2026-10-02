@@ -300,3 +300,27 @@ Sidebar audit found genuine redundancy (confirmed in code, not guessed): three f
 
 ### Verification
 `tsc` 0 · `eslint --max-warnings=0` 0 · `vitest` 19/19 · `next build` clean · live DOM: 11 items, unnumbered group titles, SPPU Data tabs switch correctly (Paper Summary renders with its form-pending KPI), CAP printable opens from the dashboard and the breadcrumb returns to the dashboard, **0 console errors**.
+
+## [2026-09-23] Phase 14: Single Colour System Enforced (Design Tokens Contract)
+
+The previous pass converted *dark* styling to light but left **eight decorative hues** scattered across components — purple/violet Chief Conductor badge, indigo CEO badge, orange gradient timetable button, sky notification chips, indigo report cards, cyan scope banner, dark gradient "Session Total" card, fuchsia concession badge. The app read as several different designs.
+
+### The contract (now enforced everywhere)
+| Role | Colour | Use |
+|---|---|---|
+| Brand / interactive | **teal** | buttons, links, active states, badges, focus rings |
+| Accent / highlight | **amber** | external supervisor, pending forms, warnings, session total |
+| Semantic success | **emerald** | present, saved, distributed, match |
+| Semantic error | **rose** | absent, mismatch, delete, blocked |
+| Neutral | **slate** | all text, borders, surfaces (white / slate-50 cards) |
+
+### What changed
+- **Every non-palette hue collapsed into teal** (purple, violet, fuchsia, indigo, sky, cyan, pink, lime, stone, neutral, orange) across 21 components — backgrounds, tints, borders, text, rings, shadows and gradients. Verified by ripgrep: **zero** off-palette utilities remain.
+- **Dark surfaces removed from the light UI** — dark-tinted cards (e.g. `bg-purple-950`, `bg-sky-950/40`) became white/slate-50; the dark gradient "Session Total ₹" card became a standard `bg-teal-50` KPI card matching its siblings.
+- **Role badges unified** — Chief Conductor, CEO, Sr. Supervisor (Internal) and Junior Supervisor all render the identical teal badge; only *External* keeps the amber accent (semantically meaningful). Verified identical computed colours at runtime.
+- **Printables' screen chrome re-skinned** — the on-screen control bars of the CAP Form A and Remuneration Bill used dark `#111827` panels with white text; they now use the same white/slate/teal scheme while the **printed document body stays black-on-white**.
+- **Dead dark-theme plumbing removed completely** — every `isDarkMode ? "A" : "B"` pair collapsed to its light branch, then the prop was stripped from 15 components and the coordinator. `grep isDarkMode` → **no matches**; there is now literally one theme in the codebase, so the two branches can never drift again.
+- Invalid utility `bg-slate-850` (a colour that does not exist in Tailwind) and leftover dark hex values (`#1e293b`, `#0a0f17`, `#1f0b0e`, `#2d3748`) replaced with palette equivalents.
+
+### Verification
+`tsc` 0 · `eslint --max-warnings=0` 0 · `vitest` 19/19 · `next build` clean. A runtime hue audit (converting every element's computed `color` / `backgroundColor` / `borderColor` to a hue name) was run across **all 11 pages** — every page reports **clean** (no purple/indigo/sky/cyan/orange/pink/violet elements), console errors 0, and the roster badges/total card report identical teal surfaces.

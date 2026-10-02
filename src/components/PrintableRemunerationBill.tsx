@@ -37,7 +37,7 @@ function numberToWordsINR(num: number): string {
   function inWords(n: number): string {
     if (n < 20) return a[n];
     const digit = n % 10;
-    return b[Math.floor(n / 10)] + (digit !== 0 ? " " + a[digit] : " ");
+    return b[Math.floor(n / 10)] + (digit !== 0 ? "" + a[digit] : "");
   }
 
   let str = "";
@@ -219,21 +219,21 @@ export default function PrintableRemunerationBill({
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col justify-start items-center p-4 overflow-y-auto print:p-0 print:bg-white animate-fadeIn">
       {/* Control Bar (Hidden on Print) */}
-      <div className="w-full max-w-6xl bg-[#111827] border border-[#1e293b] p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xl print:hidden">
+      <div className="w-full max-w-6xl bg-white border border-slate-200 p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm print:hidden">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-amber-500/20 text-amber-400">
             <Award size={22} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-extrabold text-white">
+              <h2 className="text-sm font-extrabold text-slate-900">
                 SPPU Examination Remuneration & TA/DA Statement (मानधन व प्रवास भत्ता बिल)
               </h2>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                 Circular 125/2019 Compliant
               </span>
             </div>
-            <p className="text-gray-400 text-[11px]">
+            <p className="text-slate-500 text-[11px]">
               Center 0234 • Savitribai Phule Pune University Approved Honorarium Statement
             </p>
           </div>
@@ -241,11 +241,11 @@ export default function PrintableRemunerationBill({
 
         {/* Filter & Print Controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center bg-[#1e293b] rounded-xl p-0.5 border border-[#334155]">
+          <div className="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
             <button
               onClick={() => setFilterCadre("ALL")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
-                filterCadre === "ALL" ? "bg-cyan-600 text-white shadow" : "text-gray-400 hover:text-white"
+                filterCadre === "ALL" ? "bg-teal-700 text-slate-900 shadow" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               All Cadres ({staffBillList.length})
@@ -253,7 +253,7 @@ export default function PrintableRemunerationBill({
             <button
               onClick={() => setFilterCadre("TEACHING")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
-                filterCadre === "TEACHING" ? "bg-cyan-600 text-white shadow" : "text-gray-400 hover:text-white"
+                filterCadre === "TEACHING" ? "bg-teal-700 text-slate-900 shadow" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               Teaching Staff
@@ -261,7 +261,7 @@ export default function PrintableRemunerationBill({
             <button
               onClick={() => setFilterCadre("NON_TEACHING")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
-                filterCadre === "NON_TEACHING" ? "bg-cyan-600 text-white shadow" : "text-gray-400 hover:text-white"
+                filterCadre === "NON_TEACHING" ? "bg-teal-700 text-slate-900 shadow" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               Non-Teaching
@@ -270,7 +270,7 @@ export default function PrintableRemunerationBill({
 
           <button
             onClick={handleExportCSV}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 transition"
+            className="bg-slate-100 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 transition"
             title="Download CSV for Finance & Audit Submission"
           >
             <Download size={14} /> Export CSV
@@ -278,14 +278,14 @@ export default function PrintableRemunerationBill({
 
           <button
             onClick={() => window.print()}
-            className="bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white px-4 py-1.5 rounded-xl font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 transition hover:scale-[1.02]"
+            className="from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-slate-900 px-4 py-1.5 rounded-xl font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 transition hover:scale-[1.02]"
           >
             <Printer size={14} /> Print Formal Bill
           </button>
 
           <button
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-rose-600 transition flex items-center gap-1 text-xs font-bold border border-slate-700 hover:border-rose-600"
+            className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-slate-900 hover:bg-rose-600 transition flex items-center gap-1 text-xs font-bold border border-slate-700 hover:border-rose-600"
             title="Close Window (Esc)"
           >
             <X size={16} />
@@ -295,7 +295,7 @@ export default function PrintableRemunerationBill({
       </div>
 
       {/* Printable Sheet (Formal SPPU Circular Format) */}
-      <div className="w-full max-w-6xl bg-white text-black p-8 rounded-xl shadow-2xl print:shadow-none print:m-0 print:p-4 border border-slate-300 print:border-none">
+      <div className="w-full max-w-6xl bg-white text-black p-8 rounded-xl shadow-sm print:shadow-none print:m-0 print:p-4 border border-slate-300 print:border-none">
         {/* Letterhead Header */}
         <div className="border-b-2 border-black pb-3 mb-4">
           <div className="flex items-center justify-between">
@@ -396,7 +396,7 @@ export default function PrintableRemunerationBill({
                   ₹{item.totalPayable.toLocaleString()}
                 </td>
                 <td className="border border-black p-1 text-center">
-                  <div className="h-6 border border-dashed border-gray-400 flex items-center justify-center text-[8px] text-gray-400">
+                  <div className="h-6 border border-dashed border-gray-400 flex items-center justify-center text-[8px] text-slate-500">
                     Sign Here
                   </div>
                 </td>

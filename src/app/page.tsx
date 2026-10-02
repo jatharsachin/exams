@@ -97,9 +97,7 @@ import ImportDiffPreviewModal from "@/components/ImportDiffPreviewModal";
 
 export default function ModernSPPUTerminalApp() {
   // Theme & Layout (Dark Theme by default)
-  // Single light theme (SPPU BOD Online style). The former dark theme and its
-  // toggle have been removed from the application.
-  const isDarkMode = false;
+  // Single light theme (SPPU BOD Online style) — no theme state.
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Dynamic Responsive Layout (Auto-adjusts for mobile, tablet, split-screen, and desktop)
@@ -1042,16 +1040,13 @@ export default function ModernSPPUTerminalApp() {
   return (
     <div
       className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${
-        isDarkMode
-          ? "bg-slate-100 text-slate-900 selection:bg-teal-700/30 selection:text-slate-900"
-          : "bg-[#f4f6fb] text-slate-900 selection:bg-teal-500/20 selection:text-slate-900"
+        "bg-[#f2f5f9] text-slate-900 selection:bg-teal-500/20 selection:text-slate-900"
       }`}
     >
       {/* 1. SIDEBAR NAVIGATION */}
       <Sidebar
         activeKey={activeNavKey}
         onSelectKey={(key) => setActiveNavKey(key)}
-        isDarkMode={isDarkMode}
         isOpen={sidebarOpen}
         onToggleOpen={() => setSidebarOpen(!sidebarOpen)}
         onOpenMasterSettings={() => setShowMasterSettings(true)}
@@ -1079,7 +1074,6 @@ export default function ModernSPPUTerminalApp() {
         onImportBackup={() => backupFileInputRef.current?.click()}
         onNavigateDashboard={() => setActiveNavKey("dashboard")}
         isSaved={isLayoutSaved}
-        isDarkMode={isDarkMode}
       />
 
       <input
@@ -1136,7 +1130,6 @@ export default function ModernSPPUTerminalApp() {
               )
             }
             capacityShortfall={capacityShortfall}
-            isDarkMode={isDarkMode}
           />
         )}
 
@@ -1154,8 +1147,8 @@ export default function ModernSPPUTerminalApp() {
                 </h3>
                 <p className="text-xs text-amber-800 mt-0.5">
                   Total enrolled candidates: <strong>{students.length.toLocaleString()}</strong> |
-                  Available active room capacity:{" "}
-                  <strong>{totalClassroomCapacity.toLocaleString()} seats</strong> across{" "}
+                  Available active room capacity:{""}
+                  <strong>{totalClassroomCapacity.toLocaleString()} seats</strong> across{""}
                   {rooms.length} rooms.
                 </p>
               </div>
@@ -1207,7 +1200,6 @@ export default function ModernSPPUTerminalApp() {
             students={students}
             academicYear={academicYear}
             sessionName={sessionLabel}
-            isDarkMode={isDarkMode}
           />
         )}
 
@@ -1224,7 +1216,6 @@ export default function ModernSPPUTerminalApp() {
               setCandidateModalOpen(true);
             }}
             onRequestDeleteStudent={handleRequestDeleteCandidate}
-            isDarkMode={isDarkMode}
           />
         )}
 
@@ -1313,20 +1304,18 @@ export default function ModernSPPUTerminalApp() {
             {/* Quick Block Switcher Toolbar */}
             <div
               className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 shadow-xs ${
-                isDarkMode ? "bg-slate-50 border-slate-200 text-slate-900" : "bg-white border-slate-200 text-slate-900"
+                "bg-white border-slate-200 text-slate-900"
               }`}
             >
               <div className="flex items-center gap-3">
-                <span className={`text-xs font-bold uppercase tracking-wider ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                <span className={`text-xs font-bold uppercase tracking-wider ${"text-slate-500"}`}>
                   Select Block:
                 </span>
                 <select
                   value={selectedBlockIdx}
                   onChange={(e) => setSelectedBlockIdx(Number(e.target.value))}
                   className={`px-3 py-1.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${
-                    isDarkMode
-                      ? "bg-slate-100 border-slate-200 text-slate-900"
-                      : "bg-slate-50 border-slate-300 text-slate-900"
+                    "bg-slate-50 border-slate-300 text-slate-900"
                   }`}
                 >
                   {seatingResult.blocks.map((blk, idx) => (
@@ -1486,7 +1475,6 @@ export default function ModernSPPUTerminalApp() {
         initialData={selectedCandidate || {}}
         onSave={handleCandidateSubmit}
         onClose={() => setCandidateModalOpen(false)}
-        isDarkMode={isDarkMode}
       />
 
       {/* 3. Practical Marks CRUD Modal */}
@@ -1494,7 +1482,6 @@ export default function ModernSPPUTerminalApp() {
         isOpen={markModalOpen}
         mode={markModalMode}
         title="Internal Continuous Evaluation Mark"
-        isDarkMode={isDarkMode}
         fields={[
           ...(markModalMode === "add" && students.length > 0
             ? [

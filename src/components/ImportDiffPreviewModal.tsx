@@ -178,7 +178,7 @@ export default function ImportDiffPreviewModal({
                         <td className="px-3 py-2 font-mono font-bold text-slate-900">
                           {r.seatNumber}
                         </td>
-                        <td className="px-3 py-2 font-mono text-indigo-700">
+                        <td className="px-3 py-2 font-mono text-teal-700">
                           {r.subjectCode}
                         </td>
                         <td className="px-3 py-2 text-slate-700">
@@ -217,13 +217,13 @@ export default function ImportDiffPreviewModal({
             <p className="text-[11px] text-amber-200">
               <strong>Merge (recommended)</strong> adds/updates the rows in this
               file and keeps everything else — attendance, answer-book barcodes,
-              hall-ticket distribution and concessions stay intact.{" "}
+              hall-ticket distribution and concessions stay intact.{""}
               <strong>Replace</strong> makes this file the entire candidate list
-              and discards{" "}
+              and discards{""}
               <strong>
                 {diff.newCount + diff.updatedCount > 0 ? "all existing" : "any existing"}
-              </strong>{" "}
-              operational data for{" "}
+              </strong>{""}
+              operational data for{""}
               {diff.orphanedCount} record(s) missing from this file.
             </p>
           </div>

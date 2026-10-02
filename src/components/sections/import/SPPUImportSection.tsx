@@ -115,7 +115,7 @@ export default function SPPUImportSection({
       )}
 
       {/* Main Upload Box */}
-      <div className="p-6 rounded-xl border border-[#1e293b] bg-white text-center space-y-4 shadow-sm">
+      <div className="p-6 rounded-xl border border-slate-200 bg-white text-center space-y-4 shadow-sm">
         <div className="p-3 rounded-xl bg-teal-50 text-teal-700 w-fit mx-auto">
           <UploadCloud size={38} />
         </div>
@@ -139,7 +139,7 @@ export default function SPPUImportSection({
 
         <div
           onClick={() => fileInputRef.current?.click()}
-          className="border-2 border-dashed rounded-xl p-8 cursor-pointer transition border-slate-200 hover:border-cyan-500 bg-slate-50/70 hover:bg-slate-50 group"
+          className="border-2 border-dashed rounded-xl p-8 cursor-pointer transition border-slate-200 hover:border-teal-400 bg-slate-50/70 hover:bg-slate-50 group"
         >
           <p className="font-bold text-sm text-slate-700 group-hover:text-teal-700 transition">
             Click to Select or Drag & Drop SPPU File

@@ -99,7 +99,7 @@ export default function StudentSeatFinderModal({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Enter your 10-Digit PRN (e.g. 1202100401) or Seat No (e.g. 12401)..."
-              className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-cyan-500/50 bg-slate-50 text-slate-900 placeholder-gray-500 text-sm font-bold outline-none focus:border-teal-400 focus:ring-2 focus:ring-cyan-500/30 transition shadow-inner font-mono"
+              className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-teal-2000/50 bg-slate-50 text-slate-900 placeholder-gray-500 text-sm font-bold outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500 transition shadow-inner font-mono"
             />
             {query && (
               <button
@@ -137,7 +137,7 @@ export default function StudentSeatFinderModal({
                 <div className="text-right">
                   <span className="text-[10px] uppercase font-bold text-slate-500">Course & Subject</span>
                   <div className="font-bold text-teal-700 text-xs">{result.courseCode}</div>
-                  <div className="font-mono text-indigo-700 text-xs font-bold">{result.subjectCode}</div>
+                  <div className="font-mono text-teal-700 text-xs font-bold">{result.subjectCode}</div>
                 </div>
               </div>
 
@@ -179,7 +179,7 @@ export default function StudentSeatFinderModal({
               </div>
             </div>
           ) : query.trim() ? (
-            <div className="p-6 rounded-xl border border-rose-200/40 bg-[#1f0b0e] text-center space-y-2">
+            <div className="p-6 rounded-xl border border-rose-200 bg-rose-50 text-center space-y-2">
               <AlertCircle size={32} className="mx-auto text-rose-700" />
               <p className="font-black text-sm text-slate-900">No Candidate Found for &quot;{query}&quot;</p>
               <p className="text-xs text-rose-700">
@@ -187,7 +187,7 @@ export default function StudentSeatFinderModal({
               </p>
             </div>
           ) : (
-            <div className="p-8 rounded-xl border border-[#1e293b] bg-slate-50/50 text-center space-y-2">
+            <div className="p-8 rounded-xl border border-slate-200 bg-slate-50/50 text-center space-y-2">
               <User size={36} className="mx-auto text-slate-500" />
               <p className="text-xs font-bold text-slate-600">
                 Type your PRN or Seat Number to instantly see your Room, Block, and Bench allocation
@@ -200,11 +200,11 @@ export default function StudentSeatFinderModal({
         </div>
 
         {/* Footer */}
-        <div className="p-3 bg-[#0a0f17] border-t border-[#1e293b] flex items-center justify-between text-[11px] text-slate-500">
+        <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
           <span>SPPU Examination Center 0234 • BJ College Ale</span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-slate-100 text-slate-900 hover:bg-[#2d3748] font-bold transition"
+            className="px-4 py-1.5 rounded-lg bg-slate-100 text-slate-900 hover:bg-slate-200 font-bold transition"
           >
             Close
           </button>

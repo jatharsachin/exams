@@ -326,17 +326,17 @@ export default function SupervisorRosterSection({
     setManualModalOpen(false);
   };
 
-  // Role title helper
+  // Role title helper — single palette: internal roles = teal, external = amber
   const getRoleBadge = (role: SPPUExamRole) => {
     switch (role) {
       case "CENTER_INCHARGE":
-        return { label: "Chief Conductor / Principal", color: "bg-purple-950 text-indigo-700 border-purple-800" };
+        return { label: "Chief Conductor / Principal", color: "bg-teal-50 text-teal-800 border-teal-200" };
       case "CEO":
-        return { label: "Exam Officer (CEO)", color: "bg-indigo-950 text-indigo-300 border-indigo-800" };
+        return { label: "Exam Officer (CEO)", color: "bg-teal-50 text-teal-800 border-teal-200" };
       case "SENIOR_SUPERVISOR_EXT":
-        return { label: "Sr. Supervisor (External)", color: "bg-amber-950 text-amber-700 border-amber-200" };
+        return { label: "Sr. Supervisor (External)", color: "bg-amber-50 text-amber-800 border-amber-200" };
       case "SENIOR_SUPERVISOR_INT":
-        return { label: "Sr. Supervisor (Internal)", color: "bg-slate-50 text-teal-700 border-teal-200" };
+        return { label: "Sr. Supervisor (Internal)", color: "bg-teal-50 text-teal-800 border-teal-200" };
       case "JUNIOR_SUPERVISOR":
         return { label: "Junior Supervisor", color: "bg-teal-50 text-teal-700 border-teal-200" };
       case "RELIEVER":
@@ -436,7 +436,7 @@ export default function SupervisorRosterSection({
               <Calendar size={11} className="text-teal-700" /> Session Date
             </span>
             <div className="font-mono font-black text-xs text-slate-900 mt-1">{examDate}</div>
-            <div className="text-[10px] text-teal-700 font-semibold mt-0.5">{slot.split(" ")[0]}</div>
+            <div className="text-[10px] text-teal-700 font-semibold mt-0.5">{slot.split("")[0]}</div>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -473,11 +473,11 @@ export default function SupervisorRosterSection({
             <div className="text-[10px] text-amber-700/80">External Observers</div>
           </div>
 
-          <div className="p-3 rounded-xl bg-gradient-to-br from-amber-950/40 to-slate-900 border border-amber-500/40 shadow-md">
-            <span className="text-[10px] uppercase font-extrabold text-amber-700 flex items-center gap-1">
-              <Coins size={12} className="text-amber-600" /> Session Total
+          <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 shadow-sm">
+            <span className="text-[10px] uppercase font-extrabold text-teal-800 flex items-center gap-1">
+              <Coins size={12} className="text-teal-700" /> Session Total
             </span>
-            <div className="font-mono font-black text-base text-amber-600 mt-0.5">
+            <div className="font-mono font-black text-base text-teal-800 mt-0.5">
               ₹{financialSummary.grandTotal.toLocaleString()}
             </div>
             <div className="text-[10px] text-slate-600">SPPU Approved Budget</div>

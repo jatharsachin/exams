@@ -142,13 +142,13 @@ export default function SeatingPlanningSection({
           <span className="font-black uppercase tracking-wider text-teal-700">
             Session Scope
           </span>
-          <span className="font-mono text-cyan-100">{scopeLabel}</span>
+          <span className="font-mono text-teal-700">{scopeLabel}</span>
           {scopedCandidateCount !== undefined && totalCandidateCount !== undefined && (
-            <span className="text-cyan-200/70">
-              Seating{" "}
+            <span className="text-teal-700">
+              Seating{""}
               <strong className="text-slate-900">
                 {scopedCandidateCount.toLocaleString()}
-              </strong>{" "}
+              </strong>{""}
               of {totalCandidateCount.toLocaleString()} registered candidates
               {scopedCandidateCount !== totalCandidateCount &&
                 " — papers of other exam dates are excluded from these blocks."}
@@ -171,7 +171,7 @@ export default function SeatingPlanningSection({
               </h3>
               <p className="text-xs text-rose-200/80">
                 Total room capacity (benches × students per bench) is less than the
-                number of registered candidates. These candidates do{" "}
+                number of registered candidates. These candidates do{""}
                 <strong>not</strong> appear in any block, Junior Supervisor Report
                 (Form 1), notice board chart or CAP bundle until more rooms are
                 added — they would be missing from the exam record entirely.
@@ -354,7 +354,7 @@ export default function SeatingPlanningSection({
         <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-slate-900">
-              2D Bench Layout — Block #{activeBlock.blockNumber} (Room{" "}
+              2D Bench Layout — Block #{activeBlock.blockNumber} (Room{""}
               {activeBlock.roomNumber})
             </h3>
             <button
@@ -366,7 +366,6 @@ export default function SeatingPlanningSection({
           </div>
           <BenchLayoutVisualizer
             block={activeBlock}
-            isDarkMode={false}
             onToggleAttendance={onToggleAttendance}
           />
         </div>
@@ -374,11 +373,11 @@ export default function SeatingPlanningSection({
 
       {/* 3. CENTRALIZED COMMON ACTION BAR */}
       {selectedSeat && (
-        <div className="p-3 px-4 rounded-xl bg-teal-50/60 border border-cyan-500/50 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg animate-fadeIn">
+        <div className="p-3 px-4 rounded-xl bg-teal-50/60 border border-teal-2000/50 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg animate-fadeIn">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="font-bold text-cyan-200">Selected Candidate:</span>
-            <span className="font-mono bg-cyan-900/80 px-2 py-0.5 rounded text-slate-900 font-black">
+            <span className="h-2 w-2 rounded-full bg-teal-700 animate-pulse" />
+            <span className="font-bold text-teal-700">Selected Candidate:</span>
+            <span className="font-mono bg-teal-50 px-2 py-0.5 rounded text-slate-900 font-black">
               Bench {selectedSeat.benchNumber} ({selectedSeat.positionOnBench === 1 ? "Left" : "Right"}) — Seat {selectedSeat.seatNumber} ({selectedSeat.studentName})
             </span>
           </div>
@@ -572,7 +571,7 @@ export default function SeatingPlanningSection({
                         {row.courseCode}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-indigo-700">
+                    <td className="py-2.5 px-3 font-bold text-teal-700">
                       {row.subjectCode}
                     </td>
                     <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>

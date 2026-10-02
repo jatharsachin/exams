@@ -43,7 +43,7 @@ export default function DependencyBlockedModal({ result, isOpen, onClose }: Prop
       }}
       className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
     >
-      <div className="w-full max-w-xl rounded-xl border border-amber-500/40 bg-white shadow-sm shadow-amber-950/40 overflow-hidden flex flex-col text-slate-700 animate-scaleUp">
+      <div className="w-full max-w-xl rounded-xl border border-amber-500/40 bg-white shadow-sm shadow-sm overflow-hidden flex flex-col text-slate-700 animate-scaleUp">
         {/* Header Bar */}
         <div className="px-6 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
           <div className="flex items-center gap-3">

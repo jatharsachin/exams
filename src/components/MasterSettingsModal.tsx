@@ -1327,7 +1327,7 @@ export default function MasterSettingsModal({
                     {selectedId && (
                       <div className="p-2.5 rounded-xl bg-teal-50 border border-blue-200 flex items-center justify-between text-xs animate-fadeIn">
                         <span className="font-semibold text-slate-900">
-                          Selected Subject: <strong>{subjects.find((s) => s.id === selectedId)?.subjectCode}</strong> -{" "}
+                          Selected Subject: <strong>{subjects.find((s) => s.id === selectedId)?.subjectCode}</strong> -{""}
                           {subjects.find((s) => s.id === selectedId)?.name}
                         </span>
                         <div className="flex items-center gap-2">
@@ -1403,7 +1403,7 @@ export default function MasterSettingsModal({
                                 </span>
                               </td>
                               <td className="py-2 px-3 text-slate-600">
-                                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200">
+                                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
                                   {sub.subjectVertical || "Major Core"}
                                 </span>
                               </td>
@@ -1889,7 +1889,7 @@ export default function MasterSettingsModal({
                               <td className="py-2 px-3 font-mono font-bold text-teal-700">{dept.code}</td>
                               <td className="py-2 px-3 font-semibold text-slate-900">{dept.name}</td>
                               <td className="py-2 px-3 text-slate-700">{dept.hodName}</td>
-                              <td className="py-2 px-3 text-purple-700 font-medium">{dept.stream}</td>
+                              <td className="py-2 px-3 text-teal-700 font-medium">{dept.stream}</td>
                               <td className="py-2 px-3 text-slate-500 font-mono">{dept.phone || "—"}</td>
                             </tr>
                           ))}
@@ -2320,7 +2320,7 @@ export default function MasterSettingsModal({
                       <p className="px-3 py-2 bg-teal-50 border-b border-slate-200 text-[11px] text-slate-500">
                         Honorarium rates as per SPPU Notification 20-12-2019
                         (Revised Rates of Remuneration for Examination Work,
-                        W.E.F. AY 2019-20). Circular PDFs:{" "}
+                        W.E.F. AY 2019-20). Circular PDFs:{""}
                         <a
                           href="https://exam.unipune.ac.in/Pages/Download_Circular.html"
                           target="_blank"
@@ -2387,7 +2387,7 @@ export default function MasterSettingsModal({
                     </div>
                     <div className="p-3 rounded-xl bg-white border border-slate-200">
                       <div className="text-[10px] uppercase font-bold text-slate-400">PUNCODE</div>
-                      <div className="text-base font-bold text-purple-700 font-mono mt-0.5">CAAP014250</div>
+                      <div className="text-base font-bold text-teal-700 font-mono mt-0.5">CAAP014250</div>
                     </div>
                     <div className="p-3 rounded-xl bg-white border border-slate-200">
                       <div className="text-[10px] uppercase font-bold text-slate-400">District / Taluka</div>

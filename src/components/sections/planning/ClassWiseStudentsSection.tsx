@@ -32,7 +32,6 @@ interface ClassWiseStudentsSectionProps {
   onUpdateStudents: (students: StudentCandidate[]) => void;
   onOpenEditStudent?: (student: StudentCandidate) => void;
   onRequestDeleteStudent?: (student: StudentCandidate) => void;
-  isDarkMode?: boolean;
 }
 
 export default function ClassWiseStudentsSection({
@@ -42,8 +41,7 @@ export default function ClassWiseStudentsSection({
   students,
   onUpdateStudents,
   onRequestDeleteStudent,
-  isDarkMode = false,
-}: ClassWiseStudentsSectionProps) {
+  }: ClassWiseStudentsSectionProps) {
   // Selected Class
   const [selectedClassCode, setSelectedClassCode] = useState<string>(
     classes[0]?.code || "TYBSC-CS-A"
@@ -507,7 +505,7 @@ export default function ClassWiseStudentsSection({
           <button
             type="button"
             onClick={handleAutoEnrollAllSubjects}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-900 text-xs font-black shadow-lg shadow-emerald-950/40 transition transform active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-900 text-xs font-black shadow-lg shadow-sm transition transform active:scale-95"
             title="Auto-enrolls candidates into all class subjects from Subject Master without manual entry"
           >
             <Sparkles size={13} />
@@ -883,7 +881,7 @@ export default function ClassWiseStudentsSection({
                 Enrolled: <strong className="text-teal-700">{classStudents.length}</strong>
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-mono">
-                Subjects: <strong className="text-indigo-700">{classSubjects.length}</strong>
+                Subjects: <strong className="text-teal-700">{classSubjects.length}</strong>
               </span>
             </div>
           )}
@@ -906,7 +904,7 @@ export default function ClassWiseStudentsSection({
                 setBulkSubjectCode(classSubjects[0]?.subjectCode || "");
                 setBulkSubjectModalOpen(true);
               }}
-              className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-slate-900 font-bold text-xs flex items-center gap-1 shadow transition"
+              className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-500 text-slate-900 font-bold text-xs flex items-center gap-1 shadow transition"
             >
               <BookOpen size={13} /> Assign Subject
             </button>
@@ -1069,7 +1067,7 @@ export default function ClassWiseStudentsSection({
                           className={`ml-2 px-1.5 py-0.5 rounded text-[9px] font-black border align-middle cursor-help ${
                             cand.concessionType === "DIVYANG"
                               ? "bg-teal-50 text-teal-700 border-teal-200"
-                              : "bg-indigo-50 text-indigo-700 border-indigo-200"
+                              : "bg-teal-50 text-teal-700 border-teal-200"
                           }`}
                         >
                           {cand.concessionType === "DIVYANG"
@@ -1086,7 +1084,7 @@ export default function ClassWiseStudentsSection({
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-indigo-700">
+                    <td className="py-2.5 px-3 font-mono font-bold text-teal-700">
                       {cand.subjectCode}
                     </td>
                     <td className="py-2.5 px-3 text-slate-600">{cand.subjectName}</td>
@@ -1139,7 +1137,7 @@ export default function ClassWiseStudentsSection({
           <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-5 space-y-4 text-slate-700 shadow-sm animate-scaleUp">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                <BookOpen size={16} className="text-indigo-400" />
+                <BookOpen size={16} className="text-teal-700" />
                 <span>Assign Subject to {selectedStudentIds.length} Candidate(s)</span>
               </h3>
               <button
@@ -1152,7 +1150,7 @@ export default function ClassWiseStudentsSection({
 
             <div className="space-y-3 text-xs">
               <p className="text-slate-500">
-                Select the examination paper to map for all selected students in{" "}
+                Select the examination paper to map for all selected students in{""}
                 <strong className="text-slate-900">{selectedClassCode}</strong>:
               </p>
               <div>
@@ -1180,7 +1178,7 @@ export default function ClassWiseStudentsSection({
               </button>
               <button
                 onClick={handleApplyBulkSubject}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-900 font-bold text-xs flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-500 text-slate-900 font-bold text-xs flex items-center gap-1.5"
               >
                 <Check size={14} /> Apply Subject Mapping
               </button>
@@ -1201,7 +1199,6 @@ export default function ClassWiseStudentsSection({
           setIsModalOpen(false);
           setEditingStudent(null);
         }}
-        isDarkMode={isDarkMode}
       />
     </div>
   );

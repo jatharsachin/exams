@@ -430,7 +430,7 @@ export default function InternalMarksSection({
                         {row.batch}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-indigo-700">
+                    <td className="py-2.5 px-3 font-mono font-bold text-teal-700">
                       {row.subjectCode}
                     </td>
                     <td className="py-2.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>

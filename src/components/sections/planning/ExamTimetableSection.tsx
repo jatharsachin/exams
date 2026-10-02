@@ -49,7 +49,6 @@ interface ExamTimetableSectionProps {
   students?: StudentCandidate[];
   academicYear: string;
   sessionName: string;
-  isDarkMode?: boolean;
 }
 
 // Days of week helper
@@ -597,7 +596,7 @@ export default function ExamTimetableSection({
           <button
             type="button"
             onClick={handleAutoGenerateFromMasters}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-slate-900 text-xs font-black shadow-lg shadow-amber-950/40 transition transform active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-slate-900 text-xs font-black shadow-lg shadow-sm transition transform active:scale-95"
             title="Auto-builds complete multi-course university exam timetable from Master Subjects & Enrolled Students"
           >
             <Sparkles size={14} />
@@ -893,10 +892,10 @@ export default function ExamTimetableSection({
               {/* Form Action Buttons */}
               <div className="flex items-center justify-between pt-4 border-t border-slate-200">
                 <div className="text-xs text-slate-400">
-                  Total blocks needed for this paper alone:{" "}
+                  Total blocks needed for this paper alone:{""}
                   <span className="font-bold text-slate-900">
                     {Math.ceil((formState.expectedStudents || 0) / (blockDivisor || 30))} blocks
-                  </span>{" "}
+                  </span>{""}
                   (at {blockDivisor} per block)
                 </div>
 
@@ -969,7 +968,7 @@ export default function ExamTimetableSection({
                 onClick={() => setSessionFilter("AFTERNOON")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                   sessionFilter === "AFTERNOON"
-                    ? "bg-indigo-600 text-slate-900 font-black shadow-md"
+                    ? "bg-teal-700 text-slate-900 font-black shadow-md"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -1197,7 +1196,7 @@ export default function ExamTimetableSection({
                               {isFirstRowOfTime && (
                                 <td
                                   rowSpan={tg.items.length}
-                                  className="py-3 px-2 border-r border-slate-200 text-center align-middle font-medium text-sky-300 print:text-black print:border-black italic bg-slate-50 print:bg-transparent"
+                                  className="py-3 px-2 border-r border-slate-200 text-center align-middle font-medium text-teal-700 print:text-black print:border-black italic bg-slate-50 print:bg-transparent"
                                 >
                                   {tg.timeRange}
                                 </td>

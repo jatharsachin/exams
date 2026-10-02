@@ -89,21 +89,21 @@ export default function SPPUDataSection({
         </div>
         <div className="flex items-center gap-3 px-2 text-[11px] font-bold text-slate-500 whitespace-nowrap">
           <span>
-            Candidates:{" "}
+            Candidates:{""}
             <strong className="text-slate-900 font-mono">
               {students.length.toLocaleString()}
             </strong>
           </span>
           {tab !== "halltickets" && (
             <span>
-              Hall tickets:{" "}
+              Hall tickets:{""}
               <strong className="text-emerald-600 font-mono">
                 {distributed}
               </strong>
             </span>
           )}
           <span>
-            Forms pending:{" "}
+            Forms pending:{""}
             <strong
               className={
                 pendingForms > 0 ? "text-amber-600" : "text-emerald-600"

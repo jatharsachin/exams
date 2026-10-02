@@ -71,16 +71,16 @@ export default function PrintableCAPBundleSlip({
       }
     >
       {/* Control Bar (Sticky at top of viewing area - Hidden on Print) */}
-      <div className="w-full max-w-4xl bg-[#111827] border border-[#1e293b] p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xl sticky top-0 z-30 print:hidden">
+      <div className="w-full max-w-4xl bg-white border border-slate-200 p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm sticky top-0 z-30 print:hidden">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
             <Package size={20} />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-white">
+            <h2 className="text-sm font-extrabold text-slate-900">
               SPPU CAP Center Answer Book Packing Slip & Form-A
             </h2>
-            <p className="text-gray-400 text-[11px]">
+            <p className="text-slate-500 text-[11px]">
               University Central Assessment Programme (CAP) bundle documentation
               · per SPPU CAP Scheme W.E.F. AY 2019-20
             </p>
@@ -89,18 +89,18 @@ export default function PrintableCAPBundleSlip({
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* Subject Filter */}
-          <div className="flex items-center gap-1.5 px-2 py-1 bg-[#1e293b] rounded-lg border border-[#334155]">
-            <span className="text-gray-400 font-bold text-[11px]">Subject:</span>
+          <div className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 rounded-lg border border-slate-200">
+            <span className="text-slate-500 font-bold text-[11px]">Subject:</span>
             <select
               value={selectedSubject}
               onChange={(e) => {
                 setSelectedSubject(e.target.value);
                 setActiveBundleIdx(0);
               }}
-              className="bg-transparent text-white font-bold outline-none cursor-pointer"
+              className="bg-transparent text-slate-900 font-bold outline-none cursor-pointer"
             >
               {subjectCodes.map((sc) => (
-                <option key={sc} value={sc} className="bg-slate-900 text-white">
+                <option key={sc} value={sc} className="bg-slate-900 text-slate-900">
                   {sc}
                 </option>
               ))}
@@ -108,39 +108,39 @@ export default function PrintableCAPBundleSlip({
           </div>
 
           {/* Bundle Size */}
-          <div className="flex items-center gap-1.5 px-2 py-1 bg-[#1e293b] rounded-lg border border-[#334155]">
-            <span className="text-gray-400 font-bold text-[11px]">Bundle Size:</span>
+          <div className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 rounded-lg border border-slate-200">
+            <span className="text-slate-500 font-bold text-[11px]">Bundle Size:</span>
             <select
               value={scriptsPerBundle}
               onChange={(e) => {
                 setScriptsPerBundle(Number(e.target.value));
                 setActiveBundleIdx(0);
               }}
-              className="bg-transparent text-white font-bold outline-none cursor-pointer"
+              className="bg-transparent text-slate-900 font-bold outline-none cursor-pointer"
             >
-              <option value={25} className="bg-slate-900 text-white">25 Scripts</option>
-              <option value={30} className="bg-slate-900 text-white">30 Scripts</option>
-              <option value={40} className="bg-slate-900 text-white">40 Scripts</option>
-              <option value={50} className="bg-slate-900 text-white">50 Scripts</option>
+              <option value={25} className="bg-slate-900 text-slate-900">25 Scripts</option>
+              <option value={30} className="bg-slate-900 text-slate-900">30 Scripts</option>
+              <option value={40} className="bg-slate-900 text-slate-900">40 Scripts</option>
+              <option value={50} className="bg-slate-900 text-slate-900">50 Scripts</option>
             </select>
           </div>
 
           {/* Bundle Pager */}
-          <div className="flex items-center gap-1 bg-[#1e293b] px-2 py-1 rounded-lg border border-[#334155]">
+          <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
             <button
               disabled={activeBundleIdx === 0}
               onClick={() => setActiveBundleIdx((prev) => Math.max(0, prev - 1))}
-              className="p-1 text-gray-400 hover:text-white disabled:opacity-30"
+              className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30"
             >
               <ChevronLeft size={14} />
             </button>
-            <span className="text-white font-bold px-1">
+            <span className="text-slate-900 font-bold px-1">
               Bundle {activeBundleIdx + 1} / {totalBundles}
             </span>
             <button
               disabled={activeBundleIdx >= totalBundles - 1}
               onClick={() => setActiveBundleIdx((prev) => Math.min(totalBundles - 1, prev + 1))}
-              className="p-1 text-gray-400 hover:text-white disabled:opacity-30"
+              className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30"
             >
               <ChevronRight size={14} />
             </button>
@@ -148,7 +148,7 @@ export default function PrintableCAPBundleSlip({
 
           <button
             onClick={() => window.print()}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-md transition"
+            className="bg-emerald-600 hover:bg-emerald-700 text-slate-900 px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-md transition"
           >
             <Printer size={14} /> Print Bundle Slip
           </button>
@@ -156,7 +156,7 @@ export default function PrintableCAPBundleSlip({
           {onClose && (
             <button
               onClick={onClose}
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-rose-600 transition font-bold"
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-rose-600 transition font-bold"
               title="Close Preview (Esc)"
               aria-label="Close"
             >
@@ -167,7 +167,7 @@ export default function PrintableCAPBundleSlip({
       </div>
 
       {/* Printable Sheet (Pure White Background for Crisp Printing) */}
-      <div className="w-full max-w-4xl bg-white text-black p-8 rounded-xl shadow-2xl print:shadow-none print:m-0 print:p-4 border border-slate-300">
+      <div className="w-full max-w-4xl bg-white text-black p-8 rounded-xl shadow-sm print:shadow-none print:m-0 print:p-4 border border-slate-300">
         {/* Letterhead Header */}
         <div className="border-b-2 border-black pb-3 mb-4">
           <div className="flex items-center justify-between">
@@ -252,7 +252,7 @@ export default function PrintableCAPBundleSlip({
             <div className="flex justify-between">
               <span className="font-bold text-gray-700">Present / Absent Count:</span>
               <span className="font-bold text-black">
-                <span className="text-emerald-700 font-bold">{presentCandidates.length} Present</span> |{" "}
+                <span className="text-emerald-700 font-bold">{presentCandidates.length} Present</span> |{""}
                 <span className="text-rose-700 font-bold">{absentCandidates.length} Absent</span>
               </span>
             </div>
@@ -266,7 +266,7 @@ export default function PrintableCAPBundleSlip({
               Answer Book Scripts Enclosed in this Parcel (Seat Numbers):
             </h3>
             <span className="text-[11px] font-bold text-gray-600">
-              Seat Range: {currentBundle[0]?.seatNumber || "N/A"} to{" "}
+              Seat Range: {currentBundle[0]?.seatNumber || "N/A"} to{""}
               {currentBundle[currentBundle.length - 1]?.seatNumber || "N/A"}
             </span>
           </div>

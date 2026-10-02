@@ -60,9 +60,9 @@ export default function ConfirmationModal({
       case "info":
         return {
           icon: <HelpCircle size={24} className="text-teal-700" />,
-          iconBg: "bg-cyan-500/20 border-teal-300",
+          iconBg: "bg-teal-50 border-teal-300",
           border: "border-teal-200",
-          confirmBtn: "bg-teal-700 hover:bg-teal-800 text-slate-900 shadow-cyan-900/40",
+          confirmBtn: "bg-teal-700 hover:bg-teal-800 text-slate-900 shadow-sm",
         };
       case "warning":
       default:

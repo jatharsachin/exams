@@ -264,7 +264,7 @@ export default function LiveAttendanceSection({
                   <td className="py-2.5 px-3 font-medium uppercase truncate max-w-[220px]">
                     {row.studentName}
                   </td>
-                  <td className="py-2.5 px-3 font-bold text-indigo-700">{row.subjectCode}</td>
+                  <td className="py-2.5 px-3 font-bold text-teal-700">{row.subjectCode}</td>
                   <td className="py-2.5 px-3 text-center">
                     <button
                       onClick={() => onToggleAttendance(row.registrationId)}

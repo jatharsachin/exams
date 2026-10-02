@@ -1,4 +1,4 @@
-﻿// src/components/BenchLayoutVisualizer.tsx
+// src/components/BenchLayoutVisualizer.tsx
 "use client";
 
 import React from "react";
@@ -6,13 +6,11 @@ import { GeneratedBlock, BenchSeat } from "@/lib/seating-engine";
 
 interface Props {
   block: GeneratedBlock;
-  isDarkMode: boolean;
   onToggleAttendance: (registrationId: string) => void;
 }
 
 export default function BenchLayoutVisualizer({
   block,
-  isDarkMode,
   onToggleAttendance,
 }: Props) {
   // Group seats by benchNumber
@@ -32,9 +30,7 @@ export default function BenchLayoutVisualizer({
       {/* Teacher / Supervisor Podium Representation */}
       <div
         className={`w-full py-2 text-center rounded border font-black uppercase text-[11px] tracking-widest ${
-          isDarkMode
-            ? "bg-[#161b22] border-[#30363d] text-emerald-700"
-            : "bg-slate-200 border-slate-300 text-emerald-800"
+          "bg-slate-200 border-slate-300 text-emerald-800"
         }`}
       >
         [ FRONT OF HALL: JUNIOR SUPERVISOR PODIUM & BLACKBOARD ]
@@ -46,9 +42,7 @@ export default function BenchLayoutVisualizer({
           <div
             key={benchNum}
             className={`p-2 rounded border transition ${
-              isDarkMode
-                ? "bg-[#0d1117] border-[#21262d] hover:border-[#388bfd]"
-                : "bg-white border-slate-300 hover:border-blue-600 shadow-xs"
+              "bg-white border-slate-300 hover:border-blue-600 shadow-xs"
             }`}
           >
             <div className="flex justify-between items-center pb-1 mb-1.5 border-b border-inherit text-[10px]">
@@ -63,9 +57,7 @@ export default function BenchLayoutVisualizer({
                   className={`p-2 rounded border flex flex-col justify-between text-[10px] ${
                     pair.left.attendance === "ABSENT"
                       ? "bg-rose-50/20 border-rose-200 text-rose-700"
-                      : isDarkMode
-                      ? "bg-[#161b22] border-teal-200/40 text-slate-700"
-                      : "bg-cyan-50/50 border-cyan-300 text-slate-900"
+                      : "bg-teal-50 border-teal-300 text-slate-900"
                   }`}
                 >
                   <div>
@@ -90,7 +82,7 @@ export default function BenchLayoutVisualizer({
                     </div>
                   </div>
                   <div className="mt-2 pt-1 border-t border-inherit/30 flex justify-between items-center text-[9px]">
-                    <span className="font-semibold text-indigo-700">{pair.left.subjectCode}</span>
+                    <span className="font-semibold text-teal-700">{pair.left.subjectCode}</span>
                     <span className="text-slate-500">{pair.left.courseCode}</span>
                   </div>
                 </div>
@@ -106,8 +98,6 @@ export default function BenchLayoutVisualizer({
                   className={`p-2 rounded border flex flex-col justify-between text-[10px] ${
                     pair.right.attendance === "ABSENT"
                       ? "bg-rose-50/20 border-rose-200 text-rose-700"
-                      : isDarkMode
-                      ? "bg-[#161b22] border-amber-200/40 text-slate-700"
                       : "bg-amber-50/50 border-amber-300 text-slate-900"
                   }`}
                 >
@@ -133,7 +123,7 @@ export default function BenchLayoutVisualizer({
                     </div>
                   </div>
                   <div className="mt-2 pt-1 border-t border-inherit/30 flex justify-between items-center text-[9px]">
-                    <span className="font-semibold text-indigo-700">{pair.right.subjectCode}</span>
+                    <span className="font-semibold text-teal-700">{pair.right.subjectCode}</span>
                     <span className="text-slate-500">{pair.right.courseCode}</span>
                   </div>
                 </div>

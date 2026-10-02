@@ -134,7 +134,6 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
 interface SidebarProps {
   activeKey: NavItemKey;
   onSelectKey: (key: NavItemKey) => void;
-  isDarkMode: boolean;
   isOpen: boolean;
   onToggleOpen: () => void;
   onOpenMasterSettings?: () => void;
@@ -145,8 +144,7 @@ export default function Sidebar({
   onSelectKey,
   isOpen,
   onToggleOpen,
-  isDarkMode = false,
-}: SidebarProps) {
+  }: SidebarProps) {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     overview: true,
     planning: true,
@@ -186,9 +184,7 @@ export default function Sidebar({
 
       <aside
         className={`fixed top-0 left-0 bottom-0 z-40 transition-all duration-300 border-r flex flex-col ${
-          isDarkMode
-            ? "bg-slate-100 border-slate-200 text-slate-600 shadow-sm"
-            : "bg-white border-slate-200 text-slate-800 shadow-xs"
+          "bg-white border-slate-200 text-slate-800 shadow-xs"
         } ${
           isOpen
             ? "w-72 translate-x-0"
@@ -198,7 +194,7 @@ export default function Sidebar({
         {/* 1. Header: Dual Logos + "Exam Management" + Subtitle */}
         <div
           className={`h-20 px-4 border-b flex items-center justify-between shrink-0 ${
-            isDarkMode ? "bg-slate-100 border-slate-200" : "bg-white border-slate-200"
+            "bg-white border-slate-200"
           }`}
         >
         <div className="flex items-center gap-3 overflow-hidden">
@@ -216,14 +212,14 @@ export default function Sidebar({
             <div className="leading-tight truncate">
               <h2
                 className={`text-sm font-bold tracking-tight truncate ${
-                  isDarkMode ? "text-slate-900" : "text-slate-900"
+                  "text-slate-900"
                 }`}
               >
                 Exam Management
               </h2>
               <p
                 className={`text-[11px] font-medium truncate ${
-                  isDarkMode ? "text-slate-400" : "text-slate-500"
+                  "text-slate-500"
                 }`}
               >
                 B.J. College, Ale | SPPU Affiliated
@@ -235,9 +231,7 @@ export default function Sidebar({
         <button
           onClick={onToggleOpen}
           className={`p-1 rounded-lg border text-xs transition ${
-            isDarkMode
-              ? "border-slate-200 hover:bg-slate-100 text-slate-400 hover:text-slate-900"
-              : "border-slate-200 hover:bg-slate-100 text-slate-500"
+            "border-slate-200 hover:bg-slate-100 text-slate-500"
           }`}
           title={isOpen ? "Collapse Sidebar" : "Expand Sidebar"}
         >
@@ -259,17 +253,15 @@ export default function Sidebar({
                   onClick={() => toggleGroup(group.id)}
                   className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold tracking-wider uppercase transition ${
                     isPlanningGroup && isPlanningActive
-                      ? isDarkMode ? "text-teal-700" : "text-teal-700"
-                      : isDarkMode
-                      ? "text-slate-400 hover:text-slate-900 hover:bg-slate-100/60"
+                      ? "text-teal-700"
                       : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                   }`}
                 >
                   <div className="flex items-center gap-1.5 truncate">
                     {isGroupOpen ? (
-                      <ChevronDown size={12} className={isDarkMode ? "text-slate-500" : "text-slate-400"} />
+                      <ChevronDown size={12} className={"text-slate-400"} />
                     ) : (
-                      <ChevronRight size={12} className={isDarkMode ? "text-slate-500" : "text-slate-400"} />
+                      <ChevronRight size={12} className={"text-slate-400"} />
                     )}
                     <span className="truncate">{group.title}</span>
                   </div>
@@ -280,7 +272,7 @@ export default function Sidebar({
               ) : (
                 <div
                   className={`py-1 flex justify-center ${
-                    isDarkMode ? "text-slate-500" : "text-slate-400"
+                    "text-slate-400"
                   }`}
                   title={group.title}
                 >
@@ -303,17 +295,15 @@ export default function Sidebar({
                           target="_blank"
                           rel="noopener noreferrer"
                           className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
-                            isDarkMode
-                              ? "text-slate-400 hover:bg-slate-100/60 hover:text-slate-900"
-                              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                            "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                           }`}
                           title={item.label}
                         >
                           <div className="flex items-center gap-2.5 truncate">
-                            <ItemIcon size={14} className={isDarkMode ? "text-slate-500" : "text-slate-400"} />
+                            <ItemIcon size={14} className={"text-slate-400"} />
                             {isOpen && <span className="truncate">{item.label}</span>}
                           </div>
-                          {isOpen && <ExternalLink size={10} className={isDarkMode ? "text-slate-500" : "text-slate-400"} />}
+                          {isOpen && <ExternalLink size={10} className={"text-slate-400"} />}
                         </a>
                       );
                     }
@@ -335,8 +325,6 @@ export default function Sidebar({
                             className={
                               isItemActive
                                 ? "text-teal-700"
-                                : isDarkMode
-                                ? "text-slate-500"
                                 : "text-slate-400"
                             }
                           />
@@ -359,14 +347,12 @@ export default function Sidebar({
       {isOpen && (
         <div
           className={`p-3 border-t shrink-0 ${
-            isDarkMode ? "border-slate-200 bg-slate-100" : "border-slate-200 bg-white"
+            "border-slate-200 bg-white"
           }`}
         >
           <div
             className={`flex items-center gap-2.5 p-2 rounded-xl border ${
-              isDarkMode
-                ? "bg-slate-50/90 border-slate-200"
-                : "bg-slate-100/80 border-slate-200/60"
+              "bg-slate-100/80 border-slate-200/60"
             }`}
           >
             <div className="h-8 w-8 rounded-full bg-teal-700 text-slate-900 flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
@@ -375,14 +361,14 @@ export default function Sidebar({
             <div className="leading-tight truncate">
               <p
                 className={`text-xs font-bold truncate ${
-                  isDarkMode ? "text-slate-900" : "text-slate-800"
+                  "text-slate-800"
                 }`}
               >
                 Smt. Asha Bhosale
               </p>
               <p
                 className={`text-[10px] truncate font-medium ${
-                  isDarkMode ? "text-slate-400" : "text-slate-500"
+                  "text-slate-500"
                 }`}
               >
                 Exam Clerk
