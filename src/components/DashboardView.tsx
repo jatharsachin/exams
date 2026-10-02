@@ -322,7 +322,7 @@ export default function DashboardView({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* SPPU Sync */}
         <div
-          onClick={() => onNavigate("import-hallticket")}
+          onClick={() => onNavigate("sppu-data")}
           className={`group cursor-pointer p-4 rounded-xl border transition-all relative overflow-hidden ${
             isDarkMode
               ? "bg-slate-50 border-slate-200 hover:border-teal-300 hover:bg-slate-850"
@@ -348,7 +348,7 @@ export default function DashboardView({
 
         {/* Planning & Seating */}
         <div
-          onClick={() => onNavigate("planning-hub")}
+          onClick={() => onNavigate("planning-seating")}
           className={`group cursor-pointer p-4 rounded-xl border transition-all relative overflow-hidden ${
             isDarkMode
               ? "bg-slate-50 border-slate-200 hover:border-amber-500/60 hover:bg-slate-850"
@@ -639,7 +639,7 @@ export default function DashboardView({
 
           {/* Report 5: Supervisor Duty Orders & Bills */}
           <div
-            onClick={() => onNavigate("planning-supervisors")}
+            onClick={() => onNavigate("execution-duties")}
             className={`p-4 rounded-xl border cursor-pointer group transition transform hover:-translate-y-0.5 ${
               isDarkMode ? "bg-white/60 border-slate-200 hover:border-purple-500/60 hover:bg-slate-100/40" : "bg-slate-50 border-slate-200 hover:border-purple-400 hover:bg-white hover:shadow-md"
             }`}

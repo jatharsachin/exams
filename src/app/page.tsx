@@ -62,26 +62,21 @@ import {
   DependencyContext,
 } from "@/lib/dependency-checker";
 import StudentSeatFinderModal from "@/components/StudentSeatFinderModal";
-import BenchLayoutVisualizer from "@/components/BenchLayoutVisualizer";
 import PrintableBlockReport from "@/components/PrintableBlockReport";
 import CentralNoticeBoardReport from "@/components/CentralNoticeBoardReport";
 import PrintableCAPBundleSlip from "@/components/PrintableCAPBundleSlip";
 import PrintableRemunerationBill from "@/components/PrintableRemunerationBill";
 
 // Modular Section Components
-import SPPUImportSection from "@/components/sections/import/SPPUImportSection";
+import SPPUDataSection from "@/components/sections/data/SPPUDataSection";
 import ExamTimetableSection from "@/components/sections/planning/ExamTimetableSection";
 import ClassWiseStudentsSection from "@/components/sections/planning/ClassWiseStudentsSection";
-import PaperSummarySection from "@/components/sections/planning/PaperSummarySection";
 import SeatingPlanningSection from "@/components/sections/planning/SeatingPlanningSection";
 import SupervisorRosterSection from "@/components/sections/planning/SupervisorRosterSection";
 import LiveAttendanceSection from "@/components/sections/conduction/LiveAttendanceSection";
-import HallTicketSection from "@/components/sections/conduction/HallTicketSection";
 import InternalMarksSection from "@/components/sections/evaluation/InternalMarksSection";
-import PortalExportSection from "@/components/sections/evaluation/PortalExportSection";
 import ResultsSection from "@/components/sections/evaluation/ResultsSection";
 import StationeryAuditSection from "@/components/sections/audit/StationeryAuditSection";
-import ExamPlanningHubView from "@/components/sections/planning/ExamPlanningHubView";
 
 import {
   persistDatabaseState,
@@ -828,12 +823,6 @@ export default function ModernSPPUTerminalApp() {
     showToast("Answer book deadstock ledger saved to database", "success");
   };
 
-  const handleGenerateSeating = () => {
-    setSelectedBlockIdx(0);
-    setIsLayoutSaved(false);
-    showToast("Anti-collusion seating arrangement refreshed across all active rooms!", "success");
-  };
-
   // Auto-Provision Classrooms
   const handleAutoProvisionRooms = () => {
     if (capacityShortfall <= 0) return;
@@ -1088,6 +1077,7 @@ export default function ModernSPPUTerminalApp() {
         onOpenSeatFinder={() => setShowSeatFinderModal(true)}
         onExportBackup={handleExportBackup}
         onImportBackup={() => backupFileInputRef.current?.click()}
+        onNavigateDashboard={() => setActiveNavKey("dashboard")}
         isSaved={isLayoutSaved}
         isDarkMode={isDarkMode}
       />
@@ -1182,147 +1172,25 @@ export default function ModernSPPUTerminalApp() {
         {/* ====================================================================
             WORKFLOW SECTION 1: SPPU UNIVERSITY SYNC
         ==================================================================== */}
-        {activeNavKey === "import-hallticket" && (
-          <SPPUImportSection
+        {activeNavKey === "sppu-data" && (
+          <SPPUDataSection
             fileInputRef={fileInputRef}
             uploadMessage={uploadMessage}
             onDismissUploadMessage={() => setUploadMessage(null)}
             onFileUpload={handleFileUpload}
             onDownloadSampleCSV={downloadSPPUSampleTemplate}
             onDownloadSampleXLSX={downloadSPPUSampleTemplate}
-            onSwitchToPlanning={() => setActiveNavKey("planning-hub")}
-            totalCandidates={students.length}
-            isTemplateView={false}
-          />
-        )}
-
-        {activeNavKey === "import-templates" && (
-          <SPPUImportSection
-            fileInputRef={fileInputRef}
-            uploadMessage={uploadMessage}
-            onDismissUploadMessage={() => setUploadMessage(null)}
-            onFileUpload={handleFileUpload}
-            onDownloadSampleCSV={downloadSPPUSampleTemplate}
-            onDownloadSampleXLSX={downloadSPPUSampleTemplate}
-            onSwitchToPlanning={() => setActiveNavKey("planning-hub")}
-            totalCandidates={students.length}
-            isTemplateView={true}
-          />
-        )}
-
-        {/* ====================================================================
-            WORKFLOW SECTION 2: PLANNING & OPERATIONS (EXAM PLANNING HUB)
-        ==================================================================== */}
-        {activeNavKey === "planning-hub" && (
-          <ExamPlanningHubView
+            onSwitchToPlanning={() => setActiveNavKey("planning-timetable")}
             students={students}
-            rooms={rooms}
-            blocks={seatingResult.blocks}
-            timetable={timetable}
-            dutyAssignments={dutyAssignments}
-            classes={classes}
-            courses={courses}
             subjects={subjects}
-            staff={staff}
-            academicYear={academicYear}
-            examSession={examSession}
-            examDate={examDate}
-            slot={slot}
-            onNavigate={(key) => setActiveNavKey(key)}
-            onGenerateSeating={handleGenerateSeating}
-            renderSeatingSection={() => (
-              <SeatingPlanningSection
-                blocks={seatingResult.blocks}
-                selectedBlockIdx={safeBlockIdx}
-                onSelectBlockIdx={setSelectedBlockIdx}
-                onOpenAddCandidate={() => {
-                  setSelectedCandidate(null);
-                  setCandidateModalMode("add");
-                  setCandidateModalOpen(true);
-                }}
-                onOpenEditCandidate={(cand) => {
-                  setSelectedCandidate(cand);
-                  setCandidateModalMode("edit");
-                  setCandidateModalOpen(true);
-                }}
-                onRequestDeleteCandidate={handleRequestDeleteCandidate}
-                onPrintBlock={(blk) => setPrintBlock(blk)}
-                onOpenCentralNotice={() => setShowCentralNotice(true)}
-                onToggleAttendance={handleToggleAttendance}
-                onUpdateAnswerBookNumber={handleUpdateAnswerBookNumber}
-                onSaveSeatingLayout={handleSaveSeatingLayout}
-                isLayoutSaved={isLayoutSaved}
-              />
-            )}
-            renderTimetableSection={() => (
-              <ExamTimetableSection
-                timetable={timetable}
-                onUpdateTimetable={setTimetable}
-                activeExamDate={examDate}
-                activeSlot={slot}
-                onSetActiveExamSession={(d, s) => {
-                  setExamDate(d);
-                  setSlot(s);
-                  showToast(`Active session switched to ${d} (${s.startsWith("MORNING") ? "Morning" : "Afternoon"})`, "success");
-                }}
-                courses={courses}
-                classes={classes}
-                subjects={subjects}
-                students={students}
-                academicYear={academicYear}
-                sessionName={sessionLabel}
-                isDarkMode={isDarkMode}
-              />
-            )}
-            renderClassStudentsSection={() => (
-              <ClassWiseStudentsSection
-                classes={classes}
-                courses={courses}
-                subjects={subjects}
-                students={students}
-                onUpdateStudents={setStudents}
-                onOpenEditStudent={(cand) => {
-                  setSelectedCandidate(cand);
-                  setCandidateModalMode("edit");
-                  setCandidateModalOpen(true);
-                }}
-                onRequestDeleteStudent={handleRequestDeleteCandidate}
-              />
-            )}
-            renderSupervisorRosterSection={() => (
-              <SupervisorRosterSection
-                staff={staff}
-                blocks={seatingResult.blocks}
-                remunerationRates={remunerationRates}
-                dutyAssignments={dutyAssignments}
-                onUpdateDutyAssignments={setDutyAssignments}
-                examDate={examDate}
-                slot={slot}
-                academicYear={academicYear}
-                sessionName={sessionLabel}
-                onOpenRemunerationBill={() => setShowRemunerationModal(true)}
-                onSaveRoster={handleSaveRoster}
-                isRosterSaved={isRosterSaved}
-              />
-            )}
-            renderBenchVisualizerSection={() => (
-              activeBlock ? (
-                <BenchLayoutVisualizer
-                  block={activeBlock}
-                  isDarkMode={isDarkMode}
-                  onToggleAttendance={handleToggleAttendance}
-                />
-              ) : (
-                <div className="p-8 text-center text-slate-500 text-xs">
-                  Generate seating blocks first to view classroom benches.
-                </div>
-              )
-            )}
-            isDarkMode={isDarkMode}
+            paperSummary={paperSummary}
+            onUpdatePaperSummary={setPaperSummary}
+            onUpdateStudents={setStudents}
           />
         )}
 
-        {(activeNavKey === "planning-timetable" || activeNavKey === "examtypes-university") && (
+
+        {activeNavKey === "planning-timetable" && (
           <ExamTimetableSection
             timetable={timetable}
             onUpdateTimetable={setTimetable}
@@ -1360,15 +1228,6 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
-        {activeNavKey === "planning-summary" && (
-          <PaperSummarySection
-            students={students}
-            subjects={subjects}
-            paperSummary={paperSummary}
-            onUpdatePaperSummary={setPaperSummary}
-          />
-        )}
-
         {activeNavKey === "planning-seating" && (
           <SeatingPlanningSection
             blocks={seatingResult.blocks}
@@ -1402,7 +1261,7 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
-        {(activeNavKey === "planning-supervisors" || activeNavKey === "execution-duties") && (
+        {activeNavKey === "execution-duties" && (
           <SupervisorRosterSection
             staff={staff}
             blocks={seatingResult.blocks}
@@ -1506,17 +1365,10 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
-        {activeNavKey === "conduction-halltickets" && (
-          <HallTicketSection
-            students={students}
-            onUpdateStudents={setStudents}
-          />
-        )}
-
         {/* ====================================================================
             WORKFLOW SECTION 4: INTERNAL & PRACTICAL EXAMS
         ==================================================================== */}
-        {(activeNavKey === "evaluation-internal" || activeNavKey === "examtypes-internal") && (
+        {activeNavKey === "evaluation-internal" && (
           <InternalMarksSection
             marks={practicalMarks}
             onMarkChange={handleMarkChange}
@@ -1538,13 +1390,6 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
-        {activeNavKey === "evaluation-export" && (
-          <PortalExportSection
-            marks={practicalMarks}
-            onExportMarks={() => exportSPPUMarksCSV(practicalMarks)}
-          />
-        )}
-
         {activeNavKey === "evaluation-results" && (
           <ResultsSection
             students={students}
@@ -1553,7 +1398,7 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
-        {(activeNavKey === "evaluation-remuneration" || activeNavKey === "finance-billing" || activeNavKey === "finance-budget" || activeNavKey === "finance-audit") && (
+        {activeNavKey === "evaluation-remuneration" && (
           <div className="max-w-xl mx-auto p-8 rounded-xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
             <div className="p-3 rounded-xl bg-amber-50 text-amber-600 inline-block">
               <Award size={32} />

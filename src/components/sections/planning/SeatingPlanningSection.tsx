@@ -12,7 +12,9 @@ import {
   Check,
   FileText,
   AlertTriangle,
+  Grid3X3,
 } from "lucide-react";
+import BenchLayoutVisualizer from "@/components/BenchLayoutVisualizer";
 import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 
@@ -64,6 +66,7 @@ export default function SeatingPlanningSection({
   const [attendanceFilter, setAttendanceFilter] = useState("ALL");
   const [positionFilter, setPositionFilter] = useState("ALL");
   const [selectedRegId, setSelectedRegId] = useState<string | null>(null);
+  const [showBenchLayout, setShowBenchLayout] = useState(false);
 
   // Sorting
   const [sortKey, setSortKey] = useState<string>("benchNumber");
@@ -229,13 +232,27 @@ export default function SeatingPlanningSection({
           </button>
 
           {activeBlock && (
-            <button
-              onClick={() => onPrintBlock(activeBlock)}
-              className="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-md transition"
-            >
-              <Printer size={14} />
-              <span>Print Block #{activeBlock.blockNumber}</span>
-            </button>
+            <>
+              <button
+                onClick={() => setShowBenchLayout((v) => !v)}
+                className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition ${
+                  showBenchLayout
+                    ? "bg-teal-50 text-teal-800 border border-teal-300"
+                    : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+                }`}
+                title="2D classroom bench map for the selected block"
+              >
+                <Grid3X3 size={14} />
+                <span>2D Bench Layout</span>
+              </button>
+              <button
+                onClick={() => onPrintBlock(activeBlock)}
+                className="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-md transition"
+              >
+                <Printer size={14} />
+                <span>Print Block #{activeBlock.blockNumber}</span>
+              </button>
+            </>
           )}
 
           <button
@@ -331,6 +348,29 @@ export default function SeatingPlanningSection({
           </div>
         )}
       </div>
+
+      {/* 2b. OPTIONAL 2D BENCH LAYOUT (classroom map) */}
+      {showBenchLayout && activeBlock && (
+        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-bold text-slate-900">
+              2D Bench Layout — Block #{activeBlock.blockNumber} (Room{" "}
+              {activeBlock.roomNumber})
+            </h3>
+            <button
+              onClick={() => setShowBenchLayout(false)}
+              className="text-xs font-bold text-slate-500 hover:text-slate-900"
+            >
+              Hide
+            </button>
+          </div>
+          <BenchLayoutVisualizer
+            block={activeBlock}
+            isDarkMode={false}
+            onToggleAttendance={onToggleAttendance}
+          />
+        </div>
+      )}
 
       {/* 3. CENTRALIZED COMMON ACTION BAR */}
       {selectedSeat && (

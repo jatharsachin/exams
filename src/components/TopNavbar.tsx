@@ -28,6 +28,8 @@ import {
 } from "@/lib/sample-data";
 
 interface TopNavbarProps {
+  /** Returns to the Executive Dashboard (used by the printable-report breadcrumb) */
+  onNavigateDashboard?: () => void;
   activeKey: NavItemKey;
   sidebarOpen: boolean;
   onToggleSidebar?: () => void;
@@ -70,6 +72,7 @@ export default function TopNavbar({
   onOpenSeatFinder,
   onExportBackup,
   onImportBackup,
+  onNavigateDashboard,
   isDarkMode = false,
 }: TopNavbarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -98,9 +101,19 @@ export default function TopNavbar({
   const breadcrumb = React.useMemo(() => {
     const group = SIDEBAR_NAV_GROUPS.find((g) => g.items.some((i) => i.key === activeKey));
     const item = group?.items.find((i) => i.key === activeKey);
-    return group && item
-      ? { phase: group.title.replace(/^\d+\.\s*/, ""), label: item.label }
-      : { phase: "Overview", label: "Dashboard" };
+    if (group && item) {
+      return { phase: group.title.replace(/^\d+\.\s*/, ""), label: item.label };
+    }
+    // Printable reports are reached from the dashboard's report cards, not the
+    // sidebar, so they have no nav group — label them explicitly.
+    const standalone: Partial<Record<NavItemKey, string>> = {
+      "planning-noticeboard": "Notice Board Seating Chart",
+      "conduction-reports": "Supervisor Reports (Form 1)",
+      "conduction-cap-bundles": "CAP Bundle Slips (Form A)",
+    };
+    const label = standalone[activeKey];
+    if (label) return { phase: "Reports & Dispatch", label };
+    return { phase: "Overview", label: "Dashboard" };
   }, [activeKey]);
 
   return (
@@ -145,10 +158,24 @@ export default function TopNavbar({
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Center 0234
             </span>
-            {/* Standard Breadcrumb Trail */}
+            {/* Standard Breadcrumb Trail — the phase crumb returns to the dashboard,
+                which is how printable reports are reached now. */}
             <div className="hidden sm:flex items-center gap-1 text-[11px] text-slate-400 truncate">
-              <span className="text-slate-600">/</span>
-              <span className="truncate max-w-[130px] text-slate-400">{breadcrumb.phase}</span>
+              <button
+                onClick={breadcrumb.phase === "Reports & Dispatch" ? onNavigateDashboard : undefined}
+                className={`truncate max-w-[130px] ${
+                  breadcrumb.phase === "Reports & Dispatch"
+                    ? "text-slate-500 hover:text-teal-700 hover:underline"
+                    : "text-slate-400"
+                }`}
+                title={
+                  breadcrumb.phase === "Reports & Dispatch"
+                    ? "Back to Executive Dashboard"
+                    : undefined
+                }
+              >
+                {breadcrumb.phase}
+              </button>
               <ChevronRight size={11} className="shrink-0 text-slate-500" />
               <span className={`font-semibold truncate max-w-[180px] ${isDarkMode ? "text-sky-400" : "text-sky-700"}`}>
                 {breadcrumb.label}

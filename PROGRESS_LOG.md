@@ -276,3 +276,27 @@ Behavioural test harness (compiled the real modules with `tsc` and executed on N
 - **Sidebar** rebuilt to match: white surface, uppercase slate group labels, and a teal-tinted active row with a teal left accent bar; planning-group active detection now also covers *Paper Summary (SPPU)*.
 - **Encoding integrity:** a scripted refactor initially corrupted non-ASCII glyphs; detected via git comparison and fully repaired — Devanagari (मानधन बिल), ₹, ✓/✗/⚠/♿ and — all verified byte-correct afterwards.
 - **Verification:** `tsc` 0 · `eslint --max-warnings=0` 0 · `vitest` 19/19 · `next build` clean · live DOM audit reports **0 dark-theme elements remaining**, light body background, white cards, no theme toggle and **0 console errors** across Dashboard, Class-Wise Students, Hall Ticket Distribution and SPPU Results.
+
+## [2026-09-23] Phase 13: Navigation Consolidation — 26 Menu Items Reduced to 11
+
+Sidebar audit found genuine redundancy (confirmed in code, not guessed): three finance entries rendered the *same* placeholder card, two duty entries rendered the *same* component, and one export page contained a *single button*.
+
+### Removed
+- **3 dead entries** — *Consolidated Exam Billing*, *Exam Advance & Budget*, *Audit & Vouchers* rendered an identical placeholder card with no functionality. Collapsed into a single **Remuneration & Billing** entry.
+- **Duplicate duty entry** — *Supervisor Duty Roster* and *Duty Orders & Reports* both rendered `SupervisorRosterSection`. Now one entry: **Duty Roster & Orders** under Conduction.
+- **Redundant landing page** — *Exam Planning Hub* overlapped the Executive Dashboard (which already carries the workflow cards and the anti-collusion action). Component deleted; its three dashboard deep-links retargeted.
+- **Single-button page** — *SPPU Portal Export* removed; the ledger already had an **Export SPPU (.xlsx)** button.
+- **Printables from the menu** — *Notice Board*, *Form 1*, *CAP Form A* removed as menu entries; all three remain one click away on the dashboard's *Auto-Generated Examination Reports & Dispatch Center* cards (verified end-to-end: card → printable → breadcrumb back).
+
+### Consolidated & rearranged
+- **New "SPPU Data & Records" page** (3 tabs) — Import SPPU Namelist · Paper Summary (SPPU) · Hall Ticket Distribution, since all three consume the same university files. A header strip shows live candidates / hall tickets issued / forms pending.
+- **Group numbering removed** — `1. PRE-EXAM PLANNING` … `5. AUDIT & INVENTORY` became plain `PLANNING`, `CONDUCTION`, `EVALUATION & MARKS`, `FINANCE & AUDIT`.
+- **Audit & Inventory merged into Finance & Audit** (single-item group removed).
+- **Printable pages keep their place in the UI** via the breadcrumb: the *Reports & Dispatch* crumb is now a clickable "back to Executive Dashboard" link.
+- **Preserved, not orphaned:** `BenchLayoutVisualizer` (previously only reachable through the deleted hub) is now a **2D Bench Layout** toggle inside Seating Arrangement.
+
+### Result
+`OVERVIEW (1) · PLANNING (4) · CONDUCTION (2) · EVALUATION & MARKS (2) · FINANCE & AUDIT (2)` = **11 items**, plus the collapsed *SPPU Quick Links* group.
+
+### Verification
+`tsc` 0 · `eslint --max-warnings=0` 0 · `vitest` 19/19 · `next build` clean · live DOM: 11 items, unnumbered group titles, SPPU Data tabs switch correctly (Paper Summary renders with its form-pending KPI), CAP printable opens from the dashboard and the breadcrumb returns to the dashboard, **0 console errors**.

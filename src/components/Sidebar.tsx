@@ -7,23 +7,15 @@ import {
   Users,
   CheckCircle2,
   Package,
-  Printer,
   ChevronDown,
   ChevronRight,
   CalendarCheck,
   FolderSync,
-  Cpu,
   Award,
   ScrollText,
-  FileSpreadsheet,
   LayoutDashboard,
   DollarSign,
-  Receipt,
-  Landmark,
-  ShieldCheck,
   ExternalLink,
-  ClipboardList,
-  Ticket,
   Trophy,
 } from "lucide-react";
 import CollegeLogo from "./CollegeLogo";
@@ -31,35 +23,23 @@ import SPPULogo from "./SPPULogo";
 
 export type NavItemKey =
   | "dashboard"
-  // Planning & Operations
-  | "planning-hub"
+  // Planning
+  | "sppu-data"
   | "planning-timetable"
   | "planning-class-students"
-  | "planning-summary"
   | "planning-seating"
-  | "planning-supervisors"
-  | "planning-noticeboard"
-  // Conduction & Execution
-  | "execution-duties"
-  | "conduction-halltickets"
+  // Conduction & Evaluation
   | "conduction-liveblocks"
-  | "conduction-reports"
-  | "conduction-cap-bundles"
-  // Finance & Remuneration
-  | "evaluation-remuneration"
-  | "finance-billing"
-  | "finance-budget"
-  | "finance-audit"
-  // Exam Types
-  | "examtypes-university"
-  | "examtypes-internal"
-  // Records & Sync
-  | "import-hallticket"
-  | "import-templates"
+  | "execution-duties"
   | "evaluation-internal"
-  | "evaluation-export"
   | "evaluation-results"
-  | "audit-deadstock";
+  // Finance & Audit
+  | "evaluation-remuneration"
+  | "audit-deadstock"
+  // Printable reports (reached from in-app print buttons, not the sidebar)
+  | "planning-noticeboard"
+  | "conduction-reports"
+  | "conduction-cap-bundles";
 
 export interface NavGroup {
   id: string;
@@ -83,52 +63,35 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "planning",
-    title: "1. PRE-EXAM PLANNING",
+    title: "PLANNING",
     items: [
-      { key: "planning-hub", label: "Exam Planning Hub", icon: Cpu },
-      { key: "import-hallticket", label: "Import SPPU Data", icon: FolderSync },
-      { key: "planning-class-students", label: "Class-Wise Students", icon: Users },
-      { key: "planning-summary", label: "Paper Summary (SPPU)", icon: ClipboardList },
+      { key: "sppu-data", label: "SPPU Data & Records", icon: FolderSync },
       { key: "planning-timetable", label: "Consolidated Timetable", icon: CalendarCheck },
+      { key: "planning-class-students", label: "Class-Wise Students", icon: Users },
       { key: "planning-seating", label: "Seating Arrangement", icon: Layers },
-      { key: "planning-supervisors", label: "Supervisor Duty Roster", icon: Users },
-      { key: "planning-noticeboard", label: "Notice Board Seating Chart", icon: Printer },
     ],
   },
   {
     id: "execution",
-    title: "2. EXAM CONDUCTION",
+    title: "CONDUCTION",
     items: [
-      { key: "execution-duties", label: "Duty Orders & Reports", icon: ScrollText },
-      { key: "conduction-halltickets", label: "Hall Ticket Distribution", icon: Ticket },
       { key: "conduction-liveblocks", label: "Live Block Attendance", icon: CheckCircle2 },
-      { key: "conduction-reports", label: "Supervisor Reports (Form 1)", icon: Printer },
-      { key: "conduction-cap-bundles", label: "CAP Bundle Slips (Form A)", icon: Package },
+      { key: "execution-duties", label: "Duty Roster & Orders", icon: ScrollText },
     ],
   },
   {
     id: "evaluation",
-    title: "3. EVALUATION & MARKS",
+    title: "EVALUATION & MARKS",
     items: [
       { key: "evaluation-internal", label: "Internal Marks Ledger", icon: Award },
-      { key: "evaluation-export", label: "SPPU Portal Export", icon: FileSpreadsheet },
       { key: "evaluation-results", label: "SPPU Results", icon: Trophy },
     ],
   },
   {
     id: "finance",
-    title: "4. FINANCE & REMUNERATION",
+    title: "FINANCE & AUDIT",
     items: [
-      { key: "evaluation-remuneration", label: "Staff Remuneration", icon: DollarSign },
-      { key: "finance-billing", label: "Consolidated Exam Billing", icon: Receipt },
-      { key: "finance-budget", label: "Exam Advance & Budget", icon: Landmark },
-      { key: "finance-audit", label: "Audit & Vouchers", icon: ShieldCheck },
-    ],
-  },
-  {
-    id: "records",
-    title: "5. AUDIT & INVENTORY",
-    items: [
+      { key: "evaluation-remuneration", label: "Remuneration & Billing", icon: DollarSign },
       { key: "audit-deadstock", label: "Answer Book Deadstock", icon: Package },
     ],
   },
@@ -190,7 +153,6 @@ export default function Sidebar({
     execution: true,
     evaluation: true,
     finance: true,
-    records: true,
     "sppu-links": false,
   });
 
@@ -199,14 +161,10 @@ export default function Sidebar({
   };
 
   const isPlanningActive =
-    activeKey === "planning-hub" ||
-    activeKey === "import-hallticket" ||
+    activeKey === "sppu-data" ||
     activeKey === "planning-timetable" ||
     activeKey === "planning-class-students" ||
-    activeKey === "planning-summary" ||
-    activeKey === "planning-seating" ||
-    activeKey === "planning-supervisors" ||
-    activeKey === "planning-noticeboard";
+    activeKey === "planning-seating";
 
   const handleItemClick = (key: NavItemKey) => {
     onSelectKey(key);
