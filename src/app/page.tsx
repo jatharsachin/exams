@@ -116,6 +116,7 @@ import {
 } from "@/lib/auth";
 import LockScreen from "@/components/LockScreen";
 import ShortcutsGuideModal from "@/components/ShortcutsGuideModal";
+import { printFooterText } from "@/lib/print-utils";
 
 import {
   parseSPPUUpload,
@@ -216,6 +217,27 @@ export default function ModernSPPUTerminalApp() {
   // currentSession() is window-guarded, so the lazy initializer is SSR-safe.
   const [session, setSession] = useState<Session | null>(() => currentSession());
   const [showShortcuts, setShowShortcuts] = useState(false);
+
+  // Print stamp — refreshed at the exact moment printing starts, so every
+  // printed report carries "Printed on <time> • <user>" bottom-right.
+  // The DOM node is stamped directly (React state alone can lag behind the
+  // browser's print snapshot).
+  const [printStamp, setPrintStamp] = useState(() => new Date());
+  useEffect(() => {
+    const stamp = () => {
+      const now = new Date();
+      setPrintStamp(now);
+      const el = document.getElementById("print-timestamp");
+      if (el) {
+        el.textContent = printFooterText(
+          now,
+          currentSession() ? currentSession()!.name : undefined
+        );
+      }
+    };
+    window.addEventListener("beforeprint", stamp);
+    return () => window.removeEventListener("beforeprint", stamp);
+  }, []);
 
   // PWA: register the offline service worker (production builds only).
   useEffect(() => {
@@ -1290,6 +1312,15 @@ export default function ModernSPPUTerminalApp() {
         onChange={handleImportBackup}
         className="hidden"
       />
+
+      {/* Print timestamp — fixed bottom-right, repeats on every printed page */}
+      <div
+        aria-hidden
+        id="print-timestamp"
+        className="hidden print:block fixed bottom-1 right-1 z-0 text-[9pt] font-semibold text-black bg-transparent"
+      >
+        {printFooterText(printStamp, session ? `${session.name} (${ROLE_LABELS[session.role]})` : undefined)}
+      </div>
 
       {/* 3. MAIN WORKFLOW CONTENT CANVAS */}
       <main

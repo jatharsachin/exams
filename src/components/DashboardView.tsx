@@ -144,7 +144,7 @@ export default function DashboardView({
                   "text-slate-500"
                 }`}
               >
-                {collegeProfile.location} • Affiliated to {collegeProfile.affiliatedUniversity} • Center {collegeProfile.centerCode}
+                {collegeProfile.location} • Affiliated to SPPU • Center {collegeProfile.centerCode}
               </p>
               {/* Reference signature accent bar */}
               <span className="accent-bar mt-3" />

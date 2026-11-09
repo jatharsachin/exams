@@ -171,7 +171,7 @@ export default function ExamTimetableSection({
 
   // Letterhead comes from the editable College Profile + live session.
   const collegeHeader = {
-    university: collegeProfile.affiliatedUniversity,
+    university: "SPPU",
     college: collegeProfile.collegeName,
     taluka: collegeProfile.location,
     examHeading: `UNIVERSITY EXAM ${sessionName} TIME TABLE`,

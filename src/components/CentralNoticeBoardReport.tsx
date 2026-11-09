@@ -221,7 +221,7 @@ export default function CentralNoticeBoardReport({
               {collegeProfile.establishedYear}
             </p>
             <p className="text-xs font-bold text-gray-900 mt-1 uppercase">
-              {collegeProfile.affiliatedUniversity} Theory Examination -{" "}
+              SPPU Theory Examination -{" "}
               {displaySessionName}
             </p>
             <div className="inline-block bg-black text-white px-6 py-1.5 text-sm font-black mt-2 uppercase tracking-widest rounded-xs">

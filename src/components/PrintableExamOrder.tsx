@@ -66,7 +66,7 @@ export default function PrintableExamOrder({
           <p className="text-[10px] font-bold text-gray-800 mt-0.5">
             Center Code: {collegeProfile.centerCode} • PUNCODE:{" "}
             {collegeProfile.punCode} • Affiliated to{" "}
-            {collegeProfile.affiliatedUniversity}
+            SPPU
           </p>
         </header>
 

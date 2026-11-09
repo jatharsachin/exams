@@ -94,7 +94,7 @@ export default function PrintableBlockReport({
               PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
             </p>
             <p className="text-[11px] font-bold text-gray-900 mt-0.5 uppercase">
-              {collegeProfile.affiliatedUniversity} Examination - {sessionName}
+              SPPU Examination - {sessionName}
             </p>
             <h2 className="text-xs font-black underline mt-1 tracking-wider uppercase">
               JUNIOR SUPERVISOR&apos;S REPORT & SEATING ATTENDANCE SHEET
