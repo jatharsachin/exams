@@ -4,6 +4,7 @@
 import React, { useState, useMemo, useRef } from "react";
 import {
   Calendar,
+  CalendarCheck,
   Plus,
   CheckCircle2,
   Search,
@@ -105,54 +106,11 @@ export default function ExamTimetableSection({
   // Per-day print: choose ONE exam date and the sheet prints only that day.
   const [dateFilter, setDateFilter] = useState<string>("ALL");
 
-  // Calendar view: which month to render (defaults to the first exam month)
-  const [calendarMonth, setCalendarMonth] = useState<string>(() => {
-    const first = [...new Set(timetable.map((t) => t.examDate).filter(Boolean))].sort()[0];
-    return first ? first.slice(0, 7) : new Date().toISOString().slice(0, 7);
-  });
-
-  // Per-day paper/student counts for the calendar cells.
-  const dayStats = useMemo(() => {
-    const map = new Map<string, { papers: number; students: number }>();
-    for (const t of timetable) {
-      const cur = map.get(t.examDate) ?? { papers: 0, students: 0 };
-      cur.papers += 1;
-      cur.students += t.actualEnrolled || t.expectedStudents || 0;
-      map.set(t.examDate, cur);
-    }
-    return map;
-  }, [timetable]);
-
-  // Month grid: weeks (Mon..Sun) with 0 for padding cells.
-  const calendarCells = useMemo(() => {
-    const [year, month] = calendarMonth.split("-").map(Number);
-    const firstDow = new Date(year, month - 1, 1).getDay(); // 0=Sun
-    const lead = (firstDow + 6) % 7; // Mon-first offset
-    const daysInMonth = new Date(year, month, 0).getDate();
-    const cells: Array<string | null> = [];
-    for (let i = 0; i < lead; i++) cells.push(null);
-    for (let d = 1; d <= daysInMonth; d++) {
-      cells.push(`${calendarMonth}-${String(d).padStart(2, "0")}`);
-    }
-    while (cells.length % 7 !== 0) cells.push(null);
-    return cells;
-  }, [calendarMonth]);
-
-  const shiftMonth = (delta: number) => {
-    const [year, month] = calendarMonth.split("-").map(Number);
-    const next = new Date(year, month - 1 + delta, 1);
-    setCalendarMonth(
-      `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}`
-    );
-  };
-
-  const monthLabel = useMemo(() => {
-    const [year, month] = calendarMonth.split("-").map(Number);
-    return new Date(year, month - 1, 1).toLocaleString("en-IN", {
-      month: "long",
-      year: "numeric",
-    });
-  }, [calendarMonth]);
+  // Distinct exam dates (sorted) — bounds for the native date picker.
+  const examDates = useMemo(
+    () => Array.from(new Set(timetable.map((t) => t.examDate).filter(Boolean))).sort(),
+    [timetable]
+  );
 
   // Day order + within-day paper order for the matrix (user can re-sort).
   const [dayOrder, setDayOrder] = useState<"asc" | "desc">("asc");
@@ -1069,101 +1027,38 @@ export default function ExamTimetableSection({
           </div>
 
           {/* THE OFFICIAL PRINTABLE / HIGH-PRECISION UNIVERSITY COMBINED TIMETABLE SHEET */}
-          {/* Calendar — pick a day to view / print only that day */}
+          {/* One-day view: native date-picker calendar */}
           <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-xs space-y-3 print:hidden">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">
-                  Exam Calendar
-                </span>
-                {dateFilter !== "ALL" && (
-                  <span className="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-black inline-flex items-center gap-1.5">
-                    Viewing {getDayOfWeek(dateFilter)} {formatDateDisplay(dateFilter)}
-                    <button
-                      type="button"
-                      onClick={() => setDateFilter("ALL")}
-                      title="Show the full timetable"
-                      className="hover:text-rose-900 font-black"
-                    >
-                      ✕
-                    </button>
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => shiftMonth(-1)}
-                  aria-label="Previous month"
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black transition"
-                >
-                  ‹
-                </button>
-                <span className="text-xs font-black text-navy-900 min-w-[130px] text-center">
-                  {monthLabel}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => shiftMonth(1)}
-                  aria-label="Next month"
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black transition"
-                >
-                  ›
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-7 gap-1">
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-                <div
-                  key={d}
-                  className="text-center text-[10px] font-black uppercase tracking-wider text-slate-400 py-1"
-                >
-                  {d}
-                </div>
-              ))}
-              {calendarCells.map((iso, idx) => {
-                if (!iso) return <div key={`pad-${idx}`} className="h-14 sm:h-16" />;
-                const stats = dayStats.get(iso);
-                const isExamDay = !!stats;
-                const isSelected = dateFilter === iso;
-                const isToday = iso === new Date().toISOString().slice(0, 10);
-                const dayNum = Number(iso.slice(8, 10));
-                return (
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-500">
+                <CalendarCheck size={15} className="text-brand-700" />
+                View one day
+              </label>
+              <input
+                type="date"
+                value={dateFilter === "ALL" ? "" : dateFilter}
+                min={examDates[0]}
+                max={examDates[examDates.length - 1]}
+                onChange={(e) => setDateFilter(e.target.value || "ALL")}
+                title="Pick one exam day from the calendar — the timetable and print will show only that day"
+                className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
+              />
+              {dateFilter !== "ALL" && (
+                <span className="px-2.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-[11px] font-black inline-flex items-center gap-1.5">
+                  {getDayOfWeek(dateFilter)} {formatDateDisplay(dateFilter)}
                   <button
-                    key={iso}
                     type="button"
-                    disabled={!isExamDay}
-                    onClick={() => {
-                      if (isExamDay) setDateFilter(isSelected ? "ALL" : iso);
-                    }}
-                    title={
-                      isExamDay
-                        ? `${getDayOfWeek(iso)} ${formatDateDisplay(iso)} — ${stats!.papers} paper(s), ${stats!.students} students. Click to view / print this day.`
-                        : `${getDayOfWeek(iso)} ${formatDateDisplay(iso)} — no papers`
-                    }
-                    className={`h-14 sm:h-16 rounded-xl border text-left p-1.5 transition relative ${
-                      isSelected
-                        ? "bg-brand-700 border-brand-700 text-white shadow-md"
-                        : isExamDay
-                          ? "bg-white border-brand-300 hover:border-brand-600 hover:bg-brand-50 cursor-pointer"
-                          : "bg-slate-50/60 border-slate-100 text-slate-300 cursor-default"
-                    } ${isToday && !isSelected ? "ring-1 ring-amber-400" : ""}`}
+                    onClick={() => setDateFilter("ALL")}
+                    title="Show the full timetable"
+                    className="hover:text-rose-700 font-black"
                   >
-                    <div className={`text-xs font-black leading-none ${isSelected ? "text-white" : isExamDay ? "text-navy-900" : "text-slate-300"}`}>
-                      {dayNum}
-                    </div>
-                    {isExamDay && (
-                      <div className={`mt-1 text-[9px] font-bold leading-tight ${isSelected ? "text-white/90" : "text-brand-700"}`}>
-                        {stats!.papers} paper{stats!.papers === 1 ? "" : "s"}
-                        <span className={`block ${isSelected ? "text-white/70" : "text-slate-400"}`}>
-                          {stats!.students} st.
-                        </span>
-                      </div>
-                    )}
+                    ✕
                   </button>
-                );
-              })}
+                </span>
+              )}
+              <span className="text-[10px] text-slate-400">
+                Click the calendar icon in the date box, choose a day — view and print will follow that day.
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-[11px]">
@@ -1191,7 +1086,7 @@ export default function ExamTimetableSection({
                 </select>
               </label>
               <span className="text-[10px] text-slate-400">
-                Click an exam day on the calendar to view — and print — only that day. Morning always sorts before afternoon.
+                Morning session always sorts before afternoon.
               </span>
             </div>
           </div>
