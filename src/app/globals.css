@@ -114,8 +114,10 @@ textarea:focus {
 }
 
 .print-sheet {
-  width: 190mm;
-  max-width: 100%;
+  /* On screen the sheet uses the full available width (dynamic layout);
+     in print it is exactly one A4 page (210mm - 20mm margins). */
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
   background: #ffffff;
   color: #000000;
@@ -146,10 +148,23 @@ textarea:focus {
     max-width: none !important;
   }
 
-  /* Keep the report itself exactly one A4 column wide */
+  /* Keep the report itself exactly one A4 page wide (210mm − 10mm margins) */
+  .print-sheet {
+    width: 190mm !important;
+    max-width: 190mm !important;
+    margin: 0 auto !important;
+  }
+
   .print-sheet,
   .print-sheet * {
     max-width: 100% !important;
+  }
+
+  /* Every report prints as clean A4: tables never split a page mid-row,
+     page breaks only between logical blocks. */
+  .print-sheet .print-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   /* Table behaviour: repeat headers, never split a row across pages */

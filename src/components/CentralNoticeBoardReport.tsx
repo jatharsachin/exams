@@ -94,7 +94,7 @@ export default function CentralNoticeBoardReport({
         className={
           isInline
             ? "bg-white text-black w-full rounded-2xl shadow-xl border border-slate-300 flex flex-col font-sans text-xs overflow-hidden"
-            : "relative bg-white text-black w-full max-w-5xl max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden"
+            : "relative bg-white text-black w-full max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden"
         }
       >
         {/* ====================================================================

@@ -36,7 +36,7 @@ export default function SPPUImportSection({
 }: SPPUImportSectionProps) {
   if (isTemplateView) {
     return (
-      <div className="max-w-4xl mx-auto space-y-4 animate-fadeIn">
+      <div className="w-full space-y-4 animate-fadeIn">
         <div className="p-6 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
           <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
             <div className="p-2.5 rounded-xl bg-brand-50 text-brand-700">

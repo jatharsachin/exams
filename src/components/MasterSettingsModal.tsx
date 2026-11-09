@@ -1057,7 +1057,7 @@ export default function MasterSettingsModal({
       }}
       className="fixed inset-0 z-50 bg-slate-50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fadeIn"
     >
-      <div className="w-full max-w-6xl rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col max-h-[92vh] bg-white text-slate-800">
+      <div className="w-full rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col max-h-[92vh] bg-white text-slate-800">
         {/* Modal Header */}
         <div className="h-16 px-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">

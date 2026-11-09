@@ -34,7 +34,7 @@ export default function PrintableBlockReport({
     <div
       className={
         isInline
-          ? "w-full max-w-4xl mx-auto space-y-4 animate-fadeIn"
+          ? "w-full mx-auto space-y-4 animate-fadeIn"
           : "fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static"
       }
     >
@@ -42,7 +42,7 @@ export default function PrintableBlockReport({
         className={
           isInline
             ? "relative bg-white text-black w-full rounded-2xl shadow-xl border border-slate-300 flex flex-col font-sans text-xs overflow-hidden"
-            : "relative bg-white text-black w-full max-w-4xl max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden"
+            : "relative bg-white text-black w-full max-h-[94vh] rounded-2xl shadow-2xl print:max-h-none print:shadow-none print:w-full print:rounded-none flex flex-col font-sans text-xs overflow-hidden"
         }
       >
         {/* Sticky Print Bar Actions */}

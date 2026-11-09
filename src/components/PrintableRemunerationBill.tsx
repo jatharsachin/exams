@@ -223,7 +223,7 @@ export default function PrintableRemunerationBill({
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col justify-start items-center p-4 overflow-y-auto print:p-0 print:bg-white animate-fadeIn">
       {/* Control Bar (Hidden on Print) */}
-      <div className="w-full max-w-6xl bg-white border border-slate-200 p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm print:hidden">
+      <div className="w-full bg-white border border-slate-200 p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm print:hidden">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-accent-500/20 text-amber-400">
             <Award size={22} />

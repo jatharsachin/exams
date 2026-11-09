@@ -74,7 +74,7 @@ export default function PrintableCAPBundleSlip({
       }
     >
       {/* Control Bar (Sticky at top of viewing area - Hidden on Print) */}
-      <div className="w-full max-w-4xl bg-white border border-slate-200 p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm sticky top-0 z-30 print:hidden">
+      <div className="w-full bg-white border border-slate-200 p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm sticky top-0 z-30 print:hidden">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
             <Package size={20} />
@@ -170,7 +170,7 @@ export default function PrintableCAPBundleSlip({
       </div>
 
       {/* Printable Sheet (Pure White Background for Crisp Printing) */}
-      <div className="w-full max-w-4xl bg-white text-black p-8 rounded-xl shadow-sm print:shadow-none print:m-0 print:p-4 border border-slate-300">
+      <div className="print-sheet w-full bg-white text-black p-8 rounded-xl shadow-sm print:shadow-none print:m-0 print:p-4 border border-slate-300 print:border-black">
         {/* Letterhead Header */}
         <div className="border-b-2 border-black pb-3 mb-4">
           <div className="flex items-center justify-between">
