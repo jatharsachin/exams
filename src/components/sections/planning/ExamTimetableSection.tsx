@@ -105,6 +105,10 @@ export default function ExamTimetableSection({
   // Per-day print: choose ONE exam date and the sheet prints only that day.
   const [dateFilter, setDateFilter] = useState<string>("ALL");
 
+  // Day order + within-day paper order for the matrix (user can re-sort).
+  const [dayOrder, setDayOrder] = useState<"asc" | "desc">("asc");
+  const [paperOrder, setPaperOrder] = useState<"time" | "course" | "code">("time");
+
   // Distinct exam dates (sorted) for the per-day selector.
   const examDates = useMemo(
     () => Array.from(new Set(timetable.map((t) => t.examDate).filter(Boolean))).sort(),
@@ -375,21 +379,34 @@ export default function ExamTimetableSection({
       map.set(e.examDate, list);
     });
 
-    // Sort dates ascending
-    const sortedDates = Array.from(map.keys()).sort();
+    // Sort dates ascending (or user-chosen descending)
+    const sortedDates = Array.from(map.keys()).sort((a, b) =>
+      dayOrder === "asc" ? a.localeCompare(b) : b.localeCompare(a)
+    );
 
     return sortedDates.map((date) => {
       const entries = map.get(date) || [];
 
-      // Sort entries by slot (MORNING first), then timeRange, then courseCode
+      // Sort entries by slot (MORNING first), then the chosen paper order
       entries.sort((a, b) => {
         if (a.slot !== b.slot) {
           return a.slot.includes("MORNING") ? -1 : 1;
         }
+        if (paperOrder === "course") {
+          const c = a.courseCode.localeCompare(b.courseCode);
+          if (c !== 0) return c;
+        } else if (paperOrder === "code") {
+          const c = a.subjectCode.localeCompare(b.subjectCode);
+          if (c !== 0) return c;
+        }
         const trA = a.timeRange || "";
         const trB = b.timeRange || "";
         if (trA !== trB) return trA.localeCompare(trB);
-        return a.courseCode.localeCompare(b.courseCode);
+        if (paperOrder !== "course") {
+          const c = a.courseCode.localeCompare(b.courseCode);
+          if (c !== 0) return c;
+        }
+        return a.subjectCode.localeCompare(b.subjectCode);
       });
 
       const dayName = entries[0]?.dayOfWeek || getDayOfWeek(date);
@@ -428,7 +445,7 @@ export default function ExamTimetableSection({
         rowCount: entries.length,
       };
     });
-  }, [filteredEntries, blockDivisor]);
+  }, [filteredEntries, blockDivisor, dayOrder, paperOrder]);
 
   // Overall statistics
   const stats = useMemo(() => {
@@ -1025,6 +1042,77 @@ export default function ExamTimetableSection({
           </div>
 
           {/* THE OFFICIAL PRINTABLE / HIGH-PRECISION UNIVERSITY COMBINED TIMETABLE SHEET */}
+          {/* View a single day — chips + sorting */}
+          <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-xs space-y-3 print:hidden">
+            <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 shrink-0">
+                View one day:
+              </span>
+              <div className="flex flex-wrap gap-1.5 flex-1">
+                <button
+                  type="button"
+                  onClick={() => setDateFilter("ALL")}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                    dateFilter === "ALL"
+                      ? "bg-brand-700 text-white border-brand-700"
+                      : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                  }`}
+                >
+                  All {examDates.length} days
+                </button>
+                {examDates.map((d) => {
+                  const count = timetable.filter((t) => t.examDate === d).length;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setDateFilter(d)}
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                        dateFilter === d
+                          ? "bg-brand-700 text-white border-brand-700"
+                          : "bg-white text-navy-900 border-slate-300 hover:border-brand-500"
+                      }`}
+                    >
+                      {getDayOfWeek(d).slice(0, 3)} {formatDateDisplay(d)}
+                      <span className={`ml-1.5 text-[9px] font-black ${dateFilter === d ? "text-white/80" : "text-slate-400"}`}>
+                        {count} papers
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-[11px]">
+              <label className="flex items-center gap-1.5 font-bold text-slate-500">
+                Day order
+                <select
+                  value={dayOrder}
+                  onChange={(e) => setDayOrder(e.target.value as "asc" | "desc")}
+                  className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold outline-none focus:border-brand-600"
+                >
+                  <option value="asc">Earliest first</option>
+                  <option value="desc">Latest first</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-1.5 font-bold text-slate-500">
+                Papers within a day
+                <select
+                  value={paperOrder}
+                  onChange={(e) => setPaperOrder(e.target.value as "time" | "course" | "code")}
+                  className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold outline-none focus:border-brand-600"
+                >
+                  <option value="time">By time</option>
+                  <option value="course">By course</option>
+                  <option value="code">By paper code</option>
+                </select>
+              </label>
+              <span className="text-[10px] text-slate-400">
+                Morning session always sorts before afternoon.
+              </span>
+            </div>
+          </div>
+
           <div className="print:hidden mb-3">
             <BulkActionBar
               selectedCount={selectedEntryIds.length}
