@@ -208,3 +208,38 @@ textarea:focus {
   }
 }
 
+/* =====================================================================
+   MOBILE VIEW — tables scroll horizontally, nothing overflows the page.
+   ===================================================================== */
+@media (max-width: 768px) {
+  /* Gutters shrink so tables get the most width possible */
+  main {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  /* Every wide table already sits in .overflow-x-auto — give it
+     momentum scrolling instead of rubber-banding. */
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: stable;
+  }
+
+  /* KPI grids collapse to 2 columns (they are grid-cols-2 on mobile by
+     design, this only guards against min-content blowout). */
+  .grid {
+    min-width: 0;
+  }
+
+  /* Keep header controls usable: allow wrapping instead of overflow */
+  header .flex {
+    flex-wrap: wrap;
+  }
+}
+
+/* Never allow horizontal page scroll from oversized content */
+html,
+body {
+  overflow-x: clip;
+}
+

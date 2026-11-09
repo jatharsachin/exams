@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -15,6 +15,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "SPPU Exam Operations Terminal | Center 0234 (BJCA)",
   description: "Hon. B. J. College, Ale - Senior College SPPU Examination Operations & Seating Terminal",
+  manifest: "/manifest.webmanifest",
+  applicationName: "SPPU EMS",
+};
+
+/** Mobile-first viewport + PWA theme color. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#178b85",
 };
 
 export default function RootLayout({

@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   CalendarCheck,
   Menu,
+  Keyboard,
 } from "lucide-react";
 import { NavItemKey, SIDEBAR_NAV_GROUPS } from "./Sidebar";
 import {
@@ -46,6 +47,7 @@ interface TopNavbarProps {
   onOpenMasterSettings: () => void;
   totalCandidates: number;
   onOpenSeatFinder?: () => void;
+  onOpenShortcuts?: () => void;
   onExportBackup?: () => void;
   onImportBackup?: () => void;
   /** Save-state indicator (reserved for future use; currently display-only). */
@@ -69,6 +71,7 @@ export default function TopNavbar({
   onOpenMasterSettings,
   totalCandidates,
   onOpenSeatFinder,
+  onOpenShortcuts,
   onExportBackup,
   onImportBackup,
   onNavigateDashboard,
@@ -293,6 +296,17 @@ export default function TopNavbar({
             </div>
           )}
         </div>
+
+        {/* Shortcuts Guide */}
+        {onOpenShortcuts && (
+          <button
+            onClick={onOpenShortcuts}
+            className="p-1.5 rounded-full hover:bg-slate-100 text-slate-600 hover:text-navy-900 transition"
+            title="Keyboard shortcuts ( ? )"
+          >
+            <Keyboard size={16} />
+          </button>
+        )}
 
         {/* Notification Bell */}
         <div className="relative">

@@ -115,6 +115,7 @@ import {
   ROLE_LABELS,
 } from "@/lib/auth";
 import LockScreen from "@/components/LockScreen";
+import ShortcutsGuideModal from "@/components/ShortcutsGuideModal";
 
 import {
   parseSPPUUpload,
@@ -214,6 +215,17 @@ export default function ModernSPPUTerminalApp() {
   // Sign-in session (PIN lock). Null = locked, the app shows LockScreen.
   // currentSession() is window-guarded, so the lazy initializer is SSR-safe.
   const [session, setSession] = useState<Session | null>(() => currentSession());
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
+  // PWA: register the offline service worker (production builds only).
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production") return;
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then((reg) => reg.update())
+      .catch(() => undefined);
+  }, []);
 
   /**
    * Appends one audit entry. Connected to the DB's incremental engine, so a
@@ -379,6 +391,10 @@ export default function ModernSPPUTerminalApp() {
           setShowCentralNotice(false);
           return;
         }
+        if (showShortcuts) {
+          setShowShortcuts(false);
+          return;
+        }
       }
 
       // 2. Ctrl + K / Cmd + K: Focus Universal Search Bar
@@ -396,6 +412,15 @@ export default function ModernSPPUTerminalApp() {
         e.preventDefault();
         setShowSeatFinderModal((prev) => !prev);
       }
+
+      // 5. "?" (Shift + /): open the shortcuts guide (outside text fields)
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const typing =
+        tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable;
+      if (e.key === "?" && !typing && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        setShowShortcuts((prev) => !prev);
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -411,6 +436,7 @@ export default function ModernSPPUTerminalApp() {
     showRemunerationModal,
     printBlock,
     showCentralNotice,
+    showShortcuts,
   ]);
 
   // Load Database State on Mount
@@ -536,6 +562,20 @@ export default function ModernSPPUTerminalApp() {
       void triggerDatabaseSave();
     }, 750);
     return () => clearTimeout(timer);
+  }, [triggerDatabaseSave]);
+
+  // Ctrl + S / Cmd + S: Save everything to the database now
+  useEffect(() => {
+    const handleSaveKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+        e.preventDefault();
+        void triggerDatabaseSave().then(() =>
+          showToast("Saved to database", "success")
+        );
+      }
+    };
+    window.addEventListener("keydown", handleSaveKey);
+    return () => window.removeEventListener("keydown", handleSaveKey);
   }, [triggerDatabaseSave]);
 
   // Papers scheduled on the currently selected exam date + slot. Seating, duty
@@ -1236,6 +1276,7 @@ export default function ModernSPPUTerminalApp() {
         onOpenMasterSettings={() => setShowMasterSettings(true)}
         totalCandidates={students.length}
         onOpenSeatFinder={() => setShowSeatFinderModal(true)}
+        onOpenShortcuts={() => setShowShortcuts(true)}
         onExportBackup={handleExportBackup}
         onImportBackup={() => backupFileInputRef.current?.click()}
         onNavigateDashboard={() => setActiveNavKey("dashboard")}
@@ -1745,6 +1786,9 @@ export default function ModernSPPUTerminalApp() {
         onSave={handleCandidateSubmit}
         onClose={() => setCandidateModalOpen(false)}
       />
+
+      {/* Shortcuts Guide */}
+      <ShortcutsGuideModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
 
       {/* 3. Practical Marks CRUD Modal */}
       <UnifiedCrudModal
