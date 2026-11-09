@@ -1253,17 +1253,17 @@ export default function ExamTimetableSection({
             <div className="max-h-[700px] overflow-y-auto print:max-h-none print:overflow-visible">
               <table className="w-full table-fixed text-xs text-left border-collapse print:text-[10px]">
                 <colgroup>
-                  <col style={{ width: "10%" }} />
+                  <col style={{ width: "11%" }} />
                   <col style={{ width: "12%" }} />
                   <col style={{ width: "9%" }} />
-                  <col style={{ width: "8%" }} />
+                  <col style={{ width: "7%" }} />
                   <col style={{ width: "5%" }} />
                   <col style={{ width: "8%" }} />
                   <col style={{ width: "auto" }} />
                   <col style={{ width: "9%" }} />
                   <col style={{ width: "7%" }} />
                   <col style={{ width: "7%" }} />
-                  <col className="print:hidden" style={{ width: "4%" }} />
+                  <col className="print:w-0" style={{ width: "4%" }} />
                 </colgroup>
                 <thead className="sticky top-0 z-10 shadow-xs print:static">
                   <tr className="bg-slate-100 text-slate-700 uppercase font-black tracking-wider border-b border-slate-200 print:bg-gray-100 print:text-black print:border-black">
@@ -1288,14 +1288,14 @@ export default function ExamTimetableSection({
                     <th className="py-3 px-3 border-r border-slate-200 text-left print:border-black">
                       SUBJECT
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
-                      TOTAL STUDENTS
+                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black">
+                      STUDENTS
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black font-black">
+                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black font-black">
                       TOTAL
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black font-black">
-                      TOTAL BLOCK
+                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black font-black">
+                      BLOCKS
                     </th>
                     <th className="py-3 px-1 text-center print:hidden"></th>
                   </tr>
@@ -1358,10 +1358,10 @@ export default function ExamTimetableSection({
                                   rowSpan={group.rowCount}
                                   className="py-3 px-2 border-r border-slate-200 text-center align-middle font-bold text-navy-900 print:text-black print:border-black bg-slate-50 print:bg-transparent"
                                 >
-                                  <div className="font-extrabold text-[11px] text-brand-700 print:text-black">
+                                  <div className="font-extrabold text-[11px] text-brand-700 print:text-black whitespace-nowrap">
                                     {group.dayName}
                                   </div>
-                                  <div className="text-[11px] font-mono text-slate-600 print:text-black">
+                                  <div className="text-[11px] font-mono text-slate-600 print:text-black whitespace-nowrap">
                                     {group.formattedDate}
                                   </div>
                                 </td>
@@ -1398,12 +1398,12 @@ export default function ExamTimetableSection({
                               </td>
 
                               {/* 7. SUBJECT NAME */}
-                              <td className="py-2.5 px-4 border-r border-slate-200 text-left font-semibold text-navy-900 print:text-black print:border-black uppercase">
+                              <td className="py-2.5 px-2 border-r border-slate-200 text-left font-semibold text-navy-900 print:text-black print:border-black uppercase">
                                 {entry.subjectName}
                               </td>
 
                               {/* 8. TOTAL STUDENTS FOR THIS PAPER */}
-                              <td className="py-2.5 px-3 border-r border-slate-200 text-center font-bold text-emerald-700 print:text-black print:border-black">
+                              <td className="py-2.5 px-1 border-r border-slate-200 text-center font-bold text-emerald-700 print:text-black print:border-black whitespace-nowrap">
                                 {entry.actualEnrolled || entry.expectedStudents}
                               </td>
 
@@ -1412,7 +1412,7 @@ export default function ExamTimetableSection({
                                 <>
                                   <td
                                     rowSpan={group.rowCount}
-                                    className="py-3 px-3 border-r border-slate-200 text-center align-middle font-black text-base text-navy-900 print:text-black print:border-black bg-slate-50 print:bg-transparent"
+                                    className="py-3 px-1 border-r border-slate-200 text-center align-middle font-black text-sm whitespace-nowrap text-navy-900 print:text-black print:border-black bg-slate-50 print:bg-transparent"
                                   >
                                     {group.totalStudents}
                                   </td>
@@ -1420,7 +1420,7 @@ export default function ExamTimetableSection({
                                   {/* 10. TOTAL BLOCK (Row-spanned across all courses on that date) */}
                                   <td
                                     rowSpan={group.rowCount}
-                                    className="py-3 px-3 border-r border-slate-200 text-center align-middle font-black text-base text-amber-600 print:text-black print:border-black bg-slate-50 print:bg-transparent"
+                                    className="py-3 px-1 border-r border-slate-200 text-center align-middle font-black text-sm whitespace-nowrap text-amber-600 print:text-black print:border-black bg-slate-50 print:bg-transparent"
                                   >
                                     {group.totalBlocks}
                                   </td>
