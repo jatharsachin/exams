@@ -35,6 +35,9 @@ export type NavItemKey =
   // Step 4 — Reports & Support
   | "reports-printables"
   | "services-grievance"
+  | "services-revaluation"
+  | "services-unfairmeans"
+  | "services-audit"
   // Legacy printable keys — still rendered by page.tsx for deep links from the
   // dashboard cards, but no longer separate sidebar entries (the Reports hub
   // covers all three in one place).
@@ -119,6 +122,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "reports-printables", label: "Reports & Printables", icon: "Printer" },
       { key: "services-grievance", label: "Exam Grievance", icon: "MessageSquareWarning" },
+      { key: "services-revaluation", label: "Photocopy & Revaluation", icon: "FileText" },
+      { key: "services-unfairmeans", label: "Unfair Means Cases", icon: "ShieldAlert" },
+      { key: "services-audit", label: "Audit Trail", icon: "History" },
     ],
   },
   {

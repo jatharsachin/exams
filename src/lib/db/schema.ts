@@ -48,6 +48,7 @@ import type {
   UnfairMeansCase,
   StockReceiptRecord,
   StockIssueRecord,
+  AuditRecord,
   AcademicYearString,
   UniversitySessionType,
   DailySlotType,
@@ -79,6 +80,7 @@ export interface DatabaseState {
   stockIssues?: StockIssueRecord[];
   revaluations?: RevaluationRecord[];
   unfairMeansCases?: UnfairMeansCase[];
+  auditLogs?: AuditRecord[];
   paperSummary?: PaperSummaryRecord[];
   examResults?: ExamResultRecord[];
   lastSavedAt: string;
@@ -106,7 +108,8 @@ export type EntityField =
   | "stockReceipts"
   | "stockIssues"
   | "revaluations"
-  | "unfairMeansCases";
+  | "unfairMeansCases"
+  | "auditLogs";
 
 export interface EntityDef {
   field: EntityField;
@@ -210,6 +213,12 @@ export const ENTITIES: EntityDef[] = [
     keyOf: byIdOrHash,
     indexes: ["status", "prnNumber", "examDate", "referenceNo"],
   },
+  {
+    field: "auditLogs",
+    store: "auditLogs",
+    keyOf: byIdOrHash,
+    indexes: ["timestamp", "action", "entity", "user"],
+  },
 ];
 
 /** Store names in creation order (config + legacy handled separately). */
@@ -226,4 +235,4 @@ export const CONFIG_PROFILE = "collegeProfile";
 export const CONFIG_SCHEMA = "schema";
 
 /** Bump when the shape above changes — triggers an upgrade migration. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;

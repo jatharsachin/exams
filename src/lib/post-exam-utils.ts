@@ -94,6 +94,25 @@ export const UNFAIR_MEANS_STATUS_LABELS: Record<
   CLOSED: "Closed",
 };
 
+export const REVALUATION_TYPE_LABELS: Record<
+  RevaluationRecord["formType"],
+  string
+> = {
+  PHOTOCOPY: "Photocopy Only",
+  REVALUATION: "Revaluation Only",
+  BOTH: "Photocopy + Revaluation",
+};
+
+export const UNFAIR_MEANS_NATURE_LABELS: Record<
+  UnfairMeansCase["nature"],
+  string
+> = {
+  COPYING: "Copying",
+  SMUGGLING: "Smuggling of Material",
+  IMPERSONATION: "Impersonation",
+  OTHER: "Other",
+};
+
 function downloadWorkbook(
   rows: Record<string, unknown>[],
   sheetName: string,

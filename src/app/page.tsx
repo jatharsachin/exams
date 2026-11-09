@@ -42,6 +42,9 @@ import {
   ExamOrderRecord,
   ExamCycle,
   ExamGrievanceRecord,
+  RevaluationRecord,
+  UnfairMeansCase,
+  AuditRecord,
   AcademicYearString,
   UniversitySessionType,
   DailySlotType,
@@ -85,6 +88,9 @@ import ResultsSection from "@/components/sections/evaluation/ResultsSection";
 import PrincipalOrdersSection from "@/components/sections/orders/PrincipalOrdersSection";
 import StationeryAuditSection from "@/components/sections/audit/StationeryAuditSection";
 import GrievanceSection from "@/components/sections/services/GrievanceSection";
+import RevaluationSection from "@/components/sections/services/RevaluationSection";
+import UnfairMeansSection from "@/components/sections/services/UnfairMeansSection";
+import AuditTrailSection from "@/components/sections/services/AuditTrailSection";
 import ReportsHubSection from "@/components/sections/reports/ReportsHubSection";
 
 import {
@@ -94,6 +100,12 @@ import {
   importDatabaseBackup,
 } from "@/lib/storage-utils";
 import { identityFromMaster, prnToSeat, seatToPrn } from "@/lib/data-service";
+import {
+  createAuditRecord,
+  trimAuditLog,
+  classifyCollectionChange,
+  AuditAction,
+} from "@/lib/audit-utils";
 
 import {
   parseSPPUUpload,
@@ -184,6 +196,47 @@ export default function ModernSPPUTerminalApp() {
   const [examCycles, setExamCycles] = useState<ExamCycle[]>([]);
   // Exam grievance register (15-day SLA) — wired in end-to-end (persist + backup)
   const [grievances, setGrievances] = useState<ExamGrievanceRecord[]>([]);
+  // Photocopy / revaluation + unfair means records (SPPU decides; we track)
+  const [revaluations, setRevaluations] = useState<RevaluationRecord[]>([]);
+  const [unfairMeansCases, setUnfairMeansCases] = useState<UnfairMeansCase[]>([]);
+  // Audit trail — who changed what, when
+  const [auditLogs, setAuditLogs] = useState<AuditRecord[]>([]);
+
+  /**
+   * Appends one audit entry. Connected to the DB's incremental engine, so a
+   * log entry costs a single row write — the trail survives restores because
+   * it lives in its own store.
+   */
+  const logAudit = (
+    action: AuditAction,
+    entity: string,
+    summary: string,
+    entityId?: string
+  ) => {
+    setAuditLogs((prev) =>
+      trimAuditLog([createAuditRecord({ action, entity, summary, entityId }), ...prev])
+    );
+  };
+
+  /**
+   * Wrapper for registers whose sections replace the whole array: the count
+   * change classifies the action (add = CREATE, remove = DELETE, else UPDATE).
+   */
+  const logCollectionChange = (
+    entity: string,
+    label: string,
+    prevCount: number,
+    nextCount: number
+  ): AuditAction | null => {
+    const action = classifyCollectionChange(prevCount, nextCount);
+    if (!action) return null;
+    logAudit(
+      action,
+      entity,
+      `${label} — ${Math.abs(nextCount - prevCount) || 1} record(s) (${prevCount} → ${nextCount})`
+    );
+    return action;
+  };
 
   // Save Status Flags for Visual Feedback
   const [isLayoutSaved, setIsLayoutSaved] = useState(true);
@@ -365,6 +418,9 @@ export default function ModernSPPUTerminalApp() {
           if (saved.examOrders) setExamOrders(saved.examOrders);
           if (saved.examCycles) setExamCycles(saved.examCycles);
           if (saved.grievances) setGrievances(saved.grievances);
+          if (saved.revaluations) setRevaluations(saved.revaluations);
+          if (saved.unfairMeansCases) setUnfairMeansCases(saved.unfairMeansCases);
+          if (saved.auditLogs) setAuditLogs(saved.auditLogs);
           if (saved.paperSummary) setPaperSummary(saved.paperSummary);
           if (saved.examResults) setExamResults(saved.examResults);
           if (saved.academicYear) setAcademicYear(saved.academicYear);
@@ -403,6 +459,9 @@ export default function ModernSPPUTerminalApp() {
         examOrders,
         examCycles,
         grievances,
+        revaluations,
+        unfairMeansCases,
+        auditLogs,
         stockReceipts,
         stockIssues,
         academicYear,
@@ -433,6 +492,9 @@ export default function ModernSPPUTerminalApp() {
     examOrders,
     examCycles,
     grievances,
+    revaluations,
+    unfairMeansCases,
+    auditLogs,
     stockReceipts,
     stockIssues,
     academicYear,
@@ -842,6 +904,9 @@ export default function ModernSPPUTerminalApp() {
         examOrders,
         examCycles,
         grievances,
+        revaluations,
+        unfairMeansCases,
+        auditLogs,
       stockReceipts,
       stockIssues,
       academicYear,
@@ -851,6 +916,7 @@ export default function ModernSPPUTerminalApp() {
       lastSavedAt: new Date().toISOString(),
     });
     showToast("Database backup downloaded successfully", "success");
+    logAudit("EXPORT", "backup", "Database backup exported (JSON)");
   };
 
   const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -877,6 +943,13 @@ export default function ModernSPPUTerminalApp() {
       if (data.examOrders) setExamOrders(data.examOrders);
       if (data.examCycles) setExamCycles(data.examCycles);
       if (data.grievances) setGrievances(data.grievances);
+      if (data.revaluations) setRevaluations(data.revaluations);
+      if (data.unfairMeansCases) setUnfairMeansCases(data.unfairMeansCases);
+      // The trail survives restores: a backup without a trail keeps the live one.
+      if (data.auditLogs) {
+        setAuditLogs(data.auditLogs);
+      }
+      logAudit("RESTORE", "backup", "Database restored from backup file");
       if (data.paperSummary) setPaperSummary(data.paperSummary);
       if (data.examResults) setExamResults(data.examResults);
       if (data.academicYear) setAcademicYear(data.academicYear);
@@ -1215,6 +1288,9 @@ export default function ModernSPPUTerminalApp() {
             paperSummary={paperSummary}
             onUpdatePaperSummary={setPaperSummary}
             onUpdateStudents={setStudents}
+            collegeProfile={collegeProfile}
+            sessionName={sessionLabel}
+            academicYear={academicYear}
           />
         )}
 
@@ -1503,8 +1579,47 @@ export default function ModernSPPUTerminalApp() {
         {activeNavKey === "services-grievance" && (
           <GrievanceSection
             grievances={grievances}
-            onUpdateGrievances={setGrievances}
+            onUpdateGrievances={(next) => {
+              logCollectionChange("grievances", "Grievance register", grievances.length, next.length);
+              setGrievances(next);
+            }}
             students={students}
+          />
+        )}
+
+        {activeNavKey === "services-revaluation" && (
+          <RevaluationSection
+            records={revaluations}
+            onUpdateRecords={(next) => {
+              logCollectionChange("revaluations", "Photocopy/Revaluation register", revaluations.length, next.length);
+              setRevaluations(next);
+            }}
+            students={students}
+            subjects={subjects}
+          />
+        )}
+
+        {activeNavKey === "services-unfairmeans" && (
+          <UnfairMeansSection
+            cases={unfairMeansCases}
+            onUpdateCases={(next) => {
+              logCollectionChange("unfairMeansCases", "Unfair Means register", unfairMeansCases.length, next.length);
+              setUnfairMeansCases(next);
+            }}
+            students={students}
+            subjects={subjects}
+          />
+        )}
+
+        {activeNavKey === "services-audit" && (
+          <AuditTrailSection
+            logs={auditLogs}
+            onUpdateLogs={(next) => {
+              if (next.length === 0 && auditLogs.length > 0) {
+                logAudit("DELETE", "auditLogs", `Audit trail cleared (${auditLogs.length} entries removed)`);
+              }
+              setAuditLogs(next);
+            }}
           />
         )}
 

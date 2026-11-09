@@ -12,17 +12,35 @@ import {
 } from "lucide-react";
 import { StudentCandidate } from "@/lib/seating-engine";
 import { recordsToCsv, downloadCsv } from "@/lib/csv-export";
+import { identityFromMaster } from "@/lib/data-service";
+import PrintableHallTicket from "@/components/PrintableHallTicket";
+import { COLLEGE_PROFILE, CollegeProfile } from "@/lib/sample-data";
 
 interface HallTicketSectionProps {
   students: StudentCandidate[];
   onUpdateStudents: (students: StudentCandidate[]) => void;
+  collegeProfile?: CollegeProfile;
+  sessionName?: string;
+  academicYear?: string;
 }
 
 export default function HallTicketSection({
   students,
   onUpdateStudents,
+  collegeProfile = COLLEGE_PROFILE,
+  sessionName = "Winter Session (Oct/Nov 2026)",
+  academicYear = "2026-2027",
 }: HallTicketSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Printable A4 hall ticket slip (SPPU manages issuing; we print our copy)
+  const [slipPrn, setSlipPrn] = useState("");
+  const [slipCandidate, setSlipCandidate] = useState<StudentCandidate | null>(null);
+
+  const showSlip = () => {
+    const id = identityFromMaster(students, slipPrn, { exact: true });
+    setSlipCandidate(id ? students.find((s) => s.prnNumber === id.prnNumber) ?? null : null);
+  };
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -206,6 +224,58 @@ export default function HallTicketSection({
 
       {/* Distribution Table */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        {/* Printable hall ticket slip — PRN hi seat number hai */}
+        <div className="p-4 border-b border-slate-200 bg-brand-50/40">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex items-center gap-2 shrink-0">
+              <Ticket size={16} className="text-brand-700" />
+              <span className="text-xs font-black text-navy-900 uppercase tracking-wider">
+                Printable Hall Ticket (A4)
+              </span>
+            </div>
+            <div className="flex items-center gap-2 flex-1">
+              <input
+                type="text"
+                value={slipPrn}
+                inputMode="numeric"
+                onChange={(e) => setSlipPrn(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && showSlip()}
+                placeholder="Type PRN — seat auto-fills from master"
+                className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono text-navy-900 outline-none focus:border-brand-600"
+              />
+              <button
+                onClick={showSlip}
+                disabled={!slipPrn.trim()}
+                className="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-black transition disabled:opacity-40"
+              >
+                Show Slip
+              </button>
+            </div>
+          </div>
+          {slipPrn.trim() && !slipCandidate && (
+            <p className="text-[11px] text-rose-600 font-bold mt-2">
+              Candidate not found for PRN {slipPrn.trim()} — check the number or import the SPPU namelist.
+            </p>
+          )}
+          {slipCandidate && (
+            <div className="mt-4">
+              <PrintableHallTicket
+                student={slipCandidate}
+                collegeProfile={collegeProfile}
+                sessionName={sessionName}
+                academicYear={academicYear}
+                isInline={true}
+              />
+              <button
+                onClick={() => window.print()}
+                className="mt-3 px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-black transition print:hidden"
+              >
+                Print Hall Ticket
+              </button>
+            </div>
+          )}
+        </div>
+
         <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h3 className="text-sm font-bold text-navy-900">
             Candidate-wise Distribution Register

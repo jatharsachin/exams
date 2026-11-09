@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import SubTabBar from "@/components/ui/SubTabBar";
 
-import { PaperSummaryRecord, MasterSubject } from "@/lib/sample-data";
+import { PaperSummaryRecord, MasterSubject, CollegeProfile } from "@/lib/sample-data";
 import { StudentCandidate } from "@/lib/seating-engine";
 import SPPUImportSection from "@/components/sections/import/SPPUImportSection";
 import PaperSummarySection from "@/components/sections/planning/PaperSummarySection";
@@ -27,6 +27,9 @@ interface SPPUDataSectionProps {
   paperSummary: PaperSummaryRecord[];
   onUpdatePaperSummary: (records: PaperSummaryRecord[]) => void;
   onUpdateStudents: (students: StudentCandidate[]) => void;
+  collegeProfile?: CollegeProfile;
+  sessionName?: string;
+  academicYear?: string;
 }
 
 /**
@@ -47,6 +50,9 @@ export default function SPPUDataSection({
   paperSummary,
   onUpdatePaperSummary,
   onUpdateStudents,
+  collegeProfile,
+  sessionName,
+  academicYear,
 }: SPPUDataSectionProps) {
   const [tab, setTab] = useState<DataTab>("import");
 
@@ -129,6 +135,9 @@ export default function SPPUDataSection({
         <HallTicketSection
           students={students}
           onUpdateStudents={onUpdateStudents}
+          collegeProfile={collegeProfile}
+          sessionName={sessionName}
+          academicYear={academicYear}
         />
       )}
     </div>

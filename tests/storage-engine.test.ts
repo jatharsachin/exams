@@ -187,7 +187,7 @@ describe("stableHash", () => {
 describe("schema coverage", () => {
   it("has exactly one store per DatabaseState collection, all unique", () => {
     expect(new Set(ENTITY_STORES).size).toBe(ENTITIES.length);
-    expect(ENTITIES.length).toBe(21);
+    expect(ENTITIES.length).toBe(22);
   });
 
   it("covers every optional array field a caller can persist", () => {

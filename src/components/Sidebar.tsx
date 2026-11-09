@@ -20,6 +20,9 @@ import {
   Sliders,
   Printer,
   MessageSquareWarning,
+  FileText,
+  ShieldAlert,
+  History,
 } from "lucide-react";
 import { NAV_GROUPS, groupForKey, NavItemKey } from "@/lib/navigation";
 import CollegeLogo from "./CollegeLogo";
@@ -44,6 +47,9 @@ const ICONS: Record<string, React.ElementType> = {
   Sliders,
   Printer,
   MessageSquareWarning,
+  FileText,
+  ShieldAlert,
+  History,
 };
 
 export const SIDEBAR_NAV_GROUPS = NAV_GROUPS.map((group) => ({

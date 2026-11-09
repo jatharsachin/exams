@@ -928,6 +928,30 @@ export interface UnfairMeansCase {
   status: "REPORTED" | "INQUIRY" | "FORWARDED_TO_UNIVERSITY" | "CLOSED";
 }
 
+/**
+ * Audit trail entry — who changed what, when.
+ * Recorded by the app itself on every mutation of a register.
+ */
+export interface AuditRecord {
+  id: string;
+  /** ISO timestamp of the change. */
+  timestamp: string;
+  /** User who made the change (single-operator build: the exam clerk). */
+  user: string;
+  role: string;
+  action: "CREATE" | "UPDATE" | "DELETE" | "IMPORT" | "EXPORT" | "RESTORE";
+  /** Collection the change belongs to, e.g. "students", "grievances". */
+  entity: string;
+  /** Record id when the change targets one row. */
+  entityId?: string;
+  /** Human summary, e.g. "Candidate Shinde Aditya (PRN 1202100450)". */
+  summary: string;
+}
+
+/** Built-in demonstrator profile (single-operator build). */
+export const AUDIT_USER = "Smt. Asha Bhosale";
+export const AUDIT_ROLE = "Exam Clerk";
+
 export interface ExamScheduleEntry {
   id: string;
   examDate: string;
