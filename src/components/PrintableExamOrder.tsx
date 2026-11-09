@@ -5,6 +5,7 @@ import React from "react";
 import { Printer, X } from "lucide-react";
 import { CollegeProfile, ExamOrderRecord } from "@/lib/sample-data";
 import { orderTypeLabel } from "@/lib/exam-order-utils";
+import ReportLetterhead from "./ReportLetterhead";
 
 interface Props {
   order: ExamOrderRecord;
@@ -53,22 +54,7 @@ export default function PrintableExamOrder({
 
       <article className="bg-white text-black p-8 border border-slate-300 print:border-none print:p-0">
         {/* Letterhead */}
-        <header className="text-center border-b-2 border-black pb-3 mb-4">
-          <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700">
-            {collegeProfile.trustName}
-          </p>
-          <h1 className="text-lg font-black tracking-wide uppercase leading-tight mt-0.5">
-            {collegeProfile.collegeName}
-          </h1>
-          <p className="text-[11px] font-semibold text-gray-700">
-            {collegeProfile.location}
-          </p>
-          <p className="text-[10px] font-bold text-gray-800 mt-0.5">
-            Center Code: {collegeProfile.centerCode} • PUNCODE:{" "}
-            {collegeProfile.punCode} • Affiliated to{" "}
-            Savitribai Phule Pune University
-          </p>
-        </header>
+        <ReportLetterhead collegeProfile={collegeProfile} />
 
         {/* Order heading */}
         <div className="flex items-start justify-between gap-4 mb-3">

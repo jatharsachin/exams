@@ -305,22 +305,16 @@ export default function PrintableRemunerationBill({
           <div className="flex items-center justify-between">
             <CollegeLogo size={68} />
             <div className="text-center flex-1 px-4">
-              <div className="text-[10px] font-bold tracking-wider uppercase text-gray-700">
-                {collegeProfile.trustName}
+              <div className="text-[10px] font-bold tracking-wider uppercase text-gray-700 print:text-black">
+                {collegeProfile.trustName.trim().toUpperCase()}&apos;S
               </div>
-              <h1 className="text-xl font-black tracking-tight leading-tight uppercase">
+              <h1 className="text-xl font-black tracking-tight leading-tight uppercase print:text-black">
                 {collegeProfile.collegeName}
               </h1>
-              <p className="text-xs font-bold text-gray-800">
-                {collegeProfile.location}
+              <p className="text-xs font-bold text-gray-800 print:text-black">
+                {collegeProfile.location} | Center Code: {collegeProfile.centerCode} |
+                PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
               </p>
-              <div className="text-[11px] font-bold mt-1 text-gray-900 flex justify-center gap-3">
-                <span>Center Code: <strong>{collegeProfile.centerCode}</strong></span>
-                <span>•</span>
-                <span>PUNCODE: <strong>{collegeProfile.punCode}</strong></span>
-                <span>•</span>
-                <span>Affiliated to Savitribai Phule Pune University</span>
-              </div>
             </div>
             <SPPULogo size={68} />
           </div>

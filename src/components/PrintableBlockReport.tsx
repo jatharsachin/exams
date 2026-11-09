@@ -83,13 +83,13 @@ export default function PrintableBlockReport({
             <CollegeLogo size={62} />
           </div>
           <div className="text-center flex-1">
-            <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700">
-              {collegeProfile.trustName}
+            <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700 print:text-black">
+              {collegeProfile.trustName.trim().toUpperCase()}&apos;S
             </p>
             <h1 className="text-base font-black tracking-wide uppercase text-black">
               {collegeProfile.collegeName}
             </h1>
-            <p className="text-[11px] font-semibold text-gray-700">
+            <p className="text-[11px] font-semibold text-gray-700 print:text-black">
               {collegeProfile.location} | Center Code: {collegeProfile.centerCode} |
               PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
             </p>

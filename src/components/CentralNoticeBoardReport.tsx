@@ -210,15 +210,15 @@ export default function CentralNoticeBoardReport({
             <CollegeLogo size={68} />
           </div>
           <div className="text-center flex-1">
-            <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700">
-              {collegeProfile.trustName}
+            <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700 print:text-black">
+              {collegeProfile.trustName.trim().toUpperCase()}&apos;S
             </p>
             <h1 className="text-lg font-black tracking-wide uppercase text-black">
               {collegeProfile.collegeName}
             </h1>
-            <p className="text-[11px] font-semibold text-gray-700">
-              {collegeProfile.location} | Center Code: {collegeProfile.centerCode} | Estd:{" "}
-              {collegeProfile.establishedYear}
+            <p className="text-[11px] font-semibold text-gray-700 print:text-black">
+              {collegeProfile.location} | Center Code: {collegeProfile.centerCode} |
+              PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
             </p>
             <p className="text-xs font-bold text-gray-900 mt-1 uppercase">
               Savitribai Phule Pune University Theory Examination -{" "}

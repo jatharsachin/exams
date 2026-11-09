@@ -33,6 +33,7 @@ import {
   downloadTimetableTemplate,
 } from "@/lib/sppu-file-utils";
 import DependencyBlockedModal from "@/components/DependencyBlockedModal";
+import ReportLetterhead from "@/components/ReportLetterhead";
 import SubTabBar from "@/components/ui/SubTabBar";
 import BulkActionBar from "@/components/BulkActionBar";
 
@@ -171,9 +172,6 @@ export default function ExamTimetableSection({
 
   // Letterhead comes from the editable College Profile + live session.
   const collegeHeader = {
-    university: "Savitribai Phule Pune University",
-    college: collegeProfile.collegeName,
-    taluka: collegeProfile.location,
     examHeading: `UNIVERSITY EXAM ${sessionName} TIME TABLE`,
   };
 
@@ -547,9 +545,9 @@ export default function ExamTimetableSection({
     const csvContent =
       "data:text/csv;charset=utf-8," +
       [
-        `"${collegeHeader.university}"`,
-        `"${collegeHeader.college}"`,
-        `"${collegeHeader.taluka}"`,
+        `"Savitribai Phule Pune University"`,
+        `"${collegeProfile.collegeName}"`,
+        `"${collegeProfile.location}"`,
         `"${collegeHeader.examHeading} (${sessionFilter === "ALL" ? "All Sessions" : sessionFilter + " Session"})"`,
         "",
         headers.join(","),
@@ -1225,17 +1223,9 @@ export default function ExamTimetableSection({
           </div>
 
           <div className="print-sheet printable-timetable-sheet rounded-xl border border-slate-200/90 bg-slate-50/95 shadow-sm overflow-hidden print:border-black print:bg-white print:text-black">
-            {/* Official University & College Letterhead */}
+            {/* Official Letterhead — same on every report */}
             <div className="p-6 text-center border-b border-slate-200/90 bg-slate-100/50 print:bg-white print:border-black print:pb-3">
-              <h3 className="text-base sm:text-lg font-black tracking-tight text-navy-900 print:text-black uppercase">
-                {collegeHeader.university}
-              </h3>
-              <h4 className="text-sm sm:text-base font-bold text-slate-700 print:text-black mt-0.5">
-                {collegeHeader.college}
-              </h4>
-              <p className="text-xs text-slate-400 print:text-black">
-                {collegeHeader.taluka}
-              </p>
+              <ReportLetterhead collegeProfile={collegeProfile} className="border-b-0 mb-0 pb-0" />
               <div className="mt-3 inline-block px-4 py-1 rounded-full bg-brand-500/20 text-brand-700 border border-brand-400/30 text-xs sm:text-sm font-black uppercase tracking-wider print:bg-transparent print:border-black print:text-black">
                 {collegeHeader.examHeading} (
                 {period === "ALL"

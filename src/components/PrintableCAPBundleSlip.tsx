@@ -176,22 +176,16 @@ export default function PrintableCAPBundleSlip({
           <div className="flex items-center justify-between">
             <CollegeLogo size={60} />
             <div className="text-center flex-1 px-4">
-              <div className="text-[10px] font-bold tracking-wider uppercase text-gray-700">
-                Dnyaneshwar Gramonnati Mandal&apos;s
+              <div className="text-[10px] font-bold tracking-wider uppercase text-gray-700 print:text-black">
+                {collegeProfile.trustName.trim().toUpperCase()}&apos;S
               </div>
-              <h1 className="text-lg font-black tracking-tight leading-tight uppercase">
+              <h1 className="text-lg font-black tracking-tight leading-tight uppercase print:text-black">
                 {collegeProfile.collegeName}
               </h1>
-              <p className="text-xs font-semibold text-gray-800">
-                {collegeProfile.location}
+              <p className="text-xs font-semibold text-gray-800 print:text-black">
+                {collegeProfile.location} | Center Code: {collegeProfile.centerCode} |
+                PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
               </p>
-              <div className="text-[11px] font-bold mt-1 text-gray-900 flex justify-center gap-4">
-                <span>Center Code: <strong>0234</strong></span>
-                <span>•</span>
-                <span>PUNCODE: <strong>CAAP014250</strong></span>
-                <span>•</span>
-                <span>Affiliated to Savitribai Phule Pune University</span>
-              </div>
             </div>
             <SPPULogo size={60} />
           </div>
