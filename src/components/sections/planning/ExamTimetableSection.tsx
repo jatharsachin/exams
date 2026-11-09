@@ -108,12 +108,17 @@ export default function ExamTimetableSection({
     [timetable]
   );
 
-  // Period — ONE control for the whole table scope: All / This Week /
+  // Period — ONE control for the whole table scope: All / Today / This Week /
   // This Month / Custom (From–To). A single day = Custom with From = To.
-  type PeriodPreset = "ALL" | "WEEK" | "MONTH" | "CUSTOM";
-  const [period, setPeriod] = useState<PeriodPreset>("ALL");
-  const [custFrom, setCustFrom] = useState("");
-  const [custTo, setCustTo] = useState("");
+  // Custom is the default (first exam day pre-filled).
+  type PeriodPreset = "ALL" | "TODAY" | "WEEK" | "MONTH" | "CUSTOM";
+  const [period, setPeriod] = useState<PeriodPreset>("CUSTOM");
+  const [custFrom, setCustFrom] = useState(() =>
+    (examDates[0] ?? new Date().toISOString().slice(0, 10))
+  );
+  const [custTo, setCustTo] = useState(() =>
+    (examDates[0] ?? new Date().toISOString().slice(0, 10))
+  );
 
   // Effective inclusive bounds derived from the preset.
   const { rangeFrom, rangeTo } = useMemo(() => {
@@ -122,6 +127,9 @@ export default function ExamTimetableSection({
       return { rangeFrom: custFrom || "ALL", rangeTo: custTo || "ALL" };
     }
     const today = new Date().toISOString().slice(0, 10);
+    if (period === "TODAY") {
+      return { rangeFrom: today, rangeTo: today };
+    }
     const anchor =
       today >= (examDates[0] ?? today) && today <= (examDates[examDates.length - 1] ?? today)
         ? today
@@ -147,7 +155,9 @@ export default function ExamTimetableSection({
   const periodLabel =
     period === "ALL"
       ? "All days"
-      : period === "WEEK"
+      : period === "TODAY"
+        ? `Today ${formatDateDisplay(new Date().toISOString().slice(0, 10))}`
+        : period === "WEEK"
         ? `Week ${formatDateDisplay(rangeFrom)} — ${formatDateDisplay(rangeTo)}`
         : period === "MONTH"
           ? `Month ${formatDateDisplay(rangeFrom).slice(3)}`
@@ -1081,6 +1091,7 @@ export default function ExamTimetableSection({
                 {(
                   [
                     { key: "ALL", label: "All" },
+                    { key: "TODAY", label: "Today" },
                     { key: "WEEK", label: "This Week" },
                     { key: "MONTH", label: "This Month" },
                     { key: "CUSTOM", label: "Custom" },
@@ -1238,42 +1249,55 @@ export default function ExamTimetableSection({
               </div>
             </div>
 
-            {/* The Unified Multi-Row Consolidated Table */}
-            <div className="overflow-x-auto max-h-[700px] overflow-y-auto">
-              <table className="w-full text-xs text-left border-collapse print:text-[10px]">
+            {/* The Unified Multi-Row Consolidated Table — fixed layout, 100% width, no horizontal scroll */}
+            <div className="max-h-[700px] overflow-y-auto">
+              <table className="w-full table-fixed text-xs text-left border-collapse print:text-[10px]">
+                <colgroup>
+                  <col style={{ width: "11%" }} />
+                  <col style={{ width: "13%" }} />
+                  <col style={{ width: "11%" }} />
+                  <col style={{ width: "8%" }} />
+                  <col style={{ width: "6%" }} />
+                  <col style={{ width: "9%" }} />
+                  <col style={{ width: "auto" }} />
+                  <col style={{ width: "10%" }} />
+                  <col style={{ width: "8%" }} />
+                  <col style={{ width: "8%" }} />
+                  <col className="print:hidden" style={{ width: "4%" }} />
+                </colgroup>
                 <thead className="sticky top-0 z-10 shadow-xs print:static">
                   <tr className="bg-slate-100 text-slate-700 uppercase font-black tracking-wider border-b border-slate-200 print:bg-gray-100 print:text-black print:border-black">
-                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-28">
+                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
                       DATE
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-36">
+                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
                       TIME
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-24">
+                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
                       COURSE
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black w-16">
+                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black">
                       PATTERN
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black w-14">
+                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black">
                       SEM
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-24">
+                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
                       PAPER CODE
                     </th>
-                    <th className="py-3 px-4 border-r border-slate-200 text-left print:border-black">
+                    <th className="py-3 px-3 border-r border-slate-200 text-left print:border-black">
                       SUBJECT
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-24">
+                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
                       TOTAL STUDENTS
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-20 font-black">
+                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black font-black">
                       TOTAL
                     </th>
-                    <th className="py-3 px-3 border-r border-slate-200 text-center print:border-black w-20 font-black">
+                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black font-black">
                       TOTAL BLOCK
                     </th>
-                    <th className="py-3 px-3 text-center print:hidden w-10"></th>
+                    <th className="py-3 px-1 text-center print:hidden"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 print:divide-black">
