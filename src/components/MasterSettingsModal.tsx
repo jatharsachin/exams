@@ -111,7 +111,7 @@ function CollegeProfileEditor({
           <Info size={15} className="text-brand-700 mt-0.5 shrink-0" />
           <p className="text-[11px] text-brand-900">
             <strong>Center Code</strong> and <strong>PUNCODE</strong> are printed on
-            every SPPU document (Form 1, CAP slips, remuneration bills, notice
+            every Savitribai Phule Pune University document (Form 1, CAP slips, remuneration bills, notice
             board) and are uploaded with the marks file to
             <span className="font-mono"> intmarks.unipune.ac.in</span>. Confirm
             them with the university before saving.
@@ -152,7 +152,7 @@ function CollegeProfileEditor({
           >
             {saved === "error"
               ? "College name and center code are required."
-              : "College profile saved — now used on all reports and SPPU exports."}
+              : "College profile saved — now used on all reports and Savitribai Phule Pune University exports."}
           </p>
         )}
 
@@ -166,7 +166,7 @@ function CollegeProfileEditor({
                 mono: false,
               },
               { key: "location", label: "Address / Location", mono: false },
-              { key: "centerCode", label: "SPPU Center Code", mono: true },
+              { key: "centerCode", label: "Savitribai Phule Pune University Center Code", mono: true },
               { key: "punCode", label: "College PUNCODE", mono: true },
               { key: "establishedYear", label: "Established Year", mono: false },
               { key: "naacGrade", label: "Accreditation / Grade", mono: false },
@@ -549,7 +549,7 @@ export default function MasterSettingsModal({
     dailyAllowanceDA: 0,
     travelAllowanceTA: 0,
     dutyBasis: "PER_SESSION" as "PER_SESSION" | "PER_DAY",
-    circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.4)",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.4)",
   });
 
   const handleResetRemunForm = () => {
@@ -562,7 +562,7 @@ export default function MasterSettingsModal({
       dailyAllowanceDA: 0,
       travelAllowanceTA: 0,
       dutyBasis: "PER_SESSION",
-      circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.4)",
+      circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.4)",
     });
   };
 
@@ -655,7 +655,7 @@ export default function MasterSettingsModal({
 
       const newSub: MasterSubject = {
         id: `s-${Date.now()}`,
-        courseCode: classes.find((c) => c.code === subjectForm.classCode)?.courseCode || "SPPU-NEP",
+        courseCode: classes.find((c) => c.code === subjectForm.classCode)?.courseCode || "Savitribai Phule Pune University-NEP",
         subjectCode: subjectForm.subjectCode.trim().toUpperCase(),
         name: subjectForm.name.trim(),
         componentType: subjectForm.subjectType === "Practical Paper" ? "PRACTICAL" : "THEORY",
@@ -1073,7 +1073,7 @@ export default function MasterSettingsModal({
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Hon. Balasaheb Jadhav College (Center 0234) • SPPU Affiliated
+                Hon. Balasaheb Jadhav College (Center 0234) • Savitribai Phule Pune University Affiliated
               </p>
             </div>
           </div>
@@ -1202,7 +1202,7 @@ export default function MasterSettingsModal({
                           {editingSubjectId ? "Edit Subject (NEP Syllabus)" : "Subject Master Entry (NEP Syllabus)"}
                         </h3>
                         <p className="text-xs text-slate-500">
-                          According to SPPU NEP 2020 Curriculum
+                          According to Savitribai Phule Pune University NEP 2020 Curriculum
                         </p>
                       </div>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">
@@ -2360,7 +2360,7 @@ export default function MasterSettingsModal({
                 {subTab === "main" && (
                   <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-6 space-y-4 animate-fadeIn">
                     <h3 className="text-sm font-bold text-navy-900">
-                      {editingRemunId ? "Edit Remuneration Rate" : "Add SPPU Remuneration Rate (मानधन दर)"}
+                      {editingRemunId ? "Edit Remuneration Rate" : "Add Savitribai Phule Pune University Remuneration Rate (मानधन दर)"}
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
@@ -2409,7 +2409,7 @@ export default function MasterSettingsModal({
                         <label className="text-xs font-bold text-slate-800">University Circular Reference</label>
                         <input
                           type="text"
-                          placeholder="e.g. SPPU Circular Ref. 125/2019-20 (Item 4.4)"
+                          placeholder="e.g. Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.4)"
                           value={remunForm.circularReference}
                           onChange={(e) => setRemunForm({ ...remunForm, circularReference: e.target.value })}
                           className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-600"
@@ -2469,7 +2469,7 @@ export default function MasterSettingsModal({
 
                     <div className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
                       <p className="px-3 py-2 bg-brand-50 border-b border-slate-200 text-[11px] text-slate-500">
-                        Honorarium rates as per SPPU Notification 20-12-2019
+                        Honorarium rates as per Savitribai Phule Pune University Notification 20-12-2019
                         (Revised Rates of Remuneration for Examination Work,
                         W.E.F. AY 2019-20). Circular PDFs:{""}
                         <a
@@ -2489,7 +2489,7 @@ export default function MasterSettingsModal({
                             <th className="py-2.5 px-3">Cadre</th>
                             <th className="py-2.5 px-3 text-center">Honorarium Rate</th>
                             <th className="py-2.5 px-3">Payment Basis</th>
-                            <th className="py-2.5 px-3">SPPU Circular Reference</th>
+                            <th className="py-2.5 px-3">Savitribai Phule Pune University Circular Reference</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -2503,7 +2503,7 @@ export default function MasterSettingsModal({
                               <td className="py-2 px-3 text-slate-600">{rate.category}</td>
                               <td className="py-2 px-3 text-center font-bold text-emerald-700 font-mono">₹{rate.sessionRate}</td>
                               <td className="py-2 px-3 text-slate-500 font-medium">{rate.dutyBasis === "PER_SESSION" ? "Per Session" : "Per Day"}</td>
-                              <td className="py-2 px-3 text-slate-500 text-[11px]">{rate.circularReference || "SPPU Approved Rate"}</td>
+                              <td className="py-2 px-3 text-slate-500 text-[11px]">{rate.circularReference || "Savitribai Phule Pune University Approved Rate"}</td>
                             </tr>
                           ))}
                         </tbody>

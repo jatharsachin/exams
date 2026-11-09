@@ -69,7 +69,7 @@ export default function ReportsHubSection({
           {tab === "notice" &&
             "Every candidate's seat number, block-wise — printed straight from the seating chart. No range approximations."}
           {tab === "supervisor" &&
-            "Official SPPU Junior Supervisor statement per block, with candidate signatures and 32-page book balance."}
+            "Official Savitribai Phule Pune University Junior Supervisor statement per block, with candidate signatures and 32-page book balance."}
           {tab === "cap" &&
             "25/30 script bundle wrappers with serial slips for the Pune University CAP centre."}
         </span>

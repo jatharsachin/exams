@@ -416,16 +416,16 @@ export function checkStudentDependency(
   // 2. Main Answer Book Issued / Scanned
   if (student.mainAnswerBookNum && student.mainAnswerBookNum.trim().length > 0) {
     dependentItems.push({
-      category: "Issued SPPU 32-Page Answer Book Barcode",
+      category: "Issued Savitribai Phule Pune University 32-Page Answer Book Barcode",
       count: 1,
       examples: [`Answer Book Serial #${student.mainAnswerBookNum}`],
     });
-    reasons.push(`Official SPPU Answer Book #${student.mainAnswerBookNum} is issued to this student`);
+    reasons.push(`Official Savitribai Phule Pune University Answer Book #${student.mainAnswerBookNum} is issued to this student`);
   }
 
   // 3. Marked Present in a generated examination block.
   //    NOTE: PRESENT is the DEFAULT attendance value for every enrolled
-  //    candidate (candidate form, class-wise enrollment, SPPU import), so
+  //    candidate (candidate form, class-wise enrollment, Savitribai Phule Pune University import), so
   //    treating it as a dependency blocked deletion of *every* candidate
   //    during pre-exam planning. It now only blocks when the candidate is
   //    actually seated & marked present in a generated block.
@@ -447,7 +447,7 @@ export function checkStudentDependency(
     dependentItems.push({
       category: "Disciplinary / Copy Case Record",
       count: 1,
-      examples: ["Recorded under UNFAIR MEANS (SPPU Ordinance 0.259)"],
+      examples: ["Recorded under UNFAIR MEANS (Savitribai Phule Pune University Ordinance 0.259)"],
     });
     reasons.push("Candidate has an open disciplinary incident recorded");
   }

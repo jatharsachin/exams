@@ -313,7 +313,7 @@ export function buildOrderBody(
       return [
         `The processing and declaration of results for ${ctx.sessionName} of Academic Year ${ctx.academicYear}${when} is hereby authorised.`,
         "",
-        "The examination section shall complete the entry of internal / practical marks in the prescribed SPPU format, upload the same to the University marks portal, verify the upload against the hard copy, and declare the result only after the tabulation has been checked by the Chief Conductor.",
+        "The examination section shall complete the entry of internal / practical marks in the prescribed Savitribai Phule Pune University format, upload the same to the University marks portal, verify the upload against the hard copy, and declare the result only after the tabulation has been checked by the Chief Conductor.",
         "",
         "Any discrepancy between the uploaded marks and the departmental record must be reported to this office in writing on the day of detection. Grievances received regarding marks (if any) shall be resolved within fifteen days of receipt, as required by the College Grievance Policy.",
       ].join("\n");

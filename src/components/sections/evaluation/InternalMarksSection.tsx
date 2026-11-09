@@ -164,7 +164,7 @@ export default function InternalMarksSection({
             className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-amber-700 font-bold text-xs border border-slate-200 flex items-center gap-1.5 transition"
           >
             <FileSpreadsheet size={14} />
-            <span>Export SPPU (.xlsx)</span>
+            <span>Export Savitribai Phule Pune University (.xlsx)</span>
           </button>
 
           {/* EXPLICIT SAVE TO DATABASE BUTTON */}
@@ -242,7 +242,7 @@ export default function InternalMarksSection({
           >
             <option value="ALL">All Lock Statuses</option>
             <option value="EDITABLE">Editable Only (Draft)</option>
-            <option value="LOCKED">Locked for SPPU Upload</option>
+            <option value="LOCKED">Locked for Savitribai Phule Pune University Upload</option>
           </select>
         </div>
 

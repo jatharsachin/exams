@@ -141,7 +141,7 @@ export default function DependencyBlockedModal({ result, isOpen, onClose }: Prop
         {/* Footer */}
         <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
           <span className="text-[11px] text-slate-500">
-            SPPU Exam Terminal Database Integrity System
+            Savitribai Phule Pune University Exam Terminal Database Integrity System
           </span>
           <button
             onClick={onClose}

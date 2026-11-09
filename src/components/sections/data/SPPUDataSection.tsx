@@ -66,10 +66,10 @@ export default function SPPUDataSection({
         <SubTabBar
           className="border-b-0 mb-0 bg-transparent px-0"
           tabs={[
-            { key: "import", label: "Import SPPU Namelist", mode: "Data Intake" },
+            { key: "import", label: "Import Savitribai Phule Pune University Namelist", mode: "Data Intake" },
             {
               key: "summary",
-              label: "Paper Summary (SPPU)",
+              label: "Paper Summary (Savitribai Phule Pune University)",
               count: paperSummary.length,
               mode: "Summary Register",
             },

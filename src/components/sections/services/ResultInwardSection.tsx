@@ -4,10 +4,10 @@
 /**
  * Result inward RECORD register.
  *
- * SPPU declares results itself — the college only records WHICH results
+ * Savitribai Phule Pune University declares results itself — the college only records WHICH results
  * have reached it. A candidate-paper shows RECEIVED when its PRN exists in
- * the imported SPPU result sheet, otherwise PENDING. Importing the sheet
- * (SPPU Results screen) clears Pending rows automatically.
+ * the imported Savitribai Phule Pune University result sheet, otherwise PENDING. Importing the sheet
+ * (Savitribai Phule Pune University Results screen) clears Pending rows automatically.
  */
 
 import React, { useMemo, useState } from "react";
@@ -90,9 +90,9 @@ export default function ResultInwardSection({
             <div>
               <h2 className="text-base font-black text-navy-900">Result Inward Register</h2>
               <p className="text-xs text-slate-500 max-w-2xl">
-                SPPU declares results itself — this register only tracks which
+                Savitribai Phule Pune University declares results itself — this register only tracks which
                 candidate-paper results have reached the college. Import the
-                result sheet (SPPU Results) and Pending rows clear automatically.
+                result sheet (Savitribai Phule Pune University Results) and Pending rows clear automatically.
               </p>
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function ResultInwardSection({
         </div>
 
         <p className="text-[10px] text-slate-400">
-          {sessionName} · AY {academicYear} — derived live from the candidate registry and imported SPPU results.
+          {sessionName} · AY {academicYear} — derived live from the candidate registry and imported Savitribai Phule Pune University results.
         </p>
       </div>
 
@@ -185,7 +185,7 @@ export default function ResultInwardSection({
         {filtered.length === 0 ? (
           <div className="p-10 text-center text-slate-400 text-xs">
             {students.length === 0
-              ? "No candidates registered yet. Import the SPPU namelist first."
+              ? "No candidates registered yet. Import the Savitribai Phule Pune University namelist first."
               : "No records match the current filter."}
           </div>
         ) : (

@@ -4,7 +4,7 @@
 /**
  * Unfair Means (UM) case RECORD register.
  *
- * The case itself is decided by the university under SPPU Ordinance 0.259 —
+ * The case itself is decided by the university under Savitribai Phule Pune University Ordinance 0.259 —
  * the college records the incident (who, which paper, which block, what
  * action was taken on the spot) and tracks the reference number so the
  * file can be produced on demand.
@@ -165,7 +165,7 @@ export default function UnfairMeansSection({
                 Unfair Means Case Register
               </h2>
               <p className="text-xs text-slate-500 max-w-2xl">
-                Cases under SPPU Ordinance 0.259. The university decides the
+                Cases under Savitribai Phule Pune University Ordinance 0.259. The university decides the
                 punishment — the college records the incident so the file (paper
                 seized, reporting supervisor, reference number) is complete.
               </p>

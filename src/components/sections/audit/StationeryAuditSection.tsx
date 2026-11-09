@@ -35,18 +35,18 @@ interface StationeryAuditSectionProps {
 type Tab = "ledger" | "receipts" | "issues";
 
 const ITEM_TYPES = [
-  "32-Page Main Answer Book (SPPU)",
-  "24-Page Main Answer Book (SPPU)",
-  "SPPU Barcode Stickers (Identity Mask)",
-  "SPPU Hollow Craft Stickers (Black)",
+  "32-Page Main Answer Book (Savitribai Phule Pune University)",
+  "24-Page Main Answer Book (Savitribai Phule Pune University)",
+  "Savitribai Phule Pune University Barcode Stickers (Identity Mask)",
+  "Savitribai Phule Pune University Hollow Craft Stickers (Black)",
   "OMR Sheet",
   "Other",
 ];
 
 const SOURCES = [
-  "SPPU Godown (examinward.unipune.ac.in/Godown)",
-  "SPPU University Examination Department",
-  "SPPU Central Office / Store",
+  "Savitribai Phule Pune University Godown (examinward.unipune.ac.in/Godown)",
+  "Savitribai Phule Pune University University Examination Department",
+  "Savitribai Phule Pune University Central Office / Store",
   "Printed locally at college",
   "Other",
 ];
@@ -809,7 +809,7 @@ export default function StationeryAuditSection({
             {issues.length === 0 ? (
               <div className="p-10 text-center text-slate-400 text-xs">
                 No handovers recorded. At exam time, enter who carried how many
-                answer sheets / barcodes to which block — the audit trail SPPU
+                answer sheets / barcodes to which block — the audit trail Savitribai Phule Pune University
                 asks for in the strong room inspection.
               </div>
             ) : (

@@ -13,10 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SPPU Exam Operations Terminal | Center 0234 (BJCA)",
-  description: "Hon. B. J. College, Ale - Senior College SPPU Examination Operations & Seating Terminal",
+  title: "Savitribai Phule Pune University Exam Operations Terminal | Center 0234 (BJCA)",
+  description: "Hon. B. J. College, Ale - Senior College Savitribai Phule Pune University Examination Operations & Seating Terminal",
   manifest: "/manifest.webmanifest",
-  applicationName: "SPPU EMS",
+  applicationName: "Savitribai Phule Pune University EMS",
 };
 
 /** Mobile-first viewport + PWA theme color. */

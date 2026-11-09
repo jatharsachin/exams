@@ -78,7 +78,7 @@ export interface RemunerationRateMaster {
   sessionRate: number; // in ₹ per session
   dailyAllowanceDA: number; // in ₹ per day (for external)
   travelAllowanceTA: number; // in ₹ per day (for external conveyance)
-  circularReference: string; // e.g., "SPPU Circular Ref. 125/2019-20 & Remuneration Notification"
+  circularReference: string; // e.g., "Savitribai Phule Pune University Circular Ref. 125/2019-20 & Remuneration Notification"
   dutyBasis: "PER_SESSION" | "PER_DAY";
 }
 
@@ -154,7 +154,7 @@ export interface CollegeProfile {
 /**
  * Default identity of the center. This is the *default* only — the live values
  * are editable in Masters → College Profile and persisted with the database,
- * because the center code and PUNCODE are printed on every SPPU document and
+ * because the center code and PUNCODE are printed on every Savitribai Phule Pune University document and
  * uploaded to the university portal.
  */
 export const COLLEGE_PROFILE: CollegeProfile = {
@@ -165,7 +165,7 @@ export const COLLEGE_PROFILE: CollegeProfile = {
   punCode: "CAAP014250",
   establishedYear: "1993",
   naacGrade: "Accredited",
-  affiliatedUniversity: "Savitribai Phule Pune University (SPPU)",
+  affiliatedUniversity: "Savitribai Phule Pune University",
   principalName: "Dr. Subhash K. Wadekar",
   ceoName: "College Examination Officer (CEO)",
   helpline: "02132-263222 / 263444",
@@ -189,9 +189,9 @@ export const DAILY_SLOTS: DailySlotType[] = [
 ];
 
 export const SPPU_PORTALS = [
-  { name: "SPPU Internal Marks Portal", url: "https://intmarks.unipune.ac.in", desc: "Upload continuous internal evaluation & practical viva marks" },
-  { name: "SPPU SPS (Student Profiles)", url: "https://sps.unipune.ac.in", desc: "Hall ticket verification and student exam registrations" },
-  { name: "SPPU Central Exam Portal", url: "https://exam.unipune.ac.in", desc: "Official timetables, circulars, and university orders" },
+  { name: "Savitribai Phule Pune University Internal Marks Portal", url: "https://intmarks.unipune.ac.in", desc: "Upload continuous internal evaluation & practical viva marks" },
+  { name: "Savitribai Phule Pune University SPS (Student Profiles)", url: "https://sps.unipune.ac.in", desc: "Hall ticket verification and student exam registrations" },
+  { name: "Savitribai Phule Pune University Central Exam Portal", url: "https://exam.unipune.ac.in", desc: "Official timetables, circulars, and university orders" },
 ];
 
 export const SAMPLE_DEPARTMENTS: MasterDepartment[] = [
@@ -335,7 +335,7 @@ export const SAMPLE_STAFF: MasterStaff[] = [
   { id: "st-ceo", employeeCode: "ADM-002", fullName: "Prof. S. R. Wakchaure", designation: "College Examination Officer (CEO)", department: "Examination Cell", phone: "9822100002", dutyCount: 5, isAvailable: true, category: "ADMINISTRATIVE" },
 
   // External University Appointee Senior Supervisor
-  { id: "st-ext", employeeCode: "EXT-801", fullName: "Dr. V. M. Shirole", designation: "External Senior Supervisor", department: "SPPU University Appointee", phone: "9422501234", dutyCount: 4, isAvailable: true, category: "TEACHING", isExternal: true, collegeName: "Arts, Commerce & Science College, Narayangaon" },
+  { id: "st-ext", employeeCode: "EXT-801", fullName: "Dr. V. M. Shirole", designation: "External Senior Supervisor", department: "Savitribai Phule Pune University University Appointee", phone: "9422501234", dutyCount: 4, isAvailable: true, category: "TEACHING", isExternal: true, collegeName: "Arts, Commerce & Science College, Narayangaon" },
 
   // Internal Teaching Faculty (Sr. / Jr. Supervisors)
   { id: "st1", employeeCode: "FAC-014", fullName: "Dr. B. K. Shinde", designation: "Associate Professor", department: "Chemistry", phone: "9822401122", dutyCount: 4, isAvailable: true, category: "TEACHING" },
@@ -364,7 +364,7 @@ export const SPPU_DEFAULT_REMUNERATION_RATES: RemunerationRateMaster[] = [
     sessionRate: 300,
     dailyAllowanceDA: 0,
     travelAllowanceTA: 0,
-    circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.1)",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.1)",
     dutyBasis: "PER_DAY",
   },
   {
@@ -375,7 +375,7 @@ export const SPPU_DEFAULT_REMUNERATION_RATES: RemunerationRateMaster[] = [
     sessionRate: 250,
     dailyAllowanceDA: 0,
     travelAllowanceTA: 0,
-    circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.2)",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.2)",
     dutyBasis: "PER_DAY",
   },
   {
@@ -386,7 +386,7 @@ export const SPPU_DEFAULT_REMUNERATION_RATES: RemunerationRateMaster[] = [
     sessionRate: 250,
     dailyAllowanceDA: 150,
     travelAllowanceTA: 150,
-    circularReference: "SPPU Circular Ref. 125/2019-20 & TA/DA Circular",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 & TA/DA Circular",
     dutyBasis: "PER_SESSION",
   },
   {
@@ -397,7 +397,7 @@ export const SPPU_DEFAULT_REMUNERATION_RATES: RemunerationRateMaster[] = [
     sessionRate: 200,
     dailyAllowanceDA: 0,
     travelAllowanceTA: 0,
-    circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.3)",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.3)",
     dutyBasis: "PER_SESSION",
   },
   {
@@ -408,7 +408,7 @@ export const SPPU_DEFAULT_REMUNERATION_RATES: RemunerationRateMaster[] = [
     sessionRate: 150,
     dailyAllowanceDA: 0,
     travelAllowanceTA: 0,
-    circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.4)",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.4)",
     dutyBasis: "PER_SESSION",
   },
   {
@@ -419,7 +419,7 @@ export const SPPU_DEFAULT_REMUNERATION_RATES: RemunerationRateMaster[] = [
     sessionRate: 125,
     dailyAllowanceDA: 0,
     travelAllowanceTA: 0,
-    circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.5)",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.5)",
     dutyBasis: "PER_SESSION",
   },
   {
@@ -430,7 +430,7 @@ export const SPPU_DEFAULT_REMUNERATION_RATES: RemunerationRateMaster[] = [
     sessionRate: 90,
     dailyAllowanceDA: 0,
     travelAllowanceTA: 0,
-    circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.6)",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.6)",
     dutyBasis: "PER_SESSION",
   },
   {
@@ -441,7 +441,7 @@ export const SPPU_DEFAULT_REMUNERATION_RATES: RemunerationRateMaster[] = [
     sessionRate: 60,
     dailyAllowanceDA: 0,
     travelAllowanceTA: 0,
-    circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.7)",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.7)",
     dutyBasis: "PER_SESSION",
   },
   {
@@ -452,7 +452,7 @@ export const SPPU_DEFAULT_REMUNERATION_RATES: RemunerationRateMaster[] = [
     sessionRate: 50,
     dailyAllowanceDA: 0,
     travelAllowanceTA: 0,
-    circularReference: "SPPU Circular Ref. 125/2019-20 (Item 4.8)",
+    circularReference: "Savitribai Phule Pune University Circular Ref. 125/2019-20 (Item 4.8)",
     dutyBasis: "PER_SESSION",
   },
 ];
@@ -489,7 +489,7 @@ export function generateSampleDuties(): DutyAssignmentRecord[] {
       staffId: "st-ext",
       staffName: "Dr. V. M. Shirole",
       employeeCode: "EXT-801",
-      department: "SPPU Appointee",
+      department: "Savitribai Phule Pune University Appointee",
       isExternal: true,
       externalCollegeName: "ACS College, Narayangaon",
       taClaimed: 150,
@@ -608,10 +608,10 @@ export function generateSampleDuties(): DutyAssignmentRecord[] {
 }
 
 export const SAMPLE_INVENTORY: InventoryRecord[] = [
-  { id: "inv1", itemType: "32-Page Main Answer Book (SPPU)", description: "Standard SPPU Theory booklet with OMR bar & serial", openingStock: 5000, issuedToday: 180, used: 172, spoiled: 2, balanceStock: 4818 },
-  { id: "inv2", itemType: "24-Page Main Answer Book (SPPU)", description: "B.A. / B.Com non-mathematical theory exams", openingStock: 4000, issuedToday: 120, used: 118, spoiled: 0, balanceStock: 3880 },
-  { id: "inv4", itemType: "SPPU Barcode Stickers (Identity Mask)", description: "Uni-directional Barcode serial sticker per student", openingStock: 5000, issuedToday: 300, used: 290, spoiled: 2, balanceStock: 4698 },
-  { id: "inv5", itemType: "SPPU Hollow Craft Stickers (Black)", description: "Security holographic sticker pasted over barcode", openingStock: 5000, issuedToday: 300, used: 290, spoiled: 1, balanceStock: 4699 },
+  { id: "inv1", itemType: "32-Page Main Answer Book (Savitribai Phule Pune University)", description: "Standard Savitribai Phule Pune University Theory booklet with OMR bar & serial", openingStock: 5000, issuedToday: 180, used: 172, spoiled: 2, balanceStock: 4818 },
+  { id: "inv2", itemType: "24-Page Main Answer Book (Savitribai Phule Pune University)", description: "B.A. / B.Com non-mathematical theory exams", openingStock: 4000, issuedToday: 120, used: 118, spoiled: 0, balanceStock: 3880 },
+  { id: "inv4", itemType: "Savitribai Phule Pune University Barcode Stickers (Identity Mask)", description: "Uni-directional Barcode serial sticker per student", openingStock: 5000, issuedToday: 300, used: 290, spoiled: 2, balanceStock: 4698 },
+  { id: "inv5", itemType: "Savitribai Phule Pune University Hollow Craft Stickers (Black)", description: "Security holographic sticker pasted over barcode", openingStock: 5000, issuedToday: 300, used: 290, spoiled: 1, balanceStock: 4699 },
 ];
 
 /**
@@ -622,7 +622,7 @@ export const SAMPLE_INVENTORY: InventoryRecord[] = [
 /**
  * Removes duplicate candidate rows while keeping multi-paper enrollment intact.
  *
- * IMPORTANT: A single SPPU candidate appears once PER PAPER (same PRN + same seat
+ * IMPORTANT: A single Savitribai Phule Pune University candidate appears once PER PAPER (same PRN + same seat
  * number for every subject they appear for). Deduplicating on PRN/seat alone
  * therefore silently discarded a student's other papers — so uniqueness is
  * enforced on the (Seat Number, Subject) pair instead.
@@ -639,7 +639,7 @@ export function deduplicateCandidates(candidates: StudentCandidate[]): {
     const seat = c.seatNumber.trim().toUpperCase();
     const prn = c.prnNumber.trim();
     const subject = c.subjectCode.trim().toUpperCase();
-    // Seat number is SPPU's per-paper identifier, so it takes precedence;
+    // Seat number is Savitribai Phule Pune University's per-paper identifier, so it takes precedence;
     // fall back to PRN only when no seat number is available.
     return seat ? `SEAT:${seat}|SUB:${subject}` : `PRN:${prn}|SUB:${subject}`;
   };
@@ -675,7 +675,7 @@ export function generateSampleStudents(): StudentCandidate[] {
   bscNames.forEach((name, i) => {
     students.push({
       registrationId: `reg-bsc-${i + 1}`,
-      // PRN hi seat number hai (SPPU rule) — dono ek hi value rakhe hain.
+      // PRN hi seat number hai (Savitribai Phule Pune University rule) — dono ek hi value rakhe hain.
       seatNumber: `120210${400 + i}`,
       prnNumber: `120210${400 + i}`,
       studentName: name,
@@ -701,7 +701,7 @@ export function generateSampleStudents(): StudentCandidate[] {
   bcomNames.forEach((name, i) => {
     students.push({
       registrationId: `reg-bcom-${i + 1}`,
-      // PRN hi seat number hai (SPPU rule) — dono ek hi value rakhe hain.
+      // PRN hi seat number hai (Savitribai Phule Pune University rule) — dono ek hi value rakhe hain.
       seatNumber: `120210${500 + i}`,
       prnNumber: `120210${500 + i}`,
       studentName: name,
@@ -730,9 +730,9 @@ export function generateSamplePracticalMarks(): PracticalMarkRecord[] {
   })).map(r => ({ ...r, total: r.internalTest + r.practicalExam }));
 }
 
-// SPPU Multi-Course Consolidated Examination Timetable Schedule
+// Savitribai Phule Pune University Multi-Course Consolidated Examination Timetable Schedule
 /**
- * SPPU "College Summary Statement" — subject-wise candidate count received from
+ * Savitribai Phule Pune University "College Summary Statement" — subject-wise candidate count received from
  * the university (SharePoint: College Summary Statements & Students Seating
  * Arrangement). Reconciled against locally registered candidates.
  */
@@ -740,13 +740,13 @@ export interface PaperSummaryRecord {
   subjectCode: string;
   subjectName: string;
   universityCount: number;
-  /** Comma separated seat numbers, if provided by SPPU */
+  /** Comma separated seat numbers, if provided by Savitribai Phule Pune University */
   seatNumbers?: string;
   importedAt: string;
 }
 
 /**
- * Result record imported from SPPU result sheets (onlineresults.unipune.ac.in /
+ * Result record imported from Savitribai Phule Pune University result sheets (onlineresults.unipune.ac.in /
  * pass lists). result: PASS | FAIL | ABSENT | raw university value.
  */
 export interface ExamResultRecord {
@@ -756,7 +756,7 @@ export interface ExamResultRecord {
   result: string;
   /** Total marks / SGPA kept as string for flexibility */
   totalMarks: string;
-  /** Date the college recorded this result (inward register). SPPU decides
+  /** Date the college recorded this result (inward register). Savitribai Phule Pune University decides
    * the result — this date only tracks when the copy reached us. */
   receivedDate?: string;
 }
@@ -767,7 +767,7 @@ export interface ExamResultRecord {
  * within 15 days of receipt.
  */
 /**
- * Goods inwarded from the university (SPPU Godown / Examination Department) —
+ * Goods inwarded from the university (Savitribai Phule Pune University Godown / Examination Department) —
  * answer sheets and security barcodes received at the college strong room.
  */
 export interface StockReceiptRecord {
@@ -777,7 +777,7 @@ export interface StockReceiptRecord {
   quantity: number;
   serialFrom?: string;
   serialTo?: string;
-  /** SPPU Godown / University Examination Dept / Central Office / Other */
+  /** Savitribai Phule Pune University Godown / University Examination Dept / Central Office / Other */
   source: string;
   /** University challan / receipt / bill number */
   receiptNo: string;
@@ -899,7 +899,7 @@ export interface ExamGrievanceRecord {
   resolvedDate?: string;
 }
 
-/** SPPU photocopy / revaluation form inwarded at the college. */
+/** Savitribai Phule Pune University photocopy / revaluation form inwarded at the college. */
 export interface RevaluationRecord {
   id: string;
   prnNumber: string;
@@ -915,7 +915,7 @@ export interface RevaluationRecord {
   remarks?: string;
 }
 
-/** Unfair means / copy case under SPPU Ordinance 0.259. */
+/** Unfair means / copy case under Savitribai Phule Pune University Ordinance 0.259. */
 export interface UnfairMeansCase {
   id: string;
   prnNumber: string;
@@ -977,7 +977,7 @@ export interface ExamScheduleEntry {
 }
 
 export const SAMPLE_EXAM_TIMETABLE: ExamScheduleEntry[] = [
-  // --- REAL SPPU MARCH/APRIL 2024 COMBINED MORNING TIMETABLE (BJ College Ale) ---
+  // --- REAL Savitribai Phule Pune University MARCH/APRIL 2024 COMBINED MORNING TIMETABLE (BJ College Ale) ---
   {
     id: "tt-sppu-m-01",
     examDate: "2024-04-23",
@@ -1204,7 +1204,7 @@ export const SAMPLE_EXAM_TIMETABLE: ExamScheduleEntry[] = [
     sessionName: "Summer Session (Mar/Apr)",
   },
 
-  // --- REAL SPPU MARCH/APRIL 2024 COMBINED AFTERNOON TIMETABLE (BJ College Ale) ---
+  // --- REAL Savitribai Phule Pune University MARCH/APRIL 2024 COMBINED AFTERNOON TIMETABLE (BJ College Ale) ---
   // Day 1 Afternoon: 2024-04-23
   {
     id: "tt-sppu-a-01",

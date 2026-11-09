@@ -203,7 +203,7 @@ export default function CentralNoticeBoardReport({
         <div className={isInline ? "print-sheet p-6 sm:p-8 print:p-0" : "print-sheet overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible"}>
 
         {/* ====================================================================
-            OFFICIAL SPPU & COLLEGE LETTERHEAD
+            OFFICIAL Savitribai Phule Pune University & COLLEGE LETTERHEAD
         ==================================================================== */}
         <div className="border-b-2 border-black pb-3 mb-4 flex items-center justify-between gap-4">
           <div className="shrink-0">
@@ -221,7 +221,7 @@ export default function CentralNoticeBoardReport({
               {collegeProfile.establishedYear}
             </p>
             <p className="text-xs font-bold text-gray-900 mt-1 uppercase">
-              SPPU Theory Examination -{" "}
+              Savitribai Phule Pune University Theory Examination -{" "}
               {displaySessionName}
             </p>
             <div className="inline-block bg-black text-white px-6 py-1.5 text-sm font-black mt-2 uppercase tracking-widest rounded-xs">
@@ -384,7 +384,7 @@ export default function CentralNoticeBoardReport({
             <li>Candidates must occupy their assigned bench at least 20 minutes before the commencement of the exam.</li>
             <li>Mobile phones, smartwatches, and programmable calculators are strictly prohibited in the exam block.</li>
             <li>Check that the Barcode sticker pasted on your main answer book matches your PRN number.</li>
-            <li>Do not write anything on the question paper except your SPPU PRN Number.</li>
+            <li>Do not write anything on the question paper except your Savitribai Phule Pune University PRN Number.</li>
             <li>Locate your Block Number and Room Number from this chart before proceeding to the examination hall.</li>
           </ol>
         </div>

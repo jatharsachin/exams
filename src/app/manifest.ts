@@ -9,10 +9,10 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SPPU Exam Operations Terminal — BJ College Ale (Center 0234)",
-    short_name: "SPPU EMS",
+    name: "Savitribai Phule Pune University Exam Operations Terminal — BJ College Ale (Center 0234)",
+    short_name: "Savitribai Phule Pune University EMS",
     description:
-      "Examination operations, seating, attendance and records for SPPU affiliated college examination centres.",
+      "Examination operations, seating, attendance and records for Savitribai Phule Pune University affiliated college examination centres.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

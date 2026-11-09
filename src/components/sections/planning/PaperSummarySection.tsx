@@ -45,7 +45,7 @@ const STATUS_STYLES: Record<SummaryStatus, string> = {
 const STATUS_LABEL: Record<SummaryStatus, string> = {
   MATCH: "MATCH",
   MISMATCH: "MISMATCH",
-  NOT_IN_SPPU: "NOT IN SPPU FILE",
+  NOT_IN_SPPU: "NOT IN Savitribai Phule Pune University FILE",
 };
 
 export default function PaperSummarySection({
@@ -59,7 +59,7 @@ export default function PaperSummarySection({
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"ok" | "err">("ok");
 
-  // Reconcile SPPU subject-wise summary vs locally registered candidates
+  // Reconcile Savitribai Phule Pune University subject-wise summary vs locally registered candidates
   const rows = useMemo<SummaryRow[]>(() => {
     const collegeMap = new Map<
       string,
@@ -120,7 +120,7 @@ export default function PaperSummarySection({
       });
     }
 
-    // Attention first: mismatches, then SPPU-only gaps, then the rest
+    // Attention first: mismatches, then Savitribai Phule Pune University-only gaps, then the rest
     const priority: Record<SummaryStatus, number> = {
       MISMATCH: 0,
       NOT_IN_SPPU: 1,
@@ -144,7 +144,7 @@ export default function PaperSummarySection({
   }, [rows, searchQuery]);
 
   const uniTotal = paperSummary.reduce((sum, p) => sum + p.universityCount, 0);
-  // College exam forms not yet inwarded — reconciles the SPPU count against
+  // College exam forms not yet inwarded — reconciles the Savitribai Phule Pune University count against
   // what the exam cell physically holds.
   const pendingForms = students.filter((s) => s.formStatus === "PENDING").length;
   const mismatchCount = rows.filter((r) => r.status === "MISMATCH").length;
@@ -191,7 +191,7 @@ export default function PaperSummarySection({
   const handleClear = () => {
     if (
       !window.confirm(
-        "Clear the imported SPPU subject summary? Local student data will not be affected.",
+        "Clear the imported Savitribai Phule Pune University subject summary? Local student data will not be affected.",
       )
     )
       return;
@@ -213,7 +213,7 @@ export default function PaperSummarySection({
                 College Summary Statement — Paper-wise Candidate Count
               </h2>
               <p className="text-slate-500 text-xs max-w-2xl mt-1">
-                Upload the SPPU subject-wise summary (with seat numbers) received
+                Upload the Savitribai Phule Pune University subject-wise summary (with seat numbers) received
                 from the university —{""}
                 <span className="text-brand-700 font-mono">
                   College Summary Statements &amp; Students Seating Arrangement
@@ -238,7 +238,7 @@ export default function PaperSummarySection({
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
             >
               <Upload size={14} />
-              <span>Upload SPPU Summary</span>
+              <span>Upload Savitribai Phule Pune University Summary</span>
             </button>
             <button
               onClick={downloadPaperSummaryTemplate}
@@ -280,7 +280,7 @@ export default function PaperSummarySection({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-              SPPU Papers
+              Savitribai Phule Pune University Papers
             </span>
             <div className="text-lg font-black text-navy-900 font-mono">
               {paperSummary.length}
@@ -288,7 +288,7 @@ export default function PaperSummarySection({
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-              SPPU Candidates
+              Savitribai Phule Pune University Candidates
             </span>
             <div className="text-lg font-black text-navy-900 font-mono">
               {uniTotal}
@@ -314,7 +314,7 @@ export default function PaperSummarySection({
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-              Mismatch / Not in SPPU
+              Mismatch / Not in Savitribai Phule Pune University
             </span>
             <div
               className={`text-lg font-black font-mono ${
@@ -359,7 +359,7 @@ export default function PaperSummarySection({
             </p>
             {rows.length === 0 && (
               <p>
-                Upload the SPPU subject-wise summary Excel, or register
+                Upload the Savitribai Phule Pune University subject-wise summary Excel, or register
                 candidates first — counts will appear here automatically.
               </p>
             )}
@@ -376,7 +376,7 @@ export default function PaperSummarySection({
                     Subject Name
                   </th>
                   <th className="px-4 py-3 text-center text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    SPPU Count
+                    Savitribai Phule Pune University Count
                   </th>
                   <th className="px-4 py-3 text-center text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     College Count

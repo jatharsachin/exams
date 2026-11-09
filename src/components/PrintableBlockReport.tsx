@@ -77,7 +77,7 @@ export default function PrintableBlockReport({
         {/* Scrollable Report Content */}
         <div className={isInline ? "print-sheet p-6 sm:p-8 print:p-0" : "print-sheet overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible"}>
 
-        {/* SPPU Official College Header */}
+        {/* Savitribai Phule Pune University Official College Header */}
         <div className="border-b-2 border-black pb-3 mb-4 flex items-center justify-between gap-4">
           <div className="shrink-0">
             <CollegeLogo size={62} />
@@ -94,7 +94,7 @@ export default function PrintableBlockReport({
               PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
             </p>
             <p className="text-[11px] font-bold text-gray-900 mt-0.5 uppercase">
-              SPPU Examination - {sessionName}
+              Savitribai Phule Pune University Examination - {sessionName}
             </p>
             <h2 className="text-xs font-black underline mt-1 tracking-wider uppercase">
               JUNIOR SUPERVISOR&apos;S REPORT & SEATING ATTENDANCE SHEET
@@ -186,11 +186,11 @@ export default function PrintableBlockReport({
           </tbody>
         </table>
 
-        {/* Exam Concessions — SPPU Circular 446-2025 (Divyang / Medical-ground) */}
+        {/* Exam Concessions — Savitribai Phule Pune University Circular 446-2025 (Divyang / Medical-ground) */}
         {block.allocations.some((a) => a.concessionType) && (
           <div className="mt-3 border border-black p-2 text-[11px]">
             <strong className="uppercase">
-              Exam Concessions (SPPU Circular 446-2025) — provide facilities to
+              Exam Concessions (Savitribai Phule Pune University Circular 446-2025) — provide facilities to
               the following candidate(s):
             </strong>
             <ul className="list-disc ml-5 mt-1">

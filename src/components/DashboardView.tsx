@@ -144,7 +144,7 @@ export default function DashboardView({
                   "text-slate-500"
                 }`}
               >
-                {collegeProfile.location} • Affiliated to SPPU • Center {collegeProfile.centerCode}
+                {collegeProfile.location} • Affiliated to Savitribai Phule Pune University • Center {collegeProfile.centerCode}
               </p>
               {/* Reference signature accent bar */}
               <span className="accent-bar mt-3" />
@@ -264,7 +264,7 @@ export default function DashboardView({
 
       {/* 3. FOUR CORE WORKFLOW LAUNCHER CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {/* SPPU Sync */}
+        {/* Savitribai Phule Pune University Sync */}
         <div
           onClick={() => onNavigate("sppu-data")}
           className={`group cursor-pointer p-4 rounded-xl border transition-all relative overflow-hidden ${
@@ -277,7 +277,7 @@ export default function DashboardView({
             </div>
           </div>
           <h3 className={`font-bold text-sm mt-3 group-hover:text-brand-700 transition ${"text-navy-900"}`}>
-            SPPU University Sync
+            Savitribai Phule Pune University University Sync
           </h3>
           <p className={`text-xs mt-1 line-clamp-2 ${"text-slate-500"}`}>
             Import university student hall tickets, parse PRN/Seat numbers, and deduplicate records.
@@ -450,7 +450,7 @@ export default function DashboardView({
               </h3>
             </div>
             <p className={`text-xs mt-1 ${"text-slate-500"}`}>
-              All mandatory SPPU college reports generated automatically from Masters &amp; student registries with 0 manual typing
+              All mandatory Savitribai Phule Pune University college reports generated automatically from Masters &amp; student registries with 0 manual typing
             </p>
           </div>
 
@@ -536,7 +536,7 @@ export default function DashboardView({
               Junior Supervisor Report
             </h4>
             <p className={`text-[11px] mt-1 line-clamp-2 ${"text-slate-500"}`}>
-              Official SPPU Junior Supervisor statement, candidate signatures &amp; 32P book balance.
+              Official Savitribai Phule Pune University Junior Supervisor statement, candidate signatures &amp; 32P book balance.
             </p>
             <div className="mt-3 text-[11px] font-bold text-emerald-700 flex items-center gap-1 group-hover:translate-x-1 transition">
               <span>Print Block Reports</span>
@@ -590,7 +590,7 @@ export default function DashboardView({
               Supervisor Duty Orders &amp; Bills
             </h4>
             <p className={`text-[11px] mt-1 line-clamp-2 ${"text-slate-500"}`}>
-              Fair-share duty allocations, official appointment orders &amp; SPPU honorarium bills.
+              Fair-share duty allocations, official appointment orders &amp; Savitribai Phule Pune University honorarium bills.
             </p>
             <div className="mt-3 text-[11px] font-bold text-brand-700 flex items-center gap-1 group-hover:translate-x-1 transition">
               <span>Duty Roster &amp; Bills</span>
@@ -619,7 +619,7 @@ export default function DashboardView({
                 Course &amp; Stream Candidate Distribution
               </h3>
               <p className={`text-xs ${"text-slate-500"}`}>
-                Candidates seated according to SPPU course codes
+                Candidates seated according to Savitribai Phule Pune University course codes
               </p>
             </div>
             <span

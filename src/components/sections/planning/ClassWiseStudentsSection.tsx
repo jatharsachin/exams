@@ -295,7 +295,7 @@ export default function ClassWiseStudentsSection({
     if (modalMode === "add") {
       const newCand: StudentCandidate = {
         registrationId: `reg-${selectedClassCode}-${Date.now()}`,
-        // PRN hi seat number hai (SPPU rule).
+        // PRN hi seat number hai (Savitribai Phule Pune University rule).
         seatNumber: data.prnNumber.trim(),
         prnNumber: data.prnNumber.trim(),
         studentName: data.studentName.trim().toUpperCase(),
@@ -361,7 +361,7 @@ export default function ClassWiseStudentsSection({
           s.registrationId === editingRegistrationId
             ? {
                 ...s,
-                // PRN hi seat number hai (SPPU rule).
+                // PRN hi seat number hai (Savitribai Phule Pune University rule).
                 seatNumber: enrollForm.prnNumber.trim(),
                 prnNumber: enrollForm.prnNumber.trim(),
                 studentName: enrollForm.studentName.trim().toUpperCase(),
@@ -383,7 +383,7 @@ export default function ClassWiseStudentsSection({
         const matched = subjects.find((s) => s.subjectCode === code);
         return {
           registrationId: `reg-${selectedClassCode}-${Date.now()}-${idx}`,
-          // PRN hi seat number hai (SPPU rule).
+          // PRN hi seat number hai (Savitribai Phule Pune University rule).
           seatNumber: enrollForm.prnNumber.trim(),
           prnNumber: enrollForm.prnNumber.trim(),
           studentName: enrollForm.studentName.trim().toUpperCase(),
@@ -569,7 +569,7 @@ export default function ClassWiseStudentsSection({
                 </div>
               </div>
 
-              {/* Row 2b: Exam Concession (SPPU Circular 446-2025) */}
+              {/* Row 2b: Exam Concession (Savitribai Phule Pune University Circular 446-2025) */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
@@ -931,8 +931,8 @@ export default function ClassWiseStudentsSection({
                           title={
                             cand.concessionNote ||
                             (cand.concessionType === "DIVYANG"
-                              ? "Divyang candidate — facilities per SPPU Circular 446-2025"
-                              : "Medical-ground concession per SPPU Circular 446-2025")
+                              ? "Divyang candidate — facilities per Savitribai Phule Pune University Circular 446-2025"
+                              : "Medical-ground concession per Savitribai Phule Pune University Circular 446-2025")
                           }
                           className={`ml-2 px-1.5 py-0.5 rounded text-[9px] font-black border align-middle cursor-help ${
                             cand.concessionType === "DIVYANG"

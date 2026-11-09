@@ -139,7 +139,7 @@ export default function Sidebar({
           }`}
         >
         <div className="flex items-center gap-3 overflow-hidden">
-          {/* Dual Logos (SPPU + BJ College) */}
+          {/* Dual Logos (Savitribai Phule Pune University + BJ College) */}
           <div className="flex items-center -space-x-2 shrink-0">
             <div className="relative z-10">
               <CollegeLogo size={36} className="drop-shadow-xs" />
@@ -163,7 +163,7 @@ export default function Sidebar({
                   "text-slate-500"
                 }`}
               >
-                B.J. College, Ale | SPPU Affiliated
+                B.J. College, Ale | Savitribai Phule Pune University Affiliated
               </p>
             </div>
           )}
@@ -240,9 +240,9 @@ export default function Sidebar({
                           }`}
                           title={item.label}
                         >
-                          <div className="flex items-center gap-2.5 truncate">
-                            <ItemIcon size={14} className={"text-slate-400"} />
-                            {isOpen && <span className="truncate">{item.label}</span>}
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <ItemIcon size={14} className={"text-slate-400 shrink-0"} />
+                            {isOpen && <span className="leading-snug">{item.label}</span>}
                           </div>
                           {isOpen && <ExternalLink size={10} className={"text-slate-400"} />}
                         </a>
@@ -260,16 +260,16 @@ export default function Sidebar({
                             : "text-slate-600 hover:bg-slate-50 hover:text-navy-900 font-medium border-transparent"
                         }`}
                       >
-                        <div className="flex items-center gap-2.5 truncate">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <ItemIcon
                             size={15}
                             className={
                               isItemActive
-                                ? "text-brand-700"
-                                : "text-slate-400"
+                                ? "text-brand-700 shrink-0"
+                                : "text-slate-400 shrink-0"
                             }
                           />
-                          {isOpen && <span className="truncate">{item.label}</span>}
+                          {isOpen && <span className="leading-snug">{item.label}</span>}
                         </div>
                         {isOpen && isItemActive && (
                           <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />

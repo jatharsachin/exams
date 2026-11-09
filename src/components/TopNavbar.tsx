@@ -96,7 +96,7 @@ export default function TopNavbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // SPPU naming: for AY 2026-2027 the winter (Oct/Nov) exam belongs to 2026 and
+  // Savitribai Phule Pune University naming: for AY 2026-2027 the winter (Oct/Nov) exam belongs to 2026 and
   // the summer (Mar/Apr) exam to 2027 — never "Winter 2026-2027".
   const [ayStart, ayEnd] = academicYear.split("-");
   const sessionChipLabel =
@@ -131,8 +131,8 @@ export default function TopNavbar({
       {/* Reference signature: university navy hairline across the very top */}
       <div className="absolute inset-x-0 top-0 h-1 bg-navy-900" />
       <div className="flex items-center justify-between w-full h-16">
-      {/* 1. LEFT: Toggle Button + Title, Breadcrumb & SPPU Subtitle */}
-      {/* 1. LEFT: Toggle Button + Title, Breadcrumb & SPPU Subtitle */}
+      {/* 1. LEFT: Toggle Button + Title, Breadcrumb & Savitribai Phule Pune University Subtitle */}
+      {/* 1. LEFT: Toggle Button + Title, Breadcrumb & Savitribai Phule Pune University Subtitle */}
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <button
           onClick={onToggleSidebar}
@@ -152,7 +152,7 @@ export default function TopNavbar({
                 "text-navy-900"
               }`}
             >
-              SPPU Exam System
+              Savitribai Phule Pune University Exam System
             </h1>
             <span
               className={`hidden xl:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
@@ -191,12 +191,12 @@ export default function TopNavbar({
               "text-slate-500"
             }`}
           >
-            SPPU | AY {academicYear}
+            Savitribai Phule Pune University | AY {academicYear}
           </p>
         </div>
       </div>
 
-      {/* 2. RIGHT: Universal Search, Session Selector, Year End, Notifications, SPPU Portal & Settings */}
+      {/* 2. RIGHT: Universal Search, Session Selector, Year End, Notifications, Savitribai Phule Pune University Portal & Settings */}
       <div className="flex items-center gap-2.5">
         {/* Universal Search Bar Pill with Ctrl+K shortcut */}
         <div className="relative hidden md:flex items-center">
@@ -335,7 +335,7 @@ export default function TopNavbar({
               </div>
               <div className="space-y-1.5">
                 <div className={`p-2 rounded-lg border ${"bg-slate-50 border-slate-100"}`}>
-                  <p className={`font-semibold ${"text-slate-800"}`}>SPPU Circular 2026-27</p>
+                  <p className={`font-semibold ${"text-slate-800"}`}>Savitribai Phule Pune University Circular 2026-27</p>
                   <p className="text-[11px] text-slate-400">Revised supervisor remuneration guidelines published.</p>
                 </div>
                 <div className={`p-2 rounded-lg border ${"bg-slate-100"}`}>
@@ -347,7 +347,7 @@ export default function TopNavbar({
           )}
         </div>
 
-        {/* SPPU Portal Pill Button */}
+        {/* Savitribai Phule Pune University Portal Pill Button */}
         <a
           href="https://exam.unipune.ac.in/"
           target="_blank"
@@ -355,10 +355,10 @@ export default function TopNavbar({
           className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-xs transition border ${
             "bg-brand-50 hover:bg-brand-50 text-brand-700 border-brand-200"
           }`}
-          title="Open Official SPPU University Examination Portal (exam.unipune.ac.in)"
+          title="Open Official Savitribai Phule Pune University University Examination Portal (exam.unipune.ac.in)"
         >
           <span className="h-2 w-2 rounded-full bg-brand-500" />
-          <span>SPPU Portal</span>
+          <span>Savitribai Phule Pune University Portal</span>
           <ExternalLink size={11} className="text-brand-700" />
         </a>
 

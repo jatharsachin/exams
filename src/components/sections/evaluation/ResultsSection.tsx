@@ -107,7 +107,7 @@ export default function ResultsSection({
   const handleClear = () => {
     if (
       !window.confirm(
-        "Clear all imported SPPU result records? This does not affect student data.",
+        "Clear all imported Savitribai Phule Pune University result records? This does not affect student data.",
       )
     )
       return;
@@ -126,10 +126,10 @@ export default function ResultsSection({
             </div>
             <div>
               <h2 className="text-base font-black text-navy-900">
-                SPPU Examination Results
+                Savitribai Phule Pune University Examination Results
               </h2>
               <p className="text-slate-500 text-xs max-w-2xl mt-1">
-                Import result sheets / pass lists received from SPPU (
+                Import result sheets / pass lists received from Savitribai Phule Pune University (
                 <span className="text-amber-600 font-mono">
                   onlineresults.unipune.ac.in
                 </span>
@@ -152,7 +152,7 @@ export default function ResultsSection({
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
             >
               <Upload size={14} />
-              <span>Upload SPPU Result Sheet</span>
+              <span>Upload Savitribai Phule Pune University Result Sheet</span>
             </button>
             <button
               onClick={downloadSPPUResultsTemplate}
@@ -285,7 +285,7 @@ export default function ResultsSection({
             </p>
             {examResults.length === 0 && (
               <p>
-                Upload the SPPU result sheet (PRN, Name, Total, Result)
+                Upload the Savitribai Phule Pune University result sheet (PRN, Name, Total, Result)
                 — or download the template to check the expected format.
               </p>
             )}

@@ -171,7 +171,7 @@ export default function ExamTimetableSection({
 
   // Letterhead comes from the editable College Profile + live session.
   const collegeHeader = {
-    university: "SPPU",
+    university: "Savitribai Phule Pune University",
     college: collegeProfile.collegeName,
     taluka: collegeProfile.location,
     examHeading: `UNIVERSITY EXAM ${sessionName} TIME TABLE`,
@@ -201,7 +201,7 @@ export default function ExamTimetableSection({
   const [importFeedback, setImportFeedback] = useState<string | null>(null);
   const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
 
-  // Bulk import of SPPU course-wise timetable sheets (Excel/CSV)
+  // Bulk import of Savitribai Phule Pune University course-wise timetable sheets (Excel/CSV)
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -696,7 +696,7 @@ export default function ExamTimetableSection({
                     <option value="AFTERNOON (14:00 - 17:00)">Afternoon Session (14:00 - 17:00)</option>
                   </select>
                   <p className="mt-1 text-[11px] text-slate-400">
-                    As printed on SPPU Central Timetable notification
+                    As printed on Savitribai Phule Pune University Central Timetable notification
                   </p>
                 </div>
 
@@ -793,7 +793,7 @@ export default function ExamTimetableSection({
 
                 <div>
                   <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
-                    SPPU Paper Code *
+                    Savitribai Phule Pune University Paper Code *
                   </label>
                   <input
                     type="text"
@@ -903,10 +903,10 @@ export default function ExamTimetableSection({
           <div className="print:hidden p-4 rounded-xl bg-slate-50/20 border border-brand-200/40 text-xs text-slate-600 space-y-2">
             <div className="flex items-center gap-2 text-brand-700 font-bold">
               <BookmarkCheck size={16} />
-              <span>How SPPU Multi-Course Timetable Combining Works</span>
+              <span>How Savitribai Phule Pune University Multi-Course Timetable Combining Works</span>
             </div>
             <p className="text-slate-400 leading-relaxed">
-              When SPPU publishes course-specific schedules (e.g. B.Sc., B.A., B.Com., B.B.A.), enter all scheduled papers for a given date. The software automatically groups them into <strong>Morning (10:00 AM)</strong> and <strong>Afternoon (02:00 PM)</strong> sessions, aggregates student loads into the merged <strong>TOTAL</strong> column, and calculates the exact classroom <strong>TOTAL BLOCK</strong> requirement needed by the college exam committee.
+              When Savitribai Phule Pune University publishes course-specific schedules (e.g. B.Sc., B.A., B.Com., B.B.A.), enter all scheduled papers for a given date. The software automatically groups them into <strong>Morning (10:00 AM)</strong> and <strong>Afternoon (02:00 PM)</strong> sessions, aggregates student loads into the merged <strong>TOTAL</strong> column, and calculates the exact classroom <strong>TOTAL BLOCK</strong> requirement needed by the college exam committee.
             </p>
           </div>
         </div>
@@ -1015,7 +1015,7 @@ export default function ExamTimetableSection({
                 <span>Export CSV</span>
               </button>
 
-              {/* Bulk Import SPPU Timetable */}
+              {/* Bulk Import Savitribai Phule Pune University Timetable */}
               <input
                 ref={importFileRef}
                 type="file"
@@ -1026,7 +1026,7 @@ export default function ExamTimetableSection({
               <button
                 onClick={() => importFileRef.current?.click()}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
-                title="Bulk import course-wise SPPU timetable (DATE, SESSION, COURSE, SUB_CODE, SUB_NAME, EXPECTED)"
+                title="Bulk import course-wise Savitribai Phule Pune University timetable (DATE, SESSION, COURSE, SUB_CODE, SUB_NAME, EXPECTED)"
               >
                 <Upload size={14} />
                 <span>Import Excel</span>
@@ -1464,7 +1464,7 @@ export default function ExamTimetableSection({
                 * Total Block count is calculated dynamically based on {blockDivisor} candidates per classroom block.
               </div>
               <div className="font-semibold text-slate-600 print:text-black">
-                Exam Section - SPPU Center 0234
+                Exam Section - Savitribai Phule Pune University Center 0234
               </div>
             </div>
           </div>

@@ -33,7 +33,7 @@ const STORE_LABELS: Record<string, string> = {
   practicalMarks: "Internal / Practical Marks",
   remunerationRates: "Remuneration Rates",
   dutyAssignments: "Duty Roster Assignments",
-  examTimetable: "SPPU Exam Timetable",
+  examTimetable: "Savitribai Phule Pune University Exam Timetable",
   paperSummary: "University Summary Statement",
   examResults: "Imported Results",
   grievances: "Exam Grievances",

@@ -130,7 +130,7 @@ import ImportDiffPreviewModal from "@/components/ImportDiffPreviewModal";
 
 export default function ModernSPPUTerminalApp() {
   // Theme & Layout (Dark Theme by default)
-  // Single light theme (SPPU BOD Online style) — no theme state.
+  // Single light theme (Savitribai Phule Pune University BOD Online style) — no theme state.
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Dynamic Responsive Layout (Auto-adjusts for mobile, tablet, split-screen, and desktop)
@@ -157,7 +157,7 @@ export default function ModernSPPUTerminalApp() {
   const [examSession, setExamSession] = useState<UniversitySessionType>("WINTER_OCT_NOV");
   const [examDate, setExamDate] = useState("2026-11-20");
   const [slot, setSlot] = useState<DailySlotType>("MORNING (10:00 - 13:00)");
-  // SPPU naming: for AY 2026-2027 the winter (Oct/Nov) exam is held in 2026 and
+  // Savitribai Phule Pune University naming: for AY 2026-2027 the winter (Oct/Nov) exam is held in 2026 and
   // the summer (Mar/Apr) exam in 2027 — so the session year comes from the
   // academic year, never from a combined "2026-2027" string.
   const [ayStartYear, ayEndYear] = academicYear.split("-");
@@ -207,7 +207,7 @@ export default function ModernSPPUTerminalApp() {
   const [examCycles, setExamCycles] = useState<ExamCycle[]>([]);
   // Exam grievance register (15-day SLA) — wired in end-to-end (persist + backup)
   const [grievances, setGrievances] = useState<ExamGrievanceRecord[]>([]);
-  // Photocopy / revaluation + unfair means records (SPPU decides; we track)
+  // Photocopy / revaluation + unfair means records (Savitribai Phule Pune University decides; we track)
   const [revaluations, setRevaluations] = useState<RevaluationRecord[]>([]);
   const [unfairMeansCases, setUnfairMeansCases] = useState<UnfairMeansCase[]>([]);
   // Audit trail — who changed what, when
@@ -628,7 +628,7 @@ export default function ModernSPPUTerminalApp() {
     // (It previously received the block-size divisor 30, so every printed
     // Form 1 / notice board read "Block #30, #31, ...".)
     return generateSeatingArrangement(scopedStudents, rooms, 1, {
-      // SPPU allots max 30 candidates per block (1 junior supervisor per 30),
+      // Savitribai Phule Pune University allots max 30 candidates per block (1 junior supervisor per 30),
       // so a 40-50 seat hall is split into consecutive blocks.
       maxCandidatesPerBlock: 30,
       subjectCodes: isSeatingScoped ? sessionSubjectCodes : undefined,
@@ -749,7 +749,7 @@ export default function ModernSPPUTerminalApp() {
       variant: "danger",
       onConfirm: () => {
         // Delete ONLY this paper-wise row. Deleting by seat/PRN also removed the
-        // candidate's other papers (same seat + PRN per subject in SPPU data).
+        // candidate's other papers (same seat + PRN per subject in Savitribai Phule Pune University data).
         setStudents((prev) =>
           prev.filter((s) => s.registrationId !== cand.registrationId)
         );
@@ -772,7 +772,7 @@ export default function ModernSPPUTerminalApp() {
         entityName: `${mark.studentName} (Seat: ${mark.seatNo}, Subject: ${mark.subjectCode})`,
         entityId: mark.seatNo,
         reasons: [
-          "This marks record is officially LOCKED for SPPU University Portal submission.",
+          "This marks record is officially LOCKED for Savitribai Phule Pune University University Portal submission.",
           "Locked evaluation records cannot be deleted to maintain examination audit trails.",
         ],
         dependentItems: [
@@ -901,7 +901,7 @@ export default function ModernSPPUTerminalApp() {
       ...r,
       receivedDate: r.receivedDate || today,
     }));
-    logAudit("IMPORT", "examResults", `SPPU result sheet imported (${stamped.length} records)`);
+    logAudit("IMPORT", "examResults", `Savitribai Phule Pune University result sheet imported (${stamped.length} records)`);
     setExamResults(stamped);
   };
 
@@ -930,7 +930,7 @@ export default function ModernSPPUTerminalApp() {
     field: "internalTest" | "practicalExam",
     val: number
   ) => {
-    // Inline entry is also clamped to SPPU maxima (In-Sem 15, Practical 35).
+    // Inline entry is also clamped to Savitribai Phule Pune University maxima (In-Sem 15, Practical 35).
     const max = field === "internalTest" ? 15 : 35;
     const safeVal = Math.min(Math.max(Number(val) || 0, 0), max);
     setPracticalMarks((prev) =>
@@ -1150,7 +1150,7 @@ export default function ModernSPPUTerminalApp() {
     },
     {
       key: "concessionType",
-      label: "Exam Concession (SPPU Circular 446-2025)",
+      label: "Exam Concession (Savitribai Phule Pune University Circular 446-2025)",
       type: "select",
       options: [
         { value: "NONE", label: "— No Concession —" },
@@ -1184,7 +1184,7 @@ export default function ModernSPPUTerminalApp() {
 
     if (candidateModalMode === "add") {
       const newCand: StudentCandidate = {
-        // PRN hi seat number hai (SPPU rule).
+        // PRN hi seat number hai (Savitribai Phule Pune University rule).
         seatNumber: formData.prnNumber.trim(),
         prnNumber: formData.prnNumber.trim(),
         studentName: formData.studentName.trim().toUpperCase(),
@@ -1399,7 +1399,7 @@ export default function ModernSPPUTerminalApp() {
         )}
 
         {/* ====================================================================
-            WORKFLOW SECTION 1: SPPU UNIVERSITY SYNC
+            WORKFLOW SECTION 1: Savitribai Phule Pune University UNIVERSITY SYNC
         ==================================================================== */}
         {activeNavKey === "sppu-data" && (
           <SPPUDataSection
@@ -1669,7 +1669,7 @@ export default function ModernSPPUTerminalApp() {
 
             <div className="pt-4 border-t border-slate-200 space-y-2 text-left">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                Official SPPU Bill &amp; Exam Forms (Download Circulars)
+                Official Savitribai Phule Pune University Bill &amp; Exam Forms (Download Circulars)
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
@@ -1695,7 +1695,7 @@ export default function ModernSPPUTerminalApp() {
                 ))}
               </div>
               <p className="text-[10px] text-slate-400">
-                Honorarium rates as per SPPU Notification 20-12-2019 (Revised
+                Honorarium rates as per Savitribai Phule Pune University Notification 20-12-2019 (Revised
                 Rates of Remuneration for Examination Work, W.E.F. AY 2019-20).
               </p>
             </div>
@@ -1890,7 +1890,7 @@ export default function ModernSPPUTerminalApp() {
         ]}
         initialData={selectedMark || {}}
         onSave={(formData) => {
-          // SPPU maxima: In-Sem 15, Practical/Viva 35. Out-of-range entries are
+          // Savitribai Phule Pune University maxima: In-Sem 15, Practical/Viva 35. Out-of-range entries are
           // rejected by the university portal, so clamp before storing.
           const clamp = (value: unknown, max: number): number =>
             Math.min(Math.max(Number(value) || 0, 0), max);
@@ -1901,7 +1901,7 @@ export default function ModernSPPUTerminalApp() {
             Number(formData.practicalExam) !== pracVal
           ) {
             showToast(
-              "Marks adjusted to SPPU range (In-Sem 0-15, Practical 0-35).",
+              "Marks adjusted to Savitribai Phule Pune University range (In-Sem 0-15, Practical 0-35).",
               "info",
             );
           }

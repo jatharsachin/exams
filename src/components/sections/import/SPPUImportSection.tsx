@@ -44,10 +44,10 @@ export default function SPPUImportSection({
             </div>
             <div>
               <h2 className="text-base font-black text-navy-900">
-                Download Official SPPU Hall Ticket Templates
+                Download Official Savitribai Phule Pune University Hall Ticket Templates
               </h2>
               <p className="text-xs text-slate-500">
-                Use standardized format compliant with SPPU Examination Section
+                Use standardized format compliant with Savitribai Phule Pune University Examination Section
               </p>
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function SPPUImportSection({
           className="border-2 border-dashed rounded-xl p-8 cursor-pointer transition border-slate-200 hover:border-brand-400 bg-slate-50/70 hover:bg-slate-50 group"
         >
           <p className="font-bold text-sm text-slate-700 group-hover:text-brand-700 transition">
-            Click to Select or Drag & Drop SPPU File
+            Click to Select or Drag & Drop Savitribai Phule Pune University File
           </p>
           <p className="text-[10px] text-slate-500 mt-1">
             Supports CSV, XLSX with automated PRN deduplication

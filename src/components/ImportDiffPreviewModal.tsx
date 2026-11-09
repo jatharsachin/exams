@@ -97,7 +97,7 @@ export default function ImportDiffPreviewModal({
                 Review Import — {fileName}
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Nothing is saved yet. Check what this SPPU file will change.
+                Nothing is saved yet. Check what this Savitribai Phule Pune University file will change.
               </p>
             </div>
           </div>

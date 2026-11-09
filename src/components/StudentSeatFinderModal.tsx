@@ -180,7 +180,7 @@ export default function StudentSeatFinderModal({
               <AlertCircle size={32} className="mx-auto text-rose-700" />
               <p className="font-black text-sm text-navy-900">No Candidate Found for &quot;{query}&quot;</p>
               <p className="text-xs text-rose-700">
-                Please verify your 10-digit SPPU PRN on your university hall ticket, or report to the Examination Control Room.
+                Please verify your 10-digit Savitribai Phule Pune University PRN on your university hall ticket, or report to the Examination Control Room.
               </p>
             </div>
           ) : (
@@ -198,7 +198,7 @@ export default function StudentSeatFinderModal({
 
         {/* Footer */}
         <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
-          <span>SPPU Examination Center 0234 • BJ College Ale</span>
+          <span>Savitribai Phule Pune University Examination Center 0234 • BJ College Ale</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-lg bg-slate-100 text-navy-900 hover:bg-slate-200 font-bold transition"

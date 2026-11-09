@@ -81,11 +81,11 @@ export default function PrintableCAPBundleSlip({
           </div>
           <div>
             <h2 className="text-sm font-extrabold text-navy-900">
-              SPPU CAP Center Answer Book Packing Slip & Form-A
+              Savitribai Phule Pune University CAP Center Answer Book Packing Slip & Form-A
             </h2>
             <p className="text-slate-500 text-[11px]">
               University Central Assessment Programme (CAP) bundle documentation
-              · per SPPU CAP Scheme W.E.F. AY 2019-20
+              · per Savitribai Phule Pune University CAP Scheme W.E.F. AY 2019-20
             </p>
           </div>
         </div>
@@ -190,7 +190,7 @@ export default function PrintableCAPBundleSlip({
                 <span>•</span>
                 <span>PUNCODE: <strong>CAAP014250</strong></span>
                 <span>•</span>
-                <span>Affiliated to SPPU</span>
+                <span>Affiliated to Savitribai Phule Pune University</span>
               </div>
             </div>
             <SPPULogo size={60} />
@@ -200,7 +200,7 @@ export default function PrintableCAPBundleSlip({
         {/* Title */}
         <div className="bg-slate-100 border border-slate-400 p-2 text-center mb-4 rounded">
           <h2 className="text-sm font-black uppercase tracking-wider text-black">
-            SPPU CENTRAL ASSESSMENT PROGRAMME (CAP) — FORM &apos;A&apos; & BUNDLE PACKING SLIP
+            Savitribai Phule Pune University CENTRAL ASSESSMENT PROGRAMME (CAP) — FORM &apos;A&apos; & BUNDLE PACKING SLIP
           </h2>
           <div className="text-[11px] font-bold text-gray-700 flex justify-center gap-4 mt-0.5">
             <span>Academic Year: <strong>{academicYear}</strong></span>
@@ -210,7 +210,7 @@ export default function PrintableCAPBundleSlip({
             <span>Slot: <strong>{slot}</strong></span>
           </div>
           <div className="text-[10px] text-gray-600 mt-0.5">
-            As per SPPU Central Assessment Programme Scheme W.E.F. AY 2019-20
+            As per Savitribai Phule Pune University Central Assessment Programme Scheme W.E.F. AY 2019-20
           </div>
         </div>
 
@@ -334,7 +334,7 @@ export default function PrintableCAPBundleSlip({
             <div className="border-t border-black font-bold pt-1 text-[11px]">
               Senior Supervisor (External)
             </div>
-            <div className="text-[9px] text-gray-600">SPPU Appointed</div>
+            <div className="text-[9px] text-gray-600">Savitribai Phule Pune University Appointed</div>
           </div>
           <div>
             <div className="h-10"></div>

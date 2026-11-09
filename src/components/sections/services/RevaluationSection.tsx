@@ -4,7 +4,7 @@
 /**
  * Photocopy & Revaluation RECORD register.
  *
- * SPPU itself accepts, processes and decides photocopy/revaluation forms —
+ * Savitribai Phule Pune University itself accepts, processes and decides photocopy/revaluation forms —
  * the college only keeps an inward record here (what came in, for whom, how
  * much was paid, and where it stands). Collected from `students` by PRN, so
  * seat, name and subject always match the university registry.
@@ -158,7 +158,7 @@ export default function RevaluationSection({
                 Photocopy &amp; Revaluation Register
               </h2>
               <p className="text-xs text-slate-500 max-w-2xl">
-                SPPU accepts and decides photocopy/revaluation forms itself —
+                Savitribai Phule Pune University accepts and decides photocopy/revaluation forms itself —
                 this register only tracks what the college inwarded, for whom,
                 and where each form stands.
               </p>
@@ -263,7 +263,7 @@ export default function RevaluationSection({
                 type="text"
                 value={form.formNumber ?? ""}
                 onChange={(e) => setForm({ ...form, formNumber: e.target.value })}
-                placeholder="SPPU form / challan no"
+                placeholder="Savitribai Phule Pune University form / challan no"
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono outline-none focus:border-brand-600"
               />
             </label>

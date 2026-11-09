@@ -17,7 +17,7 @@ interface Props {
 
 /**
  * Printable A4 hall ticket slip.
- * SPPU now treats the PRN as the permanent seat number, so the slip shows
+ * Savitribai Phule Pune University now treats the PRN as the permanent seat number, so the slip shows
  * PRN = Seat No. — one ticket works for every semester.
  */
 export default function PrintableHallTicket({
@@ -76,7 +76,7 @@ export default function PrintableHallTicket({
           <p className="text-[10px] font-bold text-gray-800 mt-0.5">
             Center Code: {collegeProfile.centerCode} • PUNCODE:{" "}
             {collegeProfile.punCode} • Affiliated to{" "}
-            SPPU
+            Savitribai Phule Pune University
           </p>
         </header>
 
@@ -138,7 +138,7 @@ export default function PrintableHallTicket({
           <p>
             3. Mobile phones, smart watches and any electronic gadgets are
             strictly prohibited inside the hall. Unfair means will invite
-            action under SPPU Ordinance 0.259.
+            action under Savitribai Phule Pune University Ordinance 0.259.
           </p>
           <p>
             4. Your PRN number is your permanent number for all
@@ -165,8 +165,8 @@ export default function PrintableHallTicket({
         </div>
 
         <p className="text-[9px] text-center text-gray-600 mt-6">
-          This is a college copy generated from the SPPU candidate registry.
-          The official hall ticket is issued by SPPU
+          This is a college copy generated from the Savitribai Phule Pune University candidate registry.
+          The official hall ticket is issued by Savitribai Phule Pune University
           (hallticketnew.unipune.ac.in).
         </p>
       </article>

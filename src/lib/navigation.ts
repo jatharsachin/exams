@@ -2,14 +2,14 @@
 /**
  * Single source of truth for the sidebar navigation.
  *
- * The menu follows the SPPU examination lifecycle in the order the exam
+ * The menu follows the Savitribai Phule Pune University examination lifecycle in the order the exam
  * cell actually works through it:
  *
  *   1 Planning   — data intake -> timetable -> rosters -> seating
  *   2 Conduction — orders -> duty roster -> attendance -> strong room
  *   3 Evaluation — internal marks -> results -> remuneration
  *   4 Reports & Support — printables hub + grievance/result registers
- *   5 SPPU Links — external university portals
+ *   5 Savitribai Phule Pune University Links — external university portals
  *
  * Masters (institutional setup) live in the top-navbar Settings menu, not
  * the sidebar — the sidebar only carries day-to-day workflow screens.
@@ -83,7 +83,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Planning",
     step: "Step 1 of 4",
     items: [
-      { key: "sppu-data", label: "SPPU Data & Records", icon: "FolderSync" },
+      { key: "sppu-data", label: "Savitribai Phule Pune University Data & Records", icon: "FolderSync" },
       { key: "planning-timetable", label: "Consolidated Timetable", icon: "CalendarCheck" },
       { key: "planning-class-students", label: "Class-Wise Students", icon: "Users" },
       { key: "planning-seating", label: "Seating Arrangement", icon: "Layers" },
@@ -106,7 +106,7 @@ export const NAV_GROUPS: NavGroup[] = [
     step: "Step 3 of 4",
     items: [
       { key: "evaluation-internal", label: "Internal Marks Ledger", icon: "Award" },
-      { key: "evaluation-results", label: "SPPU Results", icon: "Trophy" },
+      { key: "evaluation-results", label: "Savitribai Phule Pune University Results", icon: "Trophy" },
       { key: "evaluation-remuneration", label: "Remuneration & Billing", icon: "DollarSign" },
     ],
   },
@@ -125,32 +125,32 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "sppu-links",
-    title: "SPPU Quick Links",
+    title: "Savitribai Phule Pune University Quick Links",
     items: [
       {
         key: "dashboard",
-        label: "SPPU Exam Online",
+        label: "Savitribai Phule Pune University Exam Online",
         icon: "ExternalLink",
         isExternal: true,
         externalUrl: "https://exam.unipune.ac.in/",
       },
       {
         key: "dashboard",
-        label: "SPPU Circulars & Forms",
+        label: "Savitribai Phule Pune University Circulars & Forms",
         icon: "ExternalLink",
         isExternal: true,
         externalUrl: "https://exam.unipune.ac.in/Pages/Download_Circular.html",
       },
       {
         key: "dashboard",
-        label: "SPPU Hall Tickets",
+        label: "Savitribai Phule Pune University Hall Tickets",
         icon: "ExternalLink",
         isExternal: true,
         externalUrl: "https://hallticketnew.unipune.ac.in/",
       },
       {
         key: "dashboard",
-        label: "SPPU Online Results",
+        label: "Savitribai Phule Pune University Online Results",
         icon: "ExternalLink",
         isExternal: true,
         externalUrl: "https://onlineresults.unipune.ac.in/Result/Dashboard/Default",
@@ -217,7 +217,7 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
   {
     id: "data",
     label: "Data Intake",
-    detail: "Import SPPU namelist",
+    detail: "Import Savitribai Phule Pune University namelist",
     navKey: "sppu-data",
     isDone: (c) => c.students > 0,
   },

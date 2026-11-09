@@ -231,14 +231,14 @@ export default function PrintableRemunerationBill({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-extrabold text-navy-900">
-                SPPU Examination Remuneration & TA/DA Statement (मानधन व प्रवास भत्ता बिल)
+                Savitribai Phule Pune University Examination Remuneration & TA/DA Statement (मानधन व प्रवास भत्ता बिल)
               </h2>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                 Circular 125/2019 Compliant
               </span>
             </div>
             <p className="text-slate-500 text-[11px]">
-              Center 0234 • SPPU Approved Honorarium Statement
+              Center 0234 • Savitribai Phule Pune University Approved Honorarium Statement
             </p>
           </div>
         </div>
@@ -298,7 +298,7 @@ export default function PrintableRemunerationBill({
         </div>
       </div>
 
-      {/* Printable Sheet (Formal SPPU Circular Format) */}
+      {/* Printable Sheet (Formal Savitribai Phule Pune University Circular Format) */}
       <div className="print-sheet w-full bg-white text-black p-8 rounded-xl shadow-sm print:shadow-none print:m-0 print:p-0 border border-slate-300 print:border-none">
         {/* Letterhead Header */}
         <div className="border-b-2 border-black pb-3 mb-4">
@@ -319,7 +319,7 @@ export default function PrintableRemunerationBill({
                 <span>•</span>
                 <span>PUNCODE: <strong>{collegeProfile.punCode}</strong></span>
                 <span>•</span>
-                <span>Affiliated to SPPU</span>
+                <span>Affiliated to Savitribai Phule Pune University</span>
               </div>
             </div>
             <SPPULogo size={68} />

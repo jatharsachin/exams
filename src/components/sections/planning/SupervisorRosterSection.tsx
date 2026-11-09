@@ -150,7 +150,7 @@ export default function SupervisorRosterSection({
       id: "st-ext-def",
       employeeCode: "EXT-801",
       fullName: "Dr. V. M. Shirole",
-      department: "SPPU University Appointee",
+      department: "Savitribai Phule Pune University University Appointee",
       collegeName: "ACS College, Narayangaon",
       phone: "9422501234",
       dutyCount: 1,
@@ -167,7 +167,7 @@ export default function SupervisorRosterSection({
       employeeCode: ext.employeeCode,
       department: ext.department,
       isExternal: true,
-      externalCollegeName: ext.collegeName || "SPPU Affiliated College",
+      externalCollegeName: ext.collegeName || "Savitribai Phule Pune University Affiliated College",
       taClaimed: 150,
       daClaimed: 150,
       attendanceStatus: "REPORTED",
@@ -317,7 +317,7 @@ export default function SupervisorRosterSection({
       assignedBlockNumber: newRole === "JUNIOR_SUPERVISOR" ? newBlockNum : undefined,
       assignedRoomNumber: newRole === "JUNIOR_SUPERVISOR" ? blocks[newBlockNum - 1]?.roomNumber || `Hall-${newBlockNum}` : undefined,
       isExternal: isExt,
-      externalCollegeName: selectedSt.collegeName || (isExt ? "SPPU Appointed External College" : undefined),
+      externalCollegeName: selectedSt.collegeName || (isExt ? "Savitribai Phule Pune University Appointed External College" : undefined),
       taClaimed: isExt ? rate?.travelAllowanceTA || 150 : 0,
       daClaimed: isExt ? rate?.dailyAllowanceDA || 150 : 0,
       attendanceStatus: "REPORTED",
@@ -361,7 +361,7 @@ export default function SupervisorRosterSection({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-brand-500/20 text-brand-700 border border-brand-200">
-                SPPU Examination Ordinance
+                Savitribai Phule Pune University Examination Ordinance
               </span>
               <span className="text-[10px] font-bold text-slate-500 font-mono">
                 {academicYear} • {sessionName}
@@ -372,7 +372,7 @@ export default function SupervisorRosterSection({
               <span>Examination Duty Assignment & Remuneration Roster</span>
             </h2>
             <p className="text-xs text-slate-500">
-              Session-wise invigilation allocation, external observer appointments & official SPPU circular billing
+              Session-wise invigilation allocation, external observer appointments & official Savitribai Phule Pune University circular billing
             </p>
           </div>
 
@@ -401,7 +401,7 @@ export default function SupervisorRosterSection({
                 className="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-amber-950/50 transition hover:scale-[1.02]"
               >
                 <Printer size={14} />
-                <span>SPPU Remuneration Bill</span>
+                <span>Savitribai Phule Pune University Remuneration Bill</span>
               </button>
             )}
 
@@ -481,7 +481,7 @@ export default function SupervisorRosterSection({
             <div className="font-mono font-black text-base text-brand-800 mt-0.5">
               ₹{financialSummary.grandTotal.toLocaleString()}
             </div>
-            <div className="text-[10px] text-slate-600">SPPU Approved Budget</div>
+            <div className="text-[10px] text-slate-600">Savitribai Phule Pune University Approved Budget</div>
           </div>
         </div>
 

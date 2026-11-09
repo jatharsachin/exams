@@ -45,7 +45,7 @@ export default function LockScreen({ onUnlocked }: Props) {
             Exam Management
           </h1>
           <p className="text-[11px] font-semibold text-slate-500">
-            B.J. College, Ale • SPPU Affiliated • Center 0234
+            B.J. College, Ale • Savitribai Phule Pune University Affiliated • Center 0234
           </p>
         </div>
 

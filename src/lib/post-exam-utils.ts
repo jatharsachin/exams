@@ -68,7 +68,7 @@ export interface ResultInwardRow {
 
 /**
  * Result inward register derivation.
- * SPPU declares results itself — the college only records WHICH results
+ * Savitribai Phule Pune University declares results itself — the college only records WHICH results
  * have reached it. A candidate-paper counts as received when an imported
  * result exists for its PRN.
  */
@@ -318,7 +318,7 @@ export function exportUnfairMeansRegister(
       "ACTION TAKEN": c.actionTaken,
       "REPORTED ON": c.reportedDate,
       STATUS: UNFAIR_MEANS_STATUS_LABELS[c.status],
-      "ORDINANCE": "SPPU Ordinance 0.259",
+      "ORDINANCE": "Savitribai Phule Pune University Ordinance 0.259",
     })),
     "Unfair_Means_Register",
     "SPPU_Unfair_Means_Register.xlsx",

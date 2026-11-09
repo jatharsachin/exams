@@ -13,7 +13,7 @@ export default function SPPULogo({ className = "", size = 44 }: LogoProps) {
   return (
     <Image
       src="/sppu-logo.png"
-      alt="SPPU Logo"
+      alt="Savitribai Phule Pune University Logo"
       width={size}
       height={size}
       className={`object-contain shrink-0 drop-shadow-md p-0.5 ${className}`}
