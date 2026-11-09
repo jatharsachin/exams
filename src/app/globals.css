@@ -197,11 +197,12 @@ textarea:focus {
     print-color-adjust: exact;
   }
 
-  /* Long names / addresses must wrap instead of stretching the table */
+  /* Long names / addresses must wrap instead of stretching the table —
+     wrap on word boundaries, only break monstrous tokens. */
   .print-sheet td,
   .print-sheet th {
     overflow-wrap: anywhere;
-    word-break: break-word;
+    word-break: normal;
     vertical-align: top;
   }
 

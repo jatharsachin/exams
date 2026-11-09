@@ -575,8 +575,8 @@ export default function ExamTimetableSection({
 
   return (
     <div className="space-y-6">
-      {/* 1. Header with Title and 2-Tab Navigation */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+      {/* 1. Header with Title and 2-Tab Navigation — screen only, never printed */}
+      <div className="print:hidden flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-brand-700/20 text-brand-700 border border-brand-200">
@@ -899,8 +899,8 @@ export default function ExamTimetableSection({
             </form>
           </div>
 
-          {/* Quick Guidance Box */}
-          <div className="p-4 rounded-xl bg-slate-50/20 border border-brand-200/40 text-xs text-slate-600 space-y-2">
+          {/* Quick Guidance Box — screen only */}
+          <div className="print:hidden p-4 rounded-xl bg-slate-50/20 border border-brand-200/40 text-xs text-slate-600 space-y-2">
             <div className="flex items-center gap-2 text-brand-700 font-bold">
               <BookmarkCheck size={16} />
               <span>How SPPU Multi-Course Timetable Combining Works</span>
@@ -917,8 +917,8 @@ export default function ExamTimetableSection({
       {/* ========================================================================= */}
       {subTab === "records" && (
         <div className="space-y-6">
-          {/* Top Control Bar */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-md">
+          {/* Top Control Bar — screen only, never printed */}
+          <div className="print:hidden flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-md">
             {/* Session Filter Tabs (Morning, Afternoon, All) */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
@@ -1060,8 +1060,8 @@ export default function ExamTimetableSection({
             </p>
           )}
 
-          {/* Quick Summary KPIs */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* Quick Summary KPIs — screen only */}
+          <div className="print:hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Exam Days</span>
               <p className="text-xl font-black text-navy-900 mt-0.5">{stats.totalDays} Days</p>
@@ -1250,19 +1250,19 @@ export default function ExamTimetableSection({
             </div>
 
             {/* The Unified Multi-Row Consolidated Table — fixed layout, 100% width, no horizontal scroll */}
-            <div className="max-h-[700px] overflow-y-auto">
+            <div className="max-h-[700px] overflow-y-auto print:max-h-none print:overflow-visible">
               <table className="w-full table-fixed text-xs text-left border-collapse print:text-[10px]">
                 <colgroup>
-                  <col style={{ width: "11%" }} />
-                  <col style={{ width: "13%" }} />
-                  <col style={{ width: "11%" }} />
-                  <col style={{ width: "8%" }} />
-                  <col style={{ width: "6%" }} />
-                  <col style={{ width: "9%" }} />
-                  <col style={{ width: "auto" }} />
                   <col style={{ width: "10%" }} />
+                  <col style={{ width: "12%" }} />
+                  <col style={{ width: "9%" }} />
                   <col style={{ width: "8%" }} />
+                  <col style={{ width: "5%" }} />
                   <col style={{ width: "8%" }} />
+                  <col style={{ width: "auto" }} />
+                  <col style={{ width: "9%" }} />
+                  <col style={{ width: "7%" }} />
+                  <col style={{ width: "7%" }} />
                   <col className="print:hidden" style={{ width: "4%" }} />
                 </colgroup>
                 <thead className="sticky top-0 z-10 shadow-xs print:static">
