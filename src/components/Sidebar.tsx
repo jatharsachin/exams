@@ -17,121 +17,42 @@ import {
   DollarSign,
   ExternalLink,
   Trophy,
+  Sliders,
+  Printer,
+  MessageSquareWarning,
 } from "lucide-react";
+import { NAV_GROUPS, groupForKey, NavItemKey } from "@/lib/navigation";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
 
-export type NavItemKey =
-  | "dashboard"
-  // Planning
-  | "sppu-data"
-  | "planning-timetable"
-  | "planning-class-students"
-  | "planning-seating"
-  // Conduction & Evaluation
-  | "exam-orders"
-  | "conduction-liveblocks"
-  | "execution-duties"
-  | "evaluation-internal"
-  | "evaluation-results"
-  // Finance & Audit
-  | "evaluation-remuneration"
-  | "audit-deadstock"
-  // Printable reports (reached from in-app print buttons, not the sidebar)
-  | "planning-noticeboard"
-  | "conduction-reports"
-  | "conduction-cap-bundles";
+// Re-exported so existing imports (`import Sidebar, { NavItemKey }`) keep working.
+export type { NavItemKey };
 
-export interface NavGroup {
-  id: string;
-  title: string;
-  items: {
-    key: NavItemKey;
-    label: string;
-    icon: React.ElementType;
-    isExternal?: boolean;
-    externalUrl?: string;
-  }[];
-}
+const ICONS: Record<string, React.ElementType> = {
+  Layers,
+  Users,
+  CheckCircle2,
+  Package,
+  CalendarCheck,
+  FolderSync,
+  Award,
+  ScrollText,
+  LayoutDashboard,
+  DollarSign,
+  ExternalLink,
+  Trophy,
+  Sliders,
+  Printer,
+  MessageSquareWarning,
+};
 
-export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
-  {
-    id: "overview",
-    title: "OVERVIEW",
-    items: [
-      { key: "dashboard", label: "Executive Dashboard", icon: LayoutDashboard },
-    ],
-  },
-  {
-    id: "planning",
-    title: "PLANNING",
-    items: [
-      { key: "sppu-data", label: "SPPU Data & Records", icon: FolderSync },
-      { key: "planning-timetable", label: "Consolidated Timetable", icon: CalendarCheck },
-      { key: "planning-class-students", label: "Class-Wise Students", icon: Users },
-      { key: "planning-seating", label: "Seating Arrangement", icon: Layers },
-    ],
-  },
-  {
-    id: "execution",
-    title: "CONDUCTION",
-    items: [
-      { key: "exam-orders", label: "Principal's Orders", icon: ScrollText },
-      { key: "conduction-liveblocks", label: "Live Block Attendance", icon: CheckCircle2 },
-      { key: "execution-duties", label: "Duty Roster & Orders", icon: Users },
-    ],
-  },
-  {
-    id: "evaluation",
-    title: "EVALUATION & MARKS",
-    items: [
-      { key: "evaluation-internal", label: "Internal Marks Ledger", icon: Award },
-      { key: "evaluation-results", label: "SPPU Results", icon: Trophy },
-    ],
-  },
-  {
-    id: "finance",
-    title: "FINANCE & AUDIT",
-    items: [
-      { key: "evaluation-remuneration", label: "Remuneration & Billing", icon: DollarSign },
-      { key: "audit-deadstock", label: "Answer Book Deadstock", icon: Package },
-    ],
-  },
-  {
-    id: "sppu-links",
-    title: "SPPU QUICK LINKS",
-    items: [
-      {
-        key: "dashboard",
-        label: "SPPU Exam Online",
-        icon: ExternalLink,
-        isExternal: true,
-        externalUrl: "https://exam.unipune.ac.in/",
-      },
-      {
-        key: "dashboard",
-        label: "SPPU Circulars & Forms",
-        icon: ExternalLink,
-        isExternal: true,
-        externalUrl: "https://exam.unipune.ac.in/Pages/Download_Circular.html",
-      },
-      {
-        key: "dashboard",
-        label: "SPPU Hall Tickets",
-        icon: ExternalLink,
-        isExternal: true,
-        externalUrl: "https://hallticketnew.unipune.ac.in/",
-      },
-      {
-        key: "dashboard",
-        label: "SPPU Online Results",
-        icon: ExternalLink,
-        isExternal: true,
-        externalUrl: "https://onlineresults.unipune.ac.in/Result/Dashboard/Default",
-      },
-    ],
-  },
-];
+export const SIDEBAR_NAV_GROUPS = NAV_GROUPS.map((group) => ({
+  ...group,
+  items: group.items.map((item) => ({
+    ...item,
+    icon: ICONS[item.icon] ?? LayoutDashboard,
+  })),
+}));
 
 interface SidebarProps {
   activeKey: NavItemKey;
@@ -146,13 +67,15 @@ export default function Sidebar({
   onSelectKey,
   isOpen,
   onToggleOpen,
+  onOpenMasterSettings,
   }: SidebarProps) {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     overview: true,
+    setup: true,
     planning: true,
-    execution: true,
+    conduction: true,
     evaluation: true,
-    finance: true,
+    "reports-support": true,
     "sppu-links": false,
   });
 
@@ -160,13 +83,13 @@ export default function Sidebar({
     setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
   };
 
-  const isPlanningActive =
-    activeKey === "sppu-data" ||
-    activeKey === "planning-timetable" ||
-    activeKey === "planning-class-students" ||
-    activeKey === "planning-seating";
+  const activeGroupId = groupForKey(activeKey);
 
-  const handleItemClick = (key: NavItemKey) => {
+  const handleItemClick = (key: NavItemKey | "masters") => {
+    if (key === "masters") {
+      onOpenMasterSettings?.();
+      return;
+    }
     onSelectKey(key);
     if (typeof window !== "undefined" && window.innerWidth < 1024 && isOpen) {
       onToggleOpen();
@@ -238,7 +161,7 @@ export default function Sidebar({
       <div className="flex-1 overflow-y-auto py-3 px-3 space-y-3 select-none custom-scrollbar">
         {SIDEBAR_NAV_GROUPS.map((group) => {
           const isGroupOpen = !!openGroups[group.id];
-          const isPlanningGroup = group.id === "planning";
+          const isGroupActive = group.id === activeGroupId;
 
           return (
             <div key={group.id} className="space-y-0.5">
@@ -247,7 +170,7 @@ export default function Sidebar({
                 <button
                   onClick={() => toggleGroup(group.id)}
                   className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold tracking-wider uppercase transition ${
-                    isPlanningGroup && isPlanningActive
+                    isGroupActive
                       ? "text-brand-700"
                       : "text-slate-500 hover:text-navy-900 hover:bg-slate-50"
                   }`}
@@ -260,9 +183,16 @@ export default function Sidebar({
                     )}
                     <span className="truncate">{group.title}</span>
                   </div>
-                  {isPlanningGroup && isPlanningActive && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-brand-500 mr-1" />
-                  )}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {group.step && (
+                      <span className="text-[9px] font-bold text-slate-400 normal-case tracking-normal">
+                        {group.step}
+                      </span>
+                    )}
+                    {isGroupActive && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-brand-500 mr-1" />
+                    )}
+                  </div>
                 </button>
               ) : (
                 <div

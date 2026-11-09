@@ -26,6 +26,7 @@ import SPPULogo from "./SPPULogo";
 import { COLLEGE_PROFILE, CollegeProfile, AcademicYearString, UniversitySessionType, DailySlotType } from "@/lib/sample-data";
 import { GeneratedBlock, ClassroomCapacity, StudentCandidate } from "@/lib/seating-engine";
 import { NavItemKey } from "./Sidebar";
+import { WORKFLOW_STEPS, WorkflowCounts, nextStepIndex } from "@/lib/navigation";
 
 interface Props {
   students: StudentCandidate[];
@@ -43,6 +44,8 @@ interface Props {
   /** Editable college identity (Masters -> College Profile) */
   collegeProfile?: CollegeProfile;
   capacityShortfall: number;
+  /** Live workflow readiness counts (drives the sequential checklist). */
+  workflowCounts?: WorkflowCounts;
 }
 
 export default function DashboardView({
@@ -59,8 +62,20 @@ export default function DashboardView({
   onExportBackup,
   collegeProfile = COLLEGE_PROFILE,
   capacityShortfall,
+  workflowCounts,
 }: Props) {
   const totalCapacity = rooms.reduce((acc, r) => acc + r.benchCount * r.studentsPerBench, 0);
+  const counts: WorkflowCounts = workflowCounts ?? {
+    students: students.length,
+    timetableEntries: 0,
+    blocks: blocks.length,
+    duties: 0,
+    attendanceMarked: 0,
+    marks: 0,
+    unseated: capacityShortfall,
+  };
+  const nextIdx = nextStepIndex(counts);
+  const doneCount = WORKFLOW_STEPS.filter((s) => s.isDone(counts)).length;
 
   // Group candidate count by course
   const courseCounts = React.useMemo(() => {
@@ -173,6 +188,57 @@ export default function DashboardView({
           </div>
         </div>
 
+      </div>
+
+      {/* 1.5 SEQUENTIAL EXAM WORKFLOW CHECKLIST */}
+      <div className="p-5 rounded-xl border bg-white border-slate-200/80 shadow-xs">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h3 className="text-sm font-black text-navy-900">Exam Workflow — Sequential Readiness</h3>
+            <p className="text-[11px] text-slate-500">Follow the lifecycle in order. The highlighted step is your next action.</p>
+          </div>
+          <span className="text-xs font-black text-brand-700 bg-brand-50 border border-brand-200 rounded-full px-3 py-1">
+            {doneCount} / {WORKFLOW_STEPS.length} done
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {WORKFLOW_STEPS.map((step, idx) => {
+            const done = step.isDone(counts);
+            const isNext = idx === nextIdx;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => onNavigate(step.navKey)}
+                className={`relative text-left p-3 rounded-xl border transition group ${
+                  isNext
+                    ? "border-brand-500 bg-brand-50 ring-2 ring-brand-200"
+                    : done
+                      ? "border-emerald-200 bg-emerald-50/50 hover:border-emerald-400"
+                      : "border-slate-200 bg-slate-50 hover:border-slate-400"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`text-[10px] font-black uppercase tracking-wider ${done ? "text-emerald-700" : isNext ? "text-brand-700" : "text-slate-400"}`}>
+                    Step {idx + 1}
+                  </span>
+                  {done ? (
+                    <CheckCircle2 size={15} className="text-emerald-600" />
+                  ) : isNext ? (
+                    <span className="text-[9px] font-black bg-brand-700 text-white px-1.5 py-0.5 rounded-full">NEXT</span>
+                  ) : (
+                    <span className="text-[10px] font-bold text-slate-400 font-mono">{idx + 1}</span>
+                  )}
+                </div>
+                <div className="text-xs font-black text-navy-900 mt-1">{step.label}</div>
+                <div className="text-[10px] text-slate-500 mt-0.5">{step.detail}</div>
+                <div className="mt-2 text-[11px] font-bold text-brand-700 flex items-center gap-1 group-hover:translate-x-0.5 transition">
+                  Open <ArrowRight size={11} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 2. CAPACITY SHORTFALL WARNING (DYNAMIC) */}

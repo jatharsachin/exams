@@ -8,8 +8,10 @@ import {
   CheckCircle2,
   RotateCcw,
   ListChecks,
+  Download,
 } from "lucide-react";
 import { StudentCandidate } from "@/lib/seating-engine";
+import { recordsToCsv, downloadCsv } from "@/lib/csv-export";
 
 interface HallTicketSectionProps {
   students: StudentCandidate[];
@@ -83,6 +85,24 @@ export default function HallTicketSection({
     );
   };
 
+  const exportCsv = () => {
+    const csv = recordsToCsv(filtered, [
+      { header: "Seat No", get: (s) => s.seatNumber },
+      { header: "PRN", get: (s) => s.prnNumber },
+      { header: "Student Name", get: (s) => s.studentName },
+      { header: "Course", get: (s) => s.courseCode },
+      { header: "Class", get: (s) => s.classCode ?? "" },
+      { header: "Subject Code", get: (s) => s.subjectCode },
+      { header: "Subject Name", get: (s) => s.subjectName },
+      { header: "Hall Ticket", get: (s) => (s.hallTicketDistributed ? "DISTRIBUTED" : "PENDING") },
+      { header: "Exam Form", get: (s) => s.formStatus ?? "RECEIVED" },
+    ]);
+    downloadCsv(
+      `Hall_Ticket_Register_${filtered.length}_candidates.csv`,
+      csv
+    );
+  };
+
   return (
     <div className="space-y-5 animate-fadeIn">
       {/* Header */}
@@ -117,6 +137,14 @@ export default function HallTicketSection({
               <span>
                 Mark Visible Distributed ({filtered.length})
               </span>
+            </button>
+            <button
+              onClick={exportCsv}
+              disabled={filtered.length === 0}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <Download size={14} />
+              <span>Export CSV ({filtered.length})</span>
             </button>
             <button
               onClick={resetAll}

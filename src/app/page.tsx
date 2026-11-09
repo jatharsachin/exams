@@ -41,6 +41,7 @@ import {
   StockIssueRecord,
   ExamOrderRecord,
   ExamCycle,
+  ExamGrievanceRecord,
   AcademicYearString,
   UniversitySessionType,
   DailySlotType,
@@ -83,6 +84,8 @@ import InternalMarksSection from "@/components/sections/evaluation/InternalMarks
 import ResultsSection from "@/components/sections/evaluation/ResultsSection";
 import PrincipalOrdersSection from "@/components/sections/orders/PrincipalOrdersSection";
 import StationeryAuditSection from "@/components/sections/audit/StationeryAuditSection";
+import GrievanceSection from "@/components/sections/services/GrievanceSection";
+import ReportsHubSection from "@/components/sections/reports/ReportsHubSection";
 
 import {
   persistDatabaseState,
@@ -179,6 +182,8 @@ export default function ModernSPPUTerminalApp() {
   // Principal-signed examination orders
   const [examOrders, setExamOrders] = useState<ExamOrderRecord[]>([]);
   const [examCycles, setExamCycles] = useState<ExamCycle[]>([]);
+  // Exam grievance register (15-day SLA) — wired in end-to-end (persist + backup)
+  const [grievances, setGrievances] = useState<ExamGrievanceRecord[]>([]);
 
   // Save Status Flags for Visual Feedback
   const [isLayoutSaved, setIsLayoutSaved] = useState(true);
@@ -359,6 +364,7 @@ export default function ModernSPPUTerminalApp() {
           if (saved.stockIssues) setStockIssues(saved.stockIssues);
           if (saved.examOrders) setExamOrders(saved.examOrders);
           if (saved.examCycles) setExamCycles(saved.examCycles);
+          if (saved.grievances) setGrievances(saved.grievances);
           if (saved.paperSummary) setPaperSummary(saved.paperSummary);
           if (saved.examResults) setExamResults(saved.examResults);
           if (saved.academicYear) setAcademicYear(saved.academicYear);
@@ -396,6 +402,7 @@ export default function ModernSPPUTerminalApp() {
         collegeProfile,
         examOrders,
         examCycles,
+        grievances,
         stockReceipts,
         stockIssues,
         academicYear,
@@ -425,6 +432,7 @@ export default function ModernSPPUTerminalApp() {
     collegeProfile,
     examOrders,
     examCycles,
+    grievances,
     stockReceipts,
     stockIssues,
     academicYear,
@@ -830,8 +838,10 @@ export default function ModernSPPUTerminalApp() {
       examTimetable: timetable,
       paperSummary,
       examResults,
-      collegeProfile,
-examOrders,
+        collegeProfile,
+        examOrders,
+        examCycles,
+        grievances,
       stockReceipts,
       stockIssues,
       academicYear,
@@ -866,6 +876,7 @@ export default function ModernSPPUTerminalApp() {
       if (data.stockIssues) setStockIssues(data.stockIssues);
       if (data.examOrders) setExamOrders(data.examOrders);
       if (data.examCycles) setExamCycles(data.examCycles);
+      if (data.grievances) setGrievances(data.grievances);
       if (data.paperSummary) setPaperSummary(data.paperSummary);
       if (data.examResults) setExamResults(data.examResults);
       if (data.academicYear) setAcademicYear(data.academicYear);
@@ -1128,6 +1139,15 @@ export default function ModernSPPUTerminalApp() {
             onImportBackup={() => backupFileInputRef.current?.click()}
             capacityShortfall={capacityShortfall}
             collegeProfile={collegeProfile}
+            workflowCounts={{
+              students: students.length,
+              timetableEntries: timetable.length,
+              blocks: seatingResult.blocks.length,
+              duties: dutyAssignments.length,
+              attendanceMarked: students.filter((s) => s.attendance === "PRESENT").length,
+              marks: practicalMarks.length,
+              unseated: seatingResult.unallocated.length,
+            }}
           />
         )}
 
@@ -1456,6 +1476,27 @@ export default function ModernSPPUTerminalApp() {
         {/* ====================================================================
             WORKFLOW SECTION 5: AUDITS & DEADSTOCK
         ==================================================================== */}
+        {activeNavKey === "services-grievance" && (
+          <GrievanceSection
+            grievances={grievances}
+            onUpdateGrievances={setGrievances}
+            students={students}
+          />
+        )}
+
+        {activeNavKey === "reports-printables" && (
+          <ReportsHubSection
+            blocks={seatingResult.blocks}
+            selectedBlockIdx={safeBlockIdx}
+            onSelectBlockIdx={setSelectedBlockIdx}
+            academicYear={academicYear}
+            sessionName={sessionLabel}
+            examDate={examDate}
+            slot={slot}
+            collegeProfile={collegeProfile}
+          />
+        )}
+
         {activeNavKey === "audit-deadstock" && (
           <StationeryAuditSection
             inventory={inventory}
