@@ -1202,7 +1202,7 @@ export default function MasterSettingsModal({
                           {editingSubjectId ? "Edit Subject (NEP Syllabus)" : "Subject Master Entry (NEP Syllabus)"}
                         </h3>
                         <p className="text-xs text-slate-500">
-                          According to Savitribai Phule Pune University NEP 2020 Curriculum
+                          According to SPPU NEP 2020 Curriculum
                         </p>
                       </div>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">

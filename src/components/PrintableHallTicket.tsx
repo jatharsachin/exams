@@ -166,8 +166,8 @@ export default function PrintableHallTicket({
 
         <p className="text-[9px] text-center text-gray-600 mt-6">
           This is a college copy generated from the SPPU candidate registry.
-          The official hall ticket is issued by Savitribai Phule Pune
-          University (hallticketnew.unipune.ac.in).
+          The official hall ticket is issued by SPPU
+          (hallticketnew.unipune.ac.in).
         </p>
       </article>
     </div>

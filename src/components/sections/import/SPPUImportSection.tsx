@@ -47,7 +47,7 @@ export default function SPPUImportSection({
                 Download Official SPPU Hall Ticket Templates
               </h2>
               <p className="text-xs text-slate-500">
-                Use standardized format compliant with Savitribai Phule Pune University Examination Section
+                Use standardized format compliant with SPPU Examination Section
               </p>
             </div>
           </div>

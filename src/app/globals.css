@@ -198,12 +198,13 @@ textarea:focus {
   }
 
   /* Long names / addresses must wrap instead of stretching the table —
-     wrap on word boundaries first, only break monstrous tokens. */
+     wrap on word boundaries first, only break monstrous tokens.
+     Data always sits in the middle of the row (vertically centered). */
   .print-sheet td,
   .print-sheet th {
     overflow-wrap: break-word;
     word-break: normal;
-    vertical-align: top;
+    vertical-align: middle !important;
   }
 
   /* Anything explicitly page-breakable */

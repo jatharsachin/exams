@@ -906,7 +906,7 @@ export default function ExamTimetableSection({
               <span>How SPPU Multi-Course Timetable Combining Works</span>
             </div>
             <p className="text-slate-400 leading-relaxed">
-              When Savitribai Phule Pune University publishes course-specific schedules (e.g. B.Sc., B.A., B.Com., B.B.A.), enter all scheduled papers for a given date. The software automatically groups them into <strong>Morning (10:00 AM)</strong> and <strong>Afternoon (02:00 PM)</strong> sessions, aggregates student loads into the merged <strong>TOTAL</strong> column, and calculates the exact classroom <strong>TOTAL BLOCK</strong> requirement needed by the college exam committee.
+              When SPPU publishes course-specific schedules (e.g. B.Sc., B.A., B.Com., B.B.A.), enter all scheduled papers for a given date. The software automatically groups them into <strong>Morning (10:00 AM)</strong> and <strong>Afternoon (02:00 PM)</strong> sessions, aggregates student loads into the merged <strong>TOTAL</strong> column, and calculates the exact classroom <strong>TOTAL BLOCK</strong> requirement needed by the college exam committee.
             </p>
           </div>
         </div>
@@ -1464,7 +1464,7 @@ export default function ExamTimetableSection({
                 * Total Block count is calculated dynamically based on {blockDivisor} candidates per classroom block.
               </div>
               <div className="font-semibold text-slate-600 print:text-black">
-                Exam Section - Savitribai Phule Pune University Center 0234
+                Exam Section - SPPU Center 0234
               </div>
             </div>
           </div>

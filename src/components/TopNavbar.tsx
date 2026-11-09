@@ -191,7 +191,7 @@ export default function TopNavbar({
               "text-slate-500"
             }`}
           >
-            Savitribai Phule Pune University | AY {academicYear}
+            SPPU | AY {academicYear}
           </p>
         </div>
       </div>

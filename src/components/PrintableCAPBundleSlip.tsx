@@ -190,7 +190,7 @@ export default function PrintableCAPBundleSlip({
                 <span>•</span>
                 <span>PUNCODE: <strong>CAAP014250</strong></span>
                 <span>•</span>
-                <span>Affiliated to Savitribai Phule Pune University</span>
+                <span>Affiliated to SPPU</span>
               </div>
             </div>
             <SPPULogo size={60} />

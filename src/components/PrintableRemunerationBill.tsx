@@ -238,7 +238,7 @@ export default function PrintableRemunerationBill({
               </span>
             </div>
             <p className="text-slate-500 text-[11px]">
-              Center 0234 • Savitribai Phule Pune University Approved Honorarium Statement
+              Center 0234 • SPPU Approved Honorarium Statement
             </p>
           </div>
         </div>
@@ -319,7 +319,7 @@ export default function PrintableRemunerationBill({
                 <span>•</span>
                 <span>PUNCODE: <strong>{collegeProfile.punCode}</strong></span>
                 <span>•</span>
-                <span>Affiliated to Savitribai Phule Pune University (SPPU)</span>
+                <span>Affiliated to SPPU</span>
               </div>
             </div>
             <SPPULogo size={68} />
