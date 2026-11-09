@@ -4,7 +4,6 @@
 import React, { useState, useMemo, useRef } from "react";
 import {
   Calendar,
-  CalendarCheck,
   Plus,
   CheckCircle2,
   Search,
@@ -103,19 +102,58 @@ export default function ExamTimetableSection({
   const [searchQuery, setSearchQuery] = useState("");
   const [blockDivisor, setBlockDivisor] = useState<number>(30); // 30 students per block
 
-  // Per-day print: choose ONE exam date and the sheet prints only that day.
-  const [dateFilter, setDateFilter] = useState<string>("ALL");
-
-  // Date-range view: from/to bounds (inclusive) — e.g. a full exam week.
-  const [rangeFrom, setRangeFrom] = useState<string>("ALL");
-  const [rangeTo, setRangeTo] = useState<string>("ALL");
-  const rangeActive = rangeFrom !== "ALL" || rangeTo !== "ALL";
-
   // Distinct exam dates (sorted) — bounds for the native date picker.
   const examDates = useMemo(
     () => Array.from(new Set(timetable.map((t) => t.examDate).filter(Boolean))).sort(),
     [timetable]
   );
+
+  // Period — ONE control for the whole table scope: All / This Week /
+  // This Month / Custom (From–To). A single day = Custom with From = To.
+  type PeriodPreset = "ALL" | "WEEK" | "MONTH" | "CUSTOM";
+  const [period, setPeriod] = useState<PeriodPreset>("ALL");
+  const [custFrom, setCustFrom] = useState("");
+  const [custTo, setCustTo] = useState("");
+
+  // Effective inclusive bounds derived from the preset.
+  const { rangeFrom, rangeTo } = useMemo(() => {
+    if (period === "ALL") return { rangeFrom: "ALL", rangeTo: "ALL" };
+    if (period === "CUSTOM") {
+      return { rangeFrom: custFrom || "ALL", rangeTo: custTo || "ALL" };
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const anchor =
+      today >= (examDates[0] ?? today) && today <= (examDates[examDates.length - 1] ?? today)
+        ? today
+        : (examDates[0] ?? today);
+    const d = new Date(anchor + "T00:00:00");
+    if (period === "MONTH") {
+      const from = new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10);
+      const to = new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().slice(0, 10);
+      return { rangeFrom: from, rangeTo: to };
+    }
+    // WEEK: Monday -> Sunday containing the anchor
+    const dow = (d.getDay() + 6) % 7;
+    const monday = new Date(d);
+    monday.setDate(d.getDate() - dow);
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    return {
+      rangeFrom: monday.toISOString().slice(0, 10),
+      rangeTo: sunday.toISOString().slice(0, 10),
+    };
+  }, [period, custFrom, custTo, examDates]);
+
+  const periodLabel =
+    period === "ALL"
+      ? "All days"
+      : period === "WEEK"
+        ? `Week ${formatDateDisplay(rangeFrom)} — ${formatDateDisplay(rangeTo)}`
+        : period === "MONTH"
+          ? `Month ${formatDateDisplay(rangeFrom).slice(3)}`
+          : rangeFrom !== "ALL" || rangeTo !== "ALL"
+            ? `Custom ${rangeFrom !== "ALL" ? formatDateDisplay(rangeFrom) : "…"} — ${rangeTo !== "ALL" ? formatDateDisplay(rangeTo) : "…"}`
+            : "Custom (pick dates)";
 
   // Day order + within-day paper order for the matrix (user can re-sort).
   const [dayOrder, setDayOrder] = useState<"asc" | "desc">("asc");
@@ -352,9 +390,7 @@ export default function ExamTimetableSection({
   // Filtered entries for Records view
   const filteredEntries = useMemo(() => {
     return timetable.filter((entry) => {
-      // Day filter (per-day print)
-      if (dateFilter !== "ALL" && entry.examDate !== dateFilter) return false;
-      // Range filter (inclusive both ends; a single bound works on its own)
+      // Period bounds (All / Week / Month / Custom) — inclusive both ends
       if (rangeFrom !== "ALL" && entry.examDate < rangeFrom) return false;
       if (rangeTo !== "ALL" && entry.examDate > rangeTo) return false;
       // Session filter
@@ -376,7 +412,7 @@ export default function ExamTimetableSection({
 
       return true;
     });
-  }, [timetable, sessionFilter, searchQuery, dateFilter, rangeFrom, rangeTo]);
+  }, [timetable, sessionFilter, searchQuery, rangeFrom, rangeTo]);
 
   // Group entries by Date, then calculate rowspans and total students / total blocks
   const dateGroups = useMemo(() => {
@@ -912,14 +948,14 @@ export default function ExamTimetableSection({
 
             {/* Actions: Search, Divisor, Per-Day Print, Export */}
             <div className="flex flex-wrap items-center gap-2.5">
-              {dateFilter !== "ALL" && (
+              {period !== "ALL" && (
                 <button
                   type="button"
-                  onClick={() => setDateFilter("ALL")}
+                  onClick={() => setPeriod("ALL")}
                   className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition"
-                  title="Clear day filter — show the full timetable"
+                  title="Clear period — show the full timetable"
                 >
-                  ✕ {getDayOfWeek(dateFilter)} {formatDateDisplay(dateFilter)}
+                  ✕ {periodLabel}
                 </button>
               )}
 
@@ -953,10 +989,10 @@ export default function ExamTimetableSection({
               <button
                 onClick={handlePrintTimetable}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200"
-                title={dateFilter === "ALL" ? "Print full combined timetable" : `Print timetable for ${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)} only`}
+                title={period === "ALL" ? "Print full combined timetable" : `Print timetable for the selected period (${periodLabel}) only`}
               >
                 <Printer size={14} />
-                <span>{dateFilter === "ALL" && !rangeActive ? "Print Timetable" : dateFilter !== "ALL" ? `Print ${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)}` : `Print Range`}</span>
+                <span>{period === "ALL" ? "Print Timetable" : `Print ${periodLabel}`}</span>
               </button>
 
               {/* Export to CSV */}
@@ -1035,79 +1071,66 @@ export default function ExamTimetableSection({
           </div>
 
           {/* THE OFFICIAL PRINTABLE / HIGH-PRECISION UNIVERSITY COMBINED TIMETABLE SHEET */}
-          {/* One-day view: native date-picker calendar */}
+          {/* Period — the ONE scope control (All / Week / Month / Custom) */}
           <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-xs space-y-3 print:hidden">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-500">
-                <CalendarCheck size={15} className="text-brand-700" />
-                View one day
-              </label>
-              <input
-                type="date"
-                value={dateFilter === "ALL" ? "" : dateFilter}
-                min={examDates[0]}
-                max={examDates[examDates.length - 1]}
-                onChange={(e) => setDateFilter(e.target.value || "ALL")}
-                title="Pick one exam day from the calendar — the timetable and print will show only that day"
-                className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
-              />
-              {dateFilter !== "ALL" && (
-                <span className="px-2.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-[11px] font-black inline-flex items-center gap-1.5">
-                  {getDayOfWeek(dateFilter)} {formatDateDisplay(dateFilter)}
-                  <button
-                    type="button"
-                    onClick={() => setDateFilter("ALL")}
-                    title="Show the full timetable"
-                    className="hover:text-rose-700 font-black"
-                  >
-                    ✕
-                  </button>
-                </span>
-              )}
-              <span className="text-[10px] text-slate-400">
-                Click the calendar icon in the date box, choose a day — view and print will follow that day.
+            <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 shrink-0">
+                Period
               </span>
-            </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { key: "ALL", label: "All" },
+                    { key: "WEEK", label: "This Week" },
+                    { key: "MONTH", label: "This Month" },
+                    { key: "CUSTOM", label: "Custom" },
+                  ] as Array<{ key: PeriodPreset; label: string }>
+                ).map((p) => (
+                  <button
+                    key={p.key}
+                    type="button"
+                    onClick={() => setPeriod(p.key)}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-black border transition ${
+                      period === p.key
+                        ? "bg-brand-700 text-white border-brand-700 shadow-md"
+                        : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+                {period !== "ALL" && (
+                  <span className="px-2.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-[11px] font-black">
+                    Showing {periodLabel}
+                  </span>
+                )}
+              </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 border-t border-slate-100 pt-3">
-              <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-500">
-                <CalendarCheck size={15} className="text-brand-700" />
-                Date Range
-              </label>
-              <span className="text-[11px] font-bold text-slate-400">From</span>
-              <input
-                type="date"
-                value={rangeFrom === "ALL" ? "" : rangeFrom}
-                min={examDates[0]}
-                max={rangeTo !== "ALL" ? rangeTo : examDates[examDates.length - 1]}
-                onChange={(e) => setRangeFrom(e.target.value || "ALL")}
-                className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
-              />
-              <span className="text-[11px] font-bold text-slate-400">To</span>
-              <input
-                type="date"
-                value={rangeTo === "ALL" ? "" : rangeTo}
-                min={rangeFrom !== "ALL" ? rangeFrom : examDates[0]}
-                max={examDates[examDates.length - 1]}
-                onChange={(e) => setRangeTo(e.target.value || "ALL")}
-                className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
-              />
-              {rangeActive && (
-                <span className="px-2.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-[11px] font-black inline-flex items-center gap-1.5">
-                  {rangeFrom !== "ALL" ? formatDateDisplay(rangeFrom) : "…"} → {rangeTo !== "ALL" ? formatDateDisplay(rangeTo) : "…"}
-                  <button
-                    type="button"
-                    onClick={() => { setRangeFrom("ALL"); setRangeTo("ALL"); }}
-                    title="Clear the range — show the full timetable"
-                    className="hover:text-rose-700 font-black"
-                  >
-                    ✕
-                  </button>
-                </span>
+              {period === "CUSTOM" && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-bold text-slate-400">From</span>
+                  <input
+                    type="date"
+                    value={custFrom}
+                    min={examDates[0]}
+                    max={custTo || examDates[examDates.length - 1]}
+                    onChange={(e) => setCustFrom(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
+                  />
+                  <span className="text-[11px] font-bold text-slate-400">To</span>
+                  <input
+                    type="date"
+                    value={custTo}
+                    min={custFrom || examDates[0]}
+                    max={examDates[examDates.length - 1]}
+                    onChange={(e) => setCustTo(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
+                  />
+                  <span className="text-[10px] text-slate-400">
+                    Ek din ke liye From = To wahi date rakho.
+                  </span>
+                </div>
               )}
-              <span className="text-[10px] text-slate-400">
-                E.g. ek poora exam week (17.10 → 23.10) — view aur print dono usi range ke honge.
-              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-[11px]">
@@ -1135,10 +1158,11 @@ export default function ExamTimetableSection({
                 </select>
               </label>
               <span className="text-[10px] text-slate-400">
-                Morning session always sorts before afternoon.
+                Morning always sorts before afternoon — view and print follow this period.
               </span>
             </div>
           </div>
+
 
           <div className="print:hidden mb-3">
             <BulkActionBar
@@ -1203,15 +1227,13 @@ export default function ExamTimetableSection({
               </p>
               <div className="mt-3 inline-block px-4 py-1 rounded-full bg-brand-500/20 text-brand-700 border border-brand-400/30 text-xs sm:text-sm font-black uppercase tracking-wider print:bg-transparent print:border-black print:text-black">
                 {collegeHeader.examHeading} (
-                {dateFilter !== "ALL"
-                  ? `${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)}`
-                  : rangeActive
-                    ? `Range: ${rangeFrom !== "ALL" ? formatDateDisplay(rangeFrom) : "…"} — ${rangeTo !== "ALL" ? formatDateDisplay(rangeTo) : "…"}`
-                    : sessionFilter === "MORNING"
+                {period === "ALL"
+                  ? sessionFilter === "MORNING"
                     ? "Morning Session"
                     : sessionFilter === "AFTERNOON"
-                    ? "Afternoon Session"
-                    : "Combined Sessions"}
+                      ? "Afternoon Session"
+                      : "Combined Sessions"
+                  : periodLabel}
                 )
               </div>
             </div>
@@ -1281,9 +1303,11 @@ export default function ExamTimetableSection({
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    setDateFilter(group.date);
-                                    window.setTimeout(() => window.print(), 60);
-                                  }}
+                                      setPeriod("CUSTOM");
+                                      setCustFrom(group.date);
+                                      setCustTo(group.date);
+                                      window.setTimeout(() => window.print(), 60);
+                                    }}
                                   className="print:hidden px-2.5 py-1 rounded-lg bg-white border border-brand-300 text-[10px] font-black text-brand-700 hover:bg-brand-50 transition shrink-0"
                                   title={`Print ${group.dayName} ${group.formattedDate} timetable only`}
                                 >
