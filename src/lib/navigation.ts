@@ -5,12 +5,14 @@
  * The menu follows the SPPU examination lifecycle in the order the exam
  * cell actually works through it:
  *
- *   0 Setup      — institutional masters (modal, opened first)
  *   1 Planning   — data intake -> timetable -> rosters -> seating
  *   2 Conduction — orders -> duty roster -> attendance -> strong room
  *   3 Evaluation — internal marks -> results -> remuneration
- *   4 Reports & Support — printables hub + grievance register
+ *   4 Reports & Support — printables hub + grievance/result registers
  *   5 SPPU Links — external university portals
+ *
+ * Masters (institutional setup) live in the top-navbar Settings menu, not
+ * the sidebar — the sidebar only carries day-to-day workflow screens.
  *
  * Both the Sidebar and the Dashboard workflow checklist read this map, so a
  * screen can never be reachable from one place and missing from the other.
@@ -77,17 +79,9 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "setup",
-    title: "Setup",
-    step: "Step 1 of 5",
-    items: [
-      { key: "masters", label: "Institutional Masters", icon: "Sliders" },
-    ],
-  },
-  {
     id: "planning",
     title: "Planning",
-    step: "Step 2 of 5",
+    step: "Step 1 of 4",
     items: [
       { key: "sppu-data", label: "SPPU Data & Records", icon: "FolderSync" },
       { key: "planning-timetable", label: "Consolidated Timetable", icon: "CalendarCheck" },
@@ -98,7 +92,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "conduction",
     title: "Conduction",
-    step: "Step 3 of 5",
+    step: "Step 2 of 4",
     items: [
       { key: "exam-orders", label: "Principal's Orders", icon: "ScrollText" },
       { key: "execution-duties", label: "Duty Roster & Orders", icon: "Users" },
@@ -109,7 +103,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "evaluation",
     title: "Evaluation & Marks",
-    step: "Step 4 of 5",
+    step: "Step 3 of 4",
     items: [
       { key: "evaluation-internal", label: "Internal Marks Ledger", icon: "Award" },
       { key: "evaluation-results", label: "SPPU Results", icon: "Trophy" },
@@ -119,7 +113,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "reports-support",
     title: "Reports & Support",
-    step: "Step 5 of 5",
+    step: "Step 4 of 4",
     items: [
       { key: "reports-printables", label: "Reports & Printables", icon: "Printer" },
       { key: "services-grievance", label: "Exam Grievance", icon: "MessageSquareWarning" },

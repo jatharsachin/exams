@@ -886,7 +886,18 @@ export default function ExamTimetableSection({
 
             {/* Actions: Search, Divisor, Per-Day Print, Export */}
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* Per-day selector — print ke liye ek din choose karo */}
+              <>
+                {dateFilter !== "ALL" && (
+                  <button
+                    type="button"
+                    onClick={() => setDateFilter("ALL")}
+                    className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition"
+                    title="Clear day filter — show the full timetable"
+                  >
+                    ✕ {getDayOfWeek(dateFilter)} {formatDateDisplay(dateFilter)}
+                  </button>
+                )}
+                {/* Per-day selector — print ke liye ek din choose karo */}
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
@@ -900,6 +911,7 @@ export default function ExamTimetableSection({
                   </option>
                 ))}
               </select>
+              </>
 
               {/* Search */}
               <div className="relative">
@@ -1149,6 +1161,17 @@ export default function ExamTimetableSection({
                                 <span className="text-[10px] font-bold text-slate-600 print:text-black">
                                   {group.entries.length} paper(s) · {group.totalStudents} students · {group.totalBlocks} block(s)
                                 </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDateFilter(group.date);
+                                    window.setTimeout(() => window.print(), 60);
+                                  }}
+                                  className="print:hidden px-2.5 py-1 rounded-lg bg-white border border-brand-300 text-[10px] font-black text-brand-700 hover:bg-brand-50 transition shrink-0"
+                                  title={`Print ${group.dayName} ${group.formattedDate} timetable only`}
+                                >
+                                  Print This Day
+                                </button>
                               </div>
                             </td>
                           </tr>
