@@ -106,6 +106,11 @@ export default function ExamTimetableSection({
   // Per-day print: choose ONE exam date and the sheet prints only that day.
   const [dateFilter, setDateFilter] = useState<string>("ALL");
 
+  // Date-range view: from/to bounds (inclusive) — e.g. a full exam week.
+  const [rangeFrom, setRangeFrom] = useState<string>("ALL");
+  const [rangeTo, setRangeTo] = useState<string>("ALL");
+  const rangeActive = rangeFrom !== "ALL" || rangeTo !== "ALL";
+
   // Distinct exam dates (sorted) — bounds for the native date picker.
   const examDates = useMemo(
     () => Array.from(new Set(timetable.map((t) => t.examDate).filter(Boolean))).sort(),
@@ -349,6 +354,9 @@ export default function ExamTimetableSection({
     return timetable.filter((entry) => {
       // Day filter (per-day print)
       if (dateFilter !== "ALL" && entry.examDate !== dateFilter) return false;
+      // Range filter (inclusive both ends; a single bound works on its own)
+      if (rangeFrom !== "ALL" && entry.examDate < rangeFrom) return false;
+      if (rangeTo !== "ALL" && entry.examDate > rangeTo) return false;
       // Session filter
       if (sessionFilter === "MORNING" && !entry.slot.includes("MORNING")) return false;
       if (sessionFilter === "AFTERNOON" && !entry.slot.includes("AFTERNOON")) return false;
@@ -368,7 +376,7 @@ export default function ExamTimetableSection({
 
       return true;
     });
-  }, [timetable, sessionFilter, searchQuery, dateFilter]);
+  }, [timetable, sessionFilter, searchQuery, dateFilter, rangeFrom, rangeTo]);
 
   // Group entries by Date, then calculate rowspans and total students / total blocks
   const dateGroups = useMemo(() => {
@@ -948,7 +956,7 @@ export default function ExamTimetableSection({
                 title={dateFilter === "ALL" ? "Print full combined timetable" : `Print timetable for ${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)} only`}
               >
                 <Printer size={14} />
-                <span>{dateFilter === "ALL" ? "Print Timetable" : `Print ${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)}`}</span>
+                <span>{dateFilter === "ALL" && !rangeActive ? "Print Timetable" : dateFilter !== "ALL" ? `Print ${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)}` : `Print Range`}</span>
               </button>
 
               {/* Export to CSV */}
@@ -1061,6 +1069,47 @@ export default function ExamTimetableSection({
               </span>
             </div>
 
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 border-t border-slate-100 pt-3">
+              <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-500">
+                <CalendarCheck size={15} className="text-brand-700" />
+                Date Range
+              </label>
+              <span className="text-[11px] font-bold text-slate-400">From</span>
+              <input
+                type="date"
+                value={rangeFrom === "ALL" ? "" : rangeFrom}
+                min={examDates[0]}
+                max={rangeTo !== "ALL" ? rangeTo : examDates[examDates.length - 1]}
+                onChange={(e) => setRangeFrom(e.target.value || "ALL")}
+                className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
+              />
+              <span className="text-[11px] font-bold text-slate-400">To</span>
+              <input
+                type="date"
+                value={rangeTo === "ALL" ? "" : rangeTo}
+                min={rangeFrom !== "ALL" ? rangeFrom : examDates[0]}
+                max={examDates[examDates.length - 1]}
+                onChange={(e) => setRangeTo(e.target.value || "ALL")}
+                className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
+              />
+              {rangeActive && (
+                <span className="px-2.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-[11px] font-black inline-flex items-center gap-1.5">
+                  {rangeFrom !== "ALL" ? formatDateDisplay(rangeFrom) : "…"} → {rangeTo !== "ALL" ? formatDateDisplay(rangeTo) : "…"}
+                  <button
+                    type="button"
+                    onClick={() => { setRangeFrom("ALL"); setRangeTo("ALL"); }}
+                    title="Clear the range — show the full timetable"
+                    className="hover:text-rose-700 font-black"
+                  >
+                    ✕
+                  </button>
+                </span>
+              )}
+              <span className="text-[10px] text-slate-400">
+                E.g. ek poora exam week (17.10 → 23.10) — view aur print dono usi range ke honge.
+              </span>
+            </div>
+
             <div className="flex flex-wrap items-center gap-3 text-[11px]">
               <label className="flex items-center gap-1.5 font-bold text-slate-500">
                 Day order
@@ -1156,11 +1205,13 @@ export default function ExamTimetableSection({
                 {collegeHeader.examHeading} (
                 {dateFilter !== "ALL"
                   ? `${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)}`
-                  : sessionFilter === "MORNING"
-                  ? "Morning Session"
-                  : sessionFilter === "AFTERNOON"
-                  ? "Afternoon Session"
-                  : "Combined Sessions"}
+                  : rangeActive
+                    ? `Range: ${rangeFrom !== "ALL" ? formatDateDisplay(rangeFrom) : "…"} — ${rangeTo !== "ALL" ? formatDateDisplay(rangeTo) : "…"}`
+                    : sessionFilter === "MORNING"
+                    ? "Morning Session"
+                    : sessionFilter === "AFTERNOON"
+                    ? "Afternoon Session"
+                    : "Combined Sessions"}
                 )
               </div>
             </div>
