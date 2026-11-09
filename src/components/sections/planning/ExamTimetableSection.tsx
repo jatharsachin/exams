@@ -20,6 +20,8 @@ import {
   MasterCourse,
   MasterClass,
   MasterSubject,
+  CollegeProfile,
+  COLLEGE_PROFILE,
 } from "@/lib/sample-data";
 import { StudentCandidate } from "@/lib/seating-engine";
 import {
@@ -46,6 +48,7 @@ interface ExamTimetableSectionProps {
   students?: StudentCandidate[];
   academicYear: string;
   sessionName: string;
+  collegeProfile?: CollegeProfile;
 }
 
 // Days of week helper
@@ -89,6 +92,7 @@ export default function ExamTimetableSection({
   students = [],
   academicYear,
   sessionName,
+  collegeProfile = COLLEGE_PROFILE,
 }: ExamTimetableSectionProps) {
   // 2-Tab Navigation: "main" (Schedule Paper Entry & Combiner Form) | "records" (Consolidated Matrix)
   const [subTab, setSubTab] = useState<"main" | "records">("records");
@@ -97,12 +101,23 @@ export default function ExamTimetableSection({
   const [sessionFilter, setSessionFilter] = useState<"ALL" | "MORNING" | "AFTERNOON">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [blockDivisor, setBlockDivisor] = useState<number>(30); // 30 students per block
-  const [collegeHeader] = useState({
-    university: "Savitribai Phule Pune University, Pune",
-    college: "Hon.Balasaheb Jadhav Arts, Commerce & Science College Ale",
-    taluka: "Tal- Junnar, Dist- Pune 412411",
-    examHeading: "UNIVERSITY EXAM MARCH / APRIL 2024 TIME TABLE",
-  });
+
+  // Per-day print: choose ONE exam date and the sheet prints only that day.
+  const [dateFilter, setDateFilter] = useState<string>("ALL");
+
+  // Distinct exam dates (sorted) for the per-day selector.
+  const examDates = useMemo(
+    () => Array.from(new Set(timetable.map((t) => t.examDate).filter(Boolean))).sort(),
+    [timetable]
+  );
+
+  // Letterhead comes from the editable College Profile + live session.
+  const collegeHeader = {
+    university: collegeProfile.affiliatedUniversity,
+    college: collegeProfile.collegeName,
+    taluka: collegeProfile.location,
+    examHeading: `UNIVERSITY EXAM ${sessionName} TIME TABLE`,
+  };
 
   // Referential Integrity Dependency Modal
   const [blockedResult, setBlockedResult] = useState<DependencyCheckResult | null>(null);
@@ -327,6 +342,8 @@ export default function ExamTimetableSection({
   // Filtered entries for Records view
   const filteredEntries = useMemo(() => {
     return timetable.filter((entry) => {
+      // Day filter (per-day print)
+      if (dateFilter !== "ALL" && entry.examDate !== dateFilter) return false;
       // Session filter
       if (sessionFilter === "MORNING" && !entry.slot.includes("MORNING")) return false;
       if (sessionFilter === "AFTERNOON" && !entry.slot.includes("AFTERNOON")) return false;
@@ -346,7 +363,7 @@ export default function ExamTimetableSection({
 
       return true;
     });
-  }, [timetable, sessionFilter, searchQuery]);
+  }, [timetable, sessionFilter, searchQuery, dateFilter]);
 
   // Group entries by Date, then calculate rowspans and total students / total blocks
   const dateGroups = useMemo(() => {
@@ -867,8 +884,23 @@ export default function ExamTimetableSection({
               </button>
             </div>
 
-            {/* Actions: Search, Divisor, Print, Export */}
+            {/* Actions: Search, Divisor, Per-Day Print, Export */}
             <div className="flex flex-wrap items-center gap-2.5">
+              {/* Per-day selector — print ke liye ek din choose karo */}
+              <select
+                value={dateFilter}
+                onChange={(e) => setDateFilter(e.target.value)}
+                title="Choose one exam day to print only that day"
+                className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900 outline-none cursor-pointer focus:border-brand-600"
+              >
+                <option value="ALL">All Exam Days</option>
+                {examDates.map((d) => (
+                  <option key={d} value={d}>
+                    {getDayOfWeek(d)} — {formatDateDisplay(d)}
+                  </option>
+                ))}
+              </select>
+
               {/* Search */}
               <div className="relative">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -899,10 +931,10 @@ export default function ExamTimetableSection({
               <button
                 onClick={handlePrintTimetable}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200"
-                title="Print Official Timetable Sheet"
+                title={dateFilter === "ALL" ? "Print full combined timetable" : `Print timetable for ${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)} only`}
               >
                 <Printer size={14} />
-                <span>Print Timetable</span>
+                <span>{dateFilter === "ALL" ? "Print Timetable" : `Print ${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)}`}</span>
               </button>
 
               {/* Export to CSV */}
@@ -1044,7 +1076,9 @@ export default function ExamTimetableSection({
               </p>
               <div className="mt-3 inline-block px-4 py-1 rounded-full bg-brand-500/20 text-brand-700 border border-brand-400/30 text-xs sm:text-sm font-black uppercase tracking-wider print:bg-transparent print:border-black print:text-black">
                 {collegeHeader.examHeading} (
-                {sessionFilter === "MORNING"
+                {dateFilter !== "ALL"
+                  ? `${getDayOfWeek(dateFilter)} ${formatDateDisplay(dateFilter)}`
+                  : sessionFilter === "MORNING"
                   ? "Morning Session"
                   : sessionFilter === "AFTERNOON"
                   ? "Afternoon Session"
@@ -1103,12 +1137,27 @@ export default function ExamTimetableSection({
                       let renderedDateCell = false;
                       let renderedTotalCell = false;
 
-                      return group.timeGroups.map((tg) => {
-                        return tg.items.map((entry, itemIdx) => {
-                          const isFirstRowOfDate = !renderedDateCell;
-                          if (isFirstRowOfDate) renderedDateCell = true;
+                      return (
+                        <React.Fragment key={group.date}>
+                          {/* DAY SEPARATOR — har din ka strong divider (print me bhi saaf dikhega) */}
+                          <tr className="bg-brand-50 print:bg-gray-200">
+                            <td colSpan={11} className="py-1.5 px-3 border-y-4 border-brand-600 print:border-black">
+                              <div className="flex items-center justify-between gap-3 flex-wrap">
+                                <span className="text-[11px] font-black uppercase tracking-widest text-brand-800 print:text-black">
+                                  {group.dayName} — {group.formattedDate}
+                                </span>
+                                <span className="text-[10px] font-bold text-slate-600 print:text-black">
+                                  {group.entries.length} paper(s) · {group.totalStudents} students · {group.totalBlocks} block(s)
+                                </span>
+                              </div>
+                            </td>
+                          </tr>
+                          {group.timeGroups.map((tg) => {
+                            return tg.items.map((entry, itemIdx) => {
+                              const isFirstRowOfDate = !renderedDateCell;
+                              if (isFirstRowOfDate) renderedDateCell = true;
 
-                          const isFirstRowOfTime = itemIdx === 0;
+                              const isFirstRowOfTime = itemIdx === 0;
 
                           return (
                             <tr
@@ -1212,10 +1261,12 @@ export default function ExamTimetableSection({
                             </tr>
                           );
                         });
-                      });
-                    })
-                  )}
-                </tbody>
+                      })}
+                    </React.Fragment>
+                  );
+                })
+              )}
+              </tbody>
               </table>
             </div>
 

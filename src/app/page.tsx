@@ -90,6 +90,7 @@ import StationeryAuditSection from "@/components/sections/audit/StationeryAuditS
 import GrievanceSection from "@/components/sections/services/GrievanceSection";
 import RevaluationSection from "@/components/sections/services/RevaluationSection";
 import UnfairMeansSection from "@/components/sections/services/UnfairMeansSection";
+import ResultInwardSection from "@/components/sections/services/ResultInwardSection";
 import AuditTrailSection from "@/components/sections/services/AuditTrailSection";
 import ReportsHubSection from "@/components/sections/reports/ReportsHubSection";
 
@@ -106,6 +107,14 @@ import {
   classifyCollectionChange,
   AuditAction,
 } from "@/lib/audit-utils";
+import {
+  currentSession,
+  logout as signOut,
+  can,
+  Session,
+  ROLE_LABELS,
+} from "@/lib/auth";
+import LockScreen from "@/components/LockScreen";
 
 import {
   parseSPPUUpload,
@@ -202,6 +211,10 @@ export default function ModernSPPUTerminalApp() {
   // Audit trail — who changed what, when
   const [auditLogs, setAuditLogs] = useState<AuditRecord[]>([]);
 
+  // Sign-in session (PIN lock). Null = locked, the app shows LockScreen.
+  // currentSession() is window-guarded, so the lazy initializer is SSR-safe.
+  const [session, setSession] = useState<Session | null>(() => currentSession());
+
   /**
    * Appends one audit entry. Connected to the DB's incremental engine, so a
    * log entry costs a single row write — the trail survives restores because
@@ -214,7 +227,17 @@ export default function ModernSPPUTerminalApp() {
     entityId?: string
   ) => {
     setAuditLogs((prev) =>
-      trimAuditLog([createAuditRecord({ action, entity, summary, entityId }), ...prev])
+      trimAuditLog([
+        createAuditRecord({
+          action,
+          entity,
+          summary,
+          entityId,
+          user: session?.name,
+          role: session ? ROLE_LABELS[session.role] : undefined,
+        }),
+        ...prev,
+      ])
     );
   };
 
@@ -798,6 +821,28 @@ export default function ModernSPPUTerminalApp() {
 
   // Attendance Toggle (PRESENT <-> ABSENT)
   // Mark all candidates in block as PRESENT
+  const handleLock = () => {
+    signOut();
+    setSession(null);
+  };
+
+  const handleMarkRapidPresent = (registrationId: string) => {
+    setStudents((prev) =>
+      prev.map((s) => (s.registrationId === registrationId ? { ...s, attendance: "PRESENT" } : s))
+    );
+    setIsAttendanceSaved(false);
+  };
+
+  const handleUpdateExamResults = (records: ExamResultRecord[]) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const stamped = records.map((r) => ({
+      ...r,
+      receivedDate: r.receivedDate || today,
+    }));
+    logAudit("IMPORT", "examResults", `SPPU result sheet imported (${stamped.length} records)`);
+    setExamResults(stamped);
+  };
+
   const handleMarkBlockAttendanceAllPresent = (block: GeneratedBlock) => {
     const regIds = new Set(block.allocations.map((a) => a.registrationId));
     setStudents((prev) =>
@@ -920,6 +965,10 @@ export default function ModernSPPUTerminalApp() {
   };
 
   const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!can(session, "backup")) {
+      showToast("Only Administrator / Exam Clerk can restore a backup.", "error");
+      return;
+    }
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -1141,6 +1190,17 @@ export default function ModernSPPUTerminalApp() {
     setSelectedCandidate(null);
   };
 
+  if (!session) {
+    return (
+      <LockScreen
+        onUnlocked={(s) => {
+          setSession(s);
+          logAudit("UPDATE", "config", `Signed in as ${s.name} (${ROLE_LABELS[s.role]})`);
+        }}
+      />
+    );
+  }
+
   return (
     <div
       className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${
@@ -1154,6 +1214,8 @@ export default function ModernSPPUTerminalApp() {
         isOpen={sidebarOpen}
         onToggleOpen={() => setSidebarOpen(!sidebarOpen)}
         onOpenMasterSettings={() => setShowMasterSettings(true)}
+        user={session}
+        onLock={handleLock}
       />
 
       {/* 2. MINIMALIST TOP NAVBAR */}
@@ -1305,6 +1367,7 @@ export default function ModernSPPUTerminalApp() {
             students={students}
             academicYear={academicYear}
             sessionName={sessionLabel}
+            collegeProfile={collegeProfile}
           />
         )}
 
@@ -1416,6 +1479,7 @@ export default function ModernSPPUTerminalApp() {
             onSaveAttendance={handleSaveAttendance}
             isAttendanceSaved={isAttendanceSaved}
             onMarkAllPresent={handleMarkBlockAttendanceAllPresent}
+            onMarkRapidPresent={handleMarkRapidPresent}
           />
         )}
 
@@ -1510,7 +1574,7 @@ export default function ModernSPPUTerminalApp() {
           <ResultsSection
             students={students}
             examResults={examResults}
-            onUpdateExamResults={setExamResults}
+            onUpdateExamResults={handleUpdateExamResults}
           />
         )}
 
@@ -1604,9 +1668,19 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
+        {activeNavKey === "services-result-inward" && (
+          <ResultInwardSection
+            students={students}
+            examResults={examResults}
+            sessionName={sessionLabel}
+            academicYear={academicYear}
+          />
+        )}
+
         {activeNavKey === "services-audit" && (
           <AuditTrailSection
             logs={auditLogs}
+            canClear={can(session, "audit-clear")}
             onUpdateLogs={(next) => {
               if (next.length === 0 && auditLogs.length > 0) {
                 logAudit("DELETE", "auditLogs", `Audit trail cleared (${auditLogs.length} entries removed)`);

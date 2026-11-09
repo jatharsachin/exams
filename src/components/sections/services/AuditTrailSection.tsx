@@ -22,6 +22,8 @@ import {
 interface Props {
   logs: AuditRecord[];
   onUpdateLogs: (logs: AuditRecord[]) => void;
+  /** Only administrators may clear the trail. */
+  canClear?: boolean;
 }
 
 const ACTION_STYLES: Record<AuditRecord["action"], string> = {
@@ -33,7 +35,7 @@ const ACTION_STYLES: Record<AuditRecord["action"], string> = {
   RESTORE: "bg-purple-50 text-purple-700 border-purple-200",
 };
 
-export default function AuditTrailSection({ logs, onUpdateLogs }: Props) {
+export default function AuditTrailSection({ logs, onUpdateLogs, canClear = false }: Props) {
   const [search, setSearch] = useState("");
   const [actionFilter, setActionFilter] = useState<"ALL" | AuditRecord["action"]>("ALL");
   const [entityFilter, setEntityFilter] = useState<string>("ALL");
@@ -107,6 +109,7 @@ export default function AuditTrailSection({ logs, onUpdateLogs }: Props) {
               <Download size={14} />
               <span>Export CSV</span>
             </button>
+            {canClear && (
             <button
               onClick={() => setConfirmClear(true)}
               disabled={logs.length === 0}
@@ -115,6 +118,7 @@ export default function AuditTrailSection({ logs, onUpdateLogs }: Props) {
               <Trash2 size={14} />
               <span>Clear Trail</span>
             </button>
+            )}
           </div>
         </div>
 

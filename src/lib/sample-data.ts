@@ -756,6 +756,9 @@ export interface ExamResultRecord {
   result: string;
   /** Total marks / SGPA kept as string for flexibility */
   totalMarks: string;
+  /** Date the college recorded this result (inward register). SPPU decides
+   * the result — this date only tracks when the copy reached us. */
+  receivedDate?: string;
 }
 
 /**

@@ -53,7 +53,67 @@ export function grievanceSla(
   };
 }
 
-/** Pending photocopy / revaluation forms whose result has not come back. */
+/** One candidate-paper row of the result inward register. */
+export interface ResultInwardRow {
+  prnNumber: string;
+  studentName: string;
+  courseCode: string;
+  classCode?: string;
+  subjectCode: string;
+  received: boolean;
+  result?: string;
+  totalMarks?: string;
+  receivedDate?: string;
+}
+
+/**
+ * Result inward register derivation.
+ * SPPU declares results itself — the college only records WHICH results
+ * have reached it. A candidate-paper counts as received when an imported
+ * result exists for its PRN.
+ */
+export function resultInwardRows(
+  students: readonly {
+    prnNumber: string;
+    studentName: string;
+    courseCode: string;
+    classCode?: string;
+    subjectCode: string;
+  }[],
+  examResults: readonly {
+    prnNumber: string;
+    result: string;
+    totalMarks: string;
+    receivedDate?: string;
+  }[]
+): ResultInwardRow[] {
+  const byPrn = new Map<string, { result: string; totalMarks: string; receivedDate?: string }>();
+  for (const r of examResults) {
+    if (r.prnNumber && !byPrn.has(r.prnNumber)) {
+      byPrn.set(r.prnNumber, {
+        result: r.result,
+        totalMarks: r.totalMarks,
+        receivedDate: r.receivedDate,
+      });
+    }
+  }
+  return [...students]
+    .sort((a, b) => a.prnNumber.localeCompare(b.prnNumber, undefined, { numeric: true }))
+    .map((s) => {
+      const hit = byPrn.get(s.prnNumber);
+      return {
+        prnNumber: s.prnNumber,
+        studentName: s.studentName,
+        courseCode: s.courseCode,
+        classCode: s.classCode,
+        subjectCode: s.subjectCode,
+        received: !!hit,
+        result: hit?.result,
+        totalMarks: hit?.totalMarks,
+        receivedDate: hit?.receivedDate,
+      };
+    });
+}
 export function pendingRevaluations(
   records: RevaluationRecord[]
 ): RevaluationRecord[] {

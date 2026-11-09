@@ -22,6 +22,8 @@ interface LiveAttendanceSectionProps {
   onSaveAttendance: () => void;
   isAttendanceSaved?: boolean;
   onMarkAllPresent?: (block: GeneratedBlock) => void;
+  /** Rapid PRN entry: marks one candidate PRESENT by registration id. */
+  onMarkRapidPresent?: (registrationId: string) => void;
 }
 
 export default function LiveAttendanceSection({
@@ -32,9 +34,17 @@ export default function LiveAttendanceSection({
   onSaveAttendance,
   isAttendanceSaved = true,
   onMarkAllPresent,
+  onMarkRapidPresent,
 }: LiveAttendanceSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"register" | "summary">("register");
+
+  // Rapid PRN entry — the exam-day workhorse: type PRN, Enter, next.
+  const [rapidPrn, setRapidPrn] = useState("");
+  const [rapidFeedback, setRapidFeedback] = useState<{
+    kind: "ok" | "err" | "dup";
+    message: string;
+  } | null>(null);
 
   const activeBlock = blocks[selectedBlockIdx] || null;
 
@@ -56,11 +66,29 @@ export default function LiveAttendanceSection({
     const q = searchQuery.toLowerCase();
     return activeBlock.allocations.filter(
       (c) =>
-        c.seatNumber.toLowerCase().includes(q) ||
         c.prnNumber.toLowerCase().includes(q) ||
         c.studentName.toLowerCase().includes(q)
     );
   }, [activeBlock, searchQuery]);
+
+  /** PRN type karo → is block ka candidate PRESENT, input clear, next ready. */
+  const handleRapidSubmit = () => {
+    const prn = rapidPrn.trim();
+    if (!prn || !activeBlock) return;
+    const match = activeBlock.allocations.find((a) => a.prnNumber === prn);
+    if (!match) {
+      setRapidFeedback({ kind: "err", message: `PRN ${prn} is not seated in Block #${activeBlock.blockNumber}` });
+      return;
+    }
+    if (match.attendance === "PRESENT") {
+      setRapidFeedback({ kind: "dup", message: `${match.studentName} already marked present` });
+      setRapidPrn("");
+      return;
+    }
+    onMarkRapidPresent?.(match.registrationId);
+    setRapidFeedback({ kind: "ok", message: `${match.studentName} marked PRESENT` });
+    setRapidPrn("");
+  };
 
   return (
     <div className="space-y-4 animate-fadeIn">
@@ -134,6 +162,68 @@ export default function LiveAttendanceSection({
 
       {activeTab === "register" && (
         <>
+      {/* 1.5 RAPID PRN ATTENDANCE ENTRY — exam-day workhorse */}
+      {activeBlock && (
+        <div className="p-4 rounded-xl border border-emerald-300 bg-emerald-50/40 shadow-sm">
+          <div className="flex flex-col md:flex-row md:items-center gap-3">
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-xs font-black uppercase tracking-wider text-emerald-700">
+                Rapid PRN Entry
+              </span>
+              <span className="text-[10px] text-slate-500">Type PRN → Enter → next</span>
+            </div>
+            <div className="flex items-center gap-2 flex-1">
+              <input
+                type="text"
+                value={rapidPrn}
+                inputMode="numeric"
+                autoFocus
+                onChange={(e) => setRapidPrn(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleRapidSubmit()}
+                placeholder="Enter PRN and press Enter"
+                className="flex-1 max-w-xs px-3 py-2 rounded-xl bg-white border border-emerald-300 text-xs font-mono font-bold text-navy-900 outline-none focus:border-emerald-500"
+              />
+              <button
+                onClick={handleRapidSubmit}
+                disabled={!rapidPrn.trim()}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition disabled:opacity-40"
+              >
+                Mark Present
+              </button>
+              <div className="flex-1 min-w-0">
+                {rapidFeedback && (
+                  <span
+                    className={`text-xs font-bold truncate ${
+                      rapidFeedback.kind === "ok"
+                        ? "text-emerald-700"
+                        : rapidFeedback.kind === "dup"
+                          ? "text-amber-700"
+                          : "text-rose-700"
+                    }`}
+                  >
+                    {rapidFeedback.kind === "ok" ? "✓ " : rapidFeedback.kind === "dup" ? "• " : "✗ "}
+                    {rapidFeedback.message}
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <span className="text-[10px] font-black uppercase text-slate-500">Progress</span>
+              <div className="text-sm font-black font-mono text-navy-900">
+                {blockStats.present}/{blockStats.total} present
+              </div>
+              <div className="w-28 h-1.5 rounded-full bg-slate-200 overflow-hidden mt-1">
+                <div
+                  className="h-full bg-emerald-500 transition-all"
+                  style={{ width: `${blockStats.total ? Math.round((blockStats.present / blockStats.total) * 100) : 0}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 1. TOP HEADER & BLOCK SELECTOR */}
       <div className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-3 flex-wrap">
@@ -157,7 +247,7 @@ export default function LiveAttendanceSection({
             <Search size={13} className="absolute left-3 top-2.5 text-slate-500" />
             <input
               type="text"
-              placeholder="Find Seat / PRN / Name..."
+              placeholder="Find PRN / Name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-navy-900 placeholder:text-slate-500 outline-none focus:border-brand-600"
@@ -249,7 +339,6 @@ export default function LiveAttendanceSection({
             <thead className="sticky top-0 z-10 shadow-xs">
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
                 <th className="py-3 px-3 w-16 text-center">Bench</th>
-                <th className="py-3 px-3 w-28">Seat No</th>
                 <th className="py-3 px-3 w-32">PRN Number</th>
                 <th className="py-3 px-3">Candidate Name</th>
                 <th className="py-3 px-3 w-24">Subject</th>
@@ -265,9 +354,8 @@ export default function LiveAttendanceSection({
                     {row.benchNumber}
                   </td>
                   <td className="py-2.5 px-3 font-bold text-amber-600 font-mono">
-                    {row.seatNumber}
+                    {row.prnNumber}
                   </td>
-                  <td className="py-2.5 px-3 text-slate-500 font-mono">{row.prnNumber}</td>
                   <td className="py-2.5 px-3 font-medium uppercase truncate max-w-[220px]">
                     {row.studentName}
                   </td>

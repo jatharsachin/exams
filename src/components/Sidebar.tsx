@@ -23,8 +23,11 @@ import {
   FileText,
   ShieldAlert,
   History,
+  ClipboardCheck,
+  Lock,
 } from "lucide-react";
 import { NAV_GROUPS, groupForKey, NavItemKey } from "@/lib/navigation";
+import { Session, ROLE_LABELS } from "@/lib/auth";
 import CollegeLogo from "./CollegeLogo";
 import SPPULogo from "./SPPULogo";
 
@@ -50,6 +53,8 @@ const ICONS: Record<string, React.ElementType> = {
   FileText,
   ShieldAlert,
   History,
+  ClipboardCheck,
+  Lock,
 };
 
 export const SIDEBAR_NAV_GROUPS = NAV_GROUPS.map((group) => ({
@@ -66,6 +71,9 @@ interface SidebarProps {
   isOpen: boolean;
   onToggleOpen: () => void;
   onOpenMasterSettings?: () => void;
+  /** Signed-in operator (drives the bottom user card + lock button). */
+  user?: Session;
+  onLock?: () => void;
 }
 
 export default function Sidebar({
@@ -74,6 +82,8 @@ export default function Sidebar({
   isOpen,
   onToggleOpen,
   onOpenMasterSettings,
+  user,
+  onLock,
   }: SidebarProps) {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     overview: true,
@@ -274,7 +284,7 @@ export default function Sidebar({
         })}
       </div>
 
-      {/* 3. Bottom User Profile Card */}
+      {/* 3. Bottom User Profile Card — signed-in operator */}
       {isOpen && (
         <div
           className={`p-3 border-t shrink-0 ${
@@ -287,24 +297,34 @@ export default function Sidebar({
             }`}
           >
             <div className="h-8 w-8 rounded-full bg-brand-700 text-navy-900 flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
-              N
+              {(user?.name ?? "G").charAt(0).toUpperCase()}
             </div>
-            <div className="leading-tight truncate">
+            <div className="leading-tight truncate flex-1">
               <p
                 className={`text-xs font-bold truncate ${
                   "text-slate-800"
                 }`}
               >
-                Smt. Asha Bhosale
+                {user?.name ?? "Guest"}
               </p>
               <p
                 className={`text-[10px] truncate font-medium ${
                   "text-slate-500"
                 }`}
               >
-                Exam Clerk
+                {user ? ROLE_LABELS[user.role] : "—"}
               </p>
             </div>
+            {onLock && (
+              <button
+                type="button"
+                onClick={onLock}
+                title="Lock software (PIN)"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-brand-50 transition shrink-0"
+              >
+                <Lock size={14} />
+              </button>
+            )}
           </div>
         </div>
       )}
