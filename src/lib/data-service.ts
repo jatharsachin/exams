@@ -33,7 +33,10 @@ export interface StudentIdentity {
 const clean = (value: unknown): string =>
   value === undefined || value === null ? "" : String(value).trim();
 
-/** Resolves a typed seat number OR PRN against the candidate master. */
+/** Resolves a typed seat number OR PRN against the candidate master.
+ * PRN is the primary identity in this college — a PRN match always wins
+ * over a seat match, because seat numbers can repeat across papers while
+ * the PRN is the one permanent number of the candidate. */
 export function resolveStudent(
   students: readonly StudentCandidate[],
   query: string,
@@ -41,19 +44,79 @@ export function resolveStudent(
 ): StudentCandidate | null {
   const needle = clean(query).toUpperCase();
   if (!needle) return null;
-  const exactMatch = students.find(
-    (s) =>
-      clean(s.seatNumber).toUpperCase() === needle ||
-      clean(s.prnNumber).toUpperCase() === needle
+  // 1) exact PRN first — PRN IS the seat number at this college
+  const prnMatch = students.find(
+    (s) => clean(s.prnNumber).toUpperCase() === needle
   );
-  if (exactMatch || exact) return exactMatch ?? null;
-  // partial PRN / seat typing (last digits) still finds the candidate
-  const partial = students.find(
-    (s) =>
-      clean(s.seatNumber).endsWith(needle) ||
-      clean(s.prnNumber).endsWith(needle)
+  if (prnMatch) return prnMatch;
+  // 2) exact seat number next
+  const seatMatch = students.find(
+    (s) => clean(s.seatNumber).toUpperCase() === needle
+  );
+  if (seatMatch) return seatMatch;
+  if (exact) return null;
+  // 3) partial typing (last digits) — PRN suffix first, then seat suffix
+  const partialPrn = students.find((s) =>
+    clean(s.prnNumber).toUpperCase().endsWith(needle)
+  );
+  if (partialPrn) return partialPrn;
+  const partial = students.find((s) =>
+    clean(s.seatNumber).toUpperCase().endsWith(needle)
   );
   return partial ?? null;
+}
+
+/** Exact PRN lookup. Returns the candidate or null. */
+export function resolveStudentByPrn(
+  students: readonly StudentCandidate[],
+  prn: string
+): StudentCandidate | null {
+  const needle = clean(prn).toUpperCase();
+  if (!needle) return null;
+  return students.find((s) => clean(s.prnNumber).toUpperCase() === needle) ?? null;
+}
+
+/** Exact seat lookup. Returns the candidate or null. */
+export function resolveStudentBySeat(
+  students: readonly StudentCandidate[],
+  seat: string
+): StudentCandidate | null {
+  const needle = clean(seat).toUpperCase();
+  if (!needle) return null;
+  return students.find((s) => clean(s.seatNumber).toUpperCase() === needle) ?? null;
+}
+
+/**
+ * CORE RULE — at this college the PRN number IS the seat number.
+ * Given a PRN, return the seat number the university has on record for that
+ * candidate (so forms can auto-fill the seat field from just the PRN).
+ */
+export function prnToSeat(
+  students: readonly StudentCandidate[],
+  prn: string
+): string | null {
+  const match = resolveStudentByPrn(students, prn);
+  return match ? match.seatNumber : null;
+}
+
+/** Reverse: given a seat number, return the candidate's PRN. */
+export function seatToPrn(
+  students: readonly StudentCandidate[],
+  seat: string
+): string | null {
+  const match = resolveStudentBySeat(students, seat);
+  return match ? match.prnNumber : null;
+}
+
+/** True when the typed seat belongs to the typed PRN in the master. */
+export function isSeatForPrn(
+  students: readonly StudentCandidate[],
+  prn: string,
+  seat: string
+): boolean {
+  const known = prnToSeat(students, prn);
+  if (known === null) return true; // unknown PRN — nothing to contradict
+  return clean(known).toUpperCase() === clean(seat).toUpperCase();
 }
 
 /**

@@ -93,7 +93,7 @@ import {
   exportDatabaseBackup,
   importDatabaseBackup,
 } from "@/lib/storage-utils";
-import { identityFromMaster } from "@/lib/data-service";
+import { identityFromMaster, prnToSeat, seatToPrn } from "@/lib/data-service";
 
 import {
   parseSPPUUpload,
@@ -902,13 +902,37 @@ export default function ModernSPPUTerminalApp() {
       : undefined;
   };
 
+  /**
+   * PRN IS the seat number at this college: typing the PRN auto-fills the
+   * seat, typing the seat auto-fills the PRN — both from the single master.
+   * (Marks records call their seat field `seatNo`, so this variant returns
+   * that exact key — the generic one above wrote `seatNumber` into the void.)
+   */
+  const identityForMarkForm = (val: unknown) => {
+    const raw = String(val ?? "");
+    const seat = prnToSeat(students, raw);
+    if (seat) {
+      const prn = seatToPrn(students, seat) ?? raw;
+      const id = identityFromMaster(students, raw, { exact: true });
+      return {
+        seatNo: seat,
+        prnNumber: prn,
+        studentName: id?.studentName ?? undefined,
+      };
+    }
+    const id = identityFromMaster(students, raw, { exact: true });
+    return id
+      ? { seatNo: id.seatNumber, prnNumber: id.prnNumber, studentName: id.studentName }
+      : undefined;
+  };
+
   const candidateFormFields: FormFieldDef[] = [
     {
       key: "seatNumber",
-      label: "University Seat Number",
+      label: "Seat Number (as per PRN)",
       type: "text",
       required: true,
-      placeholder: "e.g. 10001",
+      placeholder: "e.g. 1202100450 (PRN)",
       onChange: identityFromTypedNumber,
     },
     {
@@ -916,7 +940,7 @@ export default function ModernSPPUTerminalApp() {
       label: "10-Digit University PRN",
       type: "text",
       required: true,
-      placeholder: "e.g. 1192100001",
+      placeholder: "e.g. 1202100450",
       onChange: identityFromTypedNumber,
     },
     { key: "studentName", label: "Full Candidate Name", type: "text", required: true, placeholder: "e.g. DESHMUKH AARAV VIKRAM" },
@@ -1577,8 +1601,8 @@ export default function ModernSPPUTerminalApp() {
                 },
               ]
             : []),
-          { key: "seatNo", label: "Seat Number", type: "text" as const, required: true, onChange: identityFromTypedNumber },
-          { key: "prnNumber", label: "PRN Number", type: "text" as const, required: true, onChange: identityFromTypedNumber },
+          { key: "seatNo", label: "Seat Number (as per PRN)", type: "text" as const, required: true, onChange: identityForMarkForm },
+          { key: "prnNumber", label: "PRN Number", type: "text" as const, required: true, onChange: identityForMarkForm },
           { key: "studentName", label: "Candidate Name", type: "text" as const, required: true },
           {
             key: "batch",
