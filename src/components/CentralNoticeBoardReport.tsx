@@ -30,7 +30,7 @@ export default function CentralNoticeBoardReport({
   isInline = false,
 }: Props) {
   const [viewMode, setViewMode] = useState<"boxes" | "comma">("boxes");
-  const [searchSeat, setSearchSeat] = useState("");
+  const [searchPrn, setSearchSeat] = useState("");
 
   // Ensure the session string always has the examination year (e.g., "Summer Session (Mar/Apr 2026)")
   const examYear = examDate ? examDate.split("-")[0] : "2026";
@@ -42,13 +42,13 @@ export default function CentralNoticeBoardReport({
       : `${sessionName} ${examYear}`
     : `Examination Session ${examYear}`;
 
-  // Aggregate all seat numbers per block and subject
+  // Aggregate all PRNs per block and subject
   const blockSummaries = blocks.map((blk) => {
     const subjectGroups: {
       subjectCode: string;
       subjectName?: string;
       course: string;
-      seatNumbers: string[];
+      prnNumbers: string[];
       count: number;
     }[] = [];
 
@@ -61,13 +61,13 @@ export default function CentralNoticeBoardReport({
 
     subMap.forEach((seats, subCode) => {
       const sorted = [...seats].sort((a, b) =>
-        a.seatNumber.localeCompare(b.seatNumber, undefined, { numeric: true })
+        a.prnNumber.localeCompare(b.prnNumber, undefined, { numeric: true })
       );
       subjectGroups.push({
         subjectCode: subCode,
         subjectName: sorted[0]?.subjectName || "",
         course: sorted[0]?.courseCode || "",
-        seatNumbers: sorted.map((s) => s.seatNumber),
+        prnNumbers: sorted.map((s) => s.prnNumber),
         count: sorted.length,
       });
     });
@@ -111,24 +111,24 @@ export default function CentralNoticeBoardReport({
                 Notice Board Student Seating Arrangement
               </h2>
               <p className="text-[11px] text-gray-500 truncate hidden lg:block">
-                Official display chart with all individual student seat numbers (No range)
+                Official display chart with all individual student PRN numbers (No range)
               </p>
             </div>
           </div>
 
           {/* Right: Actions & Standard Windows Close Button */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Quick Find Seat Filter */}
+            {/* Quick Find PRN Filter */}
             <div className="relative hidden sm:block">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
-                value={searchSeat}
+                value={searchPrn}
                 onChange={(e) => setSearchSeat(e.target.value)}
-                placeholder="Find seat number..."
+                placeholder="Find PRN number..."
                 className="pl-8 pr-3 py-1.5 rounded-xl border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-brand-600 w-32 md:w-36"
               />
-              {searchSeat && (
+              {searchPrn && (
                 <button
                   onClick={() => setSearchSeat("")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
@@ -148,7 +148,7 @@ export default function CentralNoticeBoardReport({
                     ? "bg-white text-brand-700 shadow-xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
-                title="Display seat numbers as clean individual boxes"
+                title="Display PRN numbers as clean individual boxes"
               >
                 <Grid size={13} />
                 <span className="hidden md:inline">Boxed Badges</span>
@@ -161,7 +161,7 @@ export default function CentralNoticeBoardReport({
                     ? "bg-white text-brand-700 shadow-xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
-                title="Display seat numbers as comma-separated text"
+                title="Display PRN numbers as comma-separated text"
               >
                 <AlignLeft size={13} />
                 <span className="hidden md:inline">Comma List</span>
@@ -266,7 +266,7 @@ export default function CentralNoticeBoardReport({
               <th className="border border-black p-2 text-center w-16">Block #</th>
               <th className="border border-black p-2 text-center w-28">Hall / Room No.</th>
               <th className="border border-black p-2.5 text-left w-56">Course & Subject</th>
-              <th className="border border-black p-2 text-left">Allotted Student Seat Numbers</th>
+              <th className="border border-black p-2 text-left">Allotted Student PRN Numbers</th>
               <th className="border border-black p-2 text-center w-16">Count</th>
             </tr>
           </thead>
@@ -309,9 +309,9 @@ export default function CentralNoticeBoardReport({
                     <td className="border border-black p-2 align-top">
                       {viewMode === "boxes" ? (
                         <div className="flex flex-wrap gap-1.5 py-0.5 items-center">
-                          {sub.seatNumbers.map((seat) => {
+                          {sub.prnNumbers.map((seat) => {
                             const isMatch =
-                              Boolean(searchSeat) && seat.toLowerCase().includes(searchSeat.toLowerCase());
+                              Boolean(searchPrn) && seat.toLowerCase().includes(searchPrn.toLowerCase());
                             return (
                               <span
                                 key={seat}
@@ -328,9 +328,9 @@ export default function CentralNoticeBoardReport({
                         </div>
                       ) : (
                         <div className="font-mono text-xs font-bold leading-relaxed tracking-wider text-black py-0.5">
-                          {sub.seatNumbers.map((seat, sIdx2) => {
+                          {sub.prnNumbers.map((seat, sIdx2) => {
                             const isMatch =
-                              Boolean(searchSeat) && seat.toLowerCase().includes(searchSeat.toLowerCase());
+                              Boolean(searchPrn) && seat.toLowerCase().includes(searchPrn.toLowerCase());
                             return (
                               <React.Fragment key={seat}>
                                 <span
@@ -342,7 +342,7 @@ export default function CentralNoticeBoardReport({
                                 >
                                   {seat}
                                 </span>
-                                {sIdx2 < sub.seatNumbers.length - 1 && (
+                                {sIdx2 < sub.prnNumbers.length - 1 && (
                                   <span className="text-gray-500 mr-1.5">,</span>
                                 )}
                               </React.Fragment>
@@ -383,8 +383,8 @@ export default function CentralNoticeBoardReport({
           <ol className="list-decimal pl-4 space-y-0.5 text-gray-900">
             <li>Candidates must occupy their assigned bench at least 20 minutes before the commencement of the exam.</li>
             <li>Mobile phones, smartwatches, and programmable calculators are strictly prohibited in the exam block.</li>
-            <li>Check that the Barcode sticker pasted on your main answer book matches your seat number.</li>
-            <li>Do not write anything on the question paper except your SPPU Seat Number.</li>
+            <li>Check that the Barcode sticker pasted on your main answer book matches your PRN number.</li>
+            <li>Do not write anything on the question paper except your SPPU PRN Number.</li>
             <li>Locate your Block Number and Room Number from this chart before proceeding to the examination hall.</li>
           </ol>
         </div>

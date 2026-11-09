@@ -167,7 +167,7 @@ export default function SeatingPlanningSection({
                     key={s.registrationId}
                     className="px-2 py-0.5 rounded bg-rose-50 border border-rose-700 text-[10px] font-mono font-bold text-rose-200"
                   >
-                    {s.seatNumber} · {s.subjectCode} · {s.studentName}
+                    {s.prnNumber} · {s.subjectCode} · {s.studentName}
                   </span>
                 ))}
               </div>
@@ -268,7 +268,7 @@ export default function SeatingPlanningSection({
             <Search size={13} className="absolute left-3 top-2.5 text-slate-500" />
             <input
               type="text"
-              placeholder="Search seat, PRN, name..."
+              placeholder="Search PRN, name..."
               value={tableSearch}
               onChange={(e) => setTableSearch(e.target.value)}
               className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-navy-900 placeholder:text-slate-500 outline-none focus:border-brand-400"
@@ -308,7 +308,7 @@ export default function SeatingPlanningSection({
             <span className="h-2 w-2 rounded-full bg-brand-700 animate-pulse" />
             <span className="font-bold text-brand-700">Selected Candidate:</span>
             <span className="font-mono bg-brand-50 px-2 py-0.5 rounded text-navy-900 font-black">
-              Bench {selectedSeat.benchNumber} ({selectedSeat.positionOnBench === 1 ? "Left" : "Right"}) — Seat {selectedSeat.seatNumber} ({selectedSeat.studentName})
+              Bench {selectedSeat.benchNumber} ({selectedSeat.positionOnBench === 1 ? "Left" : "Right"}) — PRN {selectedSeat.prnNumber} ({selectedSeat.studentName})
             </span>
           </div>
 
@@ -368,17 +368,8 @@ export default function SeatingPlanningSection({
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider select-none">
                 <th className="py-3 px-3 w-10 text-center">#</th>
                 <th
-                  onClick={() => toggleSort("seatNumber")}
-                  className="py-3 px-3 w-28 cursor-pointer hover:text-navy-900 transition"
-                >
-                  <div className="flex items-center">
-                    <span>Seat No</span>
-                    <SortIndicator active={sortKey === "seatNumber"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
                   onClick={() => toggleSort("prnNumber")}
-                  className="py-3 px-3 w-32 cursor-pointer hover:text-navy-900 transition"
+                  className="py-3 px-3 w-36 cursor-pointer hover:text-navy-900 transition"
                 >
                   <div className="flex items-center">
                     <span>PRN Number</span>
@@ -436,10 +427,7 @@ export default function SeatingPlanningSection({
                         className="rounded border-slate-200 bg-slate-50 text-brand-700 cursor-pointer"
                       />
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-amber-600 font-mono">
-                      {row.seatNumber}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-500 font-mono">{row.prnNumber}</td>
+                    <td className="py-2.5 px-3 font-bold text-amber-600 font-mono">{row.prnNumber}</td>
                     <td className="py-2.5 px-3 font-medium uppercase truncate max-w-[200px]">
                       {row.studentName}
                     </td>

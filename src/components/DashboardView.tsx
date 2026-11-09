@@ -502,14 +502,14 @@ export default function DashboardView({
                 <Printer size={18} />
               </div>
               <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                All Seat Nos
+                All PRNs
               </span>
             </div>
             <h4 className="font-bold text-xs mt-2.5 group-hover:text-brand-700 transition">
               Notice Board Seating Chart
             </h4>
             <p className={`text-[11px] mt-1 line-clamp-2 ${"text-slate-500"}`}>
-              All candidate seat numbers listed per block &amp; room without range approximations.
+              All candidate PRN numbers listed per block &amp; room without range approximations.
             </p>
             <div className="mt-3 text-[11px] font-bold text-brand-700 flex items-center gap-1 group-hover:translate-x-1 transition">
               <span>Generate Poster</span>

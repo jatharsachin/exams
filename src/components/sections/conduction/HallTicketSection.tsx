@@ -46,13 +46,13 @@ export default function HallTicketSection({
     const q = searchQuery.trim().toLowerCase();
     const base = q
       ? students.filter((s) =>
-          [s.seatNumber, s.prnNumber, s.studentName, s.courseCode, s.classCode, s.subjectCode]
+          [s.prnNumber, s.studentName, s.courseCode, s.classCode, s.subjectCode]
             .filter(Boolean)
             .some((v) => String(v).toLowerCase().includes(q)),
         )
       : students;
     return [...base].sort((a, b) =>
-      (a.seatNumber || "").localeCompare(b.seatNumber || "", undefined, {
+      (a.prnNumber || "").localeCompare(b.prnNumber || "", undefined, {
         numeric: true,
       }),
     );
@@ -105,8 +105,7 @@ export default function HallTicketSection({
 
   const exportCsv = () => {
     const csv = recordsToCsv(filtered, [
-      { header: "Seat No", get: (s) => s.seatNumber },
-      { header: "PRN", get: (s) => s.prnNumber },
+      { header: "PRN (= Seat)", get: (s) => s.prnNumber },
       { header: "Student Name", get: (s) => s.studentName },
       { header: "Course", get: (s) => s.courseCode },
       { header: "Class", get: (s) => s.classCode ?? "" },
@@ -289,7 +288,7 @@ export default function HallTicketSection({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search seat no / PRN / name..."
+              placeholder="Search PRN / name..."
               className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-navy-900 placeholder-slate-500 focus:outline-none focus:border-brand-600 w-full sm:w-72"
             />
           </div>
@@ -307,10 +306,7 @@ export default function HallTicketSection({
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
                   <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    Seat No
-                  </th>
-                  <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    PRN
+                    PRN (= Seat)
                   </th>
                   <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     Student Name
@@ -336,9 +332,6 @@ export default function HallTicketSection({
                     className="border-b border-slate-200 hover:bg-slate-100/30"
                   >
                     <td className="px-4 py-3 font-mono font-bold text-navy-900">
-                      {s.seatNumber}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-brand-700">
                       {s.prnNumber}
                     </td>
                     <td className="px-4 py-3 text-gray-200 font-semibold">

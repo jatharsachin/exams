@@ -77,7 +77,6 @@ export default function GrievanceSection({
           : [
               g.studentName,
               g.prnNumber,
-              g.seatNumber,
               g.description,
               g.category,
             ]
@@ -133,22 +132,15 @@ export default function GrievanceSection({
     setError("");
   };
 
-  /** Pull identity straight from the imported candidate list (PRN or seat). */
-  const fillFromRegistry = (key: "prnNumber" | "seatNumber") => {
-    const val = (form[key] ?? "").trim();
+  /** Pull identity straight from the candidate master (PRN is the seat). */
+  const fillFromRegistry = () => {
+    const val = (form.prnNumber ?? "").trim();
     if (!val) return;
-    const match = students.find((s) =>
-      key === "prnNumber"
-        ? s.prnNumber === val
-        : s.seatNumber.toUpperCase() === val.toUpperCase(),
-    );
+    const match = students.find((s) => s.prnNumber === val);
     if (match) {
       setForm((f) => ({
         ...f,
-        prnNumber: f.prnNumber?.trim() || match.prnNumber,
-        seatNumber: f.seatNumber?.trim() || match.seatNumber,
         studentName: match.studentName,
-        courseCode: undefined,
       }));
     }
   };
@@ -251,21 +243,8 @@ export default function GrievanceSection({
                 type="text"
                 value={form.prnNumber ?? ""}
                 onChange={(e) => setForm({ ...form, prnNumber: e.target.value })}
-                onBlur={() => fillFromRegistry("prnNumber")}
+                onBlur={fillFromRegistry}
                 placeholder="1202100455"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono outline-none focus:border-brand-600"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Seat No.
-              </span>
-              <input
-                type="text"
-                value={form.seatNumber ?? ""}
-                onChange={(e) => setForm({ ...form, seatNumber: e.target.value })}
-                onBlur={() => fillFromRegistry("seatNumber")}
-                placeholder="12401"
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono outline-none focus:border-brand-600"
               />
             </label>
@@ -529,11 +508,6 @@ export default function GrievanceSection({
                     >
                       <td className="px-3 py-2.5 font-mono text-brand-800 font-bold">
                         {g.prnNumber}
-                        {g.seatNumber && (
-                          <span className="block text-[10px] text-slate-400 font-normal">
-                            Seat {g.seatNumber}
-                          </span>
-                        )}
                       </td>
                       <td className="px-3 py-2.5">
                         <span className="font-bold text-navy-900 uppercase">

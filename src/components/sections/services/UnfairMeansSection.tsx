@@ -67,7 +67,7 @@ export default function UnfairMeansSection({
       .filter((c) =>
         !q
           ? true
-          : [c.prnNumber, c.seatNumber, c.studentName, c.subjectCode, c.referenceNo]
+          : [c.prnNumber, c.studentName, c.subjectCode, c.referenceNo]
               .filter(Boolean)
               .some((v) => String(v).toLowerCase().includes(q))
       )
@@ -134,7 +134,6 @@ export default function UnfairMeansSection({
       "Unfair_Means_Register.csv",
       recordsToCsv(filtered, [
         { header: "PRN", get: (c) => c.prnNumber },
-        { header: "Seat No", get: (c) => c.seatNumber ?? "" },
         { header: "Student Name", get: (c) => c.studentName },
         { header: "Subject", get: (c) => c.subjectCode },
         { header: "Block No", get: (c) => c.blockNumber ?? "" },
@@ -218,7 +217,7 @@ export default function UnfairMeansSection({
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <label className="block">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">PRN (= Seat No) *</span>
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">PRN *</span>
               <input
                 type="text"
                 value={form.prnNumber ?? ""}
@@ -226,16 +225,6 @@ export default function UnfairMeansSection({
                 onBlur={fillFromPrn}
                 inputMode="numeric"
                 placeholder="1202100450"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono outline-none focus:border-brand-600"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Seat No</span>
-              <input
-                type="text"
-                value={form.seatNumber ?? ""}
-                onChange={(e) => setForm({ ...form, seatNumber: e.target.value })}
-                inputMode="numeric"
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono outline-none focus:border-brand-600"
               />
             </label>
@@ -465,9 +454,6 @@ export default function UnfairMeansSection({
                     </td>
                     <td className="px-3 py-2.5 font-mono text-brand-800 font-bold">
                       {c.prnNumber}
-                      {c.seatNumber && (
-                        <span className="block text-[10px] text-slate-400 font-normal">Seat {c.seatNumber}</span>
-                      )}
                     </td>
                     <td className="px-3 py-2.5 font-bold text-navy-900 uppercase">{c.studentName}</td>
                     <td className="px-3 py-2.5 font-mono text-slate-600">{c.subjectCode}</td>

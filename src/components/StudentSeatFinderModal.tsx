@@ -40,7 +40,6 @@ export default function StudentSeatFinderModal({
     return (
       allAllocations.find(
         (a) =>
-          a.seatNumber.toLowerCase() === q ||
           a.prnNumber.toLowerCase() === q ||
           a.studentName.toLowerCase().includes(q)
       ) || null
@@ -98,7 +97,7 @@ export default function StudentSeatFinderModal({
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter your 10-Digit PRN (e.g. 1202100401) or Seat No (e.g. 12401)..."
+              placeholder="Enter your 10-Digit PRN (e.g. 1202100401)..."
               className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-brand-2000/50 bg-slate-50 text-navy-900 placeholder-gray-500 text-sm font-bold outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-500 transition shadow-inner font-mono"
             />
             {query && (
@@ -128,8 +127,6 @@ export default function StudentSeatFinderModal({
                     {result.studentName}
                   </h3>
                   <div className="flex gap-3 text-xs font-mono text-emerald-700 mt-0.5">
-                    <span>Seat No: <strong className="text-amber-700 font-bold text-sm">{result.seatNumber}</strong></span>
-                    <span>•</span>
                     <span>PRN: <strong className="text-brand-700">{result.prnNumber}</strong></span>
                   </div>
                 </div>
@@ -183,14 +180,14 @@ export default function StudentSeatFinderModal({
               <AlertCircle size={32} className="mx-auto text-rose-700" />
               <p className="font-black text-sm text-navy-900">No Candidate Found for &quot;{query}&quot;</p>
               <p className="text-xs text-rose-700">
-                Please verify your 10-digit SPPU PRN or Seat Number on your university hall ticket, or report to the Examination Control Room.
+                Please verify your 10-digit SPPU PRN on your university hall ticket, or report to the Examination Control Room.
               </p>
             </div>
           ) : (
             <div className="p-8 rounded-xl border border-slate-200 bg-slate-50/50 text-center space-y-2">
               <User size={36} className="mx-auto text-slate-500" />
               <p className="text-xs font-bold text-slate-600">
-                Type your PRN or Seat Number to instantly see your Room, Block, and Bench allocation
+                Type your PRN to instantly see your Room, Block, and Bench allocation
               </p>
               <p className="text-[10px] text-slate-500">
                 Supports all Arts, Commerce, and Science undergraduate and postgraduate streams.

@@ -110,7 +110,6 @@ export function generateLargeScaleStudentDataset(targetCount: number = 2000): im
   ];
 
   const students: import("./seating-engine").StudentCandidate[] = [];
-  const baseSeat = 10001;
   const basePRN = 1202100000;
 
   for (let i = 0; i < targetCount; i++) {
@@ -121,7 +120,8 @@ export function generateLargeScaleStudentDataset(targetCount: number = 2000): im
 
     students.push({
       registrationId: `dyn-reg-${i + 1}`,
-      seatNumber: String(baseSeat + i),
+      // PRN hi seat number hai (SPPU rule) — dono ek hi value rakhe hain.
+      seatNumber: String(basePRN + i + 1),
       prnNumber: String(basePRN + i + 1), // 10-digit SPPU PRN
       studentName: `${ln} ${fn} ${mn}`,
       courseCode: stream.code,

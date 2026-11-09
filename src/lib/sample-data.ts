@@ -675,7 +675,8 @@ export function generateSampleStudents(): StudentCandidate[] {
   bscNames.forEach((name, i) => {
     students.push({
       registrationId: `reg-bsc-${i + 1}`,
-      seatNumber: `${12401 + i}`,
+      // PRN hi seat number hai (SPPU rule) — dono ek hi value rakhe hain.
+      seatNumber: `120210${400 + i}`,
       prnNumber: `120210${400 + i}`,
       studentName: name,
       courseCode: "TYBSc CS",
@@ -700,7 +701,8 @@ export function generateSampleStudents(): StudentCandidate[] {
   bcomNames.forEach((name, i) => {
     students.push({
       registrationId: `reg-bcom-${i + 1}`,
-      seatNumber: `${24101 + i}`,
+      // PRN hi seat number hai (SPPU rule) — dono ek hi value rakhe hain.
+      seatNumber: `120210${500 + i}`,
       prnNumber: `120210${500 + i}`,
       studentName: name,
       courseCode: "TYBCom",

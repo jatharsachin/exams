@@ -221,7 +221,10 @@ export function parseSPPUUpload(fileData: ArrayBuffer): {
 
     students.push({
       registrationId: `csv-reg-${index + 1}-${Date.now()}`,
-      seatNumber: seatNo || `NO-SEAT-${index + 1}`,
+      // SPPU rule: the PRN number IS the seat number now. Accept the legacy
+      // SEAT_NO column when present but always store PRN in the seat slot so
+      // every screen reads one identifier.
+      seatNumber: prn || seatNo || `NO-PRN-${index + 1}`,
       prnNumber: prn || `NO-PRN-${seatNo || index + 1}`,
       studentName: name || "UNKNOWN CANDIDATE",
       courseCode: course,
@@ -557,7 +560,8 @@ export function parseSPPUResultsUpload(fileData: ArrayBuffer): {
 
     records.push({
       prnNumber: prn,
-      seatNumber: seatNo,
+      // PRN = seat number (SPPU rule) — seat slot bhi PRN hi rakho.
+      seatNumber: prn || seatNo,
       studentName: name || "UNKNOWN CANDIDATE",
       result: normalizeResult(resultRaw),
       totalMarks: totalRaw,

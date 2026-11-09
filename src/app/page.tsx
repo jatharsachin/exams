@@ -1001,16 +1001,8 @@ export default function ModernSPPUTerminalApp() {
 
   const candidateFormFields: FormFieldDef[] = [
     {
-      key: "seatNumber",
-      label: "Seat Number (as per PRN)",
-      type: "text",
-      required: true,
-      placeholder: "e.g. 1202100450 (PRN)",
-      onChange: identityFromTypedNumber,
-    },
-    {
       key: "prnNumber",
-      label: "10-Digit University PRN",
+      label: "10-Digit University PRN (= Seat Number)",
       type: "text",
       required: true,
       placeholder: "e.g. 1202100450",
@@ -1081,7 +1073,8 @@ export default function ModernSPPUTerminalApp() {
 
     if (candidateModalMode === "add") {
       const newCand: StudentCandidate = {
-        seatNumber: formData.seatNumber.trim().toUpperCase(),
+        // PRN hi seat number hai (SPPU rule).
+        seatNumber: formData.prnNumber.trim(),
         prnNumber: formData.prnNumber.trim(),
         studentName: formData.studentName.trim().toUpperCase(),
         courseCode: formData.courseCode,
@@ -1100,18 +1093,18 @@ export default function ModernSPPUTerminalApp() {
       setStudents(clean);
       showToast(`Added candidate ${newCand.studentName}`, "success");
     } else if (candidateModalMode === "edit" && selectedCandidate) {
-      const seatChanged = formData.seatNumber.trim().toUpperCase() !== selectedCandidate.seatNumber.trim().toUpperCase();
+      // PRN hi seat number hai — sirf PRN / subject badalne par dependency check.
       const subjectChanged = formData.subjectCode.trim().toUpperCase() !== selectedCandidate.subjectCode.trim().toUpperCase();
       const prnChanged = formData.prnNumber.trim() !== selectedCandidate.prnNumber.trim();
 
-      if (seatChanged || subjectChanged || prnChanged) {
+      if (subjectChanged || prnChanged) {
         const depCheck = checkStudentDependency(selectedCandidate, getDependencyContext(), "edit");
         if (depCheck.isBlocked) {
           setCandidateModalOpen(false);
           setDependencyBlockedResult({
             ...depCheck,
             action: "edit",
-            guidance: `Cannot alter Seat Number, PRN, or Subject for candidate ${selectedCandidate.studentName} because continuous evaluation marks or answer books are already registered under this candidate. Reassign or remove marks first before modifying key examination identifiers.`,
+            guidance: `Cannot alter PRN or Subject for candidate ${selectedCandidate.studentName} because continuous evaluation marks or answer books are already registered under this candidate. Reassign or remove marks first before modifying key examination identifiers.`,
           });
           return;
         }
@@ -1122,7 +1115,7 @@ export default function ModernSPPUTerminalApp() {
           if (s.registrationId === selectedCandidate.registrationId) {
             return {
               ...s,
-              seatNumber: formData.seatNumber.trim().toUpperCase(),
+              seatNumber: formData.prnNumber.trim(),
               prnNumber: formData.prnNumber.trim(),
               studentName: formData.studentName.trim().toUpperCase(),
               courseCode: formData.courseCode,
@@ -1716,7 +1709,6 @@ export default function ModernSPPUTerminalApp() {
                 },
               ]
             : []),
-          { key: "seatNo", label: "Seat Number (as per PRN)", type: "text" as const, required: true, onChange: identityForMarkForm },
           { key: "prnNumber", label: "PRN Number", type: "text" as const, required: true, onChange: identityForMarkForm },
           { key: "studentName", label: "Candidate Name", type: "text" as const, required: true },
           {
@@ -1767,7 +1759,8 @@ export default function ModernSPPUTerminalApp() {
 
           if (markModalMode === "add") {
             const newM: PracticalMarkRecord = {
-              seatNo: formData.seatNo.trim().toUpperCase(),
+              // PRN hi seat number hai — marks bhi PRN-indexed hain.
+              seatNo: formData.prnNumber.trim(),
               prnNumber: formData.prnNumber.trim(),
               studentName: formData.studentName.trim().toUpperCase(),
               batch: formData.batch.trim(),

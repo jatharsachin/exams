@@ -68,7 +68,7 @@ export default function RevaluationSection({
       .filter((r) =>
         !q
           ? true
-          : [r.prnNumber, r.seatNumber, r.studentName, r.subjectCode, r.formNumber]
+          : [r.prnNumber, r.studentName, r.subjectCode, r.formNumber]
               .filter(Boolean)
               .some((v) => String(v).toLowerCase().includes(q))
       )
@@ -129,7 +129,6 @@ export default function RevaluationSection({
       `Photocopy_Revaluation_Register.csv`,
       recordsToCsv(filtered, [
         { header: "PRN", get: (r) => r.prnNumber },
-        { header: "Seat No", get: (r) => r.seatNumber ?? "" },
         { header: "Student Name", get: (r) => r.studentName },
         { header: "Subject", get: (r) => r.subjectCode },
         { header: "Form Type", get: (r) => REVALUATION_TYPE_LABELS[r.formType] },
@@ -211,7 +210,7 @@ export default function RevaluationSection({
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <label className="block">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">PRN (= Seat No) *</span>
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">PRN *</span>
               <input
                 type="text"
                 value={form.prnNumber ?? ""}
@@ -219,16 +218,6 @@ export default function RevaluationSection({
                 onBlur={fillFromPrn}
                 inputMode="numeric"
                 placeholder="1202100450"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono outline-none focus:border-brand-600"
-              />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Seat No</span>
-              <input
-                type="text"
-                value={form.seatNumber ?? ""}
-                onChange={(e) => setForm({ ...form, seatNumber: e.target.value })}
-                inputMode="numeric"
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono outline-none focus:border-brand-600"
               />
             </label>
@@ -437,9 +426,6 @@ export default function RevaluationSection({
                     </td>
                     <td className="px-3 py-2.5 font-mono text-brand-800 font-bold">
                       {r.prnNumber}
-                      {r.seatNumber && (
-                        <span className="block text-[10px] text-slate-400 font-normal">Seat {r.seatNumber}</span>
-                      )}
                     </td>
                     <td className="px-3 py-2.5 font-bold text-navy-900 uppercase">{r.studentName}</td>
                     <td className="px-3 py-2.5 font-mono text-slate-600">{r.subjectCode}</td>

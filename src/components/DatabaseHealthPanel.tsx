@@ -22,7 +22,7 @@ import { getDatabaseHealth, DatabaseHealth } from "@/lib/storage-utils";
 
 /** Human labels for every object store in the schema. */
 const STORE_LABELS: Record<string, string> = {
-  students: "Student Candidates (seat × paper)",
+  students: "Student Candidates (paper-wise)",
   rooms: "Classrooms & Halls",
   courses: "Courses & Degrees",
   subjects: "Exam Subjects",
@@ -123,7 +123,7 @@ export default function DatabaseHealthPanel() {
             Database &amp; Storage
           </h3>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            One store per collection, indexed on PRN / seat / subject / date —
+            One store per collection, indexed on PRN / subject / date —
             designed for 10,000–20,000 candidates.
           </p>
         </div>

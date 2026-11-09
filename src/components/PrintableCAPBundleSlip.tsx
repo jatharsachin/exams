@@ -266,11 +266,11 @@ export default function PrintableCAPBundleSlip({
         <div className="mb-4">
           <div className="flex justify-between items-center mb-1.5">
             <h3 className="text-xs font-black uppercase tracking-wide">
-              Answer Book Scripts Enclosed in this Parcel (Seat Numbers):
+              Answer Book Scripts Enclosed in this Parcel (PRN Numbers):
             </h3>
             <span className="text-[11px] font-bold text-gray-600">
-              Seat Range: {currentBundle[0]?.seatNumber || "N/A"} to{""}
-              {currentBundle[currentBundle.length - 1]?.seatNumber || "N/A"}
+              PRN Range: {currentBundle[0]?.prnNumber || "N/A"} to{""}
+              {currentBundle[currentBundle.length - 1]?.prnNumber || "N/A"}
             </span>
           </div>
 
@@ -284,7 +284,7 @@ export default function PrintableCAPBundleSlip({
                   <span className="text-[9px] text-gray-500 block font-sans">
                     #{activeBundleIdx * scriptsPerBundle + i + 1}
                   </span>
-                  <span className="text-sm font-black">{c.seatNumber}</span>
+                  <span className="text-sm font-black">{c.prnNumber}</span>
                   {c.mainAnswerBookNum && (
                     <span className="text-[9px] text-brand-700 block mt-0.5">
                       {c.mainAnswerBookNum}
@@ -300,7 +300,7 @@ export default function PrintableCAPBundleSlip({
         <div className="border-2 border-dashed border-rose-800 p-3 rounded mb-6 bg-rose-50/50">
           <div className="flex justify-between items-center mb-1">
             <span className="text-xs font-black text-rose-900 uppercase">
-              Official Absentee Seat Numbers (NOT in Bundle):
+              Official Absentee PRN Numbers (NOT in Bundle):
             </span>
             <span className="text-xs font-bold text-rose-800">
               Total Absent: {absentCandidates.length}
@@ -308,7 +308,7 @@ export default function PrintableCAPBundleSlip({
           </div>
           <div className="text-xs font-mono font-bold text-rose-900">
             {absentCandidates.length > 0
-              ? absentCandidates.map((a) => a.seatNumber).join(", ")
+              ? absentCandidates.map((a) => a.prnNumber).join(", ")
               : "NIL (100% Attendance Recorded)"}
           </div>
         </div>

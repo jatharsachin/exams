@@ -37,7 +37,7 @@ export default function PrintableHallTicket({
         <div className="print:hidden mb-3 flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
           <div>
             <h3 className="text-sm font-bold text-navy-900">
-              Hall Ticket — Seat {student.seatNumber}
+              Hall Ticket — PRN {student.prnNumber}
             </h3>
             <p className="text-[11px] text-slate-500">
               Print and issue to the candidate
@@ -93,12 +93,6 @@ export default function PrintableHallTicket({
               </td>
             </tr>
             <tr>
-              <td className="py-1.5 font-bold">Seat Number</td>
-              <td className="py-1.5 font-mono font-black text-base">
-                {student.seatNumber}
-              </td>
-            </tr>
-            <tr>
               <td className="py-1.5 font-bold">Candidate Name</td>
               <td className="py-1.5 font-bold uppercase">{student.studentName}</td>
             </tr>
@@ -147,7 +141,7 @@ export default function PrintableHallTicket({
             action under SPPU Ordinance 0.259.
           </p>
           <p>
-            4. Your PRN number is your permanent seat number for all
+            4. Your PRN number is your permanent number for all
             semesters — quote it in every correspondence with the university.
           </p>
         </div>

@@ -199,7 +199,7 @@ export default function InternalMarksSection({
             <Search size={13} className="absolute left-3 top-2.5 text-slate-500" />
             <input
               type="text"
-              placeholder="Search Seat / PRN / Name..."
+              placeholder="Search PRN / Name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-navy-900 placeholder:text-slate-500 outline-none focus:border-amber-400"
@@ -258,7 +258,7 @@ export default function InternalMarksSection({
             <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
             <span className="font-bold text-amber-200">Selected Candidate:</span>
             <span className="font-mono bg-amber-50 px-2 py-0.5 rounded text-navy-900 font-black">
-              Seat {selectedRecord.seatNo} — {selectedRecord.studentName} ({selectedRecord.batch})
+              PRN {selectedRecord.prnNumber} — {selectedRecord.studentName} ({selectedRecord.batch})
             </span>
           </div>
 
@@ -317,17 +317,8 @@ export default function InternalMarksSection({
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider select-none">
                 <th className="py-3 px-3 w-10 text-center">#</th>
                 <th
-                  onClick={() => toggleSort("seatNo")}
-                  className="py-3 px-3 w-28 cursor-pointer hover:text-navy-900 transition"
-                >
-                  <div className="flex items-center">
-                    <span>Seat No</span>
-                    <SortIndicator active={sortKey === "seatNo"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
                   onClick={() => toggleSort("prnNumber")}
-                  className="py-3 px-3 w-32 cursor-pointer hover:text-navy-900 transition"
+                  className="py-3 px-3 w-36 cursor-pointer hover:text-navy-900 transition"
                 >
                   <div className="flex items-center">
                     <span>PRN Number</span>
@@ -423,9 +414,8 @@ export default function InternalMarksSection({
                       />
                     </td>
                     <td className="py-2.5 px-3 font-mono font-bold text-amber-600">
-                      {row.seatNo}
+                      {row.prnNumber}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-slate-500">{row.prnNumber}</td>
                     <td className="py-2.5 px-3 font-medium uppercase truncate max-w-[200px]">
                       {row.studentName}
                     </td>

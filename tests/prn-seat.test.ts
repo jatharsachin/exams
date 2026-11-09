@@ -72,4 +72,18 @@ describe("PRN-primary identity lookup", () => {
     expect(isSeatForPrn(students, "1202100450", "12402")).toBe(false);
     expect(isSeatForPrn(students, "0000000000", "12401")).toBe(true); // unknown PRN — no contradiction
   });
+
+  it("SPPU namelist import normalises seat to PRN (PRN hi seat hai)", async () => {
+    const { parseSPPUUpload } = await import("@/lib/sppu-file-utils");
+    const { default: XLSX } = await import("xlsx");
+    const ws = XLSX.utils.json_to_sheet([
+      { PRN: "1202100450", SEAT_NO: "12401", NAME: "SHINDE ADITYA", COURSE: "TYBSc", SUB_CODE: "CS-351" },
+    ]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+    const buf = XLSX.write(wb, { type: "array", bookType: "xlsx" });
+    const { students } = parseSPPUUpload(buf as ArrayBuffer);
+    expect(students[0].prnNumber).toBe("1202100450");
+    expect(students[0].seatNumber).toBe("1202100450");
+  });
 });

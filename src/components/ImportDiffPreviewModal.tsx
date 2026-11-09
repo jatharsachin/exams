@@ -146,7 +146,7 @@ export default function ImportDiffPreviewModal({
                       Status
                     </th>
                     <th className="px-3 py-2.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      Seat
+                      PRN
                     </th>
                     <th className="px-3 py-2.5 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       Paper

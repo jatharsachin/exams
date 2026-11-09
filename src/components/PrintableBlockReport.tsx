@@ -137,7 +137,7 @@ export default function PrintableBlockReport({
             <tr className="bg-gray-200 text-black border-b border-black">
               <th className="border border-black p-1 text-center w-10">Bench</th>
               <th className="border border-black p-1 text-center w-10">Pos</th>
-              <th className="border border-black p-1 text-left w-24">Seat Number</th>
+              <th className="border border-black p-1 text-left w-24">PRN Number</th>
               <th className="border border-black p-1 text-left">Candidate Name</th>
               <th className="border border-black p-1 text-center w-20">Subject Code</th>
               <th className="border border-black p-1 text-center w-28">Main Answer Book No.</th>
@@ -155,7 +155,7 @@ export default function PrintableBlockReport({
                   {alloc.positionOnBench === 1 ? "L" : "R"}
                 </td>
                 <td className="border border-black p-1 font-bold tracking-wider">
-                  {alloc.seatNumber}
+                  {alloc.prnNumber}
                 </td>
                 <td className="border border-black p-1 uppercase font-medium truncate max-w-[180px]">
                   {alloc.studentName}
@@ -198,7 +198,7 @@ export default function PrintableBlockReport({
                 .filter((a) => a.concessionType)
                 .map((a) => (
                   <li key={a.registrationId}>
-                    <strong>{a.seatNumber}</strong> — {a.studentName} —{" "}
+                    <strong>{a.prnNumber}</strong> — {a.studentName} —{" "}
                     {a.concessionType}
                     {a.concessionNote ? ` (${a.concessionNote})` : ""}
                   </li>

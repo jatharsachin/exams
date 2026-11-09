@@ -41,31 +41,29 @@ export default function ResultsSection({
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"ok" | "err">("ok");
 
-  // Match imported results against locally registered candidates (PRN or Seat)
+  // Match imported results against locally registered candidates (by PRN)
   const studentKeys = useMemo(() => {
     const set = new Set<string>();
     for (const s of students) {
       if (s.prnNumber) set.add(`PRN:${s.prnNumber}`);
-      if (s.seatNumber) set.add(`SEAT:${s.seatNumber}`);
     }
     return set;
   }, [students]);
 
   const isMatched = (r: ExamResultRecord): boolean =>
-    (!!r.prnNumber && studentKeys.has(`PRN:${r.prnNumber}`)) ||
-    (!!r.seatNumber && studentKeys.has(`SEAT:${r.seatNumber}`));
+    !!r.prnNumber && studentKeys.has(`PRN:${r.prnNumber}`);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const base = q
       ? examResults.filter((r) =>
-          [r.prnNumber, r.seatNumber, r.studentName, r.result]
+          [r.prnNumber, r.studentName, r.result]
             .filter(Boolean)
             .some((v) => String(v).toLowerCase().includes(q)),
         )
       : examResults;
     return [...base].sort((a, b) =>
-      (a.seatNumber || "").localeCompare(b.seatNumber || "", undefined, {
+      (a.prnNumber || "").localeCompare(b.prnNumber || "", undefined, {
         numeric: true,
       }),
     );
@@ -272,7 +270,7 @@ export default function ResultsSection({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search seat no / PRN / name..."
+              placeholder="Search PRN / name..."
               className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-navy-900 placeholder-slate-500 focus:outline-none focus:border-accent-500 w-full sm:w-72"
             />
           </div>
@@ -287,7 +285,7 @@ export default function ResultsSection({
             </p>
             {examResults.length === 0 && (
               <p>
-                Upload the SPPU result sheet (PRN, Seat No, Name, Total, Result)
+                Upload the SPPU result sheet (PRN, Name, Total, Result)
                 — or download the template to check the expected format.
               </p>
             )}
@@ -298,10 +296,7 @@ export default function ResultsSection({
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
                   <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    PRN
-                  </th>
-                  <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    Seat No
+                    PRN (= Seat)
                   </th>
                   <th className="px-4 py-3 text-left text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     Student Name
@@ -322,16 +317,13 @@ export default function ResultsSection({
                   const matched = isMatched(r);
                   return (
                     <tr
-                      key={`${r.prnNumber || "x"}-${r.seatNumber || "y"}-${index}`}
+                      key={`${r.prnNumber || "x"}-${index}`}
                       className={`border-b border-slate-200 hover:bg-slate-100/30 ${
                         matched ? "" : "bg-amber-400/5"
                       }`}
                     >
-                      <td className="px-4 py-3 font-mono text-brand-700">
-                        {r.prnNumber || "—"}
-                      </td>
                       <td className="px-4 py-3 font-mono font-bold text-navy-900">
-                        {r.seatNumber || "—"}
+                        {r.prnNumber || "—"}
                       </td>
                       <td className="px-4 py-3 text-gray-200 font-semibold">
                         {r.studentName}

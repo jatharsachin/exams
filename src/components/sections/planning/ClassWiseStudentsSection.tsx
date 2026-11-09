@@ -48,7 +48,7 @@ export default function ClassWiseStudentsSection({
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
 
   // Sorting
-  const [sortKey, setSortKey] = useState<string>("seatNumber");
+  const [sortKey, setSortKey] = useState<string>("prnNumber");
   const [sortDir, setSortDir] = useState<"asc" | "desc" | null>("asc");
 
   // 2-Tab Navigation: "records" (Class Student Roster) | "main" (Candidate Enrollment Form)
@@ -129,7 +129,7 @@ export default function ClassWiseStudentsSection({
     return classStudents.filter((s) => {
       const matchSearch =
         s.studentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.seatNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        s.prnNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
         s.prnNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
         s.subjectCode.toLowerCase().includes(searchQuery.toLowerCase());
 
@@ -248,16 +248,8 @@ export default function ClassWiseStudentsSection({
   // Form Fields for Add / Edit Candidate in this Class
   const formFields: FormFieldDef[] = [
     {
-      key: "seatNumber",
-      label: "Seat Number",
-      type: "text",
-      required: true,
-      placeholder: "e.g. 12450",
-      onChange: identityFromTypedNumber,
-    },
-    {
       key: "prnNumber",
-      label: "10-Digit University PRN",
+      label: "10-Digit University PRN (= Seat Number)",
       type: "text",
       required: true,
       placeholder: "e.g. 1202100450",
@@ -303,7 +295,8 @@ export default function ClassWiseStudentsSection({
     if (modalMode === "add") {
       const newCand: StudentCandidate = {
         registrationId: `reg-${selectedClassCode}-${Date.now()}`,
-        seatNumber: data.seatNumber.trim().toUpperCase(),
+        // PRN hi seat number hai (SPPU rule).
+        seatNumber: data.prnNumber.trim(),
         prnNumber: data.prnNumber.trim(),
         studentName: data.studentName.trim().toUpperCase(),
         courseCode: currentClass?.courseCode || "TYBSc CS",
@@ -319,7 +312,7 @@ export default function ClassWiseStudentsSection({
           s.registrationId === editingStudent.registrationId
             ? {
                 ...s,
-                seatNumber: data.seatNumber.trim().toUpperCase(),
+                seatNumber: data.prnNumber.trim(),
                 prnNumber: data.prnNumber.trim(),
                 studentName: data.studentName.trim().toUpperCase(),
                 subjectCode: data.subjectCode,
@@ -350,8 +343,8 @@ export default function ClassWiseStudentsSection({
 
   const handleSaveDirectForm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!enrollForm.seatNumber.trim() || !enrollForm.studentName.trim() || !enrollForm.prnNumber.trim()) {
-      alert("Please enter Seat Number, PRN Number, and Candidate Name.");
+    if (!enrollForm.studentName.trim() || !enrollForm.prnNumber.trim()) {
+      alert("Please enter PRN Number and Candidate Name.");
       return;
     }
 
@@ -368,7 +361,8 @@ export default function ClassWiseStudentsSection({
           s.registrationId === editingRegistrationId
             ? {
                 ...s,
-                seatNumber: enrollForm.seatNumber.trim().toUpperCase(),
+                // PRN hi seat number hai (SPPU rule).
+                seatNumber: enrollForm.prnNumber.trim(),
                 prnNumber: enrollForm.prnNumber.trim(),
                 studentName: enrollForm.studentName.trim().toUpperCase(),
                 subjectCode: targetCode,
@@ -389,7 +383,8 @@ export default function ClassWiseStudentsSection({
         const matched = subjects.find((s) => s.subjectCode === code);
         return {
           registrationId: `reg-${selectedClassCode}-${Date.now()}-${idx}`,
-          seatNumber: enrollForm.seatNumber.trim().toUpperCase(),
+          // PRN hi seat number hai (SPPU rule).
+          seatNumber: enrollForm.prnNumber.trim(),
           prnNumber: enrollForm.prnNumber.trim(),
           studentName: enrollForm.studentName.trim().toUpperCase(),
           courseCode: currentClass?.courseCode || "TYBSc CS",
@@ -503,8 +498,8 @@ export default function ClassWiseStudentsSection({
             </div>
 
             <form onSubmit={handleSaveDirectForm} className="space-y-5">
-              {/* Row 1: Target Class, Seat No, PRN */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Row 1: Target Class, PRN (= seat number end se nahi, ek hi PRN) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     Target Class Division *
@@ -527,21 +522,6 @@ export default function ClassWiseStudentsSection({
 
                 <div>
                   <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
-                    University Seat Number *
-                  </label>
-                  <input
-                    type="text"
-                    value={enrollForm.seatNumber}
-                    onChange={(e) => setEnrollForm({ ...enrollForm, seatNumber: e.target.value })}
-                    onBlur={() => applyMasterIdentity(enrollForm.seatNumber)}
-                    placeholder="e.g. 12450"
-                    required
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 font-mono font-bold text-amber-600 outline-none uppercase"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-rose-700 uppercase tracking-wider mb-1.5">
                     10-Digit University PRN *
                   </label>
                   <input
@@ -549,6 +529,7 @@ export default function ClassWiseStudentsSection({
                     value={enrollForm.prnNumber}
                     onChange={(e) => setEnrollForm({ ...enrollForm, prnNumber: e.target.value })}
                     onBlur={() => applyMasterIdentity(enrollForm.prnNumber)}
+                    inputMode="numeric"
                     placeholder="e.g. 1202100450"
                     required
                     className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 font-mono outline-none"
@@ -872,17 +853,8 @@ export default function ClassWiseStudentsSection({
                   />
                 </th>
                 <th
-                  onClick={() => toggleSort("seatNumber")}
-                  className="py-3 px-3 w-28 cursor-pointer hover:text-navy-900 transition"
-                >
-                  <div className="flex items-center">
-                    <span>Seat No</span>
-                    <SortIndicator active={sortKey === "seatNumber"} direction={sortDir} />
-                  </div>
-                </th>
-                <th
                   onClick={() => toggleSort("prnNumber")}
-                  className="py-3 px-3 w-32 cursor-pointer hover:text-navy-900 transition"
+                  className="py-3 px-3 w-36 cursor-pointer hover:text-navy-900 transition"
                 >
                   <div className="flex items-center">
                     <span>PRN Number</span>
@@ -950,9 +922,8 @@ export default function ClassWiseStudentsSection({
                       />
                     </td>
                     <td className="py-2.5 px-3 font-mono font-bold text-amber-600">
-                      {cand.seatNumber}
+                      {cand.prnNumber}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-slate-500">{cand.prnNumber}</td>
                     <td className="py-2.5 px-3 font-bold uppercase text-navy-900">
                       {cand.studentName}
                       {cand.concessionType && (

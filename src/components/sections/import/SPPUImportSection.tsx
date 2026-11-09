@@ -61,7 +61,7 @@ export default function SPPUImportSection({
                 </span>
               </div>
               <p className="text-[11px] text-slate-500">
-                Includes headers for SeatNumber, PRN, StudentName, CourseCode, and SubjectCode.
+                Includes headers for PRN, StudentName, CourseCode, and SubjectCode.
               </p>
               <button
                 onClick={onDownloadSampleCSV}
@@ -125,7 +125,7 @@ export default function SPPUImportSection({
           </h2>
           <p className="text-slate-500 text-xs max-w-md mx-auto mt-1">
             Directly upload university student records. Automatically extracts 10-digit PRN,
-            Seat Numbers, Course, and Subject enrollment.
+            PRN numbers, Course, and Subject enrollment.
           </p>
         </div>
 
