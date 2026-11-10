@@ -4,8 +4,7 @@
 import React from "react";
 import { Printer, X } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
-import CollegeLogo from "./CollegeLogo";
-import SPPULogo from "./SPPULogo";
+import ReportLetterhead from "./ReportLetterhead";
 import { COLLEGE_PROFILE, CollegeProfile } from "@/lib/sample-data";
 
 interface Props {
@@ -77,32 +76,17 @@ export default function PrintableBlockReport({
         {/* Scrollable Report Content */}
         <div className={isInline ? "print-sheet p-6 sm:p-8 print:p-0" : "print-sheet overflow-y-auto flex-1 p-6 sm:p-8 print:p-0 print:overflow-visible"}>
 
-        {/* Savitribai Phule Pune University Official College Header */}
-        <div className="border-b-2 border-black pb-3 mb-4 flex items-center justify-between gap-4">
-          <div className="shrink-0">
-            <CollegeLogo size={62} />
-          </div>
-          <div className="text-center flex-1">
-            <p className="text-[10px] font-bold tracking-widest uppercase text-gray-700 print:text-black">
-              {collegeProfile.trustName.trim().toUpperCase()}&apos;S
-            </p>
-            <h1 className="text-base font-black tracking-wide uppercase text-black">
-              {collegeProfile.collegeName}
-            </h1>
-            <p className="text-[11px] font-semibold text-gray-700 print:text-black">
-              {collegeProfile.location} | Center Code: {collegeProfile.centerCode} |
-              PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
-            </p>
-            <p className="text-[11px] font-bold text-gray-900 mt-0.5 uppercase">
-              Savitribai Phule Pune University Examination - {sessionName}
-            </p>
-            <h2 className="text-xs font-black underline mt-1 tracking-wider uppercase">
-              JUNIOR SUPERVISOR&apos;S REPORT & SEATING ATTENDANCE SHEET
-            </h2>
-          </div>
-          <div className="shrink-0">
-            <SPPULogo size={62} />
-          </div>
+        {/* Official Letterhead */}
+        <ReportLetterhead collegeProfile={collegeProfile} />
+
+        {/* Report heading under the official letterhead */}
+        <div className="text-center mb-3">
+          <p className="text-[11px] font-bold text-gray-900 uppercase">
+            Savitribai Phule Pune University Examination - {sessionName}
+          </p>
+          <h2 className="text-xs font-black underline mt-1 tracking-wider uppercase">
+            JUNIOR SUPERVISOR&apos;S REPORT &amp; SEATING ATTENDANCE SHEET
+          </h2>
         </div>
 
         {/* Block & Meta Details Grid */}

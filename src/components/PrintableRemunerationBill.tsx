@@ -3,8 +3,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Printer, X, Award, Download } from "lucide-react";
-import CollegeLogo from "./CollegeLogo";
-import SPPULogo from "./SPPULogo";
+import ReportLetterhead from "./ReportLetterhead";
 import {
   COLLEGE_PROFILE,
   CollegeProfile,
@@ -300,25 +299,8 @@ export default function PrintableRemunerationBill({
 
       {/* Printable Sheet (Formal Savitribai Phule Pune University Circular Format) */}
       <div className="print-sheet w-full bg-white text-black p-8 rounded-xl shadow-sm print:shadow-none print:m-0 print:p-0 border border-slate-300 print:border-none">
-        {/* Letterhead Header */}
-        <div className="border-b-2 border-black pb-3 mb-4">
-          <div className="flex items-center justify-between">
-            <CollegeLogo size={68} />
-            <div className="text-center flex-1 px-4">
-              <div className="text-[10px] font-bold tracking-wider uppercase text-gray-700 print:text-black">
-                {collegeProfile.trustName.trim().toUpperCase()}&apos;S
-              </div>
-              <h1 className="text-xl font-black tracking-tight leading-tight uppercase print:text-black">
-                {collegeProfile.collegeName}
-              </h1>
-              <p className="text-xs font-bold text-gray-800 print:text-black">
-                {collegeProfile.location} | Center Code: {collegeProfile.centerCode} |
-                PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
-              </p>
-            </div>
-            <SPPULogo size={68} />
-          </div>
-        </div>
+        {/* Official Letterhead */}
+        <ReportLetterhead collegeProfile={collegeProfile} className="border-b-2 border-black mb-3" />
 
         {/* Title Bar */}
         <div className="bg-slate-100 border border-black p-2.5 text-center mb-4 rounded">

@@ -3,8 +3,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Printer, X, Package, ChevronLeft, ChevronRight } from "lucide-react";
-import CollegeLogo from "./CollegeLogo";
-import SPPULogo from "./SPPULogo";
+import ReportLetterhead from "./ReportLetterhead";
 import { COLLEGE_PROFILE, CollegeProfile } from "@/lib/sample-data";
 import { GeneratedBlock } from "@/lib/seating-engine";
 
@@ -171,25 +170,8 @@ export default function PrintableCAPBundleSlip({
 
       {/* Printable Sheet (Pure White Background for Crisp Printing) */}
       <div className="print-sheet w-full bg-white text-black p-8 rounded-xl shadow-sm print:shadow-none print:m-0 print:p-4 border border-slate-300 print:border-black">
-        {/* Letterhead Header */}
-        <div className="border-b-2 border-black pb-3 mb-4">
-          <div className="flex items-center justify-between">
-            <CollegeLogo size={60} />
-            <div className="text-center flex-1 px-4">
-              <div className="text-[10px] font-bold tracking-wider uppercase text-gray-700 print:text-black">
-                {collegeProfile.trustName.trim().toUpperCase()}&apos;S
-              </div>
-              <h1 className="text-lg font-black tracking-tight leading-tight uppercase print:text-black">
-                {collegeProfile.collegeName}
-              </h1>
-              <p className="text-xs font-semibold text-gray-800 print:text-black">
-                {collegeProfile.location} | Center Code: {collegeProfile.centerCode} |
-                PunCode: {collegeProfile.punCode} | Estd: {collegeProfile.establishedYear}
-              </p>
-            </div>
-            <SPPULogo size={60} />
-          </div>
-        </div>
+        {/* Official Letterhead */}
+        <ReportLetterhead collegeProfile={collegeProfile} />
 
         {/* Title */}
         <div className="bg-slate-100 border border-slate-400 p-2 text-center mb-4 rounded">
