@@ -134,12 +134,7 @@ textarea:focus {
     margin: 0 auto;
   }
 
-  aside,
-  header,
-  nav,
-  .print\:hidden {
-    display: none !important;
-  }
+  /* Letterheads are plain flex rows with explicit child order — no display overrides. */
 
   main {
     padding: 0 !important;

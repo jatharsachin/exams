@@ -1224,8 +1224,8 @@ export default function ExamTimetableSection({
 
           <div className="print-sheet printable-timetable-sheet rounded-xl border border-slate-200/90 bg-slate-50/95 shadow-sm overflow-hidden print:border-black print:bg-white print:text-black">
             {/* Official Letterhead — same on every report */}
-            <div className="p-6 text-center border-b border-slate-200/90 bg-slate-100/50 print:bg-white print:border-black print:pb-3">
-              <ReportLetterhead collegeProfile={collegeProfile} className="border-b-0 mb-0 pb-0" />
+            <div className="p-6 text-center border-b border-slate-200/90 bg-slate-100/50 print:bg-white print:border-black print:pb-3 print:px-0">
+              <ReportLetterhead collegeProfile={collegeProfile} className="border-b-0 mb-0 pb-0 !px-0" />
               <div className="mt-3 inline-block px-4 py-1 rounded-full bg-brand-500/20 text-brand-700 border border-brand-400/30 text-xs sm:text-sm font-black uppercase tracking-wider print:bg-transparent print:border-black print:text-black">
                 {collegeHeader.examHeading} (
                 {period === "ALL"
@@ -1243,48 +1243,48 @@ export default function ExamTimetableSection({
             <div className="max-h-[700px] overflow-y-auto print:max-h-none print:overflow-visible">
               <table className="w-full table-fixed text-xs text-left border-collapse print:text-[10px]">
                 <colgroup>
-                  <col style={{ width: "11%" }} />
+                  <col style={{ width: "10%" }} />
                   <col style={{ width: "12%" }} />
+                  <col style={{ width: "10%" }} />
                   <col style={{ width: "9%" }} />
-                  <col style={{ width: "7%" }} />
-                  <col style={{ width: "5%" }} />
-                  <col style={{ width: "8%" }} />
+                  <col style={{ width: "6%" }} />
+                  <col style={{ width: "9%" }} />
                   <col style={{ width: "auto" }} />
                   <col style={{ width: "9%" }} />
                   <col style={{ width: "7%" }} />
-                  <col style={{ width: "7%" }} />
+                  <col style={{ width: "8%" }} />
                   <col className="print:w-0" style={{ width: "4%" }} />
                 </colgroup>
                 <thead className="sticky top-0 z-10 shadow-xs print:static">
-                  <tr className="bg-slate-100 text-slate-700 uppercase font-black tracking-wider border-b border-slate-200 print:bg-gray-100 print:text-black print:border-black">
-                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
+                  <tr className="bg-slate-100 text-slate-700 uppercase font-black tracking-normal border-b border-slate-200 print:bg-gray-100 print:text-black print:border-black">
+                    <th className="py-2 px-1 border-r border-slate-200 text-center print:border-black whitespace-nowrap">
                       DATE
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
+                    <th className="py-2 px-1 border-r border-slate-200 text-center print:border-black whitespace-nowrap">
                       TIME
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
+                    <th className="py-2 px-1 border-r border-slate-200 text-center print:border-black whitespace-nowrap">
                       COURSE
                     </th>
-                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black">
+                    <th className="py-2 px-1 border-r border-slate-200 text-center print:border-black whitespace-nowrap">
                       PATTERN
                     </th>
-                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black">
+                    <th className="py-2 px-1 border-r border-slate-200 text-center print:border-black whitespace-nowrap">
                       SEM
                     </th>
-                    <th className="py-3 px-2 border-r border-slate-200 text-center print:border-black">
+                    <th className="py-2 px-2 border-r border-slate-200 text-center print:border-black whitespace-nowrap">
                       PAPER CODE
                     </th>
                     <th className="py-3 px-3 border-r border-slate-200 text-left print:border-black">
                       SUBJECT
                     </th>
-                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black">
+                    <th className="py-2 px-1 border-r border-slate-200 text-center print:border-black whitespace-nowrap">
                       STUDENTS
                     </th>
-                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black font-black">
+                    <th className="py-2 px-1 border-r border-slate-200 text-center print:border-black font-black whitespace-nowrap">
                       TOTAL
                     </th>
-                    <th className="py-3 px-1 border-r border-slate-200 text-center print:border-black font-black">
+                    <th className="py-2 px-1 border-r border-slate-200 text-center print:border-black font-black whitespace-nowrap">
                       BLOCKS
                     </th>
                     <th className="py-3 px-1 text-center print:hidden"></th>
