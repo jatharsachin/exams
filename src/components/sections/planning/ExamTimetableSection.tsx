@@ -1261,7 +1261,7 @@ export default function ExamTimetableSection({
                   <col style={{ width: "9%" }} />
                   <col style={{ width: "7%" }} />
                   <col style={{ width: "8%" }} />
-                  <col className="print:w-0" style={{ width: "4%" }} />
+                  <col className="print-collapse" style={{ width: "4%" }} />
                 </colgroup>
                 <thead className="sticky top-0 z-10 shadow-xs print:static">
                   <tr className="bg-slate-100 text-slate-700 uppercase font-black tracking-normal border-b border-slate-200 print:bg-gray-100 print:text-black print:border-black">
@@ -1313,7 +1313,7 @@ export default function ExamTimetableSection({
                       return (
                         <React.Fragment key={group.date}>
                           {/* DAY SEPARATOR — har din ka strong divider (print me bhi saaf dikhega) */}
-                          <tr className="bg-brand-50 print:bg-gray-200">
+                          <tr className="bg-brand-50 print:bg-gray-200 print-day-sep">
                             <td colSpan={11} className="py-1.5 px-3 border-y-4 border-brand-600 print:border-black">
                               <div className="flex items-center justify-between gap-3 flex-wrap">
                                 <span className="text-[11px] font-black uppercase tracking-widest text-brand-800 print:text-black">

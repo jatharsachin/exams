@@ -249,8 +249,13 @@ export default function ModernSPPUTerminalApp() {
   useEffect(() => {
     const stamp = () => {
       const now = new Date();
+      // "Administrator (Administrator)" reads badly — only add the role when
+      // it adds information.
+      const roleLabel = session ? ROLE_LABELS[session.role] : "";
       const who = session
-        ? `${session.name} (${ROLE_LABELS[session.role]})`
+        ? session.name === roleLabel
+          ? session.name
+          : `${session.name} (${roleLabel})`
         : undefined;
       setPrintStamp(printFooterText(now, who));
       // Keep the DOM in sync as well: browsers can snapshot the page before
@@ -506,7 +511,23 @@ export default function ModernSPPUTerminalApp() {
     async function hydrateStorage() {
       try {
         const saved = await loadDatabaseState();
-        if (saved) {          // Truthiness (not `.length`) so a deliberately EMPTIED collection stays empty
+        // A database that exists but holds NO records at all is a fresh
+        // install (or one that was wiped by an older build). Applying it would
+        // replace the seeded masters with empty arrays — and the autosave then
+        // persisted that emptiness. Keep the seeded data and store it instead.
+        const savedIsEmpty =
+          !!saved &&
+          !saved.students?.length &&
+          !saved.examTimetable?.length &&
+          !saved.rooms?.length &&
+          !saved.staff?.length &&
+          !saved.subjects?.length &&
+          !saved.courses?.length &&
+          !saved.inventory?.length &&
+          !saved.practicalMarks?.length &&
+          !saved.dutyAssignments?.length;
+        if (saved && !savedIsEmpty) {
+          // Truthiness (not `.length`) so a deliberately EMPTIED collection stays empty
           // after reload — `.length` silently resurrected the demo sample data
           // whenever the user had deleted every record of that type.
           if (saved.departments) setDepartments(saved.departments);
@@ -537,9 +558,9 @@ export default function ModernSPPUTerminalApp() {
           if (saved.slot) setSlot(saved.slot);
           if (saved.examDate) setExamDate(saved.examDate);
         } else {
-          // First run: nothing was stored yet. Persist the seeded data NOW —
-          // otherwise the next launch read an empty database and wiped the
-          // sample masters.
+          // Fresh install (or an empty database): keep the seeded masters and
+          // persist them NOW — otherwise the next launch read an empty
+          // database and wiped the sample data again.
           setPendingFlush(true);
         }
       } catch (err) {

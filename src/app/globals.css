@@ -134,8 +134,20 @@ textarea:focus {
     margin: 0 auto;
   }
 
-  /* Letterheads are plain flex rows with explicit child order — no display overrides. */
+  /* ---------------------------------------------------------------------
+     APP CHROME NEVER PRINTS
+     Only the report (inside .print-sheet) is printed. The sidebar and the
+     top navbar are hidden — they used to be printed over the report.
+     NOTE: the report letterhead itself is a <header> element, so `header`
+     must NOT be hidden globally; the app navbar carries print:hidden.
+     --------------------------------------------------------------------- */
+  aside,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
 
+  /* The app shell keeps no spacing for the (hidden) sidebar / navbar */
   main {
     padding: 0 !important;
     margin: 0 !important;
@@ -204,6 +216,19 @@ textarea:focus {
   .print-page-break {
     break-before: page;
     page-break-before: always;
+  }
+
+  /* A day separator must never be orphaned at the bottom of a page — it
+     always travels with the first rows of that day (no big blank gap). */
+  .print-sheet tr.print-day-sep {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* The on-screen checkbox column collapses completely in print (an inline
+     width would otherwise keep an empty column on the paper). */
+  .print-sheet col.print-collapse {
+    width: 0 !important;
   }
 
   .print-avoid-break {

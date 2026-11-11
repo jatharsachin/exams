@@ -124,7 +124,7 @@ export default function TopNavbar({
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b px-3 sm:px-6 flex items-center transition-all duration-300 ${
+      className={`sticky top-0 z-30 border-b px-3 sm:px-6 flex items-center transition-all duration-300 print:hidden ${
         "bg-white border-slate-200 text-navy-900 shadow-xs"
       } ${sidebarOpen ? "lg:ml-72 ml-0" : "lg:ml-20 ml-0"}`}
     >

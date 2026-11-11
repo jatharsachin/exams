@@ -124,7 +124,7 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed top-0 left-0 bottom-0 z-40 transition-all duration-300 border-r flex flex-col ${
+        className={`fixed top-0 left-0 bottom-0 z-40 transition-all duration-300 border-r flex flex-col print:hidden ${
           "bg-white border-slate-200 text-slate-800 shadow-xs"
         } ${
           isOpen
