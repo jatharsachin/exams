@@ -15,7 +15,7 @@
  */
 
 export type UserRole = "ADMIN" | "CLERK" | "SUPERVISOR";
-
+import { notifySessionChanged } from "./session-store";
 export interface UserRecord {
   id: string;
   username: string;
@@ -34,7 +34,7 @@ export interface Session {
 }
 
 const USERS_KEY = "sppu_ems_users";
-const SESSION_KEY = "sppu_ems_session";
+export const SESSION_KEY = "sppu_ems_session";
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: "Administrator",
@@ -109,6 +109,7 @@ export function login(username: string, pin: string): Session | null {
   } catch {
     /* session storage unavailable — still return the session */
   }
+  notifySessionChanged();
   return session;
 }
 
@@ -118,6 +119,7 @@ export function logout(): void {
   } catch {
     /* ignore */
   }
+  notifySessionChanged();
 }
 
 export function currentSession(): Session | null {

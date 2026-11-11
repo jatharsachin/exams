@@ -60,7 +60,14 @@ export default function SupervisorRosterSection({
   const [filterQuery, setFilterQuery] = useState("");
   const [manualModalOpen, setManualModalOpen] = useState(false);
   const [newRole, setNewRole] = useState<SPPUExamRole>("JUNIOR_SUPERVISOR");
-  const [newStaffId, setNewStaffId] = useState<string>(staff[0]?.id || "");
+  const [newStaffId, setNewStaffId] = useState<string>("");
+  // Derived selection: if the chosen staff member is deleted from the master,
+  // fall back to the first available one (the old capture-at-mount value left
+  // the "Assign Staff" button silently doing nothing).
+  const effectiveNewStaffId =
+    newStaffId && staff.some((s) => s.id === newStaffId)
+      ? newStaffId
+      : staff[0]?.id || "";
   const [newBlockNum, setNewBlockNum] = useState<number>(1);
 
   // Filter duties for current date and slot
@@ -316,7 +323,7 @@ export default function SupervisorRosterSection({
 
   // Add Manual Duty
   const handleAddManualDuty = () => {
-    const selectedSt = staff.find((s) => s.id === newStaffId);
+    const selectedSt = staff.find((s) => s.id === effectiveNewStaffId);
     if (!selectedSt) return;
 
     const rate = rateMap.get(newRole);
@@ -800,7 +807,7 @@ export default function SupervisorRosterSection({
               <div>
                 <label className="block text-slate-500 font-bold mb-1">Select Staff Member:</label>
                 <select
-                  value={newStaffId}
+                  value={effectiveNewStaffId}
                   onChange={(e) => setNewStaffId(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-navy-900 font-bold outline-none"
                 >

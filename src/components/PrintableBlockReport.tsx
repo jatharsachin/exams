@@ -131,7 +131,10 @@ export default function PrintableBlockReport({
           </thead>
           <tbody>
             {block.allocations.map((alloc, idx) => (
-              <tr key={idx} className="border-b border-gray-400">
+              <tr
+                key={alloc.registrationId || `${alloc.prnNumber}-${idx}`}
+                className="border-b border-gray-400"
+              >
                 <td className="border border-black p-1 text-center font-bold">
                   {alloc.benchNumber}
                 </td>

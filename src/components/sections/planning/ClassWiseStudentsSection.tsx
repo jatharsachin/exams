@@ -41,9 +41,13 @@ export default function ClassWiseStudentsSection({
   onUpdateStudents,
   }: ClassWiseStudentsSectionProps) {
   // Selected Class
-  const [selectedClassCode, setSelectedClassCode] = useState<string>(
-    classes[0]?.code || "TYBSC-CS-A"
-  );
+  const [selectedClassCode, setSelectedClassCode] = useState<string>("");
+  // Derived selection: if the chosen class is deleted from the master, fall
+  // back to the first one (a stale code filtered the roster to 0 students).
+  const effectiveClassCode =
+    selectedClassCode && classes.some((c) => c.code === selectedClassCode)
+      ? selectedClassCode
+      : classes[0]?.code || "TYBSC-CS-A";
   const [selectedSubjectFilter, setSelectedSubjectFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
@@ -89,8 +93,8 @@ export default function ClassWiseStudentsSection({
   const [bulkSubjectCode, setBulkSubjectCode] = useState("");
 
   const currentClass = useMemo(() => {
-    return classes.find((c) => c.code === selectedClassCode) || classes[0] || null;
-  }, [classes, selectedClassCode]);
+    return classes.find((c) => c.code === effectiveClassCode) || classes[0] || null;
+  }, [classes, effectiveClassCode]);
 
   const currentCourse = useMemo(() => {
     if (!currentClass) return null;
@@ -116,14 +120,14 @@ export default function ClassWiseStudentsSection({
   // Candidates in this class
   const classStudents = useMemo(() => {
     return students.filter((s) => {
-      if (s.classCode) return s.classCode === selectedClassCode;
+      if (s.classCode) return s.classCode === effectiveClassCode;
       // Fallback: match by courseCode if classCode not explicitly set
       if (currentClass) {
         return s.courseCode === currentClass.courseCode;
       }
       return false;
     });
-  }, [students, selectedClassCode, currentClass]);
+  }, [students, effectiveClassCode, currentClass]);
 
   // Filtered
   const filteredStudents = useMemo(() => {
@@ -247,7 +251,10 @@ export default function ClassWiseStudentsSection({
   };
 
   // Form Fields for Add / Edit Candidate in this Class
-  const formFields: FormFieldDef[] = [
+  // Memoised so the CRUD modal does not re-initialise (and wipe the user's
+  // input) on every parent render.
+  const formFields: FormFieldDef[] = useMemo(
+    () => [
     {
       key: "prnNumber",
       label: "10-Digit University PRN (= Seat Number)",
@@ -286,7 +293,10 @@ export default function ClassWiseStudentsSection({
       ],
       defaultValue: "PRESENT",
     },
-  ];
+  ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [classes, subjects, students]
+  );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleSaveStudent = (data: Record<string, any>) => {
@@ -295,13 +305,13 @@ export default function ClassWiseStudentsSection({
 
     if (modalMode === "add") {
       const newCand: StudentCandidate = {
-        registrationId: `reg-${selectedClassCode}-${Date.now()}`,
+        registrationId: `reg-${effectiveClassCode}-${Date.now()}`,
         // PRN hi seat number hai (Savitribai Phule Pune University rule).
         seatNumber: data.prnNumber.trim(),
         prnNumber: data.prnNumber.trim(),
         studentName: safeUpper(data.studentName),
         courseCode: currentClass?.courseCode || "TYBSc CS",
-        classCode: selectedClassCode,
+        classCode: effectiveClassCode,
         subjectCode: data.subjectCode,
         subjectName: subName,
         attendance: data.attendance || "PRESENT",
@@ -383,13 +393,13 @@ export default function ClassWiseStudentsSection({
       const newItems: StudentCandidate[] = assignedCodes.map((code, idx) => {
         const matched = subjects.find((s) => s.subjectCode === code);
         return {
-          registrationId: `reg-${selectedClassCode}-${Date.now()}-${idx}`,
+          registrationId: `reg-${effectiveClassCode}-${Date.now()}-${idx}`,
           // PRN hi seat number hai (Savitribai Phule Pune University rule).
           seatNumber: enrollForm.prnNumber.trim(),
           prnNumber: enrollForm.prnNumber.trim(),
           studentName: safeUpper(enrollForm.studentName),
           courseCode: currentClass?.courseCode || "TYBSc CS",
-          classCode: selectedClassCode,
+          classCode: effectiveClassCode,
           subjectCode: code,
           subjectName: matched ? matched.name : code,
           attendance: enrollForm.attendance,
@@ -477,7 +487,7 @@ export default function ClassWiseStudentsSection({
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-brand-500" />
                 <h3 className="text-sm font-bold text-navy-900 uppercase tracking-wider">
-                  {editingRegistrationId ? "Edit Candidate Record" : `Quick Candidate Enrollment for ${selectedClassCode}`}
+                  {editingRegistrationId ? "Edit Candidate Record" : `Quick Candidate Enrollment for ${effectiveClassCode}`}
                 </h3>
               </div>
               <div className="flex items-center gap-2">
@@ -506,7 +516,7 @@ export default function ClassWiseStudentsSection({
                     Target Class Division *
                   </label>
                   <select
-                    value={selectedClassCode}
+                    value={effectiveClassCode}
                     onChange={(e) => {
                       setSelectedClassCode(e.target.value);
                       setSelectedStudentIds([]);
@@ -719,7 +729,7 @@ export default function ClassWiseStudentsSection({
               Select Class:
             </span>
             <select
-              value={selectedClassCode}
+              value={effectiveClassCode}
               onChange={(e) => {
                 setSelectedClassCode(e.target.value);
                 setSelectedStudentIds([]);
@@ -831,7 +841,7 @@ export default function ClassWiseStudentsSection({
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         <div className="p-3 px-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <span className="text-xs font-bold text-navy-900 uppercase tracking-wider">
-            {selectedClassCode} Student Registry ({sortedStudents.length} Students)
+            {effectiveClassCode} Student Registry ({sortedStudents.length} Students)
           </span>
           <span className="text-[11px] text-slate-500">
             Click column headers to sort • Select checkboxes for bulk actions
@@ -1015,7 +1025,7 @@ export default function ClassWiseStudentsSection({
             <div className="space-y-3 text-xs">
               <p className="text-slate-500">
                 Select the examination paper to map for all selected students in{""}
-                <strong className="text-navy-900">{selectedClassCode}</strong>:
+                <strong className="text-navy-900">{effectiveClassCode}</strong>:
               </p>
               <div>
                 <label className="block text-slate-500 font-bold mb-1">Select Subject:</label>
@@ -1055,7 +1065,7 @@ export default function ClassWiseStudentsSection({
       <UnifiedCrudModal
         isOpen={isModalOpen}
         mode={modalMode}
-        title={`${modalMode === "add" ? "Enroll Candidate in" : "Edit Candidate -"} ${selectedClassCode}`}
+        title={`${modalMode === "add" ? "Enroll Candidate in" : "Edit Candidate -"} ${effectiveClassCode}`}
         fields={formFields}
         initialData={editingStudent || {}}
         onSave={handleSaveStudent}

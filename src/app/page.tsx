@@ -1,7 +1,7 @@
 // src/app/page.tsx
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useRef, useEffect, useCallback, useSyncExternalStore } from "react";
 import {
   Printer,
   AlertTriangle,
@@ -108,15 +108,25 @@ import {
   AuditAction,
 } from "@/lib/audit-utils";
 import {
-  currentSession,
   logout as signOut,
   can,
-  Session,
   ROLE_LABELS,
 } from "@/lib/auth";
 import LockScreen from "@/components/LockScreen";
 import ShortcutsGuideModal from "@/components/ShortcutsGuideModal";
 import { printFooterText } from "@/lib/print-utils";
+import {
+  subscribeSession,
+  getSessionSnapshot,
+  getServerSessionSnapshot,
+  parseSession,
+} from "@/lib/session-store";
+import {
+  subscribePrintStamp,
+  getPrintStampSnapshot,
+  getServerPrintStampSnapshot,
+  setPrintStamp,
+} from "@/lib/print-stamp-store";
 
 import {
   parseSPPUUpload,
@@ -130,6 +140,10 @@ import ImportDiffPreviewModal from "@/components/ImportDiffPreviewModal";
 import { safeUpper } from "@/lib/safe";
 
 export default function ModernSPPUTerminalApp() {
+  // Stable empty object: `selectedCandidate || {}` created a NEW object on
+  // every render, which re-initialised the CRUD modal (wiping typed data).
+  const EMPTY_FORM_DATA = useMemo(() => ({}), []);
+
   // Theme & Layout (Dark Theme by default)
   // Single light theme (Savitribai Phule Pune University BOD Online style) — no theme state.
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -214,31 +228,39 @@ export default function ModernSPPUTerminalApp() {
   // Audit trail — who changed what, when
   const [auditLogs, setAuditLogs] = useState<AuditRecord[]>([]);
 
-  // Sign-in session (PIN lock). Null = locked, the app shows LockScreen.
-  // currentSession() is window-guarded, so the lazy initializer is SSR-safe.
-  const [session, setSession] = useState<Session | null>(() => currentSession());
+  // Sign-in session (PIN lock) — read from an EXTERNAL store so the server
+  // and the client render the same tree (a useState initialiser caused a
+  // hydration mismatch on every reload).
+  const sessionJson = useSyncExternalStore(
+    subscribeSession,
+    getSessionSnapshot,
+    getServerSessionSnapshot
+  );
+  const session = useMemo(() => parseSession(sessionJson), [sessionJson]);
   const [showShortcuts, setShowShortcuts] = useState(false);
 
-  // Print stamp — refreshed at the exact moment printing starts, so every
-  // printed report carries "Printed on <time> • <user>" bottom-right.
-  // The DOM node is stamped directly (React state alone can lag behind the
-  // browser's print snapshot).
-  const [printStamp, setPrintStamp] = useState(() => new Date());
+  // Print stamp — external store, refreshed at the exact moment printing
+  // starts, so every printed report carries "Printed on <time> • <user>".
+  const printStampText = useSyncExternalStore(
+    subscribePrintStamp,
+    getPrintStampSnapshot,
+    getServerPrintStampSnapshot
+  );
   useEffect(() => {
     const stamp = () => {
       const now = new Date();
-      setPrintStamp(now);
+      const who = session
+        ? `${session.name} (${ROLE_LABELS[session.role]})`
+        : undefined;
+      setPrintStamp(printFooterText(now, who));
+      // Keep the DOM in sync as well: browsers can snapshot the page before
+      // React re-renders.
       const el = document.getElementById("print-timestamp");
-      if (el) {
-        el.textContent = printFooterText(
-          now,
-          currentSession() ? currentSession()!.name : undefined
-        );
-      }
+      if (el) el.textContent = printFooterText(now, who);
     };
     window.addEventListener("beforeprint", stamp);
     return () => window.removeEventListener("beforeprint", stamp);
-  }, []);
+  }, [session]);
 
   // PWA: register the offline service worker (production builds only).
   useEffect(() => {
@@ -296,9 +318,12 @@ export default function ModernSPPUTerminalApp() {
     return action;
   };
 
+  // Immediate flush requested (backup restore / first-run seeding). The save
+  // runs AFTER the state has been applied, so the fresh values are written.
+  const [pendingFlush, setPendingFlush] = useState(false);
+
   // Save Status Flags for Visual Feedback
-  const [isLayoutSaved, setIsLayoutSaved] = useState(true);
-  const [isAttendanceSaved, setIsAttendanceSaved] = useState(true);
+  const [isLayoutSaved, setIsLayoutSaved] = useState(true);  const [isAttendanceSaved, setIsAttendanceSaved] = useState(true);
   const [isMarksSaved, setIsMarksSaved] = useState(true);
   const [isRosterSaved, setIsRosterSaved] = useState(true);
   const [isInventorySaved, setIsInventorySaved] = useState(true);
@@ -308,10 +333,24 @@ export default function ModernSPPUTerminalApp() {
     message: string;
     type: "success" | "error" | "info";
   } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear the pending toast timer when the app unmounts.
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    },
+    []
+  );
 
   const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
     setIntegrityToast({ message, type });
-    setTimeout(() => setIntegrityToast(null), 4000);
+    // Clear the previous timer: an older timer used to wipe a NEWER toast.
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      toastTimerRef.current = null;
+      setIntegrityToast(null);
+    }, 4000);
   };
 
   // Confirmation Modal State
@@ -390,10 +429,9 @@ export default function ModernSPPUTerminalApp() {
           setDependencyBlockedResult(null);
           return;
         }
-        if (showMasterSettings) {
-          setShowMasterSettings(false);
-          return;
-        }
+        // NOTE: the Masters modal handles its own Escape (it must not close
+        // while a "deletion blocked" dialog is open), so the global handler
+        // must NOT close it — otherwise the blocked guidance is lost.
         if (showSeatFinderModal) {
           setShowSeatFinderModal(false);
           return;
@@ -468,8 +506,7 @@ export default function ModernSPPUTerminalApp() {
     async function hydrateStorage() {
       try {
         const saved = await loadDatabaseState();
-        if (saved) {
-          // Truthiness (not `.length`) so a deliberately EMPTIED collection stays empty
+        if (saved) {          // Truthiness (not `.length`) so a deliberately EMPTIED collection stays empty
           // after reload — `.length` silently resurrected the demo sample data
           // whenever the user had deleted every record of that type.
           if (saved.departments) setDepartments(saved.departments);
@@ -499,6 +536,11 @@ export default function ModernSPPUTerminalApp() {
           if (saved.examSession) setExamSession(saved.examSession);
           if (saved.slot) setSlot(saved.slot);
           if (saved.examDate) setExamDate(saved.examDate);
+        } else {
+          // First run: nothing was stored yet. Persist the seeded data NOW —
+          // otherwise the next launch read an empty database and wiped the
+          // sample masters.
+          setPendingFlush(true);
         }
       } catch (err) {
         console.error("Storage hydration warning:", err);
@@ -587,6 +629,14 @@ export default function ModernSPPUTerminalApp() {
     return () => clearTimeout(timer);
   }, [triggerDatabaseSave]);
 
+  // Immediate flush (backup restore / first-run seeding). It runs AFTER the
+  // state was applied, so the fresh values are written — a direct call inside
+  // the restore handler would have saved the PRE-restore state.
+  useEffect(() => {
+    if (!pendingFlush || !hasHydratedRef.current) return;
+    void triggerDatabaseSave().then(() => setPendingFlush(false));
+  }, [pendingFlush, triggerDatabaseSave]);
+
   // Ctrl + S / Cmd + S: Save everything to the database now
   useEffect(() => {
     const handleSaveKey = (e: KeyboardEvent) => {
@@ -636,7 +686,21 @@ export default function ModernSPPUTerminalApp() {
     });
   }, [scopedStudents, rooms, isSeatingScoped, sessionSubjectCodes]);
 
-  const activeBlock = seatingResult.blocks[selectedBlockIdx] || seatingResult.blocks[0] || null;
+  /**
+   * The block the operator is working on. `safeBlockIdx` is used everywhere
+   * (the session scope can shrink the block list) so every screen shows the
+   * SAME block — previously the Conduction report fell back to blocks[0]
+   * while other screens showed the last one, printing the wrong Form 1.
+   */
+  // The selected block index can go stale when the session scope shrinks the
+  // block list. Derive a safe index instead of setting state inside an effect.
+  const safeBlockIdx =
+    seatingResult.blocks.length > 0
+      ? Math.min(selectedBlockIdx, seatingResult.blocks.length - 1)
+      : 0;
+
+  const activeBlock =
+    seatingResult.blocks[safeBlockIdx] ?? seatingResult.blocks[0] ?? null;
 
   /**
    * Seating blocks for EVERY exam date of the session — the exam orders must
@@ -668,12 +732,6 @@ export default function ModernSPPUTerminalApp() {
     return out;
   }, [timetable, students, rooms]);
 
-  // The selected block index can go stale when the session scope shrinks the
-  // block list. Derive a safe index instead of setting state inside an effect.
-  const safeBlockIdx =
-    seatingResult.blocks.length > 0
-      ? Math.min(selectedBlockIdx, seatingResult.blocks.length - 1)
-      : 0;
 
   // CONFIRMATION-WRAPPED HANDLERS
   // 1. Change Academic Year
@@ -886,7 +944,6 @@ export default function ModernSPPUTerminalApp() {
   // Mark all candidates in block as PRESENT
   const handleLock = () => {
     signOut();
-    setSession(null);
   };
 
   const handleMarkRapidPresent = (registrationId: string) => {
@@ -902,8 +959,24 @@ export default function ModernSPPUTerminalApp() {
       ...r,
       receivedDate: r.receivedDate || today,
     }));
-    logAudit("IMPORT", "examResults", `Savitribai Phule Pune University result sheet imported (${stamped.length} records)`);
-    setExamResults(stamped);
+    // MERGE (was REPLACE): uploading a supplementary result list used to wipe
+    // the earlier full list — and the loss was persisted by the autosave.
+    setExamResults((prev) => {
+      const byPrn = new Map(prev.map((r) => [r.prnNumber, r]));
+      for (const record of stamped) byPrn.set(record.prnNumber, record);
+      return Array.from(byPrn.values());
+    });
+    logAudit("IMPORT", "examResults", `Result sheet imported (${stamped.length} records, merged)`);
+  };
+
+  /** Paper summary is merged per subject for the same reason. */
+  const handleUpdatePaperSummary = (records: PaperSummaryRecord[]) => {
+    setPaperSummary((prev) => {
+      const bySubject = new Map(prev.map((r) => [r.subjectCode, r]));
+      for (const record of records) bySubject.set(record.subjectCode, record);
+      return Array.from(bySubject.values());
+    });
+    logAudit("IMPORT", "paperSummary", `Paper summary imported (${records.length} subjects, merged)`);
   };
 
   const handleMarkBlockAttendanceAllPresent = (block: GeneratedBlock) => {
@@ -1070,6 +1143,9 @@ export default function ModernSPPUTerminalApp() {
       if (data.examDate) setExamDate(data.examDate);
 
       showToast("Database restored successfully from backup", "success");
+      // Flush the restore to disk: the 750 ms debounced autosave could lose it
+      // if the tab was closed in that window.
+      setPendingFlush(true);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Failed to restore database", "error");
     } finally {
@@ -1080,12 +1156,12 @@ export default function ModernSPPUTerminalApp() {
   // Candidate Form Definitions
   // Single-entry rule: seat / PRN / name are entered ONCE in the candidate
   // master — typing either number here re-derives the other two from it.
-  const identityFromTypedNumber = (val: unknown) => {
+  const identityFromTypedNumber = useCallback((val: unknown) => {
     const id = identityFromMaster(students, String(val ?? ""), { exact: true });
     return id
       ? { seatNumber: id.seatNumber, prnNumber: id.prnNumber, studentName: id.studentName }
       : undefined;
-  };
+  }, [students]);
 
   /**
    * PRN IS the seat number at this college: typing the PRN auto-fills the
@@ -1093,7 +1169,7 @@ export default function ModernSPPUTerminalApp() {
    * (Marks records call their seat field `seatNo`, so this variant returns
    * that exact key — the generic one above wrote `seatNumber` into the void.)
    */
-  const identityForMarkForm = (val: unknown) => {
+  const identityForMarkForm = useCallback((val: unknown) => {
     const raw = String(val ?? "");
     const seat = prnToSeat(students, raw);
     if (seat) {
@@ -1109,9 +1185,12 @@ export default function ModernSPPUTerminalApp() {
     return id
       ? { seatNo: id.seatNumber, prnNumber: id.prnNumber, studentName: id.studentName }
       : undefined;
-  };
+  }, [students]);
 
-  const candidateFormFields: FormFieldDef[] = [
+  // Memoised: an unstable `fields` array made the CRUD modal re-initialise
+  // (and wipe what the user had typed) on every parent render.
+  const candidateFormFields: FormFieldDef[] = useMemo(
+    () => [
     {
       key: "prnNumber",
       label: "10-Digit University PRN (= Seat Number)",
@@ -1176,7 +1255,10 @@ export default function ModernSPPUTerminalApp() {
       ],
       defaultValue: "RECEIVED",
     },
-  ];
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [courses, subjects]
+  );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleCandidateSubmit = (formData: Record<string, any>) => {
@@ -1253,16 +1335,85 @@ export default function ModernSPPUTerminalApp() {
     setSelectedCandidate(null);
   };
 
+  // Memoised: an unstable `fields` array made the CRUD modal re-initialise
+  // (and wipe what the user had typed) on every parent render.
+  const markFormFields: FormFieldDef[] = useMemo(
+    () => [
+          ...(markModalMode === "add" && students.length > 0
+            ? [
+                {
+                  key: "candidateSelector",
+                  label: "Select Enrolled Student",
+                  type: "select" as const,
+                  options: [
+                    { value: "", label: "-- Choose from Enrolled Students --" },
+                    ...students.map((s) => ({
+                      // Composite key: a candidate appears once per paper with the
+                      // SAME seat number, so seat alone produced duplicate options.
+                      value: `${s.seatNumber}|${s.subjectCode}`,
+                      label: `Seat ${s.seatNumber} - ${s.studentName} (${s.prnNumber}) — ${s.subjectCode}`,
+                    })),
+                  ],
+                  onChange: (val: unknown) => {
+                    const matched = students.find(
+                      (s) => `${s.seatNumber}|${s.subjectCode}` === val
+                    );
+                    if (matched) {
+                      return {
+                        seatNo: matched.seatNumber,
+                        prnNumber: matched.prnNumber,
+                        studentName: matched.studentName,
+                        subjectCode: matched.subjectCode,
+                      };
+                    }
+                  },
+                },
+              ]
+            : []),
+          { key: "prnNumber", label: "PRN Number", type: "text" as const, required: true, onChange: identityForMarkForm },
+          { key: "studentName", label: "Candidate Name", type: "text" as const, required: true },
+          {
+            key: "batch",
+            label: "Laboratory / Practical Batch",
+            type: "select" as const,
+            required: true,
+            options: [
+              { value: "Batch B1", label: "Batch B1 (Roll 1 - 20)" },
+              { value: "Batch B2", label: "Batch B2 (Roll 21 - 40)" },
+              { value: "Batch B3", label: "Batch B3 (Roll 41 - 60)" },
+              { value: "Batch B4", label: "Batch B4 (Backlog / Repeater)" },
+              { value: "Regular All", label: "Regular All (Whole Class)" },
+            ],
+            defaultValue: "Batch B1",
+          },
+          {
+            key: "subjectCode",
+            label: "Examination Subject / Paper",
+            type: "select" as const,
+            required: true,
+            options: subjects.map((s) => ({
+              value: s.subjectCode,
+              label: `${s.subjectCode} - ${s.name} (${s.componentType})`,
+            })),
+            defaultValue: subjects[0]?.subjectCode || "CS-351",
+          },
+          { key: "internalTest", label: "In-Sem Test Marks (Max 15)", type: "number" as const, required: true },
+          { key: "practicalExam", label: "Practical/Viva Marks (Max 35)", type: "number" as const, required: true },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [students, subjects, markModalMode]
+  );
+
   if (!session) {
     return (
       <LockScreen
         onUnlocked={(s) => {
-          setSession(s);
           logAudit("UPDATE", "config", `Signed in as ${s.name} (${ROLE_LABELS[s.role]})`);
         }}
       />
     );
   }
+
 
   return (
     <div
@@ -1320,7 +1471,7 @@ export default function ModernSPPUTerminalApp() {
         id="print-timestamp"
         className="hidden print:block fixed bottom-1 right-1 z-0 text-[9pt] font-semibold text-black bg-transparent"
       >
-        {printFooterText(printStamp, session ? `${session.name} (${ROLE_LABELS[session.role]})` : undefined)}
+        {printStampText}
       </div>
 
       {/* 3. MAIN WORKFLOW CONTENT CANVAS */}
@@ -1414,7 +1565,7 @@ export default function ModernSPPUTerminalApp() {
             students={students}
             subjects={subjects}
             paperSummary={paperSummary}
-            onUpdatePaperSummary={setPaperSummary}
+            onUpdatePaperSummary={handleUpdatePaperSummary}
             onUpdateStudents={setStudents}
             collegeProfile={collegeProfile}
             sessionName={sessionLabel}
@@ -1569,7 +1720,7 @@ export default function ModernSPPUTerminalApp() {
                   Select Block:
                 </span>
                 <select
-                  value={selectedBlockIdx}
+                  value={safeBlockIdx}
                   onChange={(e) => setSelectedBlockIdx(Number(e.target.value))}
                   className={`px-3 py-1.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${
                     "bg-slate-50 border-slate-300 text-navy-900"
@@ -1755,10 +1906,19 @@ export default function ModernSPPUTerminalApp() {
             logs={auditLogs}
             canClear={can(session, "audit-clear")}
             onUpdateLogs={(next) => {
+              // Keep the evidence: the "cleared" record must survive, so it is
+              // written in the SAME state update (a queued logAudit() call
+              // used to be overwritten by setAuditLogs([])).
               if (next.length === 0 && auditLogs.length > 0) {
-                logAudit("DELETE", "auditLogs", `Audit trail cleared (${auditLogs.length} entries removed)`);
+                const record = createAuditRecord({
+                  action: "DELETE",
+                  entity: "auditLogs",
+                  summary: `Audit trail cleared (${auditLogs.length} entries removed)`,
+                });
+                setAuditLogs(trimAuditLog([record]));
+              } else {
+                setAuditLogs(next);
               }
-              setAuditLogs(next);
             }}
           />
         )}
@@ -1814,7 +1974,7 @@ export default function ModernSPPUTerminalApp() {
         mode={candidateModalMode}
         title="Candidate Enrollment Record"
         fields={candidateFormFields}
-        initialData={selectedCandidate || {}}
+        initialData={selectedCandidate ?? EMPTY_FORM_DATA}
         onSave={handleCandidateSubmit}
         onClose={() => setCandidateModalOpen(false)}
       />
@@ -1827,69 +1987,9 @@ export default function ModernSPPUTerminalApp() {
         isOpen={markModalOpen}
         mode={markModalMode}
         title="Internal Continuous Evaluation Mark"
-        fields={[
-          ...(markModalMode === "add" && students.length > 0
-            ? [
-                {
-                  key: "candidateSelector",
-                  label: "Select Enrolled Student",
-                  type: "select" as const,
-                  options: [
-                    { value: "", label: "-- Choose from Enrolled Students --" },
-                    ...students.map((s) => ({
-                      // Composite key: a candidate appears once per paper with the
-                      // SAME seat number, so seat alone produced duplicate options.
-                      value: `${s.seatNumber}|${s.subjectCode}`,
-                      label: `Seat ${s.seatNumber} - ${s.studentName} (${s.prnNumber}) — ${s.subjectCode}`,
-                    })),
-                  ],
-                  onChange: (val: unknown) => {
-                    const matched = students.find(
-                      (s) => `${s.seatNumber}|${s.subjectCode}` === val
-                    );
-                    if (matched) {
-                      return {
-                        seatNo: matched.seatNumber,
-                        prnNumber: matched.prnNumber,
-                        studentName: matched.studentName,
-                        subjectCode: matched.subjectCode,
-                      };
-                    }
-                  },
-                },
-              ]
-            : []),
-          { key: "prnNumber", label: "PRN Number", type: "text" as const, required: true, onChange: identityForMarkForm },
-          { key: "studentName", label: "Candidate Name", type: "text" as const, required: true },
-          {
-            key: "batch",
-            label: "Laboratory / Practical Batch",
-            type: "select" as const,
-            required: true,
-            options: [
-              { value: "Batch B1", label: "Batch B1 (Roll 1 - 20)" },
-              { value: "Batch B2", label: "Batch B2 (Roll 21 - 40)" },
-              { value: "Batch B3", label: "Batch B3 (Roll 41 - 60)" },
-              { value: "Batch B4", label: "Batch B4 (Backlog / Repeater)" },
-              { value: "Regular All", label: "Regular All (Whole Class)" },
-            ],
-            defaultValue: "Batch B1",
-          },
-          {
-            key: "subjectCode",
-            label: "Examination Subject / Paper",
-            type: "select" as const,
-            required: true,
-            options: subjects.map((s) => ({
-              value: s.subjectCode,
-              label: `${s.subjectCode} - ${s.name} (${s.componentType})`,
-            })),
-            defaultValue: subjects[0]?.subjectCode || "CS-351",
-          },
-          { key: "internalTest", label: "In-Sem Test Marks (Max 15)", type: "number" as const, required: true },
-          { key: "practicalExam", label: "Practical/Viva Marks (Max 35)", type: "number" as const, required: true },
-        ]}
-        initialData={selectedMark || {}}
+
+        fields={markFormFields}
+        initialData={selectedMark ?? EMPTY_FORM_DATA}
         onSave={(formData) => {
           // Savitribai Phule Pune University maxima: In-Sem 15, Practical/Viva 35. Out-of-range entries are
           // rejected by the university portal, so clamp before storing.

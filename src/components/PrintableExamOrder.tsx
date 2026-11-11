@@ -127,7 +127,7 @@ export default function PrintableExamOrder({
                 </thead>
                 <tbody>
                   {order.dutyDetails.map((d, i) => (
-                    <tr key={i}>
+                    <tr key={`${d.examDate}-${d.slot}-${i}`}>
                       <td className="border border-black p-1.5 font-mono">
                         {d.examDate}
                       </td>
