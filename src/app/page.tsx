@@ -93,6 +93,7 @@ import UnfairMeansSection from "@/components/sections/services/UnfairMeansSectio
 import ResultInwardSection from "@/components/sections/services/ResultInwardSection";
 import AuditTrailSection from "@/components/sections/services/AuditTrailSection";
 import ReportsHubSection from "@/components/sections/reports/ReportsHubSection";
+import GlobalSearch, { SearchRecord } from "@/components/GlobalSearch";
 
 import {
   persistDatabaseState,
@@ -190,6 +191,9 @@ export default function ModernSPPUTerminalApp() {
   const [rooms, setRooms] = useState<ClassroomCapacity[]>(SAMPLE_ROOMS);
   const [selectedBlockIdx, setSelectedBlockIdx] = useState<number>(0);
   const [searchQuery, setSearchQuery] = useState("");
+  // Global command palette (Ctrl+K) — searches every register the exam cell owns
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
 
   // Institutional Masters State
   const [departments, setDepartments] = useState<MasterDepartment[]>(SAMPLE_DEPARTMENTS);
@@ -463,14 +467,11 @@ export default function ModernSPPUTerminalApp() {
         }
       }
 
-      // 2. Ctrl + K / Cmd + K: Focus Universal Search Bar
+      // 2. Ctrl + K / Cmd + K: open the global search palette
       if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
         e.preventDefault();
-        const searchInput = document.getElementById("universal-search-input") as HTMLInputElement;
-        if (searchInput) {
-          searchInput.focus();
-          searchInput.select();
-        }
+        setPaletteOpen(true);
+        return;
       }
 
       // 3. Ctrl + / : Quick PRN Kiosk / Student Seat Finder
@@ -571,6 +572,68 @@ export default function ModernSPPUTerminalApp() {
     }
     hydrateStorage();
   }, []);
+
+  // Global search index — every register the exam cell owns, searchable by
+  // PRN, name, code or reference number.
+  const searchRecords: SearchRecord[] = useMemo(() => {
+    const out: SearchRecord[] = [];
+    students.forEach((s) =>
+      out.push({
+        id: `stu-${s.registrationId}`,
+        kind: "student",
+        title: `${s.studentName} — ${s.prnNumber}`,
+        subtitle: `${s.courseCode}${s.classCode ? ` · ${s.classCode}` : ""} · ${s.subjectCode}`,
+        target: "planning-class-students",
+        payload: s.prnNumber,
+      })
+    );
+    staff.forEach((m) =>
+      out.push({
+        id: `stf-${m.id}`,
+        kind: "staff",
+        title: `${m.fullName} — ${m.employeeCode}`,
+        subtitle: `${m.designation}${m.department ? ` · ${m.department}` : ""}`,
+        target: "execution-duties",
+      })
+    );
+    subjects.forEach((s) =>
+      out.push({
+        id: `sub-${s.id}`,
+        kind: "subject",
+        title: `${s.subjectCode} — ${s.name}`,
+        subtitle: `${s.componentType} · ${s.courseCode}`,
+        target: "planning-timetable",
+      })
+    );
+    examOrders.forEach((o) =>
+      out.push({
+        id: `ord-${o.id}`,
+        kind: "order",
+        title: o.orderNo,
+        subtitle: `${o.orderType} · ${o.sessionName} · ${o.status}`,
+        target: "exam-orders",
+      })
+    );
+    grievances.forEach((g) =>
+      out.push({
+        id: `grv-${g.id}`,
+        kind: "grievance",
+        title: `${g.prnNumber} — ${g.category.replace(/_/g, " ")}`,
+        subtitle: `${g.studentName} · ${g.status}`,
+        target: "services-grievance",
+      })
+    );
+    timetable.forEach((t) =>
+      out.push({
+        id: `pap-${t.id}`,
+        kind: "paper",
+        title: `${t.subjectCode} — ${t.subjectName}`,
+        subtitle: `${t.examDate} · ${t.slot} · ${t.courseCode}`,
+        target: "planning-timetable",
+      })
+    );
+    return out;
+  }, [students, staff, subjects, examOrders, grievances, timetable]);
 
   // Auto-Persist Helper (memoized so the debounced auto-save effect always sees fresh state)
   const triggerDatabaseSave = useCallback(async () => {
@@ -1467,7 +1530,13 @@ export default function ModernSPPUTerminalApp() {
         slot={slot}
         onChangeSlot={setSlot}
         searchQuery={searchQuery}
-        onChangeSearch={setSearchQuery}
+        onChangeSearch={(q) => {
+          setSearchQuery(q);
+          if (q.trim()) {
+            setPaletteQuery(q);
+            setPaletteOpen(true);
+          }
+        }}
         onOpenMasterSettings={() => setShowMasterSettings(true)}
         totalCandidates={students.length}
         onOpenSeatFinder={() => setShowSeatFinderModal(true)}
@@ -1725,6 +1794,12 @@ export default function ModernSPPUTerminalApp() {
             isAttendanceSaved={isAttendanceSaved}
             onMarkAllPresent={handleMarkBlockAttendanceAllPresent}
             onMarkRapidPresent={handleMarkRapidPresent}
+            duties={dutyAssignments}
+            examDate={examDate}
+            slot={slot}
+            hallTicketsCollected={students.filter((s) => s.hallTicketDistributed).length}
+            hallTicketsTotal={students.length}
+            formsPending={students.filter((s) => s.formStatus === "PENDING").length}
           />
         )}
 
@@ -1999,6 +2074,26 @@ export default function ModernSPPUTerminalApp() {
         onSave={handleCandidateSubmit}
         onClose={() => setCandidateModalOpen(false)}
       />
+
+      {/* Global command palette (Ctrl+K) */}
+      {paletteOpen && (
+      <GlobalSearch
+        isOpen
+        query={paletteQuery}
+        onQueryChange={setPaletteQuery}
+        records={searchRecords}
+        onSelect={(record) => {
+          setPaletteOpen(false);
+          setPaletteQuery("");
+          setSearchQuery(record.payload ?? record.title);
+          setActiveNavKey(record.target as NavItemKey);
+        }}
+        onClose={() => {
+          setPaletteOpen(false);
+          setPaletteQuery("");
+        }}
+      />
+      )}
 
       {/* Shortcuts Guide */}
       <ShortcutsGuideModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />

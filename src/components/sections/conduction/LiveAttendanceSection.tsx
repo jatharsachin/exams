@@ -12,7 +12,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
+import { DutyAssignmentRecord } from "@/lib/sample-data";
 import SubTabBar from "@/components/ui/SubTabBar";
+import ExamOperationsBoard from "./ExamOperationsBoard";
 import { safeLower } from "@/lib/safe";
 
 interface LiveAttendanceSectionProps {
@@ -25,6 +27,15 @@ interface LiveAttendanceSectionProps {
   onMarkAllPresent?: (block: GeneratedBlock) => void;
   /** Rapid PRN entry: marks one candidate PRESENT by registration id. */
   onMarkRapidPresent?: (registrationId: string) => void;
+  /** Duty roster of the live session (drives the operations board). */
+  duties?: DutyAssignmentRecord[];
+  examDate?: string;
+  slot?: string;
+  /** Hall ticket distribution progress (campus level). */
+  hallTicketsCollected?: number;
+  hallTicketsTotal?: number;
+  /** Candidates whose exam form is not inwarded yet. */
+  formsPending?: number;
 }
 
 export default function LiveAttendanceSection({
@@ -36,9 +47,17 @@ export default function LiveAttendanceSection({
   isAttendanceSaved = true,
   onMarkAllPresent,
   onMarkRapidPresent,
+  duties = [],
+  examDate = "",
+  slot = "",
+  hallTicketsCollected = 0,
+  hallTicketsTotal = 0,
+  formsPending = 0,
 }: LiveAttendanceSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<"register" | "summary">("register");
+  const [activeTab, setActiveTab] = useState<"board" | "register" | "summary">(
+    "board"
+  );
 
   // Rapid PRN entry — the exam-day workhorse: type PRN, Enter, next.
   const [rapidPrn, setRapidPrn] = useState("");
@@ -97,8 +116,13 @@ export default function LiveAttendanceSection({
       <SubTabBar
         tabs={[
           {
+            key: "board",
+            label: "Main (Operations Board)",
+            mode: "Exam-Day Control",
+          },
+          {
             key: "register",
-            label: "Main (Attendance Register)",
+            label: "Attendance Register",
             mode: "Live Conduction",
           },
           {
@@ -111,6 +135,23 @@ export default function LiveAttendanceSection({
         active={activeTab}
         onChange={setActiveTab}
       />
+
+      {activeTab === "board" && (
+        <ExamOperationsBoard
+          blocks={blocks}
+          duties={duties}
+          examDate={examDate}
+          slot={slot}
+          selectedBlockIdx={selectedBlockIdx}
+          onSelectBlockIdx={(idx) => {
+            onSelectBlockIdx(idx);
+            setActiveTab("register");
+          }}
+          hallTicketsCollected={hallTicketsCollected}
+          hallTicketsTotal={hallTicketsTotal}
+          formsPending={formsPending}
+        />
+      )}
 
       {activeTab === "summary" && (
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
