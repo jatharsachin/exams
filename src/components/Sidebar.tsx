@@ -68,7 +68,6 @@ export const SIDEBAR_NAV_GROUPS = NAV_GROUPS.map((group) => ({
     icon: ICONS[item.icon] ?? LayoutDashboard,
   })),
 }));
-
 interface SidebarProps {
   activeKey: NavItemKey;
   onSelectKey: (key: NavItemKey) => void;
@@ -230,6 +229,9 @@ export default function Sidebar({
               {(isGroupOpen || !isOpen) && (
                 <div className={`space-y-0.5 ${isOpen ? "pl-2" : ""}`}>
                   {group.items.map((item) => {
+                    // Merged / retired entries stay in the map for labels and
+                    // deep links but are not shown in the sidebar.
+                    if (item.hidden) return null;
                     const isItemActive = activeKey === item.key;
                     const ItemIcon = item.icon;
 

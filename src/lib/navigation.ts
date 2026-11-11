@@ -60,6 +60,11 @@ export interface NavEntry {
   icon: string;
   isExternal?: boolean;
   externalUrl?: string;
+  /**
+   * Hidden entries keep their label (breadcrumb, search targets) but do not
+   * appear in the sidebar — used when two screens are merged into one.
+   */
+  hidden?: boolean;
 }
 
 export interface NavGroup {
@@ -94,8 +99,18 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Conduction",
     step: "Step 2 of 5",
     items: [
-      { key: "exam-orders", label: "Principal's Orders", icon: "ScrollText" },
-      { key: "execution-duties", label: "Duty Roster & Orders", icon: "Users" },
+      {
+        key: "execution-duties",
+        label: "Duty Roster & Orders",
+        icon: "Users",
+      },
+      {
+        key: "exam-orders",
+        label: "Duty Roster & Orders",
+        icon: "ScrollText",
+        // Merged into the screen above — kept only for labels / deep links.
+        hidden: true,
+      },
       { key: "conduction-liveblocks", label: "Live Block Attendance", icon: "CheckCircle2" },
       { key: "audit-deadstock", label: "Strong Room & Deadstock", icon: "Package" },
     ],

@@ -78,11 +78,10 @@ import SPPUDataSection from "@/components/sections/data/SPPUDataSection";
 import ExamTimetableSection from "@/components/sections/planning/ExamTimetableSection";
 import ClassWiseStudentsSection from "@/components/sections/planning/ClassWiseStudentsSection";
 import SeatingPlanningSection from "@/components/sections/planning/SeatingPlanningSection";
-import SupervisorRosterSection from "@/components/sections/planning/SupervisorRosterSection";
 import LiveAttendanceSection from "@/components/sections/conduction/LiveAttendanceSection";
 import InternalMarksSection from "@/components/sections/evaluation/InternalMarksSection";
 import ResultsSection from "@/components/sections/evaluation/ResultsSection";
-import PrincipalOrdersSection from "@/components/sections/orders/PrincipalOrdersSection";
+import DutyOrdersSection from "@/components/sections/conduction/DutyOrdersSection";
 import StationeryAuditSection from "@/components/sections/audit/StationeryAuditSection";
 import GrievanceSection from "@/components/sections/services/GrievanceSection";
 import RevaluationSection from "@/components/sections/services/RevaluationSection";
@@ -1810,9 +1809,10 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
-        {activeNavKey === "execution-duties" && (
-          <SupervisorRosterSection
-            staff={staff}
+        {(activeNavKey === "exam-orders" ||
+          activeNavKey === "execution-duties") && (
+          <DutyOrdersSection
+            initialTab={activeNavKey === "exam-orders" ? "orders" : "roster"}            staff={staff}
             blocks={seatingResult.blocks}
             remunerationRates={remunerationRates}
             dutyAssignments={dutyAssignments}
@@ -1824,6 +1824,16 @@ export default function ModernSPPUTerminalApp() {
             onOpenRemunerationBill={() => setShowRemunerationModal(true)}
             onSaveRoster={handleSaveRoster}
             isRosterSaved={isRosterSaved}
+            orders={examOrders}
+            onUpdateOrders={setExamOrders}
+            cycles={examCycles}
+            onUpdateCycles={setExamCycles}
+            collegeProfile={collegeProfile}
+            timetable={timetable}
+            blocksByDate={blocksByDate}
+            students={students}
+            receipts={stockReceipts}
+            issues={stockIssues}
           />
         )}
 
@@ -1842,26 +1852,7 @@ export default function ModernSPPUTerminalApp() {
         {/* ====================================================================
             WORKFLOW SECTION 3: CONDUCTION DAY OPERATIONS
         ==================================================================== */}
-        {activeNavKey === "exam-orders" && (
-          <PrincipalOrdersSection
-            orders={examOrders}
-            onUpdateOrders={setExamOrders}
-            collegeProfile={collegeProfile}
-            academicYear={academicYear}
-            sessionName={sessionLabel}
-            examDate={examDate}
-            slot={slot}
-            cycles={examCycles}
-            onUpdateCycles={setExamCycles}
-            timetable={timetable}
-            blocksByDate={blocksByDate}
-            duties={dutyAssignments}
-            staff={staff}
-            students={students}
-            receipts={stockReceipts}
-            issues={stockIssues}
-          />
-        )}
+
 
         {activeNavKey === "conduction-liveblocks" && (
           <LiveAttendanceSection
