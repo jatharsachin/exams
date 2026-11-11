@@ -82,7 +82,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "planning",
     title: "Planning",
-    step: "Step 1 of 4",
+    step: "Step 1 of 5",
     items: [
       { key: "sppu-data", label: "SPPU Data & Records", icon: "FolderSync" },
       { key: "planning-timetable", label: "Consolidated Timetable", icon: "CalendarCheck" },
@@ -93,7 +93,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "conduction",
     title: "Conduction",
-    step: "Step 2 of 4",
+    step: "Step 2 of 5",
     items: [
       { key: "exam-orders", label: "Principal's Orders", icon: "ScrollText" },
       { key: "execution-duties", label: "Duty Roster & Orders", icon: "Users" },
@@ -104,20 +104,27 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "evaluation",
     title: "Evaluation & Marks",
-    step: "Step 3 of 4",
+    step: "Step 3 of 5",
     items: [
       { key: "evaluation-internal", label: "Internal Marks Ledger", icon: "Award" },
       { key: "evaluation-results", label: "SPPU Results", icon: "Trophy" },
+    ],
+  },
+  {
+    id: "reports",
+    title: "Reports & Analysis",
+    step: "Step 4 of 5",
+    items: [
+      { key: "reports-printables", label: "Reports & Printables", icon: "Printer" },
+      { key: "reports-cycles", label: "Exam Cycle Dashboard", icon: "CalendarRange" },
       { key: "evaluation-remuneration", label: "Remuneration & Billing", icon: "DollarSign" },
     ],
   },
   {
-    id: "reports-support",
-    title: "Reports & Support",
-    step: "Step 4 of 4",
+    id: "records",
+    title: "Registers & Records",
+    step: "Step 5 of 5",
     items: [
-      { key: "reports-printables", label: "Reports & Printables", icon: "Printer" },
-      { key: "reports-cycles", label: "Exam Cycle Dashboard", icon: "CalendarRange" },
       { key: "services-grievance", label: "Exam Grievance", icon: "MessageSquareWarning" },
       { key: "services-revaluation", label: "Photocopy & Revaluation", icon: "FileText" },
       { key: "services-unfairmeans", label: "Unfair Means Cases", icon: "ShieldAlert" },

@@ -5,6 +5,7 @@ import {
   ExamCycle,
   ExamScheduleEntry,
 } from "./sample-data";
+import { fromLocalIso } from "./date-utils";
 
 export const EXAM_ORDER_TYPES: {
   key: ExamOrderType;
@@ -164,7 +165,6 @@ export function buildIndividualDutyBody(
 }
 
 const DAY_MS = 86_400_000;
-
 /**
  * Builds examination cycles from the published timetable: consecutive exam days
  * are grouped into windows of `cycleDays` (default 12) — exactly how a
@@ -185,8 +185,11 @@ export function deriveCyclesFromTimetable(
   let windowStart = dates[0];
 
   dates.forEach((date, i) => {
+    // Calendar-day difference (local time) — a UTC shift would move the phase
+    // boundary to the wrong day.
     const dayInWindow = Math.round(
-      (new Date(date).getTime() - new Date(windowStart).getTime()) / DAY_MS
+      (fromLocalIso(date).getTime() - fromLocalIso(windowStart).getTime()) /
+        DAY_MS
     );
     const isLast = i === dates.length - 1;
     if (dayInWindow >= cycleDays || isLast) {

@@ -95,7 +95,8 @@ export default function Sidebar({
     planning: true,
     conduction: true,
     evaluation: true,
-    "reports-support": true,
+    reports: true,
+    records: true,
     "sppu-links": false,
   });
 

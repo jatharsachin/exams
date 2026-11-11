@@ -53,8 +53,9 @@ describe("navigation map", () => {
       expect(groupForKey(key)).toBeTruthy();
       expect(labelForKey(key)).not.toBe(key);
     }
-    expect(groupForKey("services-grievance")).toBe("reports-support");
+    expect(groupForKey("services-grievance")).toBe("records");
     expect(groupForKey("audit-deadstock")).toBe("conduction");
+    expect(groupForKey("reports-printables")).toBe("reports");
   });
 
   it("keeps external SPPU links with real URLs", () => {

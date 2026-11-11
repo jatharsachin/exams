@@ -28,10 +28,12 @@ import {
 } from "@/lib/sample-data";
 import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
 import { computeCycleAnalytics } from "@/lib/exam-cycle-analytics";
+import { deriveCyclesFromTimetable } from "@/lib/exam-order-utils";
 import PrintableExamCycleSummary from "@/components/PrintableExamCycleSummary";
 
 interface Props {
   cycles: ExamCycle[];
+  onUpdateCycles?: (cycles: ExamCycle[]) => void;
   timetable: {
     examDate: string;
     subjectCode: string;
@@ -55,6 +57,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 export default function ExamCycleDashboard({
   cycles,
+  onUpdateCycles,
   timetable,
   students,
   blocks,
@@ -135,6 +138,36 @@ export default function ExamCycleDashboard({
               </p>
             </div>
           </div>
+          {onUpdateCycles && (
+            <button
+              onClick={() => {
+                const derived = deriveCyclesFromTimetable(
+                  timetable as never[],
+                  sessionName,
+                  12
+                );
+                if (derived.length === 0) return;
+                onUpdateCycles(
+                  cycles.length > 0
+                    ? [
+                        ...cycles,
+                        ...derived.map((c, i) => ({
+                          ...c,
+                          id: `${c.id}-${cycles.length + i + 1}`,
+                          name: `Phase ${cycles.length + i + 1}`,
+                        })),
+                      ]
+                    : derived
+                );
+              }}
+              disabled={timetable.length === 0}
+              className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-black flex items-center gap-1.5 transition disabled:opacity-40 shrink-0"
+              title="Create 10-12 day phases from the timetable dates (a helper — every date stays editable afterwards)"
+            >
+              <CalendarRange size={14} />
+              Derive Phases from Timetable
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">

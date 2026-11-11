@@ -51,6 +51,8 @@ interface ExamTimetableSectionProps {
   academicYear: string;
   sessionName: string;
   collegeProfile?: CollegeProfile;
+  /** Called after a timetable import so the session can follow the new dates. */
+  onScheduleImported?: (entries: ExamScheduleEntry[]) => void;
 }
 
 // Days of week helper
@@ -95,6 +97,7 @@ export default function ExamTimetableSection({
   academicYear,
   sessionName,
   collegeProfile = COLLEGE_PROFILE,
+  onScheduleImported,
 }: ExamTimetableSectionProps) {
   // 2-Tab Navigation: "main" (Schedule Paper Entry & Combiner Form) | "records" (Consolidated Matrix)
   const [subTab, setSubTab] = useState<"main" | "records">("records");
@@ -232,6 +235,7 @@ export default function ExamTimetableSection({
         const duplicates = entries.length - fresh.length;
         if (fresh.length > 0) {
           onUpdateTimetable([...timetable, ...fresh]);
+          onScheduleImported?.(fresh);
         }
         setImportFeedback(
           `Imported ${fresh.length} paper(s)` +

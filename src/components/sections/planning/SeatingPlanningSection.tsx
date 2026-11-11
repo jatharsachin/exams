@@ -143,6 +143,19 @@ export default function SeatingPlanningSection({
         </div>
       )}
 
+      {/* WARNING: the selected date has no paper — every paper would be seated together */}
+      {scopeLabel && /no timetable entry/i.test(scopeLabel) && (
+        <div className="p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 shadow-xs flex flex-wrap items-center gap-3">
+          <AlertTriangle size={18} className="text-amber-600 shrink-0" />
+          <p className="text-xs font-semibold flex-1 min-w-[240px]">
+            The selected date has <strong>no paper in the timetable</strong>, so
+            the blocks below contain candidates of <strong>every date</strong> of
+            the session. Pick an exam date from the timetable before printing
+            Form 1, the notice board chart or the CAP slips.
+          </p>
+        </div>
+      )}
+
       {/* 0. CRITICAL: Capacity Shortfall — these candidates have NO seat */}
       {unallocated.length > 0 && (
         <div className="p-4 rounded-xl border border-rose-300 bg-rose-50 shadow-sm animate-fadeIn">

@@ -141,6 +141,22 @@ import {
 import ImportDiffPreviewModal from "@/components/ImportDiffPreviewModal";
 import { safeUpper } from "@/lib/safe";
 
+/**
+ * Picks the exam date for a timetable: the current date is kept when it has a
+ * paper, otherwise the session's first exam date is used. A date without a
+ * paper would seat EVERY paper of the session into one exam.
+ */
+function alignExamDate(
+  entries: ExamScheduleEntry[],
+  current: string
+): { date: string; slot: string } | null {
+  const dates = Array.from(new Set(entries.map((t) => t.examDate).filter(Boolean))).sort();
+  if (dates.length === 0) return null;
+  if (dates.includes(current)) return null;
+  const first = entries.find((t) => t.examDate === dates[0]);
+  return { date: dates[0], slot: first?.slot ?? "" };
+}
+
 export default function ModernSPPUTerminalApp() {
   // Stable empty object: `selectedCandidate || {}` created a NEW object on
   // every render, which re-initialised the CRUD modal (wiping typed data).
@@ -172,7 +188,11 @@ export default function ModernSPPUTerminalApp() {
   // Academic Term & Slots (Starting from 2026-2027)
   const [academicYear, setAcademicYear] = useState<AcademicYearString>("2026-2027");
   const [examSession, setExamSession] = useState<UniversitySessionType>("WINTER_OCT_NOV");
-  const [examDate, setExamDate] = useState("2026-11-20");
+  const [examDate, setExamDate] = useState<string>(
+    // Start on a date that actually has a paper (the session's first exam
+    // day) — a date without a paper would seat every paper together.
+    () => SAMPLE_EXAM_TIMETABLE[0]?.examDate || "2026-11-20"
+  );
   const [slot, setSlot] = useState<DailySlotType>("MORNING (10:00 - 13:00)");
   // Savitribai Phule Pune University naming: for AY 2026-2027 the winter (Oct/Nov) exam is held in 2026 and
   // the summer (Mar/Apr) exam in 2027 — so the session year comes from the
@@ -559,6 +579,15 @@ export default function ModernSPPUTerminalApp() {
           if (saved.examSession) setExamSession(saved.examSession);
           if (saved.slot) setSlot(saved.slot);
           if (saved.examDate) setExamDate(saved.examDate);
+          // The stored exam date must have a paper — otherwise the seating
+          // engine would mix every paper of the session into one exam.
+          if (saved.examTimetable?.length) {
+            const aligned = alignExamDate(saved.examTimetable, saved.examDate ?? "");
+            if (aligned) {
+              setExamDate(aligned.date);
+              if (aligned.slot) setSlot(aligned.slot as DailySlotType);
+            }
+          }
         } else {
           // Fresh install (or an empty database): keep the seeded masters and
           // persist them NOW — otherwise the next launch read an empty
@@ -635,6 +664,19 @@ export default function ModernSPPUTerminalApp() {
     );
     return out;
   }, [students, staff, subjects, examOrders, grievances, timetable]);
+
+  // The exam date follows the timetable (aligned where the data arrives:
+  // on hydrate and on a timetable import — never inside an effect).
+  const handleScheduleImported = (entries: ExamScheduleEntry[]) => {
+    const aligned = alignExamDate(entries, examDate);
+    if (!aligned) return;
+    setExamDate(aligned.date);
+    if (aligned.slot) setSlot(aligned.slot as DailySlotType);
+    showToast(
+      `Exam date moved to ${aligned.date} — the previous date had no paper in the timetable.`,
+      "info"
+    );
+  };
 
   // Auto-Persist Helper (memoized so the debounced auto-save effect always sees fresh state)
   const triggerDatabaseSave = useCallback(async () => {
@@ -1076,6 +1118,16 @@ export default function ModernSPPUTerminalApp() {
     );
     setIsAttendanceSaved(false);
     setIsLayoutSaved(false);
+    logAudit(
+      "UPDATE",
+      "attendance",
+      `Marked all ${block.allocations.length} candidates PRESENT in Block #${block.blockNumber}`
+    );
+    logAudit(
+      "UPDATE",
+      "attendance",
+      `Marked all ${block.allocations.length} candidates PRESENT in Block #${block.blockNumber}`
+    );
     showToast(`Marked all ${block.allocations.length} candidates in Block #${block.blockNumber} as PRESENT`, "success");
   };
 
@@ -1103,6 +1155,11 @@ export default function ModernSPPUTerminalApp() {
       })
     );
     setIsMarksSaved(false);
+    logAudit(
+      "UPDATE",
+      "practicalMarks",
+      `Internal marks updated - ${seatNo} / ${subjectCode} / ${field} = ${safeVal}`
+    );
   };
 
   const handleToggleLock = (seatNo: string, subjectCode: string) => {
@@ -1115,36 +1172,58 @@ export default function ModernSPPUTerminalApp() {
       })
     );
     setIsMarksSaved(false);
+    logAudit(
+      "UPDATE",
+      "practicalMarks",
+      `Mark lock toggled - ${seatNo} / ${subjectCode}`
+    );
   };
 
   // EXPLICIT SAVE ACTION HANDLERS
   const handleSaveSeatingLayout = async () => {
     await triggerDatabaseSave();
     setIsLayoutSaved(true);
+    logAudit("UPDATE", "seating", "Seating layout & block allocations saved");
     showToast("Seating layout & block allocations saved to database", "success");
   };
 
   const handleSaveAttendance = async () => {
     await triggerDatabaseSave();
     setIsAttendanceSaved(true);
+    logAudit(
+      "UPDATE",
+      "attendance",
+      `Attendance saved - ${examDate} ${slot}`
+    );
     showToast("Candidate attendance & barcode numbers saved to database", "success");
   };
 
   const handleSaveMarks = async () => {
     await triggerDatabaseSave();
     setIsMarksSaved(true);
+    logAudit(
+      "UPDATE",
+      "practicalMarks",
+      `Internal evaluation marks saved (${practicalMarks.length} records)`
+    );
     showToast("Internal evaluation marks saved to database", "success");
   };
 
   const handleSaveRoster = async () => {
     await triggerDatabaseSave();
     setIsRosterSaved(true);
+    logAudit(
+      "UPDATE",
+      "dutyAssignments",
+      `Duty roster saved (${dutyAssignments.length} assignments)`
+    );
     showToast("Supervisor duty roster saved to database", "success");
   };
 
   const handleSaveInventory = async () => {
     await triggerDatabaseSave();
     setIsInventorySaved(true);
+    logAudit("UPDATE", "inventory", "Answer book deadstock ledger saved");
     showToast("Answer book deadstock ledger saved to database", "success");
   };
 
@@ -1527,7 +1606,7 @@ export default function ModernSPPUTerminalApp() {
         examSession={examSession}
         onChangeExamSession={handleRequestChangeExamSession}
         examDate={examDate}
-        onChangeExamDate={setExamDate}
+        onChangeExamDate={(d) => setExamDate(d)}
         slot={slot}
         onChangeSlot={setSlot}
         searchQuery={searchQuery}
@@ -1683,6 +1762,7 @@ export default function ModernSPPUTerminalApp() {
             academicYear={academicYear}
             sessionName={sessionLabel}
             collegeProfile={collegeProfile}
+            onScheduleImported={handleScheduleImported}
           />
         )}
 
@@ -2023,6 +2103,7 @@ export default function ModernSPPUTerminalApp() {
         {activeNavKey === "reports-cycles" && (
           <ExamCycleDashboard
             cycles={examCycles}
+            onUpdateCycles={setExamCycles}
             timetable={timetable}
             students={students}
             blocks={seatingResult.blocks}
