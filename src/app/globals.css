@@ -162,26 +162,24 @@ textarea:focus {
     page-break-inside: avoid;
   }
 
-  /* Table behaviour: repeat headers, never split a row across pages */
-  .print-sheet table,
-  table {
+  /* Table behaviour: repeat headers, never split a row across pages.
+     Scoped to .print-sheet — a bare `table` rule also re-flowed every
+     application table (and the letterhead) during printing. */
+  .print-sheet table {
     width: 100% !important;
     table-layout: fixed;
     border-collapse: collapse;
   }
 
-  .print-sheet thead,
-  thead {
+  .print-sheet thead {
     display: table-header-group;
   }
 
-  .print-sheet tfoot,
-  tfoot {
+  .print-sheet tfoot {
     display: table-footer-group;
   }
 
-  .print-sheet tr,
-  tr {
+  .print-sheet tr {
     break-inside: avoid;
     page-break-inside: avoid;
   }
