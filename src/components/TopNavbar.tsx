@@ -126,7 +126,7 @@ export default function TopNavbar({
     <header
       className={`sticky top-0 z-30 border-b px-3 sm:px-6 flex items-center transition-all duration-300 ${
         "bg-white border-slate-200 text-navy-900 shadow-xs"
-      } ${sidebarOpen ? "lg:ml-72 md:ml-20 ml-0" : "md:ml-20 ml-0"}`}
+      } ${sidebarOpen ? "lg:ml-72 ml-0" : "lg:ml-20 ml-0"}`}
     >
       {/* Reference signature: university navy hairline across the very top */}
       <div className="absolute inset-x-0 top-0 h-1 bg-navy-900" />

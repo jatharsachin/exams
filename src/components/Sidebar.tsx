@@ -129,7 +129,7 @@ export default function Sidebar({
         } ${
           isOpen
             ? "w-72 translate-x-0"
-            : "-translate-x-full md:translate-x-0 md:w-20 w-0"
+            : "-translate-x-full lg:translate-x-0 lg:w-20 w-0"
         }`}
       >
         {/* 1. Header: Dual Logos + "Exam Management" + Subtitle */}

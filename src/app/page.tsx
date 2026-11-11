@@ -148,15 +148,15 @@ export default function ModernSPPUTerminalApp() {
   // Single light theme (Savitribai Phule Pune University BOD Online style) — no theme state.
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  // Dynamic Responsive Layout (Auto-adjusts for mobile, tablet, split-screen, and desktop)
+  // Dynamic Responsive Layout: below the `lg` breakpoint (1024px) the sidebar
+  // is an overlay drawer (opened from the hamburger); from `lg` up it is a
+  // permanent rail. Previously the collapse happened at `md` (768px), which
+  // squeezed the open sidebar to 80px on tablets — the labels were clipped
+  // and the navigation was unusable.
   useEffect(() => {
     const handleResize = () => {
       if (typeof window !== "undefined") {
-        if (window.innerWidth < 1024) {
-          setSidebarOpen(false);
-        } else {
-          setSidebarOpen(true);
-        }
+        setSidebarOpen(window.innerWidth >= 1024);
       }
     };
     handleResize();
@@ -1477,7 +1477,7 @@ export default function ModernSPPUTerminalApp() {
       {/* 3. MAIN WORKFLOW CONTENT CANVAS */}
       <main
         className={`transition-all duration-300 p-3 sm:p-5 lg:p-6 space-y-4 max-w-full overflow-x-hidden min-h-[calc(100vh-4rem)] ${
-          sidebarOpen ? "lg:ml-72 md:ml-20 ml-0" : "md:ml-20 ml-0"
+          sidebarOpen ? "lg:ml-72 ml-0" : "lg:ml-20 ml-0"
         }`}
       >
         {/* GLOBAL INTEGRITY NOTIFICATION TOAST */}
