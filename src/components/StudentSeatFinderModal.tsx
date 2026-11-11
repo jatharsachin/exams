@@ -5,6 +5,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { Search, X, CheckCircle2, AlertCircle, User } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
 import CollegeLogo from "./CollegeLogo";
+import { safeLower } from "@/lib/safe";
 
 interface Props {
   blocks: GeneratedBlock[];
@@ -40,8 +41,8 @@ export default function StudentSeatFinderModal({
     return (
       allAllocations.find(
         (a) =>
-          a.prnNumber.toLowerCase() === q ||
-          a.studentName.toLowerCase().includes(q)
+          safeLower(a.prnNumber) === q ||
+          safeLower(a.studentName).includes(q)
       ) || null
     );
   }, [allAllocations, query]);

@@ -1,7 +1,7 @@
 // src/components/sections/planning/ExamTimetableSection.tsx
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   Calendar,
   Plus,
@@ -36,6 +36,7 @@ import DependencyBlockedModal from "@/components/DependencyBlockedModal";
 import ReportLetterhead from "@/components/ReportLetterhead";
 import SubTabBar from "@/components/ui/SubTabBar";
 import BulkActionBar from "@/components/BulkActionBar";
+import { safeUpper, safeLower } from "@/lib/safe";
 
 interface ExamTimetableSectionProps {
   timetable: ExamScheduleEntry[];
@@ -114,12 +115,19 @@ export default function ExamTimetableSection({
   // Custom is the default (first exam day pre-filled).
   type PeriodPreset = "ALL" | "TODAY" | "WEEK" | "MONTH" | "CUSTOM";
   const [period, setPeriod] = useState<PeriodPreset>("CUSTOM");
-  const [custFrom, setCustFrom] = useState(() =>
-    (examDates[0] ?? new Date().toISOString().slice(0, 10))
-  );
-  const [custTo, setCustTo] = useState(() =>
-    (examDates[0] ?? new Date().toISOString().slice(0, 10))
-  );
+  const [custFrom, setCustFrom] = useState("");
+  const [custTo, setCustTo] = useState("");
+
+  // The timetable is hydrated asynchronously, so the exam dates are empty on
+  // the first render. Re-seed the custom range once the real dates arrive —
+  // otherwise the matrix stays filtered to "today" and shows no papers.
+  const seededRange = useRef(false);
+  useEffect(() => {
+    if (seededRange.current || examDates.length === 0) return;
+    seededRange.current = true;
+    setCustFrom(examDates[0]);
+    setCustTo(examDates[0]);
+  }, [examDates]);
 
   // Effective inclusive bounds derived from the preset.
   const { rangeFrom, rangeTo } = useMemo(() => {
@@ -210,7 +218,7 @@ export default function ExamTimetableSection({
         const existingKeys = new Set(
           timetable.map(
             (t) =>
-              `${t.examDate}|${t.slot}|${t.subjectCode.trim().toUpperCase()}|${t.courseCode.trim().toUpperCase()}`,
+              `${t.examDate}|${t.slot}|${safeUpper(t.subjectCode)}|${safeUpper(t.courseCode)}`,
           ),
         );
         // Course is part of the key: the same paper code can legitimately run
@@ -218,7 +226,7 @@ export default function ExamTimetableSection({
         const fresh = entries.filter(
           (en) =>
             !existingKeys.has(
-              `${en.examDate}|${en.slot}|${en.subjectCode.trim().toUpperCase()}|${en.courseCode.trim().toUpperCase()}`,
+              `${en.examDate}|${en.slot}|${safeUpper(en.subjectCode)}|${safeUpper(en.courseCode)}`,
             ),
         );
         const duplicates = entries.length - fresh.length;
@@ -409,12 +417,12 @@ export default function ExamTimetableSection({
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matches =
-          entry.subjectName.toLowerCase().includes(q) ||
-          entry.subjectCode.toLowerCase().includes(q) ||
-          entry.courseCode.toLowerCase().includes(q) ||
+          safeLower(entry.subjectName).includes(q) ||
+          safeLower(entry.subjectCode).includes(q) ||
+          safeLower(entry.courseCode).includes(q) ||
           entry.examDate.includes(q) ||
-          (entry.timeRange && entry.timeRange.toLowerCase().includes(q)) ||
-          (entry.pattern && entry.pattern.toLowerCase().includes(q));
+          (entry.timeRange && safeLower(entry.timeRange).includes(q)) ||
+          (entry.pattern && safeLower(entry.pattern).includes(q));
         if (!matches) return false;
       }
 

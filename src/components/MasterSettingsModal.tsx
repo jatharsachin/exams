@@ -50,6 +50,7 @@ import {
   DependencyCheckResult,
   DependencyContext,
 } from "@/lib/dependency-checker";
+import { safeUpper, safeLower } from "@/lib/safe";
 
 export type MasterTab =
   | "departments"
@@ -624,7 +625,7 @@ export default function MasterSettingsModal({
 
     if (editingSubjectId) {
       const existing = subjects.find((s) => s.id === editingSubjectId);
-      if (existing && existing.subjectCode !== subjectForm.subjectCode.trim().toUpperCase()) {
+      if (existing && existing.subjectCode !== safeUpper(subjectForm.subjectCode)) {
         const check = checkSubjectDependency(existing, depContext, "edit");
         if (check.isBlocked) {
           setBlockedResult(check);
@@ -638,7 +639,7 @@ export default function MasterSettingsModal({
             ? {
                 ...s,
                 ...subjectForm,
-                subjectCode: subjectForm.subjectCode.trim().toUpperCase(),
+                subjectCode: safeUpper(subjectForm.subjectCode),
                 name: subjectForm.name.trim(),
                 componentType: subjectForm.subjectType === "Practical Paper" ? "PRACTICAL" : "THEORY",
                 courseCode: classes.find((c) => c.code === subjectForm.classCode)?.courseCode || s.courseCode,
@@ -648,7 +649,7 @@ export default function MasterSettingsModal({
       );
       setEditingSubjectId(null);
     } else {
-      if (subjects.some((s) => s.subjectCode.toLowerCase() === subjectForm.subjectCode.trim().toLowerCase())) {
+      if (subjects.some((s) => safeLower(s.subjectCode) === subjectForm.subjectCode.trim().toLowerCase())) {
         showDedupToast(`Subject Code "${subjectForm.subjectCode}" already exists!`);
         return;
       }
@@ -656,7 +657,7 @@ export default function MasterSettingsModal({
       const newSub: MasterSubject = {
         id: `s-${Date.now()}`,
         courseCode: classes.find((c) => c.code === subjectForm.classCode)?.courseCode || "Savitribai Phule Pune University-NEP",
-        subjectCode: subjectForm.subjectCode.trim().toUpperCase(),
+        subjectCode: safeUpper(subjectForm.subjectCode),
         name: subjectForm.name.trim(),
         componentType: subjectForm.subjectType === "Practical Paper" ? "PRACTICAL" : "THEORY",
         maxMarks: subjectForm.maxMarks,
@@ -687,7 +688,7 @@ export default function MasterSettingsModal({
     }
     if (editingDeptId) {
       const existing = departments.find((d) => d.id === editingDeptId);
-      if (existing && existing.code !== deptForm.code.trim().toUpperCase()) {
+      if (existing && existing.code !== safeUpper(deptForm.code)) {
         const check = checkDepartmentDependency(existing, depContext, "edit");
         if (check.isBlocked) {
           setBlockedResult(check);
@@ -695,16 +696,16 @@ export default function MasterSettingsModal({
         }
       }
       setDepartments((prev) =>
-        prev.map((d) => (d.id === editingDeptId ? { ...d, ...deptForm, code: deptForm.code.trim().toUpperCase() } : d))
+        prev.map((d) => (d.id === editingDeptId ? { ...d, ...deptForm, code: safeUpper(deptForm.code) } : d))
       );
       setEditingDeptId(null);
     } else {
-      if (departments.some((d) => d.code.toLowerCase() === deptForm.code.trim().toLowerCase())) {
+      if (departments.some((d) => safeLower(d.code) === deptForm.code.trim().toLowerCase())) {
         showDedupToast(`Department "${deptForm.code}" already exists!`);
         return;
       }
       setDepartments((prev) => [
-        { id: `dept-${Date.now()}`, ...deptForm, code: deptForm.code.trim().toUpperCase() },
+        { id: `dept-${Date.now()}`, ...deptForm, code: safeUpper(deptForm.code) },
         ...prev,
       ]);
       handleResetDeptForm();
@@ -720,7 +721,7 @@ export default function MasterSettingsModal({
     }
     if (editingCourseId) {
       const existing = courses.find((c) => c.id === editingCourseId);
-      if (existing && existing.code !== courseForm.code.trim().toUpperCase()) {
+      if (existing && existing.code !== safeUpper(courseForm.code)) {
         const check = checkCourseDependency(existing, depContext, "edit");
         if (check.isBlocked) {
           setBlockedResult(check);
@@ -728,16 +729,16 @@ export default function MasterSettingsModal({
         }
       }
       setCourses((prev) =>
-        prev.map((c) => (c.id === editingCourseId ? { ...c, ...courseForm, code: courseForm.code.trim().toUpperCase() } : c))
+        prev.map((c) => (c.id === editingCourseId ? { ...c, ...courseForm, code: safeUpper(courseForm.code) } : c))
       );
       setEditingCourseId(null);
     } else {
-      if (courses.some((c) => c.code.toLowerCase() === courseForm.code.trim().toLowerCase())) {
+      if (courses.some((c) => safeLower(c.code) === courseForm.code.trim().toLowerCase())) {
         showDedupToast(`Course ID "${courseForm.code}" already exists!`);
         return;
       }
       setCourses((prev) => [
-        { id: `c-${Date.now()}`, ...courseForm, code: courseForm.code.trim().toUpperCase() },
+        { id: `c-${Date.now()}`, ...courseForm, code: safeUpper(courseForm.code) },
         ...prev,
       ]);
       handleResetCourseForm();
@@ -753,7 +754,7 @@ export default function MasterSettingsModal({
     }
     if (editingClassId) {
       const existing = classes.find((cl) => cl.id === editingClassId);
-      if (existing && existing.code !== classForm.code.trim().toUpperCase()) {
+      if (existing && existing.code !== safeUpper(classForm.code)) {
         const check = checkClassDependency(existing, depContext, "edit");
         if (check.isBlocked) {
           setBlockedResult(check);
@@ -761,16 +762,16 @@ export default function MasterSettingsModal({
         }
       }
       setClasses((prev) =>
-        prev.map((cl) => (cl.id === editingClassId ? { ...cl, ...classForm, code: classForm.code.trim().toUpperCase() } : cl))
+        prev.map((cl) => (cl.id === editingClassId ? { ...cl, ...classForm, code: safeUpper(classForm.code) } : cl))
       );
       setEditingClassId(null);
     } else {
-      if (classes.some((cl) => cl.code.toLowerCase() === classForm.code.trim().toLowerCase())) {
+      if (classes.some((cl) => safeLower(cl.code) === classForm.code.trim().toLowerCase())) {
         showDedupToast(`Class "${classForm.code}" already exists!`);
         return;
       }
       setClasses((prev) => [
-        { id: `cls-${Date.now()}`, ...classForm, code: classForm.code.trim().toUpperCase() },
+        { id: `cls-${Date.now()}`, ...classForm, code: safeUpper(classForm.code) },
         ...prev,
       ]);
       handleResetClassForm();
@@ -786,16 +787,16 @@ export default function MasterSettingsModal({
     }
     if (editingStaffId) {
       setStaff((prev) =>
-        prev.map((s) => (s.id === editingStaffId ? { ...s, ...staffForm, employeeCode: staffForm.employeeCode.trim().toUpperCase() } : s))
+        prev.map((s) => (s.id === editingStaffId ? { ...s, ...staffForm, employeeCode: safeUpper(staffForm.employeeCode) } : s))
       );
       setEditingStaffId(null);
     } else {
-      if (staff.some((s) => s.employeeCode.toLowerCase() === staffForm.employeeCode.trim().toLowerCase())) {
+      if (staff.some((s) => safeLower(s.employeeCode) === staffForm.employeeCode.trim().toLowerCase())) {
         showDedupToast(`Employee Code "${staffForm.employeeCode}" already exists!`);
         return;
       }
       setStaff((prev) => [
-        { id: `st-${Date.now()}`, ...staffForm, employeeCode: staffForm.employeeCode.trim().toUpperCase(), isAvailable: true },
+        { id: `st-${Date.now()}`, ...staffForm, employeeCode: safeUpper(staffForm.employeeCode), isAvailable: true },
         ...prev,
       ]);
       handleResetStaffForm();
@@ -815,7 +816,7 @@ export default function MasterSettingsModal({
       );
       setEditingRoomId(null);
     } else {
-      if (rooms.some((r) => r.roomNumber.toLowerCase() === roomForm.roomNumber.trim().toLowerCase())) {
+      if (rooms.some((r) => safeLower(r.roomNumber) === roomForm.roomNumber.trim().toLowerCase())) {
         showDedupToast(`Room "${roomForm.roomNumber}" already exists!`);
         return;
       }
@@ -961,9 +962,9 @@ export default function MasterSettingsModal({
     return sortItems(
       subjects.filter(
         (s) =>
-          s.subjectCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          (s.classCode && s.classCode.toLowerCase().includes(searchQuery.toLowerCase())) ||
+          safeLower(s.subjectCode).includes(searchQuery.toLowerCase()) ||
+          safeLower(s.name).includes(searchQuery.toLowerCase()) ||
+          (s.classCode && safeLower(s.classCode).includes(searchQuery.toLowerCase())) ||
           (s.subjectVertical && s.subjectVertical.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     );
@@ -973,9 +974,9 @@ export default function MasterSettingsModal({
     return sortItems(
       departments.filter(
         (d) =>
-          d.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          d.hodName.toLowerCase().includes(searchQuery.toLowerCase())
+          safeLower(d.code).includes(searchQuery.toLowerCase()) ||
+          safeLower(d.name).includes(searchQuery.toLowerCase()) ||
+          safeLower(d.hodName).includes(searchQuery.toLowerCase())
       )
     );
   }, [departments, searchQuery, sortItems]);
@@ -984,9 +985,9 @@ export default function MasterSettingsModal({
     return sortItems(
       courses.filter(
         (c) =>
-          c.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          c.shortName.toLowerCase().includes(searchQuery.toLowerCase())
+          safeLower(c.code).includes(searchQuery.toLowerCase()) ||
+          safeLower(c.name).includes(searchQuery.toLowerCase()) ||
+          safeLower(c.shortName).includes(searchQuery.toLowerCase())
       )
     );
   }, [courses, searchQuery, sortItems]);
@@ -995,9 +996,9 @@ export default function MasterSettingsModal({
     return sortItems(
       classes.filter(
         (cl) =>
-          cl.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          cl.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          cl.courseCode.toLowerCase().includes(searchQuery.toLowerCase())
+          safeLower(cl.code).includes(searchQuery.toLowerCase()) ||
+          safeLower(cl.name).includes(searchQuery.toLowerCase()) ||
+          safeLower(cl.courseCode).includes(searchQuery.toLowerCase())
       )
     );
   }, [classes, searchQuery, sortItems]);
@@ -1006,9 +1007,9 @@ export default function MasterSettingsModal({
     return sortItems(
       staff.filter(
         (st) =>
-          st.employeeCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          st.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          st.department.toLowerCase().includes(searchQuery.toLowerCase())
+          safeLower(st.employeeCode).includes(searchQuery.toLowerCase()) ||
+          safeLower(st.fullName).includes(searchQuery.toLowerCase()) ||
+          safeLower(st.department).includes(searchQuery.toLowerCase())
       )
     );
   }, [staff, searchQuery, sortItems]);
@@ -1017,7 +1018,7 @@ export default function MasterSettingsModal({
     return sortItems(
       rooms.filter(
         (r) =>
-          r.roomNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          safeLower(r.roomNumber).includes(searchQuery.toLowerCase()) ||
           (r.building && r.building.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     );
@@ -1027,8 +1028,8 @@ export default function MasterSettingsModal({
     return sortItems(
       remunerationRates.filter(
         (r) =>
-          r.roleTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          r.roleCode.toLowerCase().includes(searchQuery.toLowerCase())
+          safeLower(r.roleTitle).includes(searchQuery.toLowerCase()) ||
+          safeLower(r.roleCode).includes(searchQuery.toLowerCase())
       )
     );
   }, [remunerationRates, searchQuery, sortItems]);

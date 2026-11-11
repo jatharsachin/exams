@@ -49,7 +49,15 @@ export default function PrintableCAPBundleSlip({
 
   // Subjects present
   const subjectCodes = Array.from(new Set(allAllocations.map((a) => a.subjectCode)));
-  const [selectedSubject, setSelectedSubject] = useState<string>(subjectCodes[0] || "");
+  const [subjectChoice, setSubjectChoice] = useState<string>("");
+
+  // Derived selection: when the exam date/slot changes the subject list
+  // changes too, so an outdated choice falls back to the first available
+  // subject automatically (no effect, no stale "N/A to N/A" parcel).
+  const selectedSubject =
+    subjectChoice && subjectCodes.includes(subjectChoice)
+      ? subjectChoice
+      : subjectCodes[0] || "";
 
   const subjectAllocations = allAllocations.filter((a) => a.subjectCode === selectedSubject);
   const presentCandidates = subjectAllocations.filter((a) => a.attendance === "PRESENT");
@@ -62,7 +70,9 @@ export default function PrintableCAPBundleSlip({
   }
 
   const totalBundles = Math.max(1, bundles.length);
-  const currentBundle = bundles[activeBundleIdx] || [];
+  // Clamp: the bundle list can shrink when the exam scope changes.
+  const safeBundleIdx = Math.min(activeBundleIdx, Math.max(0, bundles.length - 1));
+  const currentBundle = bundles[safeBundleIdx] || [];
 
   return (
     <div
@@ -96,7 +106,7 @@ export default function PrintableCAPBundleSlip({
             <select
               value={selectedSubject}
               onChange={(e) => {
-                setSelectedSubject(e.target.value);
+                setSubjectChoice(e.target.value);
                 setActiveBundleIdx(0);
               }}
               className="bg-transparent text-navy-900 font-bold outline-none cursor-pointer"
@@ -130,17 +140,17 @@ export default function PrintableCAPBundleSlip({
           {/* Bundle Pager */}
           <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
             <button
-              disabled={activeBundleIdx === 0}
+              disabled={safeBundleIdx === 0}
               onClick={() => setActiveBundleIdx((prev) => Math.max(0, prev - 1))}
               className="p-1 text-slate-500 hover:text-navy-900 disabled:opacity-30"
             >
               <ChevronLeft size={14} />
             </button>
             <span className="text-navy-900 font-bold px-1">
-              Bundle {activeBundleIdx + 1} / {totalBundles}
+              Bundle {safeBundleIdx + 1} / {totalBundles}
             </span>
             <button
-              disabled={activeBundleIdx >= totalBundles - 1}
+              disabled={safeBundleIdx >= totalBundles - 1}
               onClick={() => setActiveBundleIdx((prev) => Math.min(totalBundles - 1, prev + 1))}
               className="p-1 text-slate-500 hover:text-navy-900 disabled:opacity-30"
             >
@@ -215,7 +225,7 @@ export default function PrintableCAPBundleSlip({
             <div className="flex justify-between">
               <span className="font-bold text-gray-700">Bundle Number:</span>
               <span className="font-black text-sm text-black">
-                Bundle #{activeBundleIdx + 1} of {totalBundles}
+                Bundle #{safeBundleIdx + 1} of {totalBundles}
               </span>
             </div>
             <div className="flex justify-between">
@@ -258,7 +268,7 @@ export default function PrintableCAPBundleSlip({
                   className="p-1 border border-slate-300 rounded text-center bg-slate-50"
                 >
                   <span className="text-[9px] text-gray-500 block font-sans">
-                    #{activeBundleIdx * scriptsPerBundle + i + 1}
+                    #{safeBundleIdx * scriptsPerBundle + i + 1}
                   </span>
                   <span className="text-sm font-black">{c.prnNumber}</span>
                   {c.mainAnswerBookNum && (

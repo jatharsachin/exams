@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
+import { safeLower } from "@/lib/safe";
 
 interface SeatingPlanningSectionProps {
   blocks: GeneratedBlock[];
@@ -84,10 +85,10 @@ export default function SeatingPlanningSection({
       const q = tableSearch.toLowerCase();
       const matchesSearch =
         !tableSearch.trim() ||
-        a.seatNumber.toLowerCase().includes(q) ||
-        a.prnNumber.toLowerCase().includes(q) ||
-        a.studentName.toLowerCase().includes(q) ||
-        a.subjectCode.toLowerCase().includes(q);
+        safeLower(a.seatNumber).includes(q) ||
+        safeLower(a.prnNumber).includes(q) ||
+        safeLower(a.studentName).includes(q) ||
+        safeLower(a.subjectCode).includes(q);
 
       const matchesSubject = subjectFilter === "ALL" || a.subjectCode === subjectFilter;
 

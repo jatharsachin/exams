@@ -21,6 +21,7 @@ import {
   GRIEVANCE_CATEGORY_LABELS,
   exportGrievanceRegister,
 } from "@/lib/post-exam-utils";
+import { safeUpper } from "@/lib/safe";
 
 interface GrievanceSectionProps {
   grievances: ExamGrievanceRecord[];
@@ -100,7 +101,7 @@ export default function GrievanceSection({
       id: editingId ?? `grv-${Date.now()}-${Math.floor(Math.random() * 999)}`,
       prnNumber: form.prnNumber.trim(),
       seatNumber: form.seatNumber?.trim(),
-      studentName: form.studentName.trim().toUpperCase(),
+      studentName: safeUpper(form.studentName),
       faculty: form.faculty || "Arts",
       year: form.year || "UG - FIRST YEAR",
       category: form.category ?? "MARKS_MISMATCH",

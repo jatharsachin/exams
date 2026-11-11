@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
 import SubTabBar from "@/components/ui/SubTabBar";
+import { safeLower } from "@/lib/safe";
 
 interface LiveAttendanceSectionProps {
   blocks: GeneratedBlock[];
@@ -66,8 +67,8 @@ export default function LiveAttendanceSection({
     const q = searchQuery.toLowerCase();
     return activeBlock.allocations.filter(
       (c) =>
-        c.prnNumber.toLowerCase().includes(q) ||
-        c.studentName.toLowerCase().includes(q)
+        safeLower(c.prnNumber).includes(q) ||
+        safeLower(c.studentName).includes(q)
     );
   }, [activeBlock, searchQuery]);
 

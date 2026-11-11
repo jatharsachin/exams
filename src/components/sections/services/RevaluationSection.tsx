@@ -22,6 +22,7 @@ import {
   REVALUATION_TYPE_LABELS,
   pendingRevaluations,
 } from "@/lib/post-exam-utils";
+import { safeUpper } from "@/lib/safe";
 
 interface Props {
   records: RevaluationRecord[];
@@ -98,7 +99,7 @@ export default function RevaluationSection({
       id: editingId ?? `rev-${Date.now()}-${Math.floor(Math.random() * 999)}`,
       prnNumber: form.prnNumber.trim(),
       seatNumber: form.seatNumber?.trim(),
-      studentName: form.studentName.trim().toUpperCase(),
+      studentName: safeUpper(form.studentName),
       subjectCode: form.subjectCode.trim(),
       formType: form.formType ?? "BOTH",
       formNumber: form.formNumber?.trim() || undefined,

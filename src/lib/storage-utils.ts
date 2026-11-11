@@ -13,6 +13,7 @@
  */
 
 import { DatabaseState } from "./db/schema";
+import { sanitizeDatabaseState, isValidBackupShape } from "./db/validate";
 import {
   loadDatabaseState,
   persistDatabaseState,
@@ -56,10 +57,11 @@ export function importDatabaseBackup(file: File): Promise<DatabaseState> {
     reader.onload = (e) => {
       try {
         const parsed = JSON.parse(e.target?.result as string);
-        if (!parsed.students || !Array.isArray(parsed.students)) {
+        if (!isValidBackupShape(parsed)) {
           throw new Error("Invalid backup file: missing student candidates array.");
         }
-        resolve(parsed as DatabaseState);
+        // Sanitise: a hand-edited / older backup must never crash the app.
+        resolve(sanitizeDatabaseState(parsed));
       } catch (err) {
         reject(
           new Error(

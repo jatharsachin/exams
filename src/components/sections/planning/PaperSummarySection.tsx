@@ -17,6 +17,7 @@ import {
   exportPaperSummaryStatement,
   downloadPaperSummaryTemplate,
 } from "@/lib/sppu-file-utils";
+import { safeUpper, safeLower } from "@/lib/safe";
 
 interface PaperSummarySectionProps {
   students: StudentCandidate[];
@@ -80,13 +81,13 @@ export default function PaperSummarySection({
 
     const masterNameByCode = new Map(
       subjects.map(
-        (m) => [m.subjectCode.trim().toUpperCase(), m.name] as [string, string],
+        (m) => [safeUpper(m.subjectCode), m.name] as [string, string],
       ),
     );
     const summaryByCode = new Map(
       paperSummary.map(
         (p) =>
-          [p.subjectCode.trim().toUpperCase(), p] as [string, PaperSummaryRecord],
+          [safeUpper(p.subjectCode), p] as [string, PaperSummaryRecord],
       ),
     );
 
@@ -138,8 +139,8 @@ export default function PaperSummarySection({
     if (!q) return rows;
     return rows.filter(
       (r) =>
-        r.subjectCode.toLowerCase().includes(q) ||
-        r.subjectName.toLowerCase().includes(q),
+        safeLower(r.subjectCode).includes(q) ||
+        safeLower(r.subjectName).includes(q),
     );
   }, [rows, searchQuery]);
 

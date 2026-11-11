@@ -18,6 +18,7 @@ import {
   SCHEMA_VERSION,
 } from "./schema";
 import { snapshotFromRows, EntitySnapshot } from "./diff";
+import { sanitizeDatabaseState } from "./validate";
 
 export const DB_NAME = "SPPU_EMS_DATABASE";
 /** Legacy (v1) single-blob store — kept read-only for migration. */
@@ -182,7 +183,11 @@ export async function readLegacyState(db: IDBDatabase): Promise<DatabaseState | 
     try {
       const tx = db.transaction(LEGACY_STORE, "readonly");
       const request = tx.objectStore(LEGACY_STORE).get(LEGACY_KEY);
-      request.onsuccess = () => resolve((request.result as DatabaseState) ?? null);
+      // Sanitise: a legacy blob written by an older build may miss fields.
+      request.onsuccess = () =>
+        resolve(
+          request.result ? sanitizeDatabaseState(request.result) : null
+        );
       request.onerror = () => resolve(null);
     } catch {
       resolve(null);

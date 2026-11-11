@@ -22,6 +22,7 @@ import UnifiedCrudModal, { FormFieldDef } from "@/components/UnifiedCrudModal";
 import { identityFromMaster } from "@/lib/data-service";
 import SubTabBar from "@/components/ui/SubTabBar";
 import BulkActionBar from "@/components/BulkActionBar";
+import { safeUpper, safeLower } from "@/lib/safe";
 
 interface ClassWiseStudentsSectionProps {
   classes: MasterClass[];
@@ -128,10 +129,10 @@ export default function ClassWiseStudentsSection({
   const filteredStudents = useMemo(() => {
     return classStudents.filter((s) => {
       const matchSearch =
-        s.studentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.prnNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.prnNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.subjectCode.toLowerCase().includes(searchQuery.toLowerCase());
+        safeLower(s.studentName).includes(searchQuery.toLowerCase()) ||
+        safeLower(s.prnNumber).includes(searchQuery.toLowerCase()) ||
+        safeLower(s.prnNumber).includes(searchQuery.toLowerCase()) ||
+        safeLower(s.subjectCode).includes(searchQuery.toLowerCase());
 
       const matchSub =
         selectedSubjectFilter === "ALL" || s.subjectCode === selectedSubjectFilter;
@@ -298,7 +299,7 @@ export default function ClassWiseStudentsSection({
         // PRN hi seat number hai (Savitribai Phule Pune University rule).
         seatNumber: data.prnNumber.trim(),
         prnNumber: data.prnNumber.trim(),
-        studentName: data.studentName.trim().toUpperCase(),
+        studentName: safeUpper(data.studentName),
         courseCode: currentClass?.courseCode || "TYBSc CS",
         classCode: selectedClassCode,
         subjectCode: data.subjectCode,
@@ -314,7 +315,7 @@ export default function ClassWiseStudentsSection({
                 ...s,
                 seatNumber: data.prnNumber.trim(),
                 prnNumber: data.prnNumber.trim(),
-                studentName: data.studentName.trim().toUpperCase(),
+                studentName: safeUpper(data.studentName),
                 subjectCode: data.subjectCode,
                 subjectName: subName,
                 attendance: data.attendance || s.attendance || "PRESENT",
@@ -364,7 +365,7 @@ export default function ClassWiseStudentsSection({
                 // PRN hi seat number hai (Savitribai Phule Pune University rule).
                 seatNumber: enrollForm.prnNumber.trim(),
                 prnNumber: enrollForm.prnNumber.trim(),
-                studentName: enrollForm.studentName.trim().toUpperCase(),
+                studentName: safeUpper(enrollForm.studentName),
                 subjectCode: targetCode,
                 subjectName: matched ? matched.name : targetCode,
                 attendance: enrollForm.attendance,
@@ -386,7 +387,7 @@ export default function ClassWiseStudentsSection({
           // PRN hi seat number hai (Savitribai Phule Pune University rule).
           seatNumber: enrollForm.prnNumber.trim(),
           prnNumber: enrollForm.prnNumber.trim(),
-          studentName: enrollForm.studentName.trim().toUpperCase(),
+          studentName: safeUpper(enrollForm.studentName),
           courseCode: currentClass?.courseCode || "TYBSc CS",
           classCode: selectedClassCode,
           subjectCode: code,

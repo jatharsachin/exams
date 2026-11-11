@@ -17,6 +17,7 @@
  *     app still works in private-mode / blocked-storage browsers.
  */
 
+import { sanitizeDatabaseState } from "./validate";
 import { planEntityWrite, EntitySnapshot, hashKey } from "./diff";
 import {
   clearAllEntities,
@@ -218,7 +219,7 @@ function readLocalStorageFallback(): DatabaseState | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(FALLBACK_KEY);
-    return raw ? (JSON.parse(raw) as DatabaseState) : null;
+    return raw ? sanitizeDatabaseState(JSON.parse(raw)) : null;
   } catch {
     return null;
   }

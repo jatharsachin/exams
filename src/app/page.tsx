@@ -127,6 +127,7 @@ import {
   ImportDiff,
 } from "@/lib/sppu-file-utils";
 import ImportDiffPreviewModal from "@/components/ImportDiffPreviewModal";
+import { safeUpper } from "@/lib/safe";
 
 export default function ModernSPPUTerminalApp() {
   // Theme & Layout (Dark Theme by default)
@@ -1187,7 +1188,7 @@ export default function ModernSPPUTerminalApp() {
         // PRN hi seat number hai (Savitribai Phule Pune University rule).
         seatNumber: formData.prnNumber.trim(),
         prnNumber: formData.prnNumber.trim(),
-        studentName: formData.studentName.trim().toUpperCase(),
+        studentName: safeUpper(formData.studentName),
         courseCode: formData.courseCode,
         subjectCode: formData.subjectCode,
         subjectName: subName,
@@ -1205,7 +1206,7 @@ export default function ModernSPPUTerminalApp() {
       showToast(`Added candidate ${newCand.studentName}`, "success");
     } else if (candidateModalMode === "edit" && selectedCandidate) {
       // PRN hi seat number hai — sirf PRN / subject badalne par dependency check.
-      const subjectChanged = formData.subjectCode.trim().toUpperCase() !== selectedCandidate.subjectCode.trim().toUpperCase();
+      const subjectChanged = safeUpper(formData.subjectCode) !== safeUpper(selectedCandidate.subjectCode);
       const prnChanged = formData.prnNumber.trim() !== selectedCandidate.prnNumber.trim();
 
       if (subjectChanged || prnChanged) {
@@ -1228,7 +1229,7 @@ export default function ModernSPPUTerminalApp() {
               ...s,
               seatNumber: formData.prnNumber.trim(),
               prnNumber: formData.prnNumber.trim(),
-              studentName: formData.studentName.trim().toUpperCase(),
+              studentName: safeUpper(formData.studentName),
               courseCode: formData.courseCode,
               subjectCode: formData.subjectCode,
               subjectName: subName,
@@ -1911,7 +1912,7 @@ export default function ModernSPPUTerminalApp() {
               // PRN hi seat number hai — marks bhi PRN-indexed hain.
               seatNo: formData.prnNumber.trim(),
               prnNumber: formData.prnNumber.trim(),
-              studentName: formData.studentName.trim().toUpperCase(),
+              studentName: safeUpper(formData.studentName),
               batch: formData.batch.trim(),
               subjectCode: formData.subjectCode.trim(),
               internalTest: intVal,

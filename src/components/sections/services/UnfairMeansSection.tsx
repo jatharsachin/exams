@@ -21,6 +21,7 @@ import {
   UNFAIR_MEANS_NATURE_LABELS,
   UNFAIR_MEANS_STATUS_LABELS,
 } from "@/lib/post-exam-utils";
+import { safeUpper } from "@/lib/safe";
 
 interface Props {
   cases: UnfairMeansCase[];
@@ -101,7 +102,7 @@ export default function UnfairMeansSection({
       id: editingId ?? `um-${Date.now()}-${Math.floor(Math.random() * 999)}`,
       prnNumber: form.prnNumber.trim(),
       seatNumber: form.seatNumber?.trim(),
-      studentName: form.studentName.trim().toUpperCase(),
+      studentName: safeUpper(form.studentName),
       subjectCode: form.subjectCode.trim(),
       blockNumber: form.blockNumber ? Number(form.blockNumber) : undefined,
       examDate: form.examDate || new Date().toISOString().slice(0, 10),

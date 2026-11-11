@@ -24,6 +24,7 @@ import {
   SPPU_DEFAULT_REMUNERATION_RATES,
 } from "@/lib/sample-data";
 import { GeneratedBlock } from "@/lib/seating-engine";
+import { safeLower } from "@/lib/safe";
 
 interface SupervisorRosterSectionProps {
   staff: MasterStaff[];
@@ -191,28 +192,44 @@ export default function SupervisorRosterSection({
     }
 
     // 5. Junior Supervisors (1 per Block)
+    // Guard the modulo: with no internal faculty `idx % 0` is NaN and the
+    // lookup silently returned undefined, so NO supervisor was ever allocated.
     const availableJr = internalFaculty.slice(1);
-    blocks.forEach((blk, idx) => {
-      const assignedTeacher = availableJr[idx % availableJr.length] || internalFaculty[idx % internalFaculty.length];
-      if (assignedTeacher) {
-        newDuties.push({
-          id: `duty-auto-jr-${blk.blockNumber}-${Date.now()}`,
-          examDate,
-          slot,
-          role: "JUNIOR_SUPERVISOR",
-          staffId: assignedTeacher.id,
-          staffName: assignedTeacher.fullName,
-          employeeCode: assignedTeacher.employeeCode,
-          department: assignedTeacher.department,
-          assignedBlockNumber: blk.blockNumber,
-          assignedRoomNumber: blk.roomNumber,
-          attendanceStatus: "REPORTED",
-        });
-      }
-    });
+    if (availableJr.length > 0 || internalFaculty.length > 0) {
+      blocks.forEach((blk, idx) => {
+        const assignedTeacher =
+          (availableJr.length > 0
+            ? availableJr[idx % availableJr.length]
+            : undefined) ||
+          (internalFaculty.length > 0
+            ? internalFaculty[idx % internalFaculty.length]
+            : undefined);
+        if (assignedTeacher) {
+          newDuties.push({
+            id: `duty-auto-jr-${blk.blockNumber}-${Date.now()}`,
+            examDate,
+            slot,
+            role: "JUNIOR_SUPERVISOR",
+            staffId: assignedTeacher.id,
+            staffName: assignedTeacher.fullName,
+            employeeCode: assignedTeacher.employeeCode,
+            department: assignedTeacher.department,
+            assignedBlockNumber: blk.blockNumber,
+            assignedRoomNumber: blk.roomNumber,
+            attendanceStatus: "REPORTED",
+          });
+        }
+      });
+    }
 
     // 6. Reliever Supervisor (1 for every 5 blocks)
-    const relieverTeacher = availableJr[blocks.length % availableJr.length] || internalFaculty[internalFaculty.length - 1];
+    const relieverTeacher =
+      (availableJr.length > 0
+        ? availableJr[blocks.length % availableJr.length]
+        : undefined) ||
+      (internalFaculty.length > 0
+        ? internalFaculty[internalFaculty.length - 1]
+        : undefined);
     if (relieverTeacher) {
       newDuties.push({
         id: `duty-auto-reliever-${Date.now()}`,
@@ -702,9 +719,9 @@ export default function SupervisorRosterSection({
                     {staff
                       .filter(
                         (st) =>
-                          st.fullName.toLowerCase().includes(filterQuery.toLowerCase()) ||
-                          st.employeeCode.toLowerCase().includes(filterQuery.toLowerCase()) ||
-                          st.department.toLowerCase().includes(filterQuery.toLowerCase())
+                          safeLower(st.fullName).includes(filterQuery.toLowerCase()) ||
+                          safeLower(st.employeeCode).includes(filterQuery.toLowerCase()) ||
+                          safeLower(st.department).includes(filterQuery.toLowerCase())
                       )
                       .map((st) => {
                         const count = st.dutyCount || 1;

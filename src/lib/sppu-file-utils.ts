@@ -1,6 +1,7 @@
 // src/lib/sppu-file-utils.ts
 import * as XLSX from "xlsx";
 import { StudentCandidate } from "./seating-engine";
+import { safeStr } from "./safe";
 import {
   deduplicateCandidates,
   PaperSummaryRecord,
@@ -84,14 +85,14 @@ export function buildImportDiff(
     }
 
     const changes: string[] = [];
-    if (prev.studentName.trim() !== inc.studentName.trim())
-      changes.push(`name "${prev.studentName}" → "${inc.studentName}"`);
-    if (prev.prnNumber.trim() !== inc.prnNumber.trim())
-      changes.push(`PRN "${prev.prnNumber}" → "${inc.prnNumber}"`);
-    if (prev.courseCode.trim() !== inc.courseCode.trim())
-      changes.push(`course "${prev.courseCode}" → "${inc.courseCode}"`);
-    if ((prev.subjectName || "").trim() !== (inc.subjectName || "").trim())
-      changes.push(`paper name "${prev.subjectName}" → "${inc.subjectName}"`);
+    if (safeStr(prev.studentName) !== safeStr(inc.studentName))
+      changes.push(`name "${prev.studentName ?? ""}" → "${inc.studentName ?? ""}"`);
+    if (safeStr(prev.prnNumber) !== safeStr(inc.prnNumber))
+      changes.push(`PRN "${prev.prnNumber ?? ""}" → "${inc.prnNumber ?? ""}"`);
+    if (safeStr(prev.courseCode) !== safeStr(inc.courseCode))
+      changes.push(`course "${prev.courseCode ?? ""}" → "${inc.courseCode ?? ""}"`);
+    if (safeStr(prev.subjectName) !== safeStr(inc.subjectName))
+      changes.push(`paper name "${prev.subjectName ?? ""}" → "${inc.subjectName ?? ""}"`);
 
     rows.push({
       status: changes.length > 0 ? "UPDATED" : "UNCHANGED",

@@ -1,5 +1,6 @@
 // src/lib/sample-data.ts
 import { StudentCandidate, ClassroomCapacity } from "./seating-engine";
+import { safeStr, safeUpper } from "./safe";
 
 export type AcademicYearString = "2026-2027" | "2027-2028" | "2028-2029" | "2029-2030";
 export type UniversitySessionType = "WINTER_OCT_NOV" | "SUMMER_MAR_APR";
@@ -636,12 +637,12 @@ export function deduplicateCandidates(candidates: StudentCandidate[]): {
   let duplicateCount = 0;
 
   const keyOf = (c: StudentCandidate): string => {
-    const seat = c.seatNumber.trim().toUpperCase();
-    const prn = c.prnNumber.trim();
-    const subject = c.subjectCode.trim().toUpperCase();
-    // Seat number is Savitribai Phule Pune University's per-paper identifier, so it takes precedence;
-    // fall back to PRN only when no seat number is available.
-    return seat ? `SEAT:${seat}|SUB:${subject}` : `PRN:${prn}|SUB:${subject}`;
+    const seat = safeUpper(c.seatNumber);
+    const prn = safeStr(c.prnNumber);
+    const subject = safeUpper(c.subjectCode);
+    // The PRN number is the permanent identifier (the seat slot holds it too),
+    // so it takes precedence; fall back to the seat slot only when absent.
+    return prn ? `PRN:${prn}|SUB:${subject}` : `SEAT:${seat}|SUB:${subject}`;
   };
 
   for (const c of candidates) {

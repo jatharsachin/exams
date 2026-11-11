@@ -7,6 +7,7 @@
  * linked to Subjects, Marks or Answer Books linked to Students).
  */
 
+import { safeStr, safeUpper, safeLower } from "./safe";
 import {
   MasterDepartment,
   MasterCourse,
@@ -53,8 +54,8 @@ export function checkDepartmentDependency(
   context: DependencyContext,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
-  const deptCode = dept.code.trim().toUpperCase();
-  const deptName = dept.name.trim().toLowerCase();
+  const deptCode = safeUpper(dept.code);
+  const deptName = safeLower(dept.name);
 
   // 1. Linked Courses
   const linkedCourses = context.courses.filter(
@@ -68,7 +69,7 @@ export function checkDepartmentDependency(
 
   // 3. Linked Staff Members
   const linkedStaff = context.staff.filter((st) => {
-    const sDept = st.department.trim().toLowerCase();
+    const sDept = safeLower(st.department);
     return sDept === deptName || sDept.includes(deptCode.toLowerCase()) || sDept === deptCode.toLowerCase();
   });
 
@@ -126,7 +127,7 @@ export function checkCourseDependency(
   context: DependencyContext,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
-  const courseCode = course.code.trim().toUpperCase();
+  const courseCode = safeUpper(course.code);
 
   // 1. Linked Classes
   const linkedClasses = context.classes.filter(
@@ -197,7 +198,7 @@ export function checkClassDependency(
   context: DependencyContext,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
-  const clsCourse = cls.courseCode.trim().toUpperCase();
+  const clsCourse = safeUpper(cls.courseCode);
 
   // 1. Enrolled Candidates in this course
   const enrolledStudents = context.students.filter(
@@ -242,7 +243,7 @@ export function checkSubjectDependency(
   context: DependencyContext,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
-  const subCode = subject.subjectCode.trim().toUpperCase();
+  const subCode = safeUpper(subject.subjectCode);
 
   // 1. Enrolled Candidates
   const enrolledStudents = context.students.filter(
@@ -299,7 +300,7 @@ export function checkRoomDependency(
   context: DependencyContext,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
-  const roomNum = room.roomNumber.trim().toUpperCase();
+  const roomNum = safeUpper(room.roomNumber);
 
   // Check if any generated blocks use this room
   const allocatedBlocks = (context.blocks || []).filter(
@@ -381,8 +382,8 @@ export function checkStudentDependency(
   context: DependencyContext,
   action: "delete" | "edit" = "delete"
 ): DependencyCheckResult {
-  const seatNo = student.seatNumber.trim().toUpperCase();
-  const prn = student.prnNumber.trim();
+  const seatNo = safeUpper(student.seatNumber);
+  const prn = safeStr(student.prnNumber);
 
   const dependentItems = [];
   const reasons: string[] = [];
@@ -390,13 +391,13 @@ export function checkStudentDependency(
   // 1. Practical / Internal Marks recorded for THIS paper
   //    Matched on (Seat, Subject): a candidate appears once per paper, so a
   //    seat-only match wrongly blocked deleting their other papers.
-  const studentSubject = student.subjectCode.trim().toUpperCase();
+  const studentSubject = safeUpper(student.subjectCode);
   const hasMarks = (context.practicalMarks || []).filter((m) => {
-    const seatMatch = m.seatNo.trim().toUpperCase() === seatNo;
+    const seatMatch = safeUpper(m.seatNo) === seatNo;
     const prnMatch = !!m.prnNumber && m.prnNumber.trim() === prn;
     if (!seatMatch && !prnMatch) return false;
     if (!m.subjectCode) return true;
-    return m.subjectCode.trim().toUpperCase() === studentSubject;
+    return safeUpper(m.subjectCode) === studentSubject;
   });
 
   if (hasMarks.length > 0) {

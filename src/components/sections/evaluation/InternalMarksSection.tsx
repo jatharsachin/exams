@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { PracticalMarkRecord } from "@/lib/sample-data";
 import { SortIndicator } from "@/lib/table-sort";
+import { safeLower } from "@/lib/safe";
 
 interface InternalMarksSectionProps {
   marks: PracticalMarkRecord[];
@@ -86,10 +87,10 @@ export default function InternalMarksSection({
     return marks.filter((m) => {
       const q = searchQuery.toLowerCase();
       const matchSearch =
-        m.seatNo.toLowerCase().includes(q) ||
-        m.prnNumber.toLowerCase().includes(q) ||
-        m.studentName.toLowerCase().includes(q) ||
-        m.subjectCode.toLowerCase().includes(q);
+        safeLower(m.seatNo).includes(q) ||
+        safeLower(m.prnNumber).includes(q) ||
+        safeLower(m.studentName).includes(q) ||
+        safeLower(m.subjectCode).includes(q);
 
       const matchSubject = subjectFilter === "ALL" || m.subjectCode === subjectFilter;
       const matchBatch = batchFilter === "ALL" || m.batch === batchFilter;
