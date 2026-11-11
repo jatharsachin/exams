@@ -22,6 +22,8 @@ interface Props {
   examResults: ExamResultRecord[];
   sessionName: string;
   academicYear: string;
+  /** Rendered inside another screen's tab — the outer header is then skipped. */
+  embedded?: boolean;
 }
 
 type Filter = "ALL" | "RECEIVED" | "PENDING";
@@ -31,6 +33,7 @@ export default function ResultInwardSection({
   examResults,
   sessionName,
   academicYear,
+  embedded = false,
 }: Props) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("ALL");
@@ -82,6 +85,7 @@ export default function ResultInwardSection({
   return (
     <div className="space-y-4 animate-fadeIn">
       <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
+        {!embedded && (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-brand-50 text-brand-700">
@@ -105,6 +109,7 @@ export default function ResultInwardSection({
             <span>Export CSV</span>
           </button>
         </div>
+        )}
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-3 rounded-xl border border-slate-200 bg-slate-50">

@@ -40,7 +40,6 @@ export type NavItemKey =
   | "services-grievance"
   | "services-revaluation"
   | "services-unfairmeans"
-  | "services-result-inward"
   | "services-audit"
   // Legacy printable keys — still rendered by page.tsx for deep links from the
   // dashboard cards, but no longer separate sidebar entries (the Reports hub
@@ -128,9 +127,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "services-grievance", label: "Exam Grievance", icon: "MessageSquareWarning" },
       { key: "services-revaluation", label: "Photocopy & Revaluation", icon: "FileText" },
       { key: "services-unfairmeans", label: "Unfair Means Cases", icon: "ShieldAlert" },
-      { key: "services-result-inward", label: "Result Inward Register", icon: "ClipboardCheck" },
-      { key: "services-audit", label: "Audit Trail", icon: "History" },
-    ],
+      { key: "services-audit", label: "Audit Trail", icon: "History" },    ],
   },
   {
     id: "sppu-links",

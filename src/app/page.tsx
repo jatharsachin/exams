@@ -3,11 +3,8 @@
 
 import React, { useState, useMemo, useRef, useEffect, useCallback, useSyncExternalStore } from "react";
 import {
-  Printer,
   AlertTriangle,
   CheckCircle2,
-  Award,
-  ExternalLink,
 } from "lucide-react";
 
 import {
@@ -90,7 +87,8 @@ import StationeryAuditSection from "@/components/sections/audit/StationeryAuditS
 import GrievanceSection from "@/components/sections/services/GrievanceSection";
 import RevaluationSection from "@/components/sections/services/RevaluationSection";
 import UnfairMeansSection from "@/components/sections/services/UnfairMeansSection";
-import ResultInwardSection from "@/components/sections/services/ResultInwardSection";
+import RemunerationSection from "@/components/sections/evaluation/RemunerationSection";
+import RemunerationCirculars from "@/components/sections/evaluation/RemunerationCirculars";
 import AuditTrailSection from "@/components/sections/services/AuditTrailSection";
 import ReportsHubSection from "@/components/sections/reports/ReportsHubSection";
 import ExamCycleDashboard from "@/components/sections/reports/ExamCycleDashboard";
@@ -1976,58 +1974,24 @@ export default function ModernSPPUTerminalApp() {
             students={students}
             examResults={examResults}
             onUpdateExamResults={handleUpdateExamResults}
+            sessionName={sessionLabel}
+            academicYear={academicYear}
           />
         )}
 
         {activeNavKey === "evaluation-remuneration" && (
-          <div className="max-w-xl mx-auto p-8 rounded-xl border border-slate-200/80 bg-white space-y-4 text-center shadow-xs">
-            <div className="p-3 rounded-xl bg-amber-50 text-amber-600 inline-block">
-              <Award size={32} />
-            </div>
-            <h2 className="text-base font-bold text-navy-900">Supervisory Staff Remuneration Bills (मानधन बिल)</h2>
-            <p className="text-slate-500 text-xs">
-              Calculates duty allowances and generates signed remuneration payment vouchers as per Pune University approved rates.
-            </p>
-            <button
-              onClick={() => setShowRemunerationModal(true)}
-              className="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-semibold text-xs inline-flex items-center gap-2 shadow-xs transition"
-            >
-              <Printer size={15} />
-              <span>Open Staff Remuneration Statement</span>
-            </button>
-
-            <div className="pt-4 border-t border-slate-200 space-y-2 text-left">
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                Official Savitribai Phule Pune University Bill &amp; Exam Forms (Download Circulars)
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {[
-                  { label: "TA / DA Form", url: "https://exam.unipune.ac.in/Docs/download_circular/TA-DA-Form.pdf" },
-                  { label: "Local Conveyance", url: "https://exam.unipune.ac.in/Docs/download_circular/localConveyance.pdf" },
-                  { label: "Remuneration Form", url: "https://exam.unipune.ac.in/Docs/download_circular/Remunaeartion.pdf" },
-                  { label: "Godown Bill Forms", url: "https://exam.unipune.ac.in/Docs/download_circular/Exam_godown_26-3-14.pdf" },
-                  { label: "Notification 20-12-2019 (Rates)", url: "https://exam.unipune.ac.in/Docs/download_circular/Notification%20(20-12-2019)%20Rates%20of%20Remuneration%20for%20Examination%20Work_20.122019.pdf" },
-                  { label: "CAP Scheme (AY 2019-20)", url: "https://exam.unipune.ac.in/Docs/download_circular/2.%20%20Central%20Assessment%20Programme%20Scheme%20-W.E.F.%20AY%202019-20%20(New)_08.072019.pdf" },
-                  { label: "Special Exam Form", url: "https://exam.unipune.ac.in/Docs/download_circular/Special%20Exam%20Form(1)_5-2-17.pdf" },
-                  { label: "Circular 446-2025 (Concessions)", url: "https://exam.unipune.ac.in/Docs/download_circular/Circular%20No.%20446-2025,%20Ref.No.1181_04122025.pdf" },
-                ].map((formLink) => (
-                  <a
-                    key={formLink.label}
-                    href={formLink.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 hover:border-brand-300 text-[11px] font-bold text-slate-600 hover:text-brand-700 transition"
-                  >
-                    <ExternalLink size={12} className="shrink-0" />
-                    <span className="truncate">{formLink.label}</span>
-                  </a>
-                ))}
-              </div>
-              <p className="text-[10px] text-slate-400">
-                Honorarium rates as per Savitribai Phule Pune University Notification 20-12-2019 (Revised
-                Rates of Remuneration for Examination Work, W.E.F. AY 2019-20).
-              </p>
-            </div>
+          <div className="space-y-4">
+            <RemunerationSection
+              staff={staff}
+              dutyAssignments={dutyAssignments}
+              remunerationRates={remunerationRates}
+              academicYear={academicYear}
+              sessionName={sessionLabel}
+              examDate={examDate}
+              slot={slot}
+              onOpenBill={() => setShowRemunerationModal(true)}
+            />
+            <RemunerationCirculars />
           </div>
         )}
 
@@ -2069,14 +2033,6 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
-        {activeNavKey === "services-result-inward" && (
-          <ResultInwardSection
-            students={students}
-            examResults={examResults}
-            sessionName={sessionLabel}
-            academicYear={academicYear}
-          />
-        )}
 
         {activeNavKey === "services-audit" && (
           <AuditTrailSection

@@ -16,11 +16,15 @@ import {
   parseSPPUResultsUpload,
   downloadSPPUResultsTemplate,
 } from "@/lib/sppu-file-utils";
+import ResultInwardSection from "@/components/sections/services/ResultInwardSection";
 
 interface ResultsSectionProps {
   students: StudentCandidate[];
   examResults: ExamResultRecord[];
   onUpdateExamResults: (records: ExamResultRecord[]) => void;
+  /** Shown on the inward tab and in the header. */
+  sessionName?: string;
+  academicYear?: string;
 }
 
 function resultBadgeClass(result: string): string {
@@ -34,10 +38,14 @@ export default function ResultsSection({
   students,
   examResults,
   onUpdateExamResults,
+  sessionName = "Current Session",
+  academicYear = "",
 }: ResultsSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<"summary" | "records">("summary");
+  const [activeTab, setActiveTab] = useState<"summary" | "records" | "inward">(
+    "summary"
+  );
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"ok" | "err">("ok");
 
@@ -196,6 +204,11 @@ export default function ResultsSection({
             count: examResults.length,
             mode: "Records Ledger",
           },
+          {
+            key: "inward",
+            label: "Inward Register",
+            mode: "Received / Pending",
+          },
         ]}
         active={activeTab}
         onChange={setActiveTab}
@@ -251,6 +264,16 @@ export default function ResultsSection({
           </div>
         </div>
         </>
+      )}
+
+      {activeTab === "inward" && (
+        <ResultInwardSection
+          students={students}
+          examResults={examResults}
+          sessionName={sessionName}
+          academicYear={academicYear}
+          embedded
+        />
       )}
 
       {activeTab === "records" && (
