@@ -5,6 +5,7 @@ import React, { useState, useMemo } from "react";
 import {
   Users,
   PlusCircle,
+  ClipboardCheck,
   Save,
   Check,
   Printer,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/sample-data";
 import { GeneratedBlock } from "@/lib/seating-engine";
 import { safeLower } from "@/lib/safe";
+import { suggestDutyAllocation } from "@/lib/duty-suggestion";
 
 interface SupervisorRosterSectionProps {
   staff: MasterStaff[];
@@ -69,6 +71,42 @@ export default function SupervisorRosterSection({
       ? newStaffId
       : staff[0]?.id || "";
   const [newBlockNum, setNewBlockNum] = useState<number>(1);
+  // Duty allocation proposal — reviewed and applied by the operator.
+  const [suggestionOpen, setSuggestionOpen] = useState(false);
+
+  /** Fair-share duty proposal for the live blocks (nothing is applied silently). */
+  const dutySuggestion = useMemo(() => {
+    const load: Record<string, number> = {};
+    dutyAssignments.forEach((d) => {
+      if (d.examDate === examDate && d.slot === slot && d.staffId) {
+        load[d.staffId] = (load[d.staffId] ?? 0) + 1;
+      }
+    });
+    return suggestDutyAllocation(blocks, staff, load);
+  }, [blocks, staff, dutyAssignments, examDate, slot]);
+
+  const applySuggestion = () => {
+    if (dutySuggestion.suggestions.length === 0) return;
+    const existing = dutyAssignments.filter(
+      (d) => !(d.examDate === examDate && d.slot === slot && d.role === "JUNIOR_SUPERVISOR")
+    );
+    const now = Date.now();
+    const proposed: DutyAssignmentRecord[] = dutySuggestion.suggestions.map((s, i) => ({
+      id: `duty-suggest-jr-${s.blockNumber}-${now}-${i}`,
+      examDate,
+      slot,
+      role: "JUNIOR_SUPERVISOR",
+      staffId: s.staffId,
+      staffName: s.staffName,
+      employeeCode: s.employeeCode,
+      department: s.department,
+      assignedBlockNumber: s.blockNumber,
+      assignedRoomNumber: s.roomNumber,
+      attendanceStatus: "REPORTED",
+    }));
+    onUpdateDutyAssignments([...existing, ...proposed]);
+    setSuggestionOpen(false);
+  };
 
   // Filter duties for current date and slot
   const currentSessionDuties = useMemo(() => {
@@ -379,6 +417,93 @@ export default function SupervisorRosterSection({
 
   return (
     <div className="space-y-4 animate-fadeIn">
+      {/* DUTY ALLOCATION SUGGESTION (review + explicit apply) */}
+      {suggestionOpen && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-black text-navy-900 flex items-center gap-2">
+                <ClipboardCheck size={15} className="text-amber-600" />
+                Suggested Duty Allocation
+              </h3>
+              <p className="text-[11px] text-slate-600">{dutySuggestion.message}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setSuggestionOpen(false)}
+                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold"
+              >
+                Close
+              </button>
+              <button
+                onClick={applySuggestion}
+                disabled={dutySuggestion.suggestions.length === 0}
+                className="px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-black disabled:opacity-40"
+              >
+                Apply This Proposal
+              </button>
+            </div>
+          </div>
+
+          {dutySuggestion.suggestions.length === 0 ? (
+            <p className="text-xs text-slate-500">
+              No proposal available — {dutySuggestion.message}
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-amber-200 bg-white">
+              <table className="w-full text-xs">
+                <thead className="bg-slate-50">
+                  <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+                    <th className="py-2 px-3 text-left">Block</th>
+                    <th className="py-2 px-3 text-left">Room</th>
+                    <th className="py-2 px-3 text-right">Candidates</th>
+                    <th className="py-2 px-3 text-left">Proposed Supervisor</th>
+                    <th className="py-2 px-3 text-right">Total Duties</th>
+                    <th className="py-2 px-3 text-left">Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dutySuggestion.suggestions.map((s) => (
+                    <tr key={s.blockNumber} className="border-b border-slate-100">
+                      <td className="py-2 px-3 font-black text-navy-900">
+                        #{s.blockNumber}
+                      </td>
+                      <td className="py-2 px-3 text-slate-600">{s.roomNumber}</td>
+                      <td className="py-2 px-3 text-right font-mono">{s.candidates}</td>
+                      <td className="py-2 px-3">
+                        <span className="font-bold text-navy-900">{s.staffName}</span>
+                        <span className="block text-[10px] text-slate-500">
+                          {s.employeeCode} · {s.designation}
+                        </span>
+                      </td>
+                      <td className="py-2 px-3 text-right font-mono font-bold">
+                        {s.totalDuties}
+                      </td>
+                      <td className="py-2 px-3 text-[11px] text-slate-500">{s.reason}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {dutySuggestion.reliever && (
+            <p className="text-[11px] text-slate-600">
+              <strong>Reliever:</strong> {dutySuggestion.reliever.staffName} —{" "}
+              {dutySuggestion.reliever.reason}
+            </p>
+          )}
+          {dutySuggestion.excluded.length > 0 && (
+            <p className="text-[10px] text-slate-400">
+              Not eligible for block duty:{" "}
+              {dutySuggestion.excluded
+                .map((e) => `${e.name} (${e.reason})`)
+                .join(", ")}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* 1. TOP HEADER & WORKFLOW SWITCHER */}
       <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
@@ -409,6 +534,14 @@ export default function SupervisorRosterSection({
             >
               <PlusCircle size={14} />
               <span>Auto-Allocate Session</span>
+            </button>
+            <button
+              onClick={() => setSuggestionOpen((v) => !v)}
+              className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-extrabold text-xs flex items-center gap-1.5 transition"
+              title="See a fair-share duty proposal for every block, then apply it if you agree"
+            >
+              <ClipboardCheck size={14} />
+              <span>Suggest Duty Allocation</span>
             </button>
 
             <button

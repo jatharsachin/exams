@@ -93,6 +93,7 @@ import UnfairMeansSection from "@/components/sections/services/UnfairMeansSectio
 import ResultInwardSection from "@/components/sections/services/ResultInwardSection";
 import AuditTrailSection from "@/components/sections/services/AuditTrailSection";
 import ReportsHubSection from "@/components/sections/reports/ReportsHubSection";
+import ExamCycleDashboard from "@/components/sections/reports/ExamCycleDashboard";
 import GlobalSearch, { SearchRecord } from "@/components/GlobalSearch";
 
 import {
@@ -2019,6 +2020,21 @@ export default function ModernSPPUTerminalApp() {
           />
         )}
 
+        {activeNavKey === "reports-cycles" && (
+          <ExamCycleDashboard
+            cycles={examCycles}
+            timetable={timetable}
+            students={students}
+            blocks={seatingResult.blocks}
+            duties={dutyAssignments}
+            orders={examOrders}
+            issues={stockIssues}
+            collegeProfile={collegeProfile}
+            academicYear={academicYear}
+            sessionName={sessionLabel}
+          />
+        )}
+
         {activeNavKey === "reports-printables" && (
           <ReportsHubSection
             blocks={seatingResult.blocks}
@@ -2045,6 +2061,9 @@ export default function ModernSPPUTerminalApp() {
               blockNumber: b.blockNumber,
               roomNumber: b.roomNumber,
             }))}
+            examDate={examDate}
+            slot={slot}
+            candidatesCount={students.length}
           />
         )}
       </main>

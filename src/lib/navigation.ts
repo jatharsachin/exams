@@ -36,6 +36,7 @@ export type NavItemKey =
   | "evaluation-remuneration"
   // Step 4 — Reports & Support
   | "reports-printables"
+  | "reports-cycles"
   | "services-grievance"
   | "services-revaluation"
   | "services-unfairmeans"
@@ -116,6 +117,7 @@ export const NAV_GROUPS: NavGroup[] = [
     step: "Step 4 of 4",
     items: [
       { key: "reports-printables", label: "Reports & Printables", icon: "Printer" },
+      { key: "reports-cycles", label: "Exam Cycle Dashboard", icon: "CalendarRange" },
       { key: "services-grievance", label: "Exam Grievance", icon: "MessageSquareWarning" },
       { key: "services-revaluation", label: "Photocopy & Revaluation", icon: "FileText" },
       { key: "services-unfairmeans", label: "Unfair Means Cases", icon: "ShieldAlert" },

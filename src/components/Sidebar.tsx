@@ -26,6 +26,7 @@ import {
   ClipboardCheck,
   Lock,
   UserCheck,
+  CalendarRange,
 } from "lucide-react";
 import { NAV_GROUPS, groupForKey, NavItemKey } from "@/lib/navigation";
 import { Session, ROLE_LABELS } from "@/lib/auth";
@@ -57,6 +58,7 @@ const ICONS: Record<string, React.ElementType> = {
   ClipboardCheck,
   Lock,
   UserCheck,
+  CalendarRange,
 };
 
 export const SIDEBAR_NAV_GROUPS = NAV_GROUPS.map((group) => ({
