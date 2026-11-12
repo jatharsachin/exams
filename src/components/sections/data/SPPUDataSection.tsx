@@ -2,13 +2,18 @@
 "use client";
 
 import React, { useState } from "react";
-import SubTabBar from "@/components/ui/SubTabBar";
+import { Database } from "lucide-react";
 
 import { PaperSummaryRecord, MasterSubject, CollegeProfile } from "@/lib/sample-data";
 import { StudentCandidate } from "@/lib/seating-engine";
 import SPPUImportSection from "@/components/sections/import/SPPUImportSection";
 import PaperSummarySection from "@/components/sections/planning/PaperSummarySection";
 import HallTicketSection from "@/components/sections/conduction/HallTicketSection";
+import {
+  ScreenHeader,
+  ScreenTabs,
+  KpiStrip,
+} from "@/components/ui/ScreenKit";
 
 type DataTab = "import" | "summary" | "halltickets";
 
@@ -60,53 +65,59 @@ export default function SPPUDataSection({
   const distributed = students.filter((s) => s.hallTicketDistributed).length;
 
   return (
-    <div className="space-y-5 animate-fadeIn">
-      {/* Application-wide tab pattern (shared SubTabBar) */}
-      <div className="px-4 pt-3 bg-white border border-slate-200 rounded-xl shadow-sm">
-        <SubTabBar
-          className="border-b-0 mb-0 bg-transparent px-0"
-          tabs={[
-            { key: "import", label: "Import Savitribai Phule Pune University Namelist", mode: "Data Intake" },
-            {
-              key: "summary",
-              label: "Paper Summary (Savitribai Phule Pune University)",
-              count: paperSummary.length,
-              mode: "Summary Register",
-            },
-            {
-              key: "halltickets",
-              label: "Hall Ticket Distribution",
-              count: distributed,
-              mode: "Distribution Register",
-            },
-          ]}
-          active={tab}
-          onChange={setTab}
-        />
-      </div>
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<Database className="h-5 w-5" />}
+        title="SPPU Data & Records"
+        subtitle="Import the university namelist, reconcile the paper summary and record hall-ticket distribution."
+      />
 
-      <div className="flex items-center gap-3 px-1 text-[11px] font-bold text-slate-500">
-        <span>
-          Candidates:{" "}
-          <strong className="text-navy-900 font-mono">
-            {students.length.toLocaleString()}
-          </strong>
-        </span>
-        {tab !== "halltickets" && (
-          <span>
-            Hall tickets:{" "}
-            <strong className="text-emerald-600 font-mono">{distributed}</strong>
-          </span>
-        )}
-        <span>
-          Forms pending:{" "}
-          <strong
-            className={pendingForms > 0 ? "text-amber-600" : "text-emerald-600"}
-          >
-            {pendingForms}
-          </strong>
-        </span>
-      </div>
+      {/* Application-wide tab pattern (shared ScreenTabs) */}
+      <ScreenTabs
+        tabs={[
+          { key: "import", label: "Import SPPU Namelist", mode: "Data Intake" },
+          {
+            key: "summary",
+            label: "Paper Summary (SPPU)",
+            count: paperSummary.length,
+            mode: "Summary Register",
+          },
+          {
+            key: "halltickets",
+            label: "Hall Ticket Distribution",
+            count: distributed,
+            mode: "Distribution Register",
+          },
+        ]}
+        active={tab}
+        onChange={(k) => setTab(k as typeof tab)}
+      />
+
+      <KpiStrip
+        className="print:hidden"
+        items={[
+          {
+            label: "Candidates",
+            value: students.length.toLocaleString(),
+            tone: "brand",
+          },
+          {
+            label: "Hall Tickets Distributed",
+            value: distributed,
+            tone: "emerald",
+          },
+          {
+            label: "Forms Pending",
+            value: pendingForms,
+            tone: pendingForms > 0 ? "amber" : "slate",
+          },
+          {
+            label: "Paper Summary Rows",
+            value: paperSummary.length,
+            tone: "slate",
+          },
+        ]}
+      />
 
       {/* Active panel */}
       {tab === "import" && (

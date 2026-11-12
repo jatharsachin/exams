@@ -22,6 +22,13 @@ import {
   UNFAIR_MEANS_STATUS_LABELS,
 } from "@/lib/post-exam-utils";
 import { safeUpper } from "@/lib/safe";
+import {
+  ScreenHeader,
+  Toolbar,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface Props {
   cases: UnfairMeansCase[];
@@ -154,62 +161,86 @@ export default function UnfairMeansSection({
   const visible = filtered.slice(0, rowLimit);
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-rose-50 text-rose-700">
-              <ShieldAlert size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-navy-900">
-                Unfair Means Case Register
-              </h2>
-              <p className="text-xs text-slate-500 max-w-2xl">
-                Cases under Savitribai Phule Pune University Ordinance 0.259. The university decides the
-                punishment — the college records the incident so the file (paper
-                seized, reporting supervisor, reference number) is complete.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<ShieldAlert className="h-5 w-5" />}
+        title="Unfair Means Case Register"
+        badge="Ordinance 0.259"
+        badgeTone="rose"
+        subtitle="The university decides the punishment — the college records the incident so the file (paper seized, reporting supervisor, reference number) is complete."
+      />
+
+      <Toolbar
+        className="print:hidden"
+        filters={
+          <>
             <button
+              type="button"
+              onClick={() => setStatusFilter(statusFilter === "ALL" ? "OPEN_ONLY" : "ALL")}
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                statusFilter === "OPEN_ONLY"
+                  ? "bg-brand-700 text-white border-brand-700"
+                  : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+              }`}
+            >
+              {statusFilter === "OPEN_ONLY" ? "Showing Open Only" : "All Records"}
+            </button>
+            <Field icon={<Search size={13} />}>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search PRN / name / ref no..."
+                className="w-48 bg-transparent outline-none text-xs text-navy-900 placeholder-slate-400"
+              />
+            </Field>
+          </>
+        }
+        actions={
+          <>
+            <button
+              type="button"
               onClick={() => {
                 setForm({ ...EMPTY, examDate: new Date().toISOString().slice(0, 10), reportedDate: new Date().toISOString().slice(0, 10) });
                 setEditingId(null);
                 setShowForm((v) => !v);
                 setError("");
               }}
-              className="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-black flex items-center gap-1.5 transition"
+              className={btn.primary}
             >
               <Plus size={14} />
               <span>{showForm ? "Close Form" : "Record Case"}</span>
             </button>
             <button
+              type="button"
               onClick={exportCsv}
               disabled={filtered.length === 0}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1.5 transition disabled:opacity-40"
+              className={btn.secondary}
             >
               <Download size={14} />
               <span>Export CSV</span>
             </button>
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {[
-            { label: "Cases Recorded", value: cases.length },
-            { label: "Open", value: openCount },
-            { label: "Forwarded", value: cases.filter((c) => c.status === "FORWARDED_TO_UNIVERSITY").length },
-            { label: "Closed", value: cases.filter((c) => c.status === "CLOSED").length },
-          ].map((kpi) => (
-            <div key={kpi.label} className="p-3 rounded-xl border border-slate-200 bg-slate-50">
-              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">{kpi.label}</span>
-              <div className="text-lg font-black text-navy-900 font-mono">{kpi.value}</div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <KpiStrip
+        className="print:hidden"
+        items={[
+          { label: "Cases Recorded", value: cases.length, tone: "slate" },
+          { label: "Open", value: openCount, tone: "amber" },
+          {
+            label: "Forwarded",
+            value: cases.filter((c) => c.status === "FORWARDED_TO_UNIVERSITY").length,
+            tone: "brand",
+          },
+          {
+            label: "Closed",
+            value: cases.filter((c) => c.status === "CLOSED").length,
+            tone: "emerald",
+          },
+        ]}
+      />
 
       {showForm && (
         <div className="p-5 rounded-xl border border-brand-200 bg-brand-50/40 space-y-3 shadow-sm">
@@ -363,30 +394,10 @@ export default function UnfairMeansSection({
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h3 className="text-sm font-bold text-navy-900">Unfair Means Register</h3>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setStatusFilter(statusFilter === "ALL" ? "OPEN_ONLY" : "ALL")}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${
-                statusFilter === "OPEN_ONLY"
-                  ? "bg-brand-700 text-white border-brand-700"
-                  : "bg-slate-100 text-slate-600 border-slate-200"
-              }`}
-            >
-              {statusFilter === "OPEN_ONLY" ? "Showing Open Only" : "All Records"}
-            </button>
-            <div className="relative">
-              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search PRN / name / ref no..."
-                className="pl-8 pr-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-navy-900 outline-none focus:border-brand-600 w-full sm:w-64"
-              />
-            </div>
-          </div>
+        <div className="p-3 border-b border-slate-200">
+          <h3 className="text-[11px] font-black uppercase tracking-wider text-navy-900">
+            Unfair Means Register ({filtered.length})
+          </h3>
         </div>
 
         <div className="px-4 pb-3">

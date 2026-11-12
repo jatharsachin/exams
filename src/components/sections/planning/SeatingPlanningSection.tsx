@@ -12,10 +12,18 @@ import {
   Check,
   FileText,
   AlertTriangle,
+  Armchair,
 } from "lucide-react";
 import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 import { safeLower } from "@/lib/safe";
+import {
+  ScreenHeader,
+  Toolbar,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface SeatingPlanningSectionProps {
   blocks: GeneratedBlock[];
@@ -121,7 +129,14 @@ export default function SeatingPlanningSection({
   }, [activeBlock, selectedRegId]);
 
   return (
-    <div className="space-y-4 animate-fadeIn">
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<Armchair className="h-5 w-5" />}
+        title="Seating Arrangement"
+        badge="PRN Based"
+        subtitle="Allocate candidates to exam blocks and rooms, then print Form 1, the notice board chart and CAP slips."
+      />
+
       {/* Session scope: seating follows the selected exam date + slot */}
       {scopeLabel && (
         <div className="px-4 py-2.5 rounded-xl border border-brand-300 bg-brand-50/30 text-xs flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -194,125 +209,106 @@ export default function SeatingPlanningSection({
         </div>
       )}
 
-      {/* 1. TOP CONTROLS & ACTIONS TOOLBAR */}
-      <div className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-sm">
-        {/* Left: Block Selection */}
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-wider text-brand-700">
-              Exam Block:
-            </span>
-            <select
-              value={selectedBlockIdx}
-              onChange={(e) => {
-                onSelectBlockIdx(Number(e.target.value));
-                setSelectedRegId(null);
-                setSubjectFilter("ALL");
-              }}
-              className="px-3 py-1.5 rounded-xl bg-slate-50 border border-brand-300 text-navy-900 text-xs font-black outline-none cursor-pointer focus:border-brand-400"
-            >
-              {blocks.map((blk, idx) => (
-                <option key={blk.blockNumber} value={idx}>
-                  Block #{blk.blockNumber} (Room {blk.roomNumber} - {blk.totalAllocated} Candidates)
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Right: Actions Bar with Prominent Save Button */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            onClick={onOpenAddCandidate}
-            className="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-bold text-xs flex items-center gap-1.5 shadow-md transition"
-          >
-            <Plus size={14} />
-            <span>Add Candidate</span>
-          </button>
-
-          {activeBlock && (
-            <>
+      {/* 1. CONTROL BAR — block + filters on the left, commands on the right */}
+      <Toolbar
+        className="print:hidden"
+        filters={
+          <>
+            <Field label="Exam Block">
+              <select
+                value={selectedBlockIdx}
+                onChange={(e) => {
+                  onSelectBlockIdx(Number(e.target.value));
+                  setSelectedRegId(null);
+                  setSubjectFilter("ALL");
+                }}
+                className="bg-transparent outline-none text-xs font-black text-navy-900 cursor-pointer"
+              >
+                {blocks.map((blk, idx) => (
+                  <option key={blk.blockNumber} value={idx}>
+                    Block #{blk.blockNumber} (Room {blk.roomNumber} - {blk.totalAllocated})
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field icon={<Search size={13} />}>
+              <input
+                type="text"
+                placeholder="Search PRN, name..."
+                value={tableSearch}
+                onChange={(e) => setTableSearch(e.target.value)}
+                className="w-40 bg-transparent outline-none text-xs text-navy-900 placeholder-slate-400"
+              />
+            </Field>
+            {activeBlock && activeBlock.subjectSummary.length > 0 && (
+              <Field label="Subject">
+                <select
+                  value={subjectFilter}
+                  onChange={(e) => setSubjectFilter(e.target.value)}
+                  className="bg-transparent outline-none text-xs font-bold text-slate-700 cursor-pointer"
+                >
+                  <option value="ALL">All in Block ({activeBlock.subjectSummary.length})</option>
+                  {activeBlock.subjectSummary.map((sub) => (
+                    <option key={sub.subjectCode} value={sub.subjectCode}>
+                      {sub.subjectCode} ({sub.count})
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+          </>
+        }
+        actions={
+          <>
+            <button type="button" onClick={onOpenAddCandidate} className={btn.primary}>
+              <Plus size={14} />
+              <span>Add Candidate</span>
+            </button>
+            {activeBlock && (
               <button
+                type="button"
                 onClick={() => onPrintBlock(activeBlock)}
-                className="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-bold text-xs flex items-center gap-1.5 shadow-md transition"
+                className={btn.secondary}
               >
                 <Printer size={14} />
                 <span>Print Block #{activeBlock.blockNumber}</span>
               </button>
-            </>
-          )}
-
-          <button
-            onClick={onOpenCentralNotice}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-amber-700 font-bold text-xs border border-slate-200 flex items-center gap-1.5 transition"
-          >
-            <FileText size={14} />
-            <span>Notice Board</span>
-          </button>
-
-          {/* HIGH VISIBILITY SAVE SEATING LAYOUT BUTTON */}
-          <button
-            onClick={onSaveSeatingLayout}
-            className={`px-4 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-lg transition ${
-              isLayoutSaved
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-700 hover:bg-emerald-50"
-                : "bg-emerald-500 hover:bg-emerald-400 text-black animate-pulse"
-            }`}
-          >
-            {isLayoutSaved ? (
-              <>
-                <Check size={14} className="text-emerald-700" />
-                <span>Layout Saved</span>
-              </>
-            ) : (
-              <>
-                <Save size={14} />
-                <span>Save Seating</span>
-              </>
             )}
-          </button>
-        </div>
-      </div>
-
-      {/* 2. FILTER & DROPDOWN TOOLBAR */}
-      <div className="p-3 px-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Quick Search */}
-          <div className="relative w-48 sm:w-56">
-            <Search size={13} className="absolute left-3 top-2.5 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Search PRN, name..."
-              value={tableSearch}
-              onChange={(e) => setTableSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-navy-900 placeholder:text-slate-500 outline-none focus:border-brand-400"
-            />
-          </div>
-
-          {/* Interleaved Subject Dropdown Filter */}
-          {activeBlock && activeBlock.subjectSummary.length > 0 && (
-            <select
-              value={subjectFilter}
-              onChange={(e) => setSubjectFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-brand-400"
+            <button type="button" onClick={onOpenCentralNotice} className={btn.ghost}>
+              <FileText size={14} />
+              <span>Notice Board</span>
+            </button>
+            <button
+              type="button"
+              onClick={onSaveSeatingLayout}
+              className={`${btn.success} ${isLayoutSaved ? "opacity-70" : "animate-pulse"}`}
             >
-              <option value="ALL">All Subjects in Block ({activeBlock.subjectSummary.length})</option>
-              {activeBlock.subjectSummary.map((sub) => (
-                <option key={sub.subjectCode} value={sub.subjectCode}>
-                  {sub.subjectCode} ({sub.count} Candidates)
-                </option>
-              ))}
-            </select>
-          )}
+              {isLayoutSaved ? <Check size={14} /> : <Save size={14} />}
+              <span>{isLayoutSaved ? "Layout Saved" : "Save Seating"}</span>
+            </button>
+          </>
+        }
+      />
 
-
-        {activeBlock && (
-          <div className="text-xs text-slate-500 font-mono">
-            Showing <strong className="text-brand-700">{sortedAllocations.length}</strong> of {activeBlock.allocations.length} seated
-          </div>
-        )}
-        </div>
-      </div>
+      {activeBlock && (
+        <KpiStrip
+          className="print:hidden"
+          items={[
+            { label: "Seated", value: activeBlock.totalAllocated, tone: "brand" },
+            { label: "Shown", value: sortedAllocations.length, tone: "slate" },
+            {
+              label: "Subjects in Block",
+              value: activeBlock.subjectSummary.length,
+              tone: "emerald",
+            },
+            {
+              label: "Unallocated",
+              value: unallocated.length,
+              tone: unallocated.length > 0 ? "rose" : "slate",
+            },
+          ]}
+        />
+      )}
 
 
       {/* 3. CENTRALIZED COMMON ACTION BAR */}

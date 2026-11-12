@@ -18,6 +18,13 @@ import {
   entityLabel,
   formatAuditTime,
 } from "@/lib/audit-utils";
+import {
+  ScreenHeader,
+  Toolbar,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface Props {
   logs: AuditRecord[];
@@ -84,94 +91,105 @@ export default function AuditTrailSection({ logs, onUpdateLogs, canClear = false
   const visible = filtered.slice(0, rowLimit);
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-brand-50 text-brand-700">
-              <History size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-navy-900">Audit Trail</h2>
-              <p className="text-xs text-slate-500 max-w-2xl">
-                Every important change is recorded automatically — who did it,
-                which register, and when. Entries are newest first and kept
-                even across backup restores.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={exportCsv}
-              disabled={filtered.length === 0}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1.5 transition disabled:opacity-40"
-            >
-              <Download size={14} />
-              <span>Export CSV</span>
-            </button>
-            {canClear && (
-            <button
-              onClick={() => setConfirmClear(true)}
-              disabled={logs.length === 0}
-              className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 flex items-center gap-1.5 transition disabled:opacity-40"
-            >
-              <Trash2 size={14} />
-              <span>Clear Trail</span>
-            </button>
-            )}
-          </div>
-        </div>
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<History className="h-5 w-5" />}
+        title="Audit Trail"
+        subtitle="Every important change is recorded automatically — who did it, which register, and when. Entries are newest first and kept even across backup restores."
+      />
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {[
-            { label: "Total Entries", value: logs.length, style: "bg-slate-50" },
-            { label: "Today", value: todayCount, style: "bg-brand-50 border-brand-200" },
-            { label: "Creates", value: logs.filter((l) => l.action === "CREATE").length, style: "bg-emerald-50 border-emerald-200" },
-            { label: "Deletes", value: logs.filter((l) => l.action === "DELETE").length, style: "bg-rose-50 border-rose-200" },
-          ].map((kpi) => (
-            <div key={kpi.label} className={`p-3 rounded-xl border border-slate-200 ${kpi.style}`}>
-              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">{kpi.label}</span>
-              <div className="text-lg font-black text-navy-900 font-mono">{kpi.value.toLocaleString("en-IN")}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h3 className="text-sm font-bold text-navy-900">Change Log</h3>
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={actionFilter}
-              onChange={(e) => setActionFilter(e.target.value as "ALL" | AuditRecord["action"])}
-              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs outline-none focus:border-brand-600"
-            >
-              <option value="ALL">All actions</option>
-              {Object.entries(AUDIT_ACTION_LABELS).map(([k, v]) => (
-                <option key={k} value={k}>{v}</option>
-              ))}
-            </select>
-            <select
-              value={entityFilter}
-              onChange={(e) => setEntityFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs outline-none focus:border-brand-600 max-w-[180px]"
-            >
-              <option value="ALL">All registers</option>
-              {entities.map((e) => (
-                <option key={e} value={e}>{entityLabel(e)}</option>
-              ))}
-            </select>
-            <div className="relative">
-              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+      <Toolbar
+        className="print:hidden"
+        filters={
+          <>
+            <Field label="Action">
+              <select
+                value={actionFilter}
+                onChange={(e) => setActionFilter(e.target.value as "ALL" | AuditRecord["action"])}
+                className="bg-transparent outline-none text-xs font-bold text-navy-900 cursor-pointer"
+              >
+                <option value="ALL">All actions</option>
+                {Object.entries(AUDIT_ACTION_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Register">
+              <select
+                value={entityFilter}
+                onChange={(e) => setEntityFilter(e.target.value)}
+                className="bg-transparent outline-none text-xs font-bold text-navy-900 cursor-pointer"
+              >
+                <option value="ALL">All registers</option>
+                {entities.map((e) => (
+                  <option key={e} value={e}>
+                    {entityLabel(e)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field icon={<Search size={13} />}>
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search who / what..."
-                className="pl-8 pr-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-navy-900 outline-none focus:border-brand-600 w-full sm:w-56"
+                className="w-44 bg-transparent outline-none text-xs text-navy-900 placeholder-slate-400"
               />
-            </div>
-          </div>
+            </Field>
+          </>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={filtered.length === 0}
+              className={btn.secondary}
+            >
+              <Download size={14} />
+              <span>Export CSV</span>
+            </button>
+            {canClear && (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                disabled={logs.length === 0}
+                className={btn.danger}
+              >
+                <Trash2 size={14} />
+                <span>Clear Trail</span>
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <KpiStrip
+        className="print:hidden"
+        items={[
+          { label: "Total Entries", value: logs.length.toLocaleString("en-IN"), tone: "slate" },
+          { label: "Today", value: todayCount, tone: "brand" },
+          {
+            label: "Creates",
+            value: logs.filter((l) => l.action === "CREATE").length,
+            tone: "emerald",
+          },
+          {
+            label: "Deletes",
+            value: logs.filter((l) => l.action === "DELETE").length,
+            tone: "rose",
+          },
+        ]}
+      />
+
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="p-3 border-b border-slate-200">
+          <h3 className="text-[11px] font-black uppercase tracking-wider text-navy-900">
+            Change Log ({filtered.length})
+          </h3>
         </div>
 
         {filtered.length === 0 ? (

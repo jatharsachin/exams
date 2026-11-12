@@ -9,13 +9,10 @@ import {
   Save,
   Check,
   Printer,
-  Calendar,
   Plus,
   UserCheck,
-  Coins,
 } from "lucide-react";
 import BulkActionBar from "@/components/BulkActionBar";
-import SubTabBar from "@/components/ui/SubTabBar";
 import {
   MasterStaff,
   RemunerationRateMaster,
@@ -27,6 +24,14 @@ import {
 import { GeneratedBlock } from "@/lib/seating-engine";
 import { safeLower } from "@/lib/safe";
 import { suggestDutyAllocation } from "@/lib/duty-suggestion";
+import {
+  ScreenHeader,
+  ScreenTabs,
+  Toolbar,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface SupervisorRosterSectionProps {
   staff: MasterStaff[];
@@ -41,6 +46,11 @@ interface SupervisorRosterSectionProps {
   onOpenRemunerationBill?: () => void;
   onSaveRoster?: () => void;
   isRosterSaved?: boolean;
+  /**
+   * When the screen is embedded in a larger screen (Duty Roster & Orders)
+   * the parent owns the header, so this section must not repeat it.
+   */
+  showHeader?: boolean;
 }
 
 export default function SupervisorRosterSection({
@@ -56,6 +66,7 @@ export default function SupervisorRosterSection({
   onOpenRemunerationBill,
   onSaveRoster,
   isRosterSaved = true,
+  showHeader = true,
 }: SupervisorRosterSectionProps) {
   const [activeSubTab, setActiveSubTab] = useState<"session-duties" | "staff-ledger">("session-duties");
   const [selectedDutyIds, setSelectedDutyIds] = useState<string[]>([]);
@@ -504,163 +515,134 @@ export default function SupervisorRosterSection({
         </div>
       )}
 
-      {/* 1. TOP HEADER & WORKFLOW SWITCHER */}
-      <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-brand-500/20 text-brand-700 border border-brand-200">
-                Savitribai Phule Pune University Examination Ordinance
-              </span>
-              <span className="text-[10px] font-bold text-slate-500 font-mono">
-                {academicYear} • {sessionName}
-              </span>
-            </div>
-            <h2 className="text-base md:text-lg font-black text-navy-900 flex items-center gap-2 mt-1">
-              <Users size={20} className="text-brand-700" />
-              <span>Examination Duty Assignment & Remuneration Roster</span>
-            </h2>
-            <p className="text-xs text-slate-500">
-              Session-wise invigilation allocation, external observer appointments & official Savitribai Phule Pune University circular billing
-            </p>
-          </div>
+      {/* 1. SCREEN HEADER + CONTROL BAR + TABS */}
+      {showHeader && (
+        <ScreenHeader
+          icon={<Users className="h-5 w-5" />}
+          title="Examination Duty Assignment & Remuneration Roster"
+          badge="SPPU Ordinance"
+          subtitle={`${academicYear} • ${sessionName} — session-wise invigilation allocation, external observer appointments & official university circular billing.`}
+        />
+      )}
 
-          {/* Action Toolbar */}
-          <div className="flex items-center gap-2 flex-wrap">
+      <Toolbar
+        className="print:hidden"
+        filters={
+          <>
+            <Field label="Session Date">
+              <span className="font-mono font-black text-xs text-navy-900">
+                {examDate} • {slot.split("")[0]}
+              </span>
+            </Field>
+            <Field label="Blocks">
+              <span className="font-mono font-black text-xs text-navy-900">
+                {blocks.length}
+              </span>
+            </Field>
+            <Field label="Appointees">
+              <span className="font-mono font-black text-xs text-navy-900">
+                {financialSummary.headCount}
+              </span>
+            </Field>
+          </>
+        }
+        actions={
+          <>
             <button
+              type="button"
               onClick={handleAutoAllocateDuties}
-              className="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-brand-950/40 transition hover:scale-[1.02]"
+              className={btn.primary}
               title="Automatically allocate supervisors, relievers, clerks and peons to active blocks"
             >
               <PlusCircle size={14} />
-              <span>Auto-Allocate Session</span>
+              <span>Auto-Allocate</span>
             </button>
             <button
+              type="button"
               onClick={() => setSuggestionOpen((v) => !v)}
-              className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-extrabold text-xs flex items-center gap-1.5 transition"
+              className={btn.accent}
               title="See a fair-share duty proposal for every block, then apply it if you agree"
             >
               <ClipboardCheck size={14} />
-              <span>Suggest Duty Allocation</span>
+              <span>Suggest Allocation</span>
             </button>
-
             <button
+              type="button"
               onClick={() => setManualModalOpen(true)}
-              className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition"
+              className={btn.secondary}
             >
               <Plus size={14} />
               <span>Assign Staff</span>
             </button>
-
             {onOpenRemunerationBill && (
-              <button
-                onClick={onOpenRemunerationBill}
-                className="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-amber-950/50 transition hover:scale-[1.02]"
-              >
+              <button type="button" onClick={onOpenRemunerationBill} className={btn.secondary}>
                 <Printer size={14} />
-                <span>Savitribai Phule Pune University Remuneration Bill</span>
+                <span>Remuneration Bill</span>
               </button>
             )}
-
             {onSaveRoster && (
               <button
+                type="button"
                 onClick={onSaveRoster}
-                className={`px-4 py-2 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-lg transition ${
-                  isRosterSaved
-                    ? "bg-emerald-50 text-emerald-700 border border-emerald-700 hover:bg-emerald-50"
-                    : "bg-emerald-500 hover:bg-emerald-400 text-black animate-pulse"
-                }`}
+                className={`${btn.success} ${isRosterSaved ? "opacity-70" : "animate-pulse"}`}
               >
-                {isRosterSaved ? (
-                  <>
-                    <Check size={14} className="text-emerald-700" />
-                    <span>Roster Saved</span>
-                  </>
-                ) : (
-                  <>
-                    <Save size={14} />
-                    <span>Save Roster</span>
-                  </>
-                )}
+                {isRosterSaved ? <Check size={14} /> : <Save size={14} />}
+                <span>{isRosterSaved ? "Roster Saved" : "Save Roster"}</span>
               </button>
             )}
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        {/* FINANCIAL SUMMARY & SESSION BAR */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1">
-              <Calendar size={11} className="text-brand-700" /> Session Date
-            </span>
-            <div className="font-mono font-black text-xs text-navy-900 mt-1">{examDate}</div>
-            <div className="text-[10px] text-brand-700 font-semibold mt-0.5">{slot.split("")[0]}</div>
-          </div>
+      <KpiStrip
+        className="print:hidden"
+        items={[
+          {
+            label: "Teaching Honorarium",
+            value: `₹${financialSummary.teachingTotal.toLocaleString()}`,
+            hint: "Sr. & Jr. Supervisors",
+            tone: "brand",
+          },
+          {
+            label: "Non-Teaching Cost",
+            value: `₹${financialSummary.nonTeachingTotal.toLocaleString()}`,
+            hint: "Clerks, Peons, Sweeper",
+            tone: "emerald",
+          },
+          {
+            label: "TA / DA Allowances",
+            value: `₹${financialSummary.totalTADA.toLocaleString()}`,
+            hint: "External Observers",
+            tone: "amber",
+          },
+          {
+            label: "Session Total",
+            value: `₹${financialSummary.grandTotal.toLocaleString()}`,
+            hint: "SPPU approved budget",
+            tone: "violet",
+          },
+        ]}
+      />
 
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500">Total Appointees</span>
-            <div className="font-mono font-black text-base text-navy-900 mt-0.5">
-              {financialSummary.headCount} Staff
-            </div>
-            <div className="text-[10px] text-slate-500">
-              {blocks.length} Active Blocks
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500">Teaching Honorarium</span>
-            <div className="font-mono font-black text-sm text-brand-700 mt-1">
-              ₹{financialSummary.teachingTotal.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-brand-700/80">Sr. & Jr. Supervisors</div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500">Non-Teaching Cost</span>
-            <div className="font-mono font-black text-sm text-emerald-700 mt-1">
-              ₹{financialSummary.nonTeachingTotal.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-emerald-700/80">Clerks, Peons, Sweeper</div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500">TA / DA Allowances</span>
-            <div className="font-mono font-black text-sm text-amber-600 mt-1">
-              ₹{financialSummary.totalTADA.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-amber-700/80">External Observers</div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-brand-50 border border-brand-200 shadow-sm">
-            <span className="text-[10px] uppercase font-extrabold text-brand-800 flex items-center gap-1">
-              <Coins size={12} className="text-brand-700" /> Session Total
-            </span>
-            <div className="font-mono font-black text-base text-brand-800 mt-0.5">
-              ₹{financialSummary.grandTotal.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-slate-600">Savitribai Phule Pune University Approved Budget</div>
-          </div>
-        </div>
-
-        {/* Application-wide tab pattern */}
-        <SubTabBar
-          tabs={[
-            {
-              key: "session-duties",
-              label: "Active Session Duty Allocations",
-              count: currentSessionDuties.length,
-              mode: "Duty Allocation",
-            },
-            {
-              key: "staff-ledger",
-              label: "All Staff Registry & Cumulative Ledger",
-              count: staff.length,
-              mode: "Records Ledger",
-            },
-          ]}
-          active={activeSubTab}
-          onChange={setActiveSubTab}
-        />
+      {/* Application-wide tab pattern */}
+      <ScreenTabs
+        tabs={[
+          {
+            key: "session-duties",
+            label: "Active Session Duty Allocations",
+            count: currentSessionDuties.length,
+            mode: "Duty Allocation",
+          },
+          {
+            key: "staff-ledger",
+            label: "All Staff Registry & Cumulative Ledger",
+            count: staff.length,
+            mode: "Records Ledger",
+          },
+        ]}
+        active={activeSubTab}
+        onChange={(k) => setActiveSubTab(k as typeof activeSubTab)}
+      />
 
         {/* TAB 1: ACTIVE SESSION DUTY ALLOCATIONS */}
         {activeSubTab === "session-duties" && (
@@ -894,7 +876,6 @@ export default function SupervisorRosterSection({
             </div>
           </div>
         )}
-      </div>
 
       {/* MANUAL DUTY ASSIGNMENT MODAL */}
       {manualModalOpen && (

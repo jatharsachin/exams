@@ -4,7 +4,6 @@
 import React, { useState } from "react";
 import {
   CheckCircle2,
-  XCircle,
   Printer,
   Search,
   Save,
@@ -13,9 +12,16 @@ import {
 } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
 import { DutyAssignmentRecord } from "@/lib/sample-data";
-import SubTabBar from "@/components/ui/SubTabBar";
 import ExamOperationsBoard from "./ExamOperationsBoard";
 import { safeLower } from "@/lib/safe";
+import {
+  ScreenHeader,
+  ScreenTabs,
+  Toolbar,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface LiveAttendanceSectionProps {
   blocks: GeneratedBlock[];
@@ -111,9 +117,18 @@ export default function LiveAttendanceSection({
   };
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      {/* Application-wide tab pattern (shared SubTabBar) */}
-      <SubTabBar
+    <div className="space-y-2.5 animate-fadeIn">
+      {/* 1. SCREEN HEADER */}
+      <ScreenHeader
+        icon={<CheckCircle2 className="h-5 w-5" />}
+        title="Live Block Attendance"
+        badge="Exam Day"
+        badgeTone="emerald"
+        subtitle="Mark the candidates present, then save the block register. The saved register feeds the Jr. Supervisor report and the day-wise attendance register."
+      />
+
+      {/* Application-wide tab pattern (shared ScreenTabs) */}
+      <ScreenTabs
         tabs={[
           {
             key: "board",
@@ -133,7 +148,7 @@ export default function LiveAttendanceSection({
           },
         ]}
         active={activeTab}
-        onChange={setActiveTab}
+        onChange={(k) => setActiveTab(k as typeof activeTab)}
       />
 
       {activeTab === "board" && (
@@ -204,6 +219,82 @@ export default function LiveAttendanceSection({
 
       {activeTab === "register" && (
         <>
+      {/* 2. CONTROL BAR — block selector + search on the left, actions on the right */}
+      <Toolbar
+        className="print:hidden"
+        filters={
+          <>
+            <Field label="Active Block">
+              <select
+                value={selectedBlockIdx}
+                onChange={(e) => onSelectBlockIdx(Number(e.target.value))}
+                className="bg-transparent outline-none text-xs font-black text-navy-900 cursor-pointer"
+              >
+                {blocks.map((blk, idx) => (
+                  <option key={blk.blockNumber} value={idx}>
+                    Block #{blk.blockNumber} (Room {blk.roomNumber}) — {blk.totalAllocated}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field icon={<Search size={13} />}>
+              <input
+                type="text"
+                placeholder="Find PRN / Name..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-44 bg-transparent outline-none text-xs text-navy-900 placeholder-slate-400"
+              />
+            </Field>
+          </>
+        }
+        actions={
+          <>
+            {activeBlock && onMarkAllPresent && (
+              <button
+                type="button"
+                onClick={() => onMarkAllPresent(activeBlock)}
+                className={btn.accent}
+                title="Mark all candidates in this block as PRESENT"
+              >
+                <Sparkles size={14} />
+                <span>Mark All Present</span>
+              </button>
+            )}
+            {activeBlock && (
+              <button
+                type="button"
+                onClick={() => onPrintBlockReport(activeBlock)}
+                className={btn.secondary}
+              >
+                <Printer size={14} />
+                <span>Jr. Supervisor Report</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onSaveAttendance}
+              className={`${btn.primary} ${isAttendanceSaved ? "opacity-70" : "animate-pulse"}`}
+            >
+              {isAttendanceSaved ? <Check size={14} /> : <Save size={14} />}
+              <span>{isAttendanceSaved ? "Attendance Saved" : "Save Attendance"}</span>
+            </button>
+          </>
+        }
+      />
+
+      {/* 3. STATS SUMMARY PILLS */}
+      {activeBlock && (
+        <KpiStrip
+          className="print:hidden"
+          items={[
+            { label: "Total Seated", value: blockStats.total, tone: "slate" },
+            { label: "Present Candidates", value: blockStats.present, tone: "emerald" },
+            { label: "Absent Candidates", value: blockStats.absent, tone: "rose" },
+          ]}
+        />
+      )}
+
       {/* 1.5 RAPID PRN ATTENDANCE ENTRY — exam-day workhorse */}
       {activeBlock && (
         <div className="p-4 rounded-xl border border-emerald-300 bg-emerald-50/40 shadow-sm">
@@ -262,114 +353,6 @@ export default function LiveAttendanceSection({
                 />
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* 1. TOP HEADER & BLOCK SELECTOR */}
-      <div className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
-        <div className="flex items-center gap-3 flex-wrap">
-          <span className="text-xs font-black uppercase tracking-wider text-emerald-700">
-            Active Block:
-          </span>
-          <select
-            value={selectedBlockIdx}
-            onChange={(e) => onSelectBlockIdx(Number(e.target.value))}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 border border-emerald-500/40 text-navy-900 text-xs font-black outline-none cursor-pointer focus:border-brand-600"
-          >
-            {blocks.map((blk, idx) => (
-              <option key={blk.blockNumber} value={idx}>
-                Block #{blk.blockNumber} (Room {blk.roomNumber}) — {blk.totalAllocated} Candidates
-              </option>
-            ))}
-          </select>
-
-          {/* Quick Search */}
-          <div className="relative w-48 sm:w-60">
-            <Search size={13} className="absolute left-3 top-2.5 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Find PRN / Name..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-navy-900 placeholder:text-slate-500 outline-none focus:border-brand-600"
-            />
-          </div>
-        </div>
-
-        {/* Actions & Prominent Save Button */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {activeBlock && (
-            <>
-              {onMarkAllPresent && (
-                <button
-                  onClick={() => onMarkAllPresent(activeBlock)}
-                  className="px-3.5 py-1.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-50/90 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition"
-                  title="Mark all candidates in this block as PRESENT"
-                >
-                  <Sparkles size={14} className="text-emerald-700" />
-                  <span>Mark All Present</span>
-                </button>
-              )}
-
-
-              <button
-                onClick={() => onPrintBlockReport(activeBlock)}
-                className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-emerald-700 border border-slate-200 font-bold text-xs flex items-center gap-1.5 transition"
-              >
-                <Printer size={14} />
-                <span>Jr. Supervisor Report</span>
-              </button>
-            </>
-          )}
-
-          <button
-            onClick={onSaveAttendance}
-            className={`px-4 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-lg transition ${
-              isAttendanceSaved
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-700 hover:bg-emerald-50"
-                : "bg-emerald-500 hover:bg-emerald-400 text-black animate-pulse"
-            }`}
-          >
-            {isAttendanceSaved ? (
-              <>
-                <Check size={14} className="text-emerald-700" />
-                <span>Attendance Saved</span>
-              </>
-            ) : (
-              <>
-                <Save size={14} />
-                <span>Save Attendance</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* 2. STATS SUMMARY PILLS */}
-      {activeBlock && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">Total Seated</span>
-            <span className="text-lg font-black text-navy-900 font-mono">{blockStats.total}</span>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200 flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
-              <CheckCircle2 size={15} />
-              <span>Present Candidates</span>
-            </span>
-            <span className="text-lg font-black text-emerald-700 font-mono">
-              {blockStats.present}
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between">
-            <span className="text-xs font-bold text-rose-700 flex items-center gap-1.5">
-              <XCircle size={15} />
-              <span>Absent Candidates</span>
-            </span>
-            <span className="text-lg font-black text-rose-700 font-mono">{blockStats.absent}</span>
           </div>
         </div>
       )}

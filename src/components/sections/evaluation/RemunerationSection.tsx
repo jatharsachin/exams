@@ -18,6 +18,13 @@ import {
   RemunerationRateMaster,
 } from "@/lib/sample-data";
 import { computeRemunerationSummary } from "@/lib/remuneration";
+import {
+  ScreenHeader,
+  Toolbar,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface Props {
   staff: MasterStaff[];
@@ -97,61 +104,59 @@ export default function RemunerationSection({
   ];
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-brand-50 text-brand-700">
-              <IndianRupee size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-navy-900">
-                Remuneration &amp; Billing
-              </h2>
-              <p className="text-xs text-slate-500 max-w-2xl">
-                Duty-based honorarium for the supervisory and conduct staff —
-                {sessionName} (AY {academicYear}) · {examDate} · {slot}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onOpenBill}
-            className="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-black flex items-center gap-1.5 transition self-start"
-          >
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<IndianRupee className="h-5 w-5" />}
+        title="Remuneration & Billing"
+        subtitle={`Duty-based honorarium for the supervisory and conduct staff — ${sessionName} (AY ${academicYear}) · ${examDate} · ${slot}`}
+      />
+
+      <Toolbar
+        className="print:hidden"
+        filters={
+          <Field label="Session">
+            <span className="font-mono font-black text-xs text-navy-900">
+              {sessionName} · {examDate} · {slot}
+            </span>
+          </Field>
+        }
+        actions={
+          <button type="button" onClick={onOpenBill} className={btn.primary}>
             <Printer size={14} />
-            Open Formal Statement (A4)
+            <span>Open Formal Statement (A4)</span>
           </button>
-        </div>
+        }
+      />
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {cards.map((c) => (
-            <div key={c.label} className={`p-3.5 rounded-xl border shadow-xs ${c.tone}`}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <c.icon size={13} />
-                <span className="text-[10px] uppercase font-bold tracking-wider opacity-80">
-                  {c.label}
-                </span>
-              </div>
-              <div className="text-lg font-black font-mono">{c.value}</div>
-              <div className="text-[10px] opacity-70 mt-0.5">{c.hint}</div>
-            </div>
-          ))}
-        </div>
+      <KpiStrip
+        className="print:hidden"
+        items={cards.map((c) => ({
+          label: c.label,
+          value: c.value,
+          hint: c.hint,
+          icon: <c.icon size={12} />,
+          tone:
+            c.tone.includes("brand")
+              ? ("brand" as const)
+              : c.tone.includes("emerald")
+                ? ("emerald" as const)
+                : c.tone.includes("amber")
+                  ? ("amber" as const)
+                  : c.tone.includes("rose")
+                    ? ("rose" as const)
+                    : ("slate" as const),
+        }))}
+      />
 
-        {/* Cadre split */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {(["TEACHING", "NON_TEACHING", "ADMINISTRATIVE"] as const).map((c) => (
-            <div key={c} className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                {CADRE_LABEL[c]}
-              </p>
-              <p className="text-sm font-black text-navy-900 font-mono">
-                ₹{summary.byCadre[c].toLocaleString("en-IN")}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Cadre split */}
+      <KpiStrip
+        className="print:hidden"
+        items={(["TEACHING", "NON_TEACHING", "ADMINISTRATIVE"] as const).map((c) => ({
+          label: CADRE_LABEL[c],
+          value: `₹${summary.byCadre[c].toLocaleString("en-IN")}`,
+          tone: "slate" as const,
+        }))}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Role-wise breakdown */}

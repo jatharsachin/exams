@@ -17,6 +17,13 @@ import {
 import { PracticalMarkRecord } from "@/lib/sample-data";
 import { SortIndicator } from "@/lib/table-sort";
 import { safeLower } from "@/lib/safe";
+import {
+  ScreenHeader,
+  Toolbar,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface InternalMarksSectionProps {
   marks: PracticalMarkRecord[];
@@ -135,122 +142,105 @@ export default function InternalMarksSection({
   }, [marks, selectedRecordKey]);
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      {/* 1. TOP CONTROLS & SAVE BAR */}
-      <div className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div>
-            <h2 className="text-base font-black text-navy-900 flex items-center gap-2">
-              <Award size={18} className="text-amber-600" />
-              <span>Continuous Internal & Practical Marks Entry</span>
-            </h2>
-            <p className="text-xs text-slate-500">
-              Interactive mark entry with auto-sum, lock status, and automated database sync
-            </p>
-          </div>
-        </div>
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<Award className="h-5 w-5" />}
+        title="Continuous Internal & Practical Marks Entry"
+        badge="Lock for SPPU"
+        badgeTone="amber"
+        subtitle="Interactive mark entry with auto-sum, lock status and database sync."
+      />
 
-        {/* Action Buttons with High-Visibility Save Button */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            onClick={onOpenAddMark}
-            className="px-3.5 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 font-bold text-xs flex items-center gap-1.5 shadow-md transition"
-          >
-            <Plus size={14} />
-            <span>Add Student Marks</span>
-          </button>
+      {/* 1. CONTROL BAR — filters on the left, commands on the right */}
+      <Toolbar
+        className="print:hidden"
+        filters={
+          <>
+            <Field icon={<Search size={13} />}>
+              <input
+                type="text"
+                placeholder="Search PRN / Name..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-40 bg-transparent outline-none text-xs text-navy-900 placeholder-slate-400"
+              />
+            </Field>
+            <Field label="Subject">
+              <select
+                value={subjectFilter}
+                onChange={(e) => setSubjectFilter(e.target.value)}
+                className="bg-transparent outline-none text-xs font-bold text-slate-700 cursor-pointer"
+              >
+                <option value="ALL">All ({uniqueSubjects.length})</option>
+                {uniqueSubjects.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Batch">
+              <select
+                value={batchFilter}
+                onChange={(e) => setBatchFilter(e.target.value)}
+                className="bg-transparent outline-none text-xs font-bold text-slate-700 cursor-pointer"
+              >
+                <option value="ALL">All ({uniqueBatches.length})</option>
+                {uniqueBatches.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Status">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="bg-transparent outline-none text-xs font-bold text-slate-700 cursor-pointer"
+              >
+                <option value="ALL">All Lock Statuses</option>
+                <option value="EDITABLE">Editable Only (Draft)</option>
+                <option value="LOCKED">Locked for SPPU Upload</option>
+              </select>
+            </Field>
+          </>
+        }
+        actions={
+          <>
+            <button type="button" onClick={onOpenAddMark} className={btn.primary}>
+              <Plus size={14} />
+              <span>Add Student Marks</span>
+            </button>
+            <button type="button" onClick={onExportSPPU} className={btn.secondary}>
+              <FileSpreadsheet size={14} />
+              <span>Export SPPU (.xlsx)</span>
+            </button>
+            <button
+              type="button"
+              onClick={onSaveMarks}
+              className={`${btn.success} ${isMarksSaved ? "opacity-70" : "animate-pulse"}`}
+            >
+              {isMarksSaved ? <Check size={14} /> : <Save size={14} />}
+              <span>{isMarksSaved ? "Marks Saved" : "Save to Database"}</span>
+            </button>
+          </>
+        }
+      />
 
-          <button
-            onClick={onExportSPPU}
-            className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-amber-700 font-bold text-xs border border-slate-200 flex items-center gap-1.5 transition"
-          >
-            <FileSpreadsheet size={14} />
-            <span>Export Savitribai Phule Pune University (.xlsx)</span>
-          </button>
-
-          {/* EXPLICIT SAVE TO DATABASE BUTTON */}
-          <button
-            onClick={onSaveMarks}
-            className={`px-4 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-lg transition ${
-              isMarksSaved
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-700 hover:bg-emerald-50"
-                : "bg-emerald-500 hover:bg-emerald-400 text-black animate-pulse"
-            }`}
-          >
-            {isMarksSaved ? (
-              <>
-                <Check size={14} className="text-emerald-700" />
-                <span>Marks Saved</span>
-              </>
-            ) : (
-              <>
-                <Save size={14} />
-                <span>Save to Database</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* 2. FILTER & DROPDOWN TOOLBAR */}
-      <div className="p-3 px-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Quick Search */}
-          <div className="relative w-48 sm:w-56">
-            <Search size={13} className="absolute left-3 top-2.5 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Search PRN / Name..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-navy-900 placeholder:text-slate-500 outline-none focus:border-amber-400"
-            />
-          </div>
-
-          {/* Subject Dropdown Filter */}
-          <select
-            value={subjectFilter}
-            onChange={(e) => setSubjectFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-amber-400"
-          >
-            <option value="ALL">All Subjects ({uniqueSubjects.length})</option>
-            {uniqueSubjects.map((sub) => (
-              <option key={sub} value={sub}>
-                {sub}
-              </option>
-            ))}
-          </select>
-
-          {/* Batch Dropdown Filter */}
-          <select
-            value={batchFilter}
-            onChange={(e) => setBatchFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-amber-400"
-          >
-            <option value="ALL">All Batches ({uniqueBatches.length})</option>
-            {uniqueBatches.map((b) => (
-              <option key={b} value={b}>
-                {b}
-              </option>
-            ))}
-          </select>
-
-          {/* Status Dropdown Filter */}
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-amber-400"
-          >
-            <option value="ALL">All Lock Statuses</option>
-            <option value="EDITABLE">Editable Only (Draft)</option>
-            <option value="LOCKED">Locked for Savitribai Phule Pune University Upload</option>
-          </select>
-        </div>
-
-        <div className="text-xs text-slate-500 font-mono">
-          Showing <strong className="text-amber-600">{sortedMarks.length}</strong> of {marks.length} candidates
-        </div>
-      </div>
+      <KpiStrip
+        className="print:hidden"
+        items={[
+          { label: "Candidates", value: marks.length, tone: "slate" },
+          { label: "Shown", value: sortedMarks.length, tone: "brand" },
+          { label: "Subjects", value: uniqueSubjects.length, tone: "emerald" },
+          {
+            label: "Locked",
+            value: marks.filter((m) => m.isLocked).length,
+            tone: "amber",
+          },
+        ]}
+      />
 
       {/* 3. CENTRALIZED COMMON ACTION BAR */}
       {selectedRecord && (

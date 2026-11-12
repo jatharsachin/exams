@@ -9,7 +9,6 @@ import {
   FileSpreadsheet,
   Search,
 } from "lucide-react";
-import SubTabBar from "@/components/ui/SubTabBar";
 import { ExamResultRecord } from "@/lib/sample-data";
 import { StudentCandidate } from "@/lib/seating-engine";
 import {
@@ -17,6 +16,13 @@ import {
   downloadSPPUResultsTemplate,
 } from "@/lib/sppu-file-utils";
 import ResultInwardSection from "@/components/sections/services/ResultInwardSection";
+import {
+  ScreenHeader,
+  ScreenTabs,
+  Toolbar,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface ResultsSectionProps {
   students: StudentCandidate[];
@@ -124,74 +130,27 @@ export default function ResultsSection({
   };
 
   return (
-    <div className="space-y-5 animate-fadeIn">
-      {/* Header */}
-      <div className="p-6 rounded-xl border border-slate-200 bg-white shadow-sm space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="p-3 rounded-xl bg-amber-50 text-amber-600">
-              <Trophy size={32} />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-navy-900">
-                Savitribai Phule Pune University Examination Results
-              </h2>
-              <p className="text-slate-500 text-xs max-w-2xl mt-1">
-                Import result sheets / pass lists received from Savitribai Phule Pune University (
-                <span className="text-amber-600 font-mono">
-                  onlineresults.unipune.ac.in
-                </span>
-                ) to close the exam loop — track pass/fail performance and detect
-                result entries that do not belong to this center&apos;s candidates.
-              </p>
-            </div>
-          </div>
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<Trophy className="h-5 w-5" />}
+        title="SPPU Examination Results"
+        badge="Result Loop"
+        badgeTone="amber"
+        subtitle="Import result sheets / pass lists received from the university to close the exam loop — track pass/fail performance and detect entries that do not belong to this center's candidates."
+      />
 
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
-            >
-              <Upload size={14} />
-              <span>Upload Savitribai Phule Pune University Result Sheet</span>
-            </button>
-            <button
-              onClick={downloadSPPUResultsTemplate}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200"
-            >
-              <FileSpreadsheet size={14} />
-              <span>Template</span>
-            </button>
-            <button
-              onClick={handleClear}
-              disabled={examResults.length === 0}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <Trash2 size={14} />
-              <span>Clear</span>
-            </button>
-          </div>
-        </div>
+      {message && (
+        <p
+          className={`text-xs font-semibold ${
+            messageType === "ok" ? "text-emerald-700" : "text-rose-700"
+          }`}
+        >
+          {message}
+        </p>
+      )}
 
-        {message && (
-          <p
-            className={`text-xs font-semibold ${
-              messageType === "ok" ? "text-emerald-700" : "text-rose-700"
-            }`}
-          >
-            {message}
-          </p>
-        )}
-
-        {/* Application-wide tab pattern (shared SubTabBar) */}
-      <SubTabBar
+      {/* Application-wide tab pattern (shared ScreenTabs) */}
+      <ScreenTabs
         tabs={[
           {
             key: "summary",
@@ -211,58 +170,69 @@ export default function ResultsSection({
           },
         ]}
         active={activeTab}
-        onChange={setActiveTab}
+        onChange={(k) => setActiveTab(k as typeof activeTab)}
+      />
+
+      <Toolbar
+        className="print:hidden"
+        actions={
+          <>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className={btn.primary}
+            >
+              <Upload size={14} />
+              <span>Upload Result Sheet</span>
+            </button>
+            <button
+              type="button"
+              onClick={downloadSPPUResultsTemplate}
+              className={btn.secondary}
+            >
+              <FileSpreadsheet size={14} />
+              <span>Template</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleClear}
+              disabled={examResults.length === 0}
+              className={btn.danger}
+            >
+              <Trash2 size={14} />
+              <span>Clear</span>
+            </button>
+          </>
+        }
       />
 
       {activeTab === "summary" && (
         <>
-      {/* KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-              Result Records
-            </span>
-            <div className="text-lg font-black text-navy-900 font-mono">
-              {examResults.length}
-            </div>
-          </div>
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-              Pass
-            </span>
-            <div className="text-lg font-black text-emerald-700 font-mono">
-              {passCount}
-            </div>
-          </div>
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-              Fail / Absent
-            </span>
-            <div className="text-lg font-black text-rose-700 font-mono">
-              {failCount} / {absentCount}
-            </div>
-          </div>
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-              Pass %
-            </span>
-            <div className="text-lg font-black text-navy-900 font-mono">
-              {passPct}%
-            </div>
-          </div>
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-              Not in Our Records
-            </span>
-            <div
-              className={`text-lg font-black font-mono ${
-                unmatchedCount > 0 ? "text-amber-600" : "text-emerald-700"
-              }`}
-            >
-              {unmatchedCount}
-            </div>
-          </div>
-        </div>
+          <KpiStrip
+            className="print:hidden"
+            items={[
+              { label: "Result Records", value: examResults.length, tone: "slate" },
+              { label: "Pass", value: passCount, tone: "emerald" },
+              {
+                label: "Fail / Absent",
+                value: `${failCount} / ${absentCount}`,
+                tone: "rose",
+              },
+              { label: "Pass %", value: `${passPct}%`, tone: "brand" },
+              {
+                label: "Not in Our Records",
+                value: unmatchedCount,
+                tone: unmatchedCount > 0 ? "amber" : "emerald",
+              },
+            ]}
+          />
         </>
       )}
 
@@ -397,7 +367,6 @@ export default function ResultsSection({
       </div>
         </>
       )}
-      </div>
     </div>
   );
 }

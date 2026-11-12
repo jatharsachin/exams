@@ -20,9 +20,16 @@ import { StudentCandidate } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 import UnifiedCrudModal, { FormFieldDef } from "@/components/UnifiedCrudModal";
 import { identityFromMaster } from "@/lib/data-service";
-import SubTabBar from "@/components/ui/SubTabBar";
 import BulkActionBar from "@/components/BulkActionBar";
 import { safeUpper, safeLower } from "@/lib/safe";
+import {
+  ScreenHeader,
+  ScreenTabs,
+  Toolbar,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface ClassWiseStudentsSectionProps {
   classes: MasterClass[];
@@ -419,56 +426,92 @@ export default function ClassWiseStudentsSection({
 
   return (
     <div className="space-y-4 animate-fadeIn">
-      {/* 1. TOP 2-TAB NAVIGATION BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-brand-50 text-brand-700">
-            <GraduationCap size={22} />
-          </div>
-          <div>
-            <h2 className="text-base font-black text-navy-900 flex items-center gap-2">
-              <span>Class-Wise Student & Subject Enrollment Center</span>
-            </h2>
-            <p className="text-xs text-slate-400">
-              Manage candidate enrollments, class rosters, and bulk subject mappings per division
-            </p>
-          </div>
-        </div>
+      {/* 1. SCREEN HEADER + TAB ROW */}
+      <ScreenHeader
+        icon={<GraduationCap className="h-5 w-5" />}
+        title="Class-Wise Student & Subject Enrollment"
+        badge="PRN Based"
+        subtitle="Manage candidate enrollments, class rosters and bulk subject mappings per division."
+      />
 
-        <div className="flex items-center gap-2 flex-wrap">
+      <ScreenTabs
+        tabs={[
+          { key: "main", label: "Main (Quick Form)", mode: "Data Entry (Main)" },
+          {
+            key: "records",
+            label: "Records (Roster)",
+            count: classStudents.length,
+            mode: "Records Ledger",
+          },
+        ]}
+        active={subTab}
+        onChange={(k) => setSubTab(k as "main" | "records")}
+      />
 
-          {/* Exam form inward reconciliation */}
+      <Toolbar
+        className="print:hidden"
+        filters={
+          subTab === "records" ? (
+            <>
+              <Field label="Class">
+                <select
+                  value={effectiveClassCode}
+                  onChange={(e) => {
+                    setSelectedClassCode(e.target.value);
+                    setSelectedStudentIds([]);
+                    setSelectedSubjectFilter("ALL");
+                  }}
+                  className="bg-transparent outline-none text-xs font-black text-navy-900 cursor-pointer"
+                >
+                  {classes.map((cls) => (
+                    <option key={cls.code} value={cls.code}>
+                      {cls.code} — {cls.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Subject">
+                <select
+                  value={selectedSubjectFilter}
+                  onChange={(e) => setSelectedSubjectFilter(e.target.value)}
+                  className="bg-transparent outline-none text-xs font-bold text-slate-700 cursor-pointer"
+                >
+                  <option value="ALL">All Enrolled Subjects</option>
+                  {classSubjects.map((s) => (
+                    <option key={s.subjectCode} value={s.subjectCode}>
+                      {s.subjectCode} - {s.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field icon={<Search size={13} />}>
+                <input
+                  type="text"
+                  placeholder="Search candidate / PRN..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-44 bg-transparent outline-none text-xs text-navy-900 placeholder-slate-400"
+                />
+              </Field>
+            </>
+          ) : undefined
+        }
+        actions={
           <button
             type="button"
             onClick={handleMarkAllFormsReceived}
             disabled={pendingFormCount === 0}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className={btn.accent}
             title={`${pendingFormCount} candidate(s) whose exam form is not yet inwarded`}
           >
             <ClipboardCheck size={13} />
             <span>
               Forms Pending: {pendingFormCount}
-              {pendingFormCount > 0 ? " — Mark All Received" : ""}
+              {pendingFormCount > 0 ? " — Mark Received" : ""}
             </span>
           </button>
-
-          {/* Application-wide tab pattern (shared SubTabBar) */}
-          <SubTabBar
-            className="mb-0 flex-1"
-            tabs={[
-              { key: "main", label: "Main (Quick Form)", mode: "Data Entry (Main)" },
-              {
-                key: "records",
-                label: "Records (Roster)",
-                count: classStudents.length,
-                mode: "Records Ledger",
-              },
-            ]}
-            active={subTab}
-            onChange={setSubTab}
-          />
-        </div>
-      </div>
+        }
+      />
 
       {/* ========================================================================= */}
       {/* TAB 1: MAIN - CANDIDATE QUICK ENROLLMENT FORM                             */}
@@ -719,74 +762,21 @@ export default function ClassWiseStudentsSection({
       {/* ========================================================================= */}
       {subTab === "records" && (
         <div className="space-y-4">
-      {/* 2. TOP CLASS SELECTOR & CAPACITY HUD */}
-      <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
-
-        {/* Class Selection & Quick Info Pill */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-xs font-black uppercase tracking-wider text-brand-700">
-              Select Class:
-            </span>
-            <select
-              value={effectiveClassCode}
-              onChange={(e) => {
-                setSelectedClassCode(e.target.value);
-                setSelectedStudentIds([]);
-                setSelectedSubjectFilter("ALL");
-              }}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-brand-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-400"
-            >
-              {classes.map((cls) => (
-                <option key={cls.code} value={cls.code}>
-                  {cls.code} — {cls.name}
-                </option>
-              ))}
-            </select>
-
-            {/* Subject Filter inside Class */}
-            <select
-              value={selectedSubjectFilter}
-              onChange={(e) => setSelectedSubjectFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer focus:border-brand-400"
-            >
-              <option value="ALL">All Enrolled Subjects</option>
-              {classSubjects.map((s) => (
-                <option key={s.subjectCode} value={s.subjectCode}>
-                  {s.subjectCode} - {s.name}
-                </option>
-              ))}
-            </select>
-
-            {/* Candidate Search */}
-            <div className="relative w-48 sm:w-56">
-              <Search size={13} className="absolute left-3 top-2.5 text-slate-500" />
-              <input
-                type="text"
-                placeholder="Search candidate / seat..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-navy-900 placeholder:text-slate-500 outline-none focus:border-brand-400"
-              />
-            </div>
-          </div>
-
-          {/* Capacity Stats */}
-          {currentClass && (
-            <div className="flex items-center gap-3 text-xs">
-              <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-mono">
-                Intake: <strong className="text-navy-900">{currentClass.capacity}</strong>
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-mono">
-                Enrolled: <strong className="text-brand-700">{classStudents.length}</strong>
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-mono">
-                Subjects: <strong className="text-brand-700">{classSubjects.length}</strong>
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
+      {currentClass && (
+        <KpiStrip
+          className="print:hidden"
+          items={[
+            { label: "Intake", value: currentClass.capacity, tone: "slate" },
+            { label: "Enrolled", value: classStudents.length, tone: "brand" },
+            { label: "Subjects", value: classSubjects.length, tone: "emerald" },
+            {
+              label: "Shown",
+              value: sortedStudents.length,
+              tone: "amber",
+            },
+          ]}
+        />
+      )}
 
       {/* 2. COMMON ACTIONS TOOLBAR (shared pattern, delete asks for confirmation) */}
       <BulkActionBar

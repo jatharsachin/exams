@@ -30,6 +30,13 @@ import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
 import { computeCycleAnalytics } from "@/lib/exam-cycle-analytics";
 import { deriveCyclesFromTimetable } from "@/lib/exam-order-utils";
 import PrintableExamCycleSummary from "@/components/PrintableExamCycleSummary";
+import {
+  ScreenHeader,
+  Toolbar,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface Props {
   cycles: ExamCycle[];
@@ -121,25 +128,26 @@ export default function ExamCycleDashboard({
   ];
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-brand-50 text-brand-700">
-              <CalendarRange size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-navy-900">
-                Exam Cycle Dashboard
-              </h2>
-              <p className="text-xs text-slate-500 max-w-2xl">
-                Phase-wise MIS view of {sessionName} (AY {academicYear}) — papers,
-                candidates, attendance, duty, stationery and orders per phase.
-              </p>
-            </div>
-          </div>
-          {onUpdateCycles && (
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<CalendarRange className="h-5 w-5" />}
+        title="Exam Cycle Dashboard"
+        subtitle={`Phase-wise MIS view of ${sessionName} (AY ${academicYear}) — papers, candidates, attendance, duty, stationery and orders per phase.`}
+      />
+
+      <Toolbar
+        className="print:hidden"
+        filters={
+          <Field label="Session">
+            <span className="font-mono font-black text-xs text-navy-900">
+              {sessionName} · AY {academicYear}
+            </span>
+          </Field>
+        }
+        actions={
+          onUpdateCycles ? (
             <button
+              type="button"
               onClick={() => {
                 const derived = deriveCyclesFromTimetable(
                   timetable as never[],
@@ -161,30 +169,34 @@ export default function ExamCycleDashboard({
                 );
               }}
               disabled={timetable.length === 0}
-              className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-black flex items-center gap-1.5 transition disabled:opacity-40 shrink-0"
+              className={btn.accent}
               title="Create 10-12 day phases from the timetable dates (a helper — every date stays editable afterwards)"
             >
               <CalendarRange size={14} />
               Derive Phases from Timetable
             </button>
-          )}
-        </div>
+          ) : undefined
+        }
+      />
 
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          {kpis.map((k) => (
-            <div key={k.label} className={`p-3 rounded-xl border shadow-xs ${k.tone}`}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <k.icon size={13} />
-                <span className="text-[10px] uppercase font-bold tracking-wider opacity-80">
-                  {k.label}
-                </span>
-              </div>
-              <div className="text-xl font-black font-mono">{k.value}</div>
-              <div className="text-[10px] opacity-70 mt-0.5">{k.hint}</div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <KpiStrip
+        className="print:hidden"
+        items={kpis.map((k) => ({
+          label: k.label,
+          value: k.value,
+          icon: <k.icon size={12} />,
+          tone:
+            k.tone.includes("brand")
+              ? ("brand" as const)
+              : k.tone.includes("emerald")
+                ? ("emerald" as const)
+                : k.tone.includes("amber")
+                  ? ("amber" as const)
+                  : k.tone.includes("rose")
+                    ? ("rose" as const)
+                    : ("slate" as const),
+        }))}
+      />
 
       {analytics.phases.length === 0 ? (
         <div className="p-10 text-center text-slate-400 text-xs rounded-xl border border-slate-200 bg-white">

@@ -2,7 +2,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import SubTabBar from "@/components/ui/SubTabBar";
 import { reconcileStock } from "@/lib/stock-reconciliation";
 import PrintableStockReconciliation from "@/components/PrintableStockReconciliation";
 import {
@@ -23,6 +22,13 @@ import {
 } from "@/lib/sample-data";
 import BulkActionBar from "@/components/BulkActionBar";
 import { exportStockRegisters } from "@/lib/post-exam-utils";
+import {
+  ScreenHeader,
+  ScreenTabs,
+  Toolbar,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface StationeryAuditSectionProps {
   inventory: InventoryRecord[];
@@ -209,128 +215,95 @@ export default function StationeryAuditSection({
   };
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      {/* Header + tabs */}
-      <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-brand-50 text-brand-700">
-              <Package size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-navy-900">
-                Answer Sheets, Barcode &amp; Strong Room Register
-              </h2>
-              <p className="text-xs text-slate-500 max-w-2xl">
-                What the university sends, how much was received, and exactly
-                who carried which quantity into which exam block.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<Package className="h-5 w-5" />}
+        title="Answer Sheets, Barcode & Strong Room Register"
+        subtitle="What the university sends, how much was received, and exactly who carried which quantity into which exam block."
+      />
+
+      {/* Application-wide tab pattern (shared ScreenTabs) */}
+      <ScreenTabs
+        tabs={[
+          { key: "ledger", label: "Stock Ledger", mode: "Stock Summary" },
+          {
+            key: "reconciliation",
+            label: "Reconciliation",
+            mode: "Physical vs Record",
+          },
+          {
+            key: "receipts",
+            label: "Goods Inward from University",
+            count: receipts.length,
+            mode: "Inward Register",
+          },
+          {
+            key: "issues",
+            label: "Handover to Staff",
+            count: issues.length,
+            mode: "Handover Register",
+          },
+        ]}
+        active={tab}
+        onChange={(k) => setTab(k as typeof tab)}
+      />
+
+      <Toolbar
+        className="print:hidden"
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => exportStockRegisters(receipts, issues, collegeProfile)}
               disabled={receipts.length === 0 && issues.length === 0}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1.5 transition disabled:opacity-40"
+              className={btn.secondary}
             >
               <Download size={14} />
               <span>Export Both Registers</span>
             </button>
             {onSaveInventory && (
               <button
+                type="button"
                 onClick={onSaveInventory}
-                className={`px-4 py-2 rounded-xl font-black text-xs flex items-center gap-1.5 transition ${
-                  isInventorySaved
-                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    : "bg-emerald-500 text-white animate-pulse"
-                }`}
+                className={`${btn.success} ${isInventorySaved ? "opacity-70" : "animate-pulse"}`}
               >
-                {isInventorySaved ? (
-                  <>
-                    <Check size={14} /> <span>Ledger Saved</span>
-                  </>
-                ) : (
-                  <>
-                    <Save size={14} /> <span>Save Ledger</span>
-                  </>
-                )}
+                {isInventorySaved ? <Check size={14} /> : <Save size={14} />}
+                <span>{isInventorySaved ? "Ledger Saved" : "Save Ledger"}</span>
               </button>
             )}
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        {/* KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-              Received from University
-            </span>
-            <div className="text-lg font-black text-navy-900 font-mono">
-              {totalReceived.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-slate-400">
-              across {receipts.length} inward entry/entries
-            </div>
-          </div>
-          <div className="p-3 rounded-xl bg-brand-50 border border-brand-200">
-            <span className="text-[10px] uppercase font-bold text-brand-700 tracking-wider">
-              Handed Over at Exam
-            </span>
-            <div className="text-lg font-black text-brand-800 font-mono">
-              {totalIssued.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-brand-600">
-              {issues.length} handover record(s)
-            </div>
-          </div>
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-            <span className="text-[10px] uppercase font-bold text-amber-700 tracking-wider">
-              Returned Unused
-            </span>
-            <div className="text-lg font-black text-amber-800 font-mono">
-              {totalReturned.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-amber-600">
-              back into strong room
-            </div>
-          </div>
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-            <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider">
-              Outstanding with Staff
-            </span>
-            <div className="text-lg font-black text-emerald-800 font-mono">
-              {(totalIssued - totalReturned).toLocaleString()}
-            </div>
-            <div className="text-[10px] text-emerald-600">issued − returned</div>
-          </div>
-        </div>
-
-        {/* Application-wide tab pattern (shared SubTabBar) */}
-        <SubTabBar
-          tabs={[
-            { key: "ledger", label: "Stock Ledger", mode: "Stock Summary" },
-            {
-              key: "reconciliation",
-              label: "Reconciliation",
-              mode: "Physical vs Record",
-            },
-            {
-              key: "receipts",
-              label: "Goods Inward from University",
-              count: receipts.length,
-              mode: "Inward Register",
-            },
-            {
-              key: "issues",
-              label: "Handover to Staff",
-              count: issues.length,
-              mode: "Handover Register",
-            },
-          ]}
-          active={tab}
-          onChange={setTab}
-        />
-      </div>
+      <KpiStrip
+        className="print:hidden"
+        items={[
+          {
+            label: "Received from University",
+            value: totalReceived.toLocaleString(),
+            hint: `${receipts.length} inward entr${receipts.length === 1 ? "y" : "ies"}`,
+            tone: "slate",
+          },
+          {
+            label: "Handed Over at Exam",
+            value: totalIssued.toLocaleString(),
+            hint: `${issues.length} handover record(s)`,
+            tone: "brand",
+          },
+          {
+            label: "Returned Unused",
+            value: totalReturned.toLocaleString(),
+            hint: "back into strong room",
+            tone: "amber",
+          },
+          {
+            label: "Outstanding with Staff",
+            value: (totalIssued - totalReturned).toLocaleString(),
+            hint: "issued − returned",
+            tone: "emerald",
+          },
+        ]}
+      />
 
       {/* ---------------- RECONCILIATION TAB ---------------- */}
       {tab === "reconciliation" && (

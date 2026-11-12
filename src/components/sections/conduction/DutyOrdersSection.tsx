@@ -11,7 +11,6 @@
  */
 
 import React, { useState } from "react";
-import SubTabBar from "@/components/ui/SubTabBar";
 import SupervisorRosterSection from "@/components/sections/planning/SupervisorRosterSection";
 import PrincipalOrdersSection from "@/components/sections/orders/PrincipalOrdersSection";
 import {
@@ -27,6 +26,11 @@ import {
   StockReceiptRecord,
 } from "@/lib/sample-data";
 import { StudentCandidate, GeneratedBlock } from "@/lib/seating-engine";
+import { Users } from "lucide-react";
+import {
+  ScreenHeader,
+  ScreenTabs,
+} from "@/components/ui/ScreenKit";
 
 interface Props {
   /** Which tab opens first ("orders" when the operator came from the orders link). */
@@ -84,27 +88,31 @@ export default function DutyOrdersSection({
   const [tab, setTab] = useState<"roster" | "orders">(initialTab);
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      <div className="px-4 pt-3 bg-white border border-slate-200 rounded-xl shadow-sm">
-        <SubTabBar
-          className="border-b-0 mb-0 bg-transparent px-0"
-          tabs={[
-            {
-              key: "roster",
-              label: "Main (Duty Roster)",
-              mode: "Allocation",
-            },
-            {
-              key: "orders",
-              label: "Principal's Orders",
-              count: orders.length,
-              mode: "Signed Orders",
-            },
-          ]}
-          active={tab}
-          onChange={setTab}
-        />
-      </div>
+    <div className="space-y-2.5 animate-fadeIn">
+      <ScreenHeader
+        icon={<Users className="h-5 w-5" />}
+        title="Duty Roster & Orders"
+        badge="Chief Conductor"
+        subtitle="Allocate the duty for every exam block, then issue the signed Principal's order for the same sitting — one screen, one flow."
+      />
+
+      <ScreenTabs
+        tabs={[
+          {
+            key: "roster",
+            label: "Main (Duty Roster)",
+            mode: "Allocation",
+          },
+          {
+            key: "orders",
+            label: "Principal's Orders",
+            count: orders.length,
+            mode: "Signed Orders",
+          },
+        ]}
+        active={tab}
+        onChange={(k) => setTab(k as "roster" | "orders")}
+      />
 
       {tab === "roster" ? (
         <SupervisorRosterSection
@@ -120,6 +128,7 @@ export default function DutyOrdersSection({
           onOpenRemunerationBill={onOpenRemunerationBill}
           onSaveRoster={onSaveRoster}
           isRosterSaved={isRosterSaved}
+          showHeader={false}
         />
       ) : (
         <PrincipalOrdersSection
@@ -139,6 +148,7 @@ export default function DutyOrdersSection({
           students={students}
           receipts={receipts}
           issues={issues}
+          showHeader={false}
         />
       )}
     </div>

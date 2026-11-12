@@ -38,8 +38,13 @@ import {
   IndividualDuty,
 } from "@/lib/exam-order-utils";
 import BulkActionBar from "@/components/BulkActionBar";
-import SubTabBar from "@/components/ui/SubTabBar";
 import PrintableExamOrder from "@/components/PrintableExamOrder";
+import {
+  ScreenHeader,
+  ScreenTabs,
+  Toolbar,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface PrincipalOrdersSectionProps {
   orders: ExamOrderRecord[];
@@ -59,6 +64,11 @@ interface PrincipalOrdersSectionProps {
   students: StudentCandidate[];
   receipts: StockReceiptRecord[];
   issues: StockIssueRecord[];
+  /**
+   * When the screen is embedded in a larger screen (Duty Roster & Orders)
+   * the parent owns the header, so this section must not repeat it.
+   */
+  showHeader?: boolean;
 }
 
 export default function PrincipalOrdersSection({
@@ -78,6 +88,7 @@ export default function PrincipalOrdersSection({
   students,
   receipts,
   issues,
+  showHeader = true,
 }: PrincipalOrdersSectionProps) {
   const [tab, setTab] = useState<"cycles" | "individual" | "draft" | "records">(
     "cycles"
@@ -409,8 +420,18 @@ export default function PrincipalOrdersSection({
   const pendingCount = pendingOrders(orders).length;
 
   return (
-    <div className="space-y-4 animate-fadeIn">
-      <SubTabBar
+    <div className="space-y-2.5 animate-fadeIn">
+      {showHeader && (
+        <ScreenHeader
+          icon={<ScrollText className="h-5 w-5" />}
+          title="Principal's Examination Orders"
+          badge={`${pendingCount} Awaiting Signature`}
+          badgeTone={pendingCount > 0 ? "amber" : "slate"}
+          subtitle="Every exam order of the college is issued under the signature of the Principal / Chief Conductor. Draft the order here with live data (blocks, duty roster, stationery), print it, obtain the signature and keep it on record."
+        />
+      )}
+
+      <ScreenTabs
         tabs={[
           {
             key: "cycles",
@@ -432,41 +453,21 @@ export default function PrincipalOrdersSection({
           },
         ]}
         active={tab}
-        onChange={setTab}
+        onChange={(k) => setTab(k as typeof tab)}
       />
 
-      {/* KPI + actions */}
-      <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-sm space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-brand-50 text-brand-700">
-              <ScrollText size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-navy-900">
-                Principal&apos;s Examination Orders
-              </h2>
-              <p className="text-xs text-slate-500 max-w-2xl">
-                Every exam order of the college is issued under the signature of
-                the Principal / Chief Conductor. Draft the order here with live
-                data (blocks, duty roster, stationery), print it, obtain the
-                signature and keep it on record.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-              Awaiting signature: {pendingCount}
-            </span>
-            <button
-              onClick={() => setDraft(emptyDraft())}
-              className="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-black flex items-center gap-1.5"
-            >
-              <Plus size={14} /> New Order
-            </button>
-          </div>
-        </div>
-      </div>
+      <Toolbar
+        className="print:hidden"
+        actions={
+          <button
+            type="button"
+            onClick={() => setDraft(emptyDraft())}
+            className={btn.primary}
+          >
+            <Plus size={14} /> New Order
+          </button>
+        }
+      />
 
       {/* ---------------- CYCLES TAB ---------------- */}
       {tab === "cycles" && (

@@ -34,9 +34,18 @@ import {
 } from "@/lib/sppu-file-utils";
 import DependencyBlockedModal from "@/components/DependencyBlockedModal";
 import ReportLetterhead from "@/components/ReportLetterhead";
-import SubTabBar from "@/components/ui/SubTabBar";
 import BulkActionBar from "@/components/BulkActionBar";
 import { safeUpper, safeLower } from "@/lib/safe";
+import {
+  ScreenHeader,
+  ScreenTabs,
+  Toolbar,
+  ToolbarGroup,
+  Segmented,
+  Field,
+  KpiStrip,
+  btn,
+} from "@/components/ui/ScreenKit";
 
 interface ExamTimetableSectionProps {
   timetable: ExamScheduleEntry[];
@@ -585,47 +594,32 @@ export default function ExamTimetableSection({
 
   return (
     <div className="space-y-6">
-      {/* 1. Header with Title and 2-Tab Navigation — screen only, never printed */}
-      <div className="print:hidden flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-brand-700/20 text-brand-700 border border-brand-200">
-              <Calendar className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 className="text-xl font-bold text-navy-900 tracking-tight flex items-center gap-2">
-                <span>University Consolidated Timetable</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 border border-emerald-200 font-semibold">
-                  Multi-Course Combiner
-                </span>
-              </h2>
-              <p className="text-xs text-slate-400">
-                Combine individual university course timetables into unified Date, Morning & Afternoon session blocks with automated student totals.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <SubTabBar
-            className="mb-0 flex-1"
-            tabs={[
-              {
-                key: "main",
-                label: "Main (Schedule Paper)",
-                mode: "Data Entry (Main)",
-              },
-              {
-                key: "records",
-                label: "Records (Combined Timetable)",
-                count: timetable.length,
-                mode: "Records Ledger",
-              },
-            ]}
-            active={subTab}
-            onChange={setSubTab}
-          />
-        </div>
+      {/* 1. Header + tab strip — screen only, never printed */}
+      <div className="print:hidden space-y-3">
+        <ScreenHeader
+          icon={<Calendar className="h-5 w-5" />}
+          title="University Consolidated Timetable"
+          badge="Multi-Course Combiner"
+          badgeTone="emerald"
+          subtitle="Combine individual university course timetables into unified Date, Morning & Afternoon session blocks with automated student totals."
+        />
+        <ScreenTabs
+          tabs={[
+            {
+              key: "main",
+              label: "Main (Schedule Paper)",
+              mode: "Data Entry (Main)",
+            },
+            {
+              key: "records",
+              label: "Records (Combined Timetable)",
+              count: timetable.length,
+              mode: "Records Ledger",
+            },
+          ]}
+          active={subTab}
+          onChange={(k) => setSubTab(k as "main" | "records")}
+        />
       </div>
 
       {/* ========================================================================= */}
@@ -927,142 +921,158 @@ export default function ExamTimetableSection({
       {/* ========================================================================= */}
       {subTab === "records" && (
         <div className="space-y-6">
-          {/* Top Control Bar — screen only, never printed */}
-          <div className="print:hidden flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50/90 border border-slate-200/80 shadow-md">
-            {/* Session Filter Tabs (Morning, Afternoon, All) */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
-                Session View:
-              </span>
-              <button
-                onClick={() => setSessionFilter("ALL")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                  sessionFilter === "ALL"
-                    ? "bg-brand-700 text-navy-900 shadow-md"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                All Combined Sessions
-              </button>
-              <button
-                onClick={() => setSessionFilter("MORNING")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                  sessionFilter === "MORNING"
-                    ? "bg-amber-400 text-slate-950 font-black shadow-md"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                <span>🌅 Morning Session</span>
-              </button>
-              <button
-                onClick={() => setSessionFilter("AFTERNOON")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                  sessionFilter === "AFTERNOON"
-                    ? "bg-brand-700 text-navy-900 font-black shadow-md"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                <span>🌇 Afternoon Session</span>
-              </button>
-            </div>
-
-            {/* Actions: Search, Divisor, Per-Day Print, Export */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {period !== "ALL" && (
+          {/* CONTROL BAR — one row: scope filters left, actions right */}
+          <Toolbar
+            className="print:hidden"
+            filters={
+              <>
+                <ToolbarGroup label="Session">
+                  <Segmented
+                    label=""
+                    value={sessionFilter}
+                    onChange={setSessionFilter}
+                    options={[
+                      { key: "ALL", label: "All" },
+                      { key: "MORNING", label: "Morning", tone: "amber" },
+                      { key: "AFTERNOON", label: "Afternoon" },
+                    ]}
+                  />
+                </ToolbarGroup>
+                <ToolbarGroup label="Period">
+                  <Segmented
+                    label=""
+                    value={period}
+                    onChange={setPeriod}
+                    options={[
+                      { key: "ALL", label: "All" },
+                      { key: "TODAY", label: "Today" },
+                      { key: "WEEK", label: "Week" },
+                      { key: "MONTH", label: "Month" },
+                      { key: "CUSTOM", label: "Custom" },
+                    ]}
+                  />
+                  {period === "CUSTOM" && (
+                    <>
+                      <Field label="From">
+                        <input
+                          type="date"
+                          value={custFrom}
+                          min={examDates[0]}
+                          max={custTo || examDates[examDates.length - 1]}
+                          onChange={(e) => setCustFrom(e.target.value)}
+                          className="w-[7.5rem] bg-transparent outline-none text-[11px] font-black text-navy-900"
+                        />
+                      </Field>
+                      <Field label="To">
+                        <input
+                          type="date"
+                          value={custTo}
+                          min={custFrom || examDates[0]}
+                          max={examDates[examDates.length - 1]}
+                          onChange={(e) => setCustTo(e.target.value)}
+                          className="w-[7.5rem] bg-transparent outline-none text-[11px] font-black text-navy-900"
+                        />
+                      </Field>
+                    </>
+                  )}
+                </ToolbarGroup>
+                <ToolbarGroup label="Order">
+                  <label className="flex items-center gap-1.5 font-bold text-slate-500">
+                    Day
+                    <select
+                      value={dayOrder}
+                      onChange={(e) => setDayOrder(e.target.value as "asc" | "desc")}
+                      className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold outline-none focus:border-brand-600"
+                    >
+                      <option value="asc">Earliest</option>
+                      <option value="desc">Latest</option>
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-1.5 font-bold text-slate-500">
+                    Papers
+                    <select
+                      value={paperOrder}
+                      onChange={(e) => setPaperOrder(e.target.value as "time" | "course" | "code")}
+                      className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold outline-none focus:border-brand-600"
+                    >
+                      <option value="time">By time</option>
+                      <option value="course">By course</option>
+                      <option value="code">By code</option>
+                    </select>
+                  </label>
+                </ToolbarGroup>
+              </>
+            }
+            actions={
+              <>
+                <Field icon={<Search size={13} />}>
+                  <input
+                    type="text"
+                    placeholder="Filter subject, code, course..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-40 bg-transparent outline-none text-xs text-navy-900 placeholder-slate-400"
+                  />
+                </Field>
+                <Field label="Cap/Block">
+                  <input
+                    type="number"
+                    min="10"
+                    max="100"
+                    value={blockDivisor}
+                    onChange={(e) => setBlockDivisor(Number(e.target.value) || 30)}
+                    className="w-10 bg-transparent text-center font-black text-amber-600 outline-none"
+                    title="Students per Block Divisor"
+                  />
+                </Field>
+                <button type="button" onClick={handlePrintTimetable} className={btn.secondary} title="Print the selected scope">
+                  <Printer size={14} />
+                  <span>{period === "ALL" ? "Print Timetable" : "Print"}</span>
+                </button>
+                <button type="button" onClick={handleExportCSV} className={btn.secondary} title="Download as Excel/CSV">
+                  <Download size={14} />
+                  <span>Export</span>
+                </button>
+                <input
+                  ref={importFileRef}
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  className="hidden"
+                  onChange={handleImportFile}
+                />
                 <button
                   type="button"
-                  onClick={() => setPeriod("ALL")}
-                  className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition"
-                  title="Clear period — show the full timetable"
+                  onClick={() => importFileRef.current?.click()}
+                  className={btn.secondary}
+                  title="Bulk import the course-wise university timetable"
                 >
-                  ✕ {periodLabel}
+                  <Upload size={14} />
+                  <span>Import</span>
                 </button>
-              )}
-
-              {/* Search */}
-              <div className="relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Filter subject, code, course..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-48 pl-9 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-navy-900 placeholder-slate-500 focus:outline-none focus:border-brand-600"
-                />
-              </div>
-
-              {/* Block Divisor setting */}
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs text-slate-600">
-                <span className="text-[11px] text-slate-400">Cap/Block:</span>
-                <input
-                  type="number"
-                  min="10"
-                  max="100"
-                  value={blockDivisor}
-                  onChange={(e) => setBlockDivisor(Number(e.target.value) || 30)}
-                  className="w-12 bg-transparent text-center font-bold text-amber-600 focus:outline-none"
-                  title="Students per Block Divisor"
-                />
-              </div>
-
-              {/* Print Button */}
-              <button
-                onClick={handlePrintTimetable}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200"
-                title={period === "ALL" ? "Print full combined timetable" : `Print timetable for the selected period (${periodLabel}) only`}
-              >
-                <Printer size={14} />
-                <span>{period === "ALL" ? "Print Timetable" : `Print ${periodLabel}`}</span>
-              </button>
-
-              {/* Export to CSV */}
-              <button
-                onClick={handleExportCSV}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition shadow-sm"
-                title="Download as Excel/CSV"
-              >
-                <Download size={14} />
-                <span>Export CSV</span>
-              </button>
-
-              {/* Bulk Import Savitribai Phule Pune University Timetable */}
-              <input
-                ref={importFileRef}
-                type="file"
-                accept=".xlsx,.xls,.csv"
-                className="hidden"
-                onChange={handleImportFile}
-              />
-              <button
-                onClick={() => importFileRef.current?.click()}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
-                title="Bulk import course-wise Savitribai Phule Pune University timetable (DATE, SESSION, COURSE, SUB_CODE, SUB_NAME, EXPECTED)"
-              >
-                <Upload size={14} />
-                <span>Import Excel</span>
-              </button>
-              <button
-                onClick={downloadTimetableTemplate}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-200"
-                title="Download timetable import template"
-              >
-                <FileSpreadsheet size={14} />
-                <span>Template</span>
-              </button>
-
-              {/* Switch to Main to add paper */}
-              <button
-                onClick={() => {
-                  handleResetForm();
-                  setSubTab("main");
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-navy-900 text-xs font-bold transition"
-              >
-                <Plus size={14} />
-                <span>Add Paper</span>
-              </button>
-            </div>
-          </div>
+                <button
+                  type="button"
+                  onClick={downloadTimetableTemplate}
+                  className={btn.ghost}
+                  title="Download timetable import template"
+                >
+                  <FileSpreadsheet size={14} />
+                  <span>Template</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleResetForm();
+                    setSubTab("main");
+                  }}
+                  className={btn.primary}
+                  title="Add a paper to the combined timetable"
+                >
+                  <Plus size={14} />
+                  <span>Add Paper</span>
+                </button>
+              </>
+            }
+          />
 
           {importFeedback && (
             <p className="text-xs font-semibold text-brand-700">
@@ -1071,118 +1081,17 @@ export default function ExamTimetableSection({
           )}
 
           {/* Quick Summary KPIs — screen only */}
-          <div className="print:hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Exam Days</span>
-              <p className="text-xl font-black text-navy-900 mt-0.5">{stats.totalDays} Days</p>
-            </div>
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Distinct Papers</span>
-              <p className="text-xl font-black text-brand-700 mt-0.5">{stats.totalPapers} Papers</p>
-            </div>
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Peak Single-Day Load</span>
-              <p className="text-xl font-black text-emerald-700 mt-0.5">{stats.peakStudents} Students</p>
-            </div>
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Max Concurrent Blocks</span>
-              <p className="text-xl font-black text-amber-600 mt-0.5">{stats.maxBlocks} Blocks Req.</p>
-            </div>
-          </div>
+          <KpiStrip
+            className="print:hidden"
+            items={[
+              { label: "Exam Days", value: `${stats.totalDays} Days`, tone: "slate" },
+              { label: "Distinct Papers", value: `${stats.totalPapers} Papers`, tone: "brand" },
+              { label: "Peak Single-Day Load", value: `${stats.peakStudents} Students`, tone: "emerald" },
+              { label: "Max Concurrent Blocks", value: `${stats.maxBlocks} Blocks Req.`, tone: "amber" },
+            ]}
+          />
 
           {/* THE OFFICIAL PRINTABLE / HIGH-PRECISION UNIVERSITY COMBINED TIMETABLE SHEET */}
-          {/* Period — the ONE scope control (All / Week / Month / Custom) */}
-          <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-xs space-y-3 print:hidden">
-            <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 shrink-0">
-                Period
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                  [
-                    { key: "ALL", label: "All" },
-                    { key: "TODAY", label: "Today" },
-                    { key: "WEEK", label: "This Week" },
-                    { key: "MONTH", label: "This Month" },
-                    { key: "CUSTOM", label: "Custom" },
-                  ] as Array<{ key: PeriodPreset; label: string }>
-                ).map((p) => (
-                  <button
-                    key={p.key}
-                    type="button"
-                    onClick={() => setPeriod(p.key)}
-                    className={`px-3 py-1.5 rounded-lg text-[11px] font-black border transition ${
-                      period === p.key
-                        ? "bg-brand-700 text-white border-brand-700 shadow-md"
-                        : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-                {period !== "ALL" && (
-                  <span className="px-2.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-[11px] font-black">
-                    Showing {periodLabel}
-                  </span>
-                )}
-              </div>
-
-              {period === "CUSTOM" && (
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] font-bold text-slate-400">From</span>
-                  <input
-                    type="date"
-                    value={custFrom}
-                    min={examDates[0]}
-                    max={custTo || examDates[examDates.length - 1]}
-                    onChange={(e) => setCustFrom(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
-                  />
-                  <span className="text-[11px] font-bold text-slate-400">To</span>
-                  <input
-                    type="date"
-                    value={custTo}
-                    min={custFrom || examDates[0]}
-                    max={examDates[examDates.length - 1]}
-                    onChange={(e) => setCustTo(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-black text-navy-900 outline-none cursor-pointer focus:border-brand-600"
-                  />
-                  <span className="text-[10px] text-slate-400">
-                    Ek din ke liye From = To wahi date rakho.
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 text-[11px]">
-              <label className="flex items-center gap-1.5 font-bold text-slate-500">
-                Day order
-                <select
-                  value={dayOrder}
-                  onChange={(e) => setDayOrder(e.target.value as "asc" | "desc")}
-                  className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold outline-none focus:border-brand-600"
-                >
-                  <option value="asc">Earliest first</option>
-                  <option value="desc">Latest first</option>
-                </select>
-              </label>
-              <label className="flex items-center gap-1.5 font-bold text-slate-500">
-                Papers within a day
-                <select
-                  value={paperOrder}
-                  onChange={(e) => setPaperOrder(e.target.value as "time" | "course" | "code")}
-                  className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold outline-none focus:border-brand-600"
-                >
-                  <option value="time">By time</option>
-                  <option value="course">By course</option>
-                  <option value="code">By paper code</option>
-                </select>
-              </label>
-              <span className="text-[10px] text-slate-400">
-                Morning always sorts before afternoon — view and print follow this period.
-              </span>
-            </div>
-          </div>
 
 
           <div className="print:hidden mb-3">

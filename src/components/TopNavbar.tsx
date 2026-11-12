@@ -352,13 +352,13 @@ export default function TopNavbar({
           href="https://exam.unipune.ac.in/"
           target="_blank"
           rel="noopener noreferrer"
-          className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-xs transition border ${
+          className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-xs transition border whitespace-nowrap ${
             "bg-brand-50 hover:bg-brand-50 text-brand-700 border-brand-200"
           }`}
           title="Open Official Savitribai Phule Pune University University Examination Portal (exam.unipune.ac.in)"
         >
           <span className="h-2 w-2 rounded-full bg-brand-500" />
-          <span>Savitribai Phule Pune University Portal</span>
+          <span>SPPU Portal</span>
           <ExternalLink size={11} className="text-brand-700" />
         </a>
 
