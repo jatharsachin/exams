@@ -104,6 +104,7 @@ import {
   MIGRATION_FAILURE_EVENT,
 } from "@/lib/storage-utils";
 import { setLegacyStateActor } from "@/data/legacy-state";
+import { assertRatesVerified } from "@/data/masters";
 import { getRepository, browserStorage } from "@/data";
 import { installErrorLogging } from "@/data/error-log";
 import { toLocalIso, todayIST } from "@/lib/date-utils";import { serviceWorkerUrl } from "@/lib/build-info";
@@ -2615,7 +2616,15 @@ export default function ModernSPPUTerminalApp() {
               sessionName={sessionLabel}
               examDate={examDate}
               slot={slot}
-              onOpenBill={() => setShowRemunerationModal(true)}
+              onOpenBill={() => {
+                // Statutory print gate: no bill until the CEO has verified the
+                // effective rate card against a SPPU circular.
+                void assertRatesVerified(getRepository(), todayIST())
+                  .then(() => setShowRemunerationModal(true))
+                  .catch((err: unknown) =>
+                    showToast(err instanceof Error ? err.message : String(err), "error")
+                  );
+              }}
             />
             <RemunerationCirculars />
           </div>
