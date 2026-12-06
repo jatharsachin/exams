@@ -34,7 +34,7 @@ committed. If a task is reverted, note the reason on its line.
 - [x] A3 Zustand stores per module + selectors + global audit log
 - [x] A4 Exam cycle state machine + checklist + close/lock
 - [x] A5 Roles, maker-checker workflow, unlock reasons
-- [ ] A6 Safety layer (demo/live, persist, auto-backup, save status, PIN, production launcher)
+- [x] A6 Safety layer (demo/live, persist, auto-backup, save status, PIN, production launcher)
 
 ## Modules
 
