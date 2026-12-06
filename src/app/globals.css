@@ -278,3 +278,31 @@ body {
   overflow-x: clip;
 }
 
+/* =====================================================================
+   DEMO MODE WATERMARK
+   Rendered only while ems_mode=demo. Screen view stays clean; every
+   printed page carries a diagonal DEMO mark.
+   ===================================================================== */
+.demo-watermark {
+  display: none;
+}
+
+@media print {
+  .demo-watermark {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transform: rotate(-35deg);
+    font-size: 28mm;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(0, 0, 0, 0.12);
+  }
+}
+
+

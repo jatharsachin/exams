@@ -99,6 +99,22 @@ import {
   exportDatabaseBackup,
   importDatabaseBackup,
 } from "@/lib/storage-utils";
+import { toLocalIso } from "@/lib/date-utils";
+import {
+  EmsMode,
+  buildDemoManifest,
+  clearDemoManifest,
+  decideBootMode,
+  hasStoredRecords,
+  readDemoManifest,
+  readStoredMode,
+  stripDemoRecords,
+  writeDemoManifest,
+  writeStoredMode,
+} from "@/lib/app-mode";
+import FirstRunSetup from "@/components/FirstRunSetup";
+import DemoModeBanner from "@/components/DemoModeBanner";
+import SwitchToLiveModal from "@/components/SwitchToLiveModal";
 import { identityFromMaster, prnToSeat, seatToPrn } from "@/lib/data-service";
 import {
   createAuditRecord,
@@ -185,10 +201,10 @@ export default function ModernSPPUTerminalApp() {
   // Academic Term & Slots (Starting from 2026-2027)
   const [academicYear, setAcademicYear] = useState<AcademicYearString>("2026-2027");
   const [examSession, setExamSession] = useState<UniversitySessionType>("WINTER_OCT_NOV");
-  const [examDate, setExamDate] = useState<string>(
-    // Start on a date that actually has a paper (the session's first exam
-    // day) — a date without a paper would seat every paper together.
-    () => SAMPLE_EXAM_TIMETABLE[0]?.examDate || "2026-11-20"
+  const [examDate, setExamDate] = useState<string>(() =>
+    // Local calendar day (never UTC): a date without a paper is corrected
+    // against the timetable once one is imported.
+    toLocalIso(new Date())
   );
   const [slot, setSlot] = useState<DailySlotType>("MORNING (10:00 - 13:00)");
   // Savitribai Phule Pune University naming: for AY 2026-2027 the winter (Oct/Nov) exam is held in 2026 and
@@ -204,8 +220,9 @@ export default function ModernSPPUTerminalApp() {
       ? `Winter Session (Oct/Nov ${sessionYear})`
       : `Summer Session (Mar/Apr ${sessionYear})`;
 
-  // Candidates & Seating State
-  const [students, setStudents] = useState<StudentCandidate[]>(generateSampleStudents());
+  // Candidates & Seating State. No sample data in the defaults: LIVE mode
+  // starts empty, and DEMO mode seeds explicitly through applyDemoSeed().
+  const [students, setStudents] = useState<StudentCandidate[]>([]);
   const [rooms, setRooms] = useState<ClassroomCapacity[]>(SAMPLE_ROOMS);
   const [selectedBlockIdx, setSelectedBlockIdx] = useState<number>(0);
   const [searchQuery, setSearchQuery] = useState("");
@@ -213,23 +230,19 @@ export default function ModernSPPUTerminalApp() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
 
-  // Institutional Masters State
-  const [departments, setDepartments] = useState<MasterDepartment[]>(SAMPLE_DEPARTMENTS);
-  const [courses, setCourses] = useState<MasterCourse[]>(SAMPLE_COURSES);
-  const [classes, setClasses] = useState<MasterClass[]>(SAMPLE_CLASSES);
-  const [subjects, setSubjects] = useState<MasterSubject[]>(SAMPLE_SUBJECTS);
-  const [staff, setStaff] = useState<MasterStaff[]>(SAMPLE_STAFF);
-  const [inventory, setInventory] = useState<InventoryRecord[]>(SAMPLE_INVENTORY);
-  const [practicalMarks, setPracticalMarks] = useState<PracticalMarkRecord[]>(
-    generateSamplePracticalMarks()
-  );
+  // Institutional Masters State (empty until the database or a demo seed loads)
+  const [departments, setDepartments] = useState<MasterDepartment[]>([]);
+  const [courses, setCourses] = useState<MasterCourse[]>([]);
+  const [classes, setClasses] = useState<MasterClass[]>([]);
+  const [subjects, setSubjects] = useState<MasterSubject[]>([]);
+  const [staff, setStaff] = useState<MasterStaff[]>([]);
+  const [inventory, setInventory] = useState<InventoryRecord[]>([]);
+  const [practicalMarks, setPracticalMarks] = useState<PracticalMarkRecord[]>([]);
   const [remunerationRates, setRemunerationRates] = useState<RemunerationRateMaster[]>(
     SPPU_DEFAULT_REMUNERATION_RATES
   );
-  const [dutyAssignments, setDutyAssignments] = useState<DutyAssignmentRecord[]>(
-    generateSampleDuties()
-  );
-  const [timetable, setTimetable] = useState<ExamScheduleEntry[]>(SAMPLE_EXAM_TIMETABLE);
+  const [dutyAssignments, setDutyAssignments] = useState<DutyAssignmentRecord[]>([]);
+  const [timetable, setTimetable] = useState<ExamScheduleEntry[]>([]);
   const [paperSummary, setPaperSummary] = useState<PaperSummaryRecord[]>([]);
   const [examResults, setExamResults] = useState<ExamResultRecord[]>([]);
   // Editable college identity (Masters -> College Profile)
@@ -524,31 +537,120 @@ export default function ModernSPPUTerminalApp() {
     showShortcuts,
   ]);
 
-  // Load Database State on Mount
+  // Installation mode (DEMO vs LIVE) and first-run gate. The mode flag lives
+  // outside the database, so choosing it never rewrites a stored record.
   const hasHydratedRef = useRef(false);
+  const [bootState, setBootState] = useState<"checking" | "choose" | "ready">(
+    "checking"
+  );
+  const [installMode, setInstallMode] = useState<EmsMode | null>(null);
+  const [showSwitchLive, setShowSwitchLive] = useState(false);
+
+  /**
+   * Seeds the fictional demo dataset AND records the natural keys of every
+   * seeded row, so "Switch to live mode" can remove exactly these records.
+   * Never called in live mode.
+   */
+  const applyDemoSeed = useCallback(() => {
+    const seed = {
+      students: generateSampleStudents(),
+      rooms: SAMPLE_ROOMS,
+      departments: SAMPLE_DEPARTMENTS,
+      courses: SAMPLE_COURSES,
+      classes: SAMPLE_CLASSES,
+      subjects: SAMPLE_SUBJECTS,
+      staff: SAMPLE_STAFF,
+      inventory: SAMPLE_INVENTORY,
+      practicalMarks: generateSamplePracticalMarks(),
+      dutyAssignments: generateSampleDuties(),
+      examTimetable: SAMPLE_EXAM_TIMETABLE,
+    };
+    setStudents(seed.students);
+    setRooms(seed.rooms);
+    setDepartments(seed.departments);
+    setCourses(seed.courses);
+    setClasses(seed.classes);
+    setSubjects(seed.subjects);
+    setStaff(seed.staff);
+    setInventory(seed.inventory);
+    setPracticalMarks(seed.practicalMarks);
+    setDutyAssignments(seed.dutyAssignments);
+    setTimetable(seed.examTimetable);
+    setExamDate(seed.examTimetable[0]?.examDate || toLocalIso(new Date()));
+    writeDemoManifest(window.localStorage, buildDemoManifest(seed));
+  }, []);
+
+  const chooseDemoMode = () => {
+    writeStoredMode(window.localStorage, "demo");
+    setInstallMode("demo");
+    applyDemoSeed();
+    setBootState("ready");
+    hasHydratedRef.current = true;
+    setPendingFlush(true);
+  };
+
+  const chooseLiveMode = () => {
+    writeStoredMode(window.localStorage, "live");
+    setInstallMode("live");
+    setBootState("ready");
+    hasHydratedRef.current = true;
+    setPendingFlush(true);
+  };
+
+  /**
+   * Leaves DEMO mode: removes only the rows tracked in the demo manifest and
+   * keeps every record the operator added. Without a manifest nothing is
+   * removed (switching the flag is safer than guessing).
+   */
+  const handleSwitchToLive = () => {
+    const manifest = readDemoManifest(window.localStorage) ?? {};
+    let removed = 0;
+    const strip = <T,>(rows: T[], field: string): T[] => {
+      const result = stripDemoRecords(rows, manifest[field]);
+      removed += result.removed;
+      return result.kept;
+    };
+    setStudents((prev) => strip(prev, "students"));
+    setRooms((prev) => strip(prev, "rooms"));
+    setDepartments((prev) => strip(prev, "departments"));
+    setCourses((prev) => strip(prev, "courses"));
+    setClasses((prev) => strip(prev, "classes"));
+    setSubjects((prev) => strip(prev, "subjects"));
+    setStaff((prev) => strip(prev, "staff"));
+    setInventory((prev) => strip(prev, "inventory"));
+    setPracticalMarks((prev) => strip(prev, "practicalMarks"));
+    setDutyAssignments((prev) => strip(prev, "dutyAssignments"));
+    setTimetable((prev) => strip(prev, "examTimetable"));
+
+    clearDemoManifest(window.localStorage);
+    writeStoredMode(window.localStorage, "live");
+    setInstallMode("live");
+    setShowSwitchLive(false);
+    setPendingFlush(true);
+    showToast(
+      removed > 0
+        ? `Switched to live mode — removed ${removed} demo records`
+        : "Switched to live mode",
+      "success"
+    );
+  };
+
+  // Load Database State on Mount
   useEffect(() => {
     async function hydrateStorage() {
       try {
         const saved = await loadDatabaseState();
-        // A database that exists but holds NO records at all is a fresh
-        // install (or one that was wiped by an older build). Applying it would
-        // replace the seeded masters with empty arrays — and the autosave then
-        // persisted that emptiness. Keep the seeded data and store it instead.
-        const savedIsEmpty =
-          !!saved &&
-          !saved.students?.length &&
-          !saved.examTimetable?.length &&
-          !saved.rooms?.length &&
-          !saved.staff?.length &&
-          !saved.subjects?.length &&
-          !saved.courses?.length &&
-          !saved.inventory?.length &&
-          !saved.practicalMarks?.length &&
-          !saved.dutyAssignments?.length;
-        if (saved && !savedIsEmpty) {
+        const existing = !!saved && hasStoredRecords(saved);
+        const storedMode = readStoredMode(window.localStorage);
+        const decision = decideBootMode(existing, storedMode);
+
+        if (existing && saved) {
+          // A database with records is NEVER sent through the chooser and is
+          // never altered here. Legacy installs without a mode flag silently
+          // continue as LIVE.
+          if (!storedMode) writeStoredMode(window.localStorage, "live");
           // Truthiness (not `.length`) so a deliberately EMPTIED collection stays empty
-          // after reload — `.length` silently resurrected the demo sample data
-          // whenever the user had deleted every record of that type.
+          // after reload.
           if (saved.departments) setDepartments(saved.departments);
           if (saved.courses) setCourses(saved.courses);
           if (saved.classes) setClasses(saved.classes);
@@ -585,20 +687,35 @@ export default function ModernSPPUTerminalApp() {
               if (aligned.slot) setSlot(aligned.slot as DailySlotType);
             }
           }
-        } else {
-          // Fresh install (or an empty database): keep the seeded masters and
-          // persist them NOW — otherwise the next launch read an empty
-          // database and wiped the sample data again.
+          setInstallMode(decision === "choose" ? "live" : decision);
+          setBootState("ready");
+          hasHydratedRef.current = true;
+          return;
+        }
+
+        if (decision === "demo") {
+          applyDemoSeed();
+          setInstallMode("demo");
+          setBootState("ready");
+          hasHydratedRef.current = true;
           setPendingFlush(true);
+        } else if (decision === "live") {
+          setInstallMode("live");
+          setBootState("ready");
+          hasHydratedRef.current = true;
+          setPendingFlush(true);
+        } else {
+          // Fresh empty database, no stored mode: block on the chooser. No
+          // autosave runs until the operator decides.
+          setBootState("choose");
         }
       } catch (err) {
         console.error("Storage hydration warning:", err);
-      } finally {
-        hasHydratedRef.current = true;
+        setBootState("choose");
       }
     }
     hydrateStorage();
-  }, []);
+  }, [applyDemoSeed]);
 
   // Global search index — every register the exam cell owns, searchable by
   // PRN, name, code or reference number.
@@ -1575,6 +1692,27 @@ export default function ModernSPPUTerminalApp() {
     );
   }
 
+  // First-run gate: nothing renders (and nothing autosaves) until the operator
+  // chooses DEMO or LIVE on a fresh database.
+  if (bootState === "checking") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f2f5f9] text-xs font-bold text-slate-500">
+        Loading examination database…
+      </div>
+    );
+  }
+  if (bootState === "choose") {
+    return <FirstRunSetup onChooseDemo={chooseDemoMode} onChooseLive={chooseLiveMode} />;
+  }
+
+  const demoManifest =
+    installMode === "demo" && typeof window !== "undefined"
+      ? readDemoManifest(window.localStorage)
+      : null;
+  const demoRecordCount = demoManifest
+    ? Object.values(demoManifest).reduce((sum, keys) => sum + keys.length, 0)
+    : 0;
+
 
   return (
     <div
@@ -1622,7 +1760,13 @@ export default function ModernSPPUTerminalApp() {
         onImportBackup={() => backupFileInputRef.current?.click()}
         onNavigateDashboard={() => setActiveNavKey("dashboard")}
         isSaved={isLayoutSaved}
+        installMode={installMode}
+        onSwitchToLive={() => setShowSwitchLive(true)}
       />
+
+      {installMode === "demo" && (
+        <DemoModeBanner onSwitchToLive={() => setShowSwitchLive(true)} />
+      )}
 
       <input
         ref={backupFileInputRef}
@@ -2322,6 +2466,22 @@ export default function ModernSPPUTerminalApp() {
         result={dependencyBlockedResult}
         onClose={() => setDependencyBlockedResult(null)}
       />
+
+      {/* Demo -> live switch (type DELETE) */}
+      <SwitchToLiveModal
+        isOpen={showSwitchLive}
+        demoRecordCount={demoRecordCount}
+        hasManifest={!!demoManifest}
+        onConfirm={handleSwitchToLive}
+        onCancel={() => setShowSwitchLive(false)}
+      />
+
+      {/* Diagonal DEMO watermark on every printed page (print-only CSS) */}
+      {installMode === "demo" && (
+        <div className="demo-watermark" aria-hidden="true">
+          DEMO
+        </div>
+      )}
     </div>
   );
 }

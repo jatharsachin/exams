@@ -18,6 +18,7 @@ import {
   CalendarCheck,
   Menu,
   Keyboard,
+  AlertTriangle,
 } from "lucide-react";
 import { NavItemKey, SIDEBAR_NAV_GROUPS } from "./Sidebar";
 import {
@@ -52,6 +53,9 @@ interface TopNavbarProps {
   onImportBackup?: () => void;
   /** Save-state indicator (reserved for future use; currently display-only). */
   isSaved?: boolean;
+  /** Installation mode: demo shows the live-mode switch in Settings. */
+  installMode?: "demo" | "live" | null;
+  onSwitchToLive?: () => void;
 }
 
 export default function TopNavbar({
@@ -75,6 +79,8 @@ export default function TopNavbar({
   onExportBackup,
   onImportBackup,
   onNavigateDashboard,
+  installMode,
+  onSwitchToLive,
   }: TopNavbarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
@@ -408,6 +414,21 @@ export default function TopNavbar({
                   </div>
                   <ChevronRight size={13} className={"text-amber-700"} />
                 </button>
+                {installMode === "demo" && (
+                  <button
+                    onClick={() => {
+                      setSettingsOpen(false);
+                      onSwitchToLive?.();
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-xs font-semibold border bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-900"
+                  >
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle size={14} className={"text-rose-600"} />
+                      <span>Switch to live mode</span>
+                    </div>
+                    <ChevronRight size={13} className={"text-rose-700"} />
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     setSettingsOpen(false);
