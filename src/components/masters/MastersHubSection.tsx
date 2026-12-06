@@ -49,6 +49,7 @@ import type { CustomFieldDef } from "@/data/custom-fields";
 import { COLLEGE_PROFILE } from "@/lib/sample-data";
 import { effectiveVersions } from "@/data/masters";
 import { todayIST } from "@/lib/date-utils";
+import { setLabelLang, useLabelLang } from "@/lib/label-language";
 
 type HubTab = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N";
 
@@ -209,6 +210,7 @@ export default function MastersHubSection({
   actor?: ActorProp;
   sessionId?: string | null;
 }) {
+  const lang = useLabelLang();
   const [tab, setTab] = useState<HubTab>("A");
   const [academicEntity, setAcademicEntity] = useState("programme");
   const [peopleEntity, setPeopleEntity] = useState("student");
@@ -267,6 +269,14 @@ export default function MastersHubSection({
                 ? "Masters complete"
                 : `${completeness.missing.length} master item(s) missing`}
           </span>
+          <button
+            type="button"
+            onClick={() => setLabelLang(lang === "en" ? "mr" : "en")}
+            className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 text-[10px] font-bold hover:bg-slate-50"
+            title="Toggle labels between English and Marathi (codes and statutory text never change)"
+          >
+            {lang === "en" ? "मराठी" : "English"}
+          </button>
           <button
             type="button"
             onClick={() => setRolloverOpen(true)}

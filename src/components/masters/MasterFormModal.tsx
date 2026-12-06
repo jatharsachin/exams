@@ -22,6 +22,7 @@ import {
   validateCustomValues,
   type CustomFieldDef,
 } from "@/data/custom-fields";
+import { pickLabel, secondaryLabel, useLabelLang } from "@/lib/label-language";
 
 export interface ActorProp {
   name: string;
@@ -79,6 +80,7 @@ export default function MasterFormModal({
   onClose,
   onSaved,
 }: Props) {
+  const lang = useLabelLang();
   const fields = useMemo(() => entity.fields, [entity]);
   const [form, setForm] = useState<Record<string, unknown>>({});
   const [options, setOptions] = useState<Record<string, Option[]>>({});
@@ -391,10 +393,10 @@ export default function MasterFormModal({
                   >
                     {field.type !== "boolean" && (
                       <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        {field.label.en}
+                        {pickLabel(field.label, lang)}
                         {field.required && <span className="text-red-500"> *</span>}
                         <span className="ml-1 text-[10px] font-normal text-slate-400">
-                          {field.label.mr}
+                          {secondaryLabel(field.label, lang)}
                         </span>
                       </label>
                     )}
@@ -426,7 +428,7 @@ export default function MasterFormModal({
                   return (
                     <div key={field.key}>
                       <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        {field.labelEn}
+                        {pickLabel(meta.label, lang)}
                         {field.required && <span className="text-red-500"> *</span>}
                       </label>
                       {renderField(meta)}
