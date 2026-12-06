@@ -18,6 +18,10 @@ export interface SavedFilter {
 export interface TablePrefs {
   hiddenColumns: string[];
   savedFilters: SavedFilter[];
+  /** Extended view settings (DataTable v2); absent on old saved values. */
+  columnOrder?: string[];
+  density?: "compact" | "comfortable";
+  sort?: { field: string; direction: "asc" | "desc" } | null;
 }
 
 export const EMPTY_TABLE_PREFS: TablePrefs = { hiddenColumns: [], savedFilters: [] };
@@ -31,7 +35,7 @@ export function parseTablePrefs(raw: string | null): TablePrefs {
   if (!raw) return EMPTY_TABLE_PREFS;
   try {
     const parsed = JSON.parse(raw) as Partial<TablePrefs>;
-    return {
+    const prefs: TablePrefs = {
       hiddenColumns: Array.isArray(parsed.hiddenColumns)
         ? parsed.hiddenColumns.filter((k): k is string => typeof k === "string")
         : [],
@@ -42,6 +46,20 @@ export function parseTablePrefs(raw: string | null): TablePrefs {
           )
         : [],
     };
+    if (Array.isArray(parsed.columnOrder)) {
+      prefs.columnOrder = parsed.columnOrder.filter((k): k is string => typeof k === "string");
+    }
+    if (parsed.density === "compact" || parsed.density === "comfortable") {
+      prefs.density = parsed.density;
+    }
+    if (
+      parsed.sort &&
+      typeof parsed.sort.field === "string" &&
+      (parsed.sort.direction === "asc" || parsed.sort.direction === "desc")
+    ) {
+      prefs.sort = { field: parsed.sort.field, direction: parsed.sort.direction };
+    }
+    return prefs;
   } catch {
     return EMPTY_TABLE_PREFS;
   }
@@ -106,4 +124,37 @@ export function addSavedFilter(
 
 export function removeSavedFilter(prefs: TablePrefs, name: string): TablePrefs {
   return { ...prefs, savedFilters: prefs.savedFilters.filter((f) => f.name !== name) };
+}
+
+/** Applies a saved column order; unknown/new columns keep their place at the end. */
+export function orderedColumns<T extends { key: string }>(
+  columns: T[],
+  prefs: TablePrefs
+): T[] {
+  const order = prefs.columnOrder ?? [];
+  if (order.length === 0) return columns;
+  const rank = new Map(order.map((key, index) => [key, index]));
+  return [...columns].sort((a, b) => {
+    const ra = rank.get(a.key) ?? Number.MAX_SAFE_INTEGER;
+    const rb = rank.get(b.key) ?? Number.MAX_SAFE_INTEGER;
+    return ra - rb;
+  });
+}
+
+/** Moves one column left (-1) or right (+1) in the saved order. */
+export function moveColumn(
+  prefs: TablePrefs,
+  key: string,
+  delta: -1 | 1,
+  allKeys: string[]
+): TablePrefs {
+  const current = prefs.columnOrder?.length
+    ? prefs.columnOrder.filter((k) => allKeys.includes(k))
+    : [...allKeys];
+  for (const k of allKeys) if (!current.includes(k)) current.push(k);
+  const index = current.indexOf(key);
+  const target = index + delta;
+  if (index < 0 || target < 0 || target >= current.length) return prefs;
+  [current[index], current[target]] = [current[target], current[index]];
+  return { ...prefs, columnOrder: current };
 }

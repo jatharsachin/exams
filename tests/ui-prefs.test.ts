@@ -9,6 +9,8 @@ import {
   EMPTY_TABLE_PREFS,
   addSavedFilter,
   loadTablePrefs,
+  moveColumn,
+  orderedColumns,
   parseTablePrefs,
   removeSavedFilter,
   saveTablePrefs,
@@ -68,6 +70,31 @@ describe("table preferences", () => {
     prefs = addSavedFilter(prefs, "Pending", "UNPAID");
     expect(prefs.savedFilters).toEqual([{ name: "Pending", search: "UNPAID" }]);
     expect(removeSavedFilter(prefs, "Pending").savedFilters).toEqual([]);
+  });
+
+  it("keeps the extended view settings (density, sort, order)", () => {
+    const parsed = parseTablePrefs(
+      '{"hiddenColumns":[],"savedFilters":[],"columnOrder":["b","a"],"density":"comfortable","sort":{"field":"name","direction":"desc"}}'
+    );
+    expect(parsed.columnOrder).toEqual(["b", "a"]);
+    expect(parsed.density).toBe("comfortable");
+    expect(parsed.sort).toEqual({ field: "name", direction: "desc" });
+    // old saved values stay valid
+    expect(parseTablePrefs('{"hiddenColumns":["x"],"savedFilters":[]}')).toEqual({
+      hiddenColumns: ["x"],
+      savedFilters: [],
+    });
+  });
+
+  it("orders columns by the saved view and moves one left/right", () => {
+    const columns = [{ key: "a" }, { key: "b" }, { key: "c" }];
+    const ordered = { ...EMPTY_TABLE_PREFS, columnOrder: ["c", "a", "b"] };
+    expect(orderedColumns(columns, ordered).map((c) => c.key)).toEqual(["c", "a", "b"]);
+
+    const moved = moveColumn(ordered, "a", -1, ["a", "b", "c"]);
+    expect(moved.columnOrder).toEqual(["a", "c", "b"]);
+    // moving past the edge is a no-op
+    expect(moveColumn(moved, "a", -1, ["a", "b", "c"]).columnOrder).toEqual(["a", "c", "b"]);
   });
 });
 

@@ -41,6 +41,7 @@ import {
 } from "@/data/cycle";
 import type { Actor, EntityRow } from "@/data/repository";
 import { Section, btn } from "@/components/ui/ScreenKit";
+import { Button, DataTable, EmptyState } from "@/ui";
 
 const ACTOR: Actor = { name: "Exam Clerk", role: "Exam Clerk" };
 
@@ -254,72 +255,75 @@ export default function SessionLifecyclePanel() {
           )}
 
           {/* Current-stage checklist */}
-          <div className="overflow-x-auto rounded-lg border border-slate-200">
-            <table className="w-full text-left text-[11px]">
-              <thead className="bg-slate-50 text-[9px] uppercase tracking-wider text-slate-500 sticky top-0">
-                <tr>
-                  <th className="px-3 py-1.5">Task</th>
-                  <th className="px-2 py-1.5">Owner</th>
-                  <th className="px-2 py-1.5">Due</th>
-                  <th className="px-2 py-1.5">State</th>
-                  <th className="px-2 py-1.5 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {currentItems.map((item) => (
-                  <tr key={item.id} className="border-t border-slate-100">
-                    <td className="px-3 py-1.5 font-semibold text-navy-900">
-                      {item.title}
-                      {item.required && <span className="text-rose-500"> *</span>}
-                    </td>
-                    <td className="px-2 py-1.5 text-slate-500">{item.owner}</td>
-                    <td className="px-2 py-1.5 font-mono text-slate-500">
-                      {item.dueDate ?? "—"}
-                    </td>
-                    <td className="px-2 py-1.5">
-                      {item.done ? (
-                        <span className="text-emerald-700 font-bold flex items-center gap-1">
-                          <CheckCircle2 size={12} /> Done
-                        </span>
-                      ) : item.waived ? (
-                        <span className="text-amber-700 font-bold" title={item.note}>
-                          Waived
-                        </span>
-                      ) : (
-                        <span className="text-slate-500 flex items-center gap-1">
-                          <Circle size={10} /> Open
-                        </span>
+          <DataTable
+            entityKey="examCycle:checklist"
+            columns={[
+              {
+                key: "title",
+                header: "Task",
+                sticky: true,
+                render: (item) => (
+                  <span className="font-semibold text-navy-900">
+                    {item.title}
+                    {item.required && <span className="text-rose-500"> *</span>}
+                  </span>
+                ),
+              },
+              { key: "owner", header: "Owner" },
+              { key: "dueDate", header: "Due", render: (item) => item.dueDate ?? "—" },
+              {
+                key: "state",
+                header: "State",
+                value: (item) => (item.done ? "Done" : item.waived ? "Waived" : "Open"),
+                render: (item) =>
+                  item.done ? (
+                    <span className="flex items-center gap-1 font-bold text-emerald-700">
+                      <CheckCircle2 size={12} /> Done
+                    </span>
+                  ) : item.waived ? (
+                    <span className="font-bold text-amber-700" title={item.note}>
+                      Waived
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 text-slate-500">
+                      <Circle size={10} /> Open
+                    </span>
+                  ),
+              },
+              {
+                key: "action",
+                header: "Action",
+                sortable: false,
+                render: (item) =>
+                  readOnly ? null : (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={busy || item.waived}
+                        onClick={() => void toggle(item.id, !item.done)}
+                      >
+                        {item.done ? "Reopen" : "Mark done"}
+                      </Button>
+                      {!item.done && !item.waived && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={busy}
+                          onClick={() => setWaiveFor(waiveFor === item.id ? null : item.id)}
+                        >
+                          Waive
+                        </Button>
                       )}
-                    </td>
-                    <td className="px-2 py-1.5 text-right">
-                      {!readOnly && (
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            disabled={busy || item.waived}
-                            onClick={() => toggle(item.id, !item.done)}
-                            className={btn.ghost}
-                          >
-                            {item.done ? "Reopen" : "Mark done"}
-                          </button>
-                          {!item.done && !item.waived && (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => setWaiveFor(waiveFor === item.id ? null : item.id)}
-                              className={btn.accent}
-                            >
-                              Waive
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                  ),
+              },
+            ]}
+            rows={currentItems}
+            rowKey={(item) => item.id}
+            height={280}
+            empty={<EmptyState message="No checklist items in this stage." />}
+          />
 
           {waiveFor && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2">
