@@ -20,8 +20,6 @@ import type {
 } from "./repository";
 import { indexFields, matchesPlan } from "./repository";
 
-export const NEW_DB_NAME = "SPPU_EMS_V2";
-
 export function isIndexedDbAvailable(): boolean {
   return typeof indexedDB !== "undefined";
 }

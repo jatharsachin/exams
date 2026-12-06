@@ -24,7 +24,7 @@ committed. If a task is reverted, note the reason on its line.
 - [x] X2 Fuzzy name/PRN matching
 - [x] X3 Data quality dashboard
 - [x] X4 Privacy (masking, export permissions, audit)
-- [ ] X5 Training mode
+- [x] X5 Training mode
 - [x] X6 Error log screen
 
 ## Architecture

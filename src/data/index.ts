@@ -4,38 +4,29 @@
  *
  * Browser: Dexie / IndexedDB. SSR or a browser that blocks IndexedDB:
  * in-memory driver so rendering never crashes (nothing is persisted there).
+ *
+ * The database name comes from `database-name.ts`: training mode opens the
+ * separate practice database, otherwise the restore pointer or the default.
  */
 
 import { RepositoryCore, type Repository } from "./repository";
-import { DexieDriver, isIndexedDbAvailable, NEW_DB_NAME } from "./dexie-driver";
+import { DexieDriver, isIndexedDbAvailable } from "./dexie-driver";
 import { MemoryDriver } from "./memory-driver";
 import { registryCatalog } from "./registry";
+import { activeDatabaseName } from "./database-name";
 
 let instance: Repository | null = null;
 
-/**
- * The database the app should open. A restore into a verified NEW database
- * swaps by pointing here; the old database is never deleted automatically.
- */
-export const ACTIVE_DB_KEY = "sppu_ems_active_db";
-
-export function activeDatabaseName(): string {
-  if (typeof window === "undefined") return NEW_DB_NAME;
-  try {
-    return window.localStorage.getItem(ACTIVE_DB_KEY) || NEW_DB_NAME;
-  } catch {
-    return NEW_DB_NAME;
-  }
-}
-
-export function setActiveDatabaseName(name: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(ACTIVE_DB_KEY, name);
-  } catch {
-    /* storage blocked */
-  }
-}
+export {
+  ACTIVE_DB_KEY,
+  DEFAULT_DB_NAME,
+  DEMO_DB_NAME,
+  activeDatabaseName,
+  enterTrainingMode,
+  exitTrainingMode,
+  isTrainingMode,
+  setActiveDatabaseName,
+} from "./database-name";
 
 export function getRepository(): Repository {
   if (!instance) {
@@ -56,5 +47,3 @@ export function getRepository(): Repository {
 export function setRepository(repository: Repository | null): void {
   instance = repository;
 }
-
-export { NEW_DB_NAME };

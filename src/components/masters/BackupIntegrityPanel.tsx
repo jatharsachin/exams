@@ -27,7 +27,10 @@ import {
 } from "lucide-react";
 import {
   activeDatabaseName,
+  enterTrainingMode,
+  exitTrainingMode,
   getRepository,
+  isTrainingMode,
   setActiveDatabaseName,
   setRepository,
 } from "@/data";
@@ -113,6 +116,7 @@ export default function BackupIntegrityPanel() {
   const [lastBackupAt, setLastBackupAtState] = useState<string | null>(null);
   const [folderName, setFolderName] = useState<string | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [training, setTraining] = useState(false);
 
   const [fileName, setFileName] = useState<string | null>(null);
   const bytesRef = useRef<Uint8Array | null>(null);
@@ -127,6 +131,7 @@ export default function BackupIntegrityPanel() {
     setLastBackupAtState(getLastBackupAt());
     void readBackupDirHandle().then((handle) => setFolderName(handle?.name ?? null));
     void requestPersistentStorage().then(setPersisted);
+    setTraining(isTrainingMode());
   }, []);
 
   const schemaVersion = async (): Promise<number> => {
@@ -287,6 +292,36 @@ export default function BackupIntegrityPanel() {
           </strong>
         </span>
         <span className="text-slate-400 font-mono">active DB: {activeDatabaseName()}</span>
+      </div>
+
+      {/* Training mode (X5): separate practice database */}
+      <div
+        className={`rounded-xl border px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-2 ${
+          training ? "border-amber-200 bg-amber-50/60" : "border-slate-200 bg-white"
+        }`}
+      >
+        <div>
+          <p className="text-[11px] font-black text-navy-900">
+            Training mode {training ? "· ON" : ""}
+          </p>
+          <p className="text-[10px] text-slate-500">
+            Clerks practise in a separate demo database (`SPPU_EMS_V2_DEMO`).
+            Live data is never touched; the app reloads when you switch.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (training) exitTrainingMode(window.localStorage);
+            else enterTrainingMode(window.localStorage);
+            window.location.reload();
+          }}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold text-white ${
+            training ? "bg-amber-600 hover:bg-amber-700" : "bg-brand-700 hover:bg-brand-800"
+          }`}
+        >
+          {training ? "Exit training mode" : "Enter training mode"}
+        </button>
       </div>
 
       {message && (
