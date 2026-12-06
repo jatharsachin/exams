@@ -5,6 +5,7 @@ import React, { useState, useMemo, useRef, useEffect, useCallback, useSyncExtern
 import {
   AlertTriangle,
   CheckCircle2,
+  RefreshCw,
 } from "lucide-react";
 
 import {
@@ -100,6 +101,7 @@ import {
   importDatabaseBackup,
 } from "@/lib/storage-utils";
 import { toLocalIso, todayIST } from "@/lib/date-utils";
+import { serviceWorkerUrl } from "@/lib/build-info";
 import {
   EmsMode,
   buildDemoManifest,
@@ -292,6 +294,7 @@ export default function ModernSPPUTerminalApp() {
   );
   const session = useMemo(() => parseSession(sessionJson), [sessionJson]);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [swUpdateReady, setSwUpdateReady] = useState(false);
 
   // Print stamp — external store, refreshed at the exact moment printing
   // starts, so every printed report carries "Printed on <time> • <user>".
@@ -322,13 +325,40 @@ export default function ModernSPPUTerminalApp() {
   }, [session]);
 
   // PWA: register the offline service worker (production builds only).
+  // The cache version comes from the build stamp in the registration URL, so
+  // every build gets a fresh cache. When a NEW worker takes over an already
+  // controlled page, offer a reload instead of mixing old/new bundles.
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    const hadController = !!navigator.serviceWorker.controller;
+    let cancelled = false;
+    const onControllerChange = () => {
+      if (!cancelled && hadController) setSwUpdateReady(true);
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
     navigator.serviceWorker
-      .register("/sw.js")
-      .then((reg) => reg.update())
+      .register(serviceWorkerUrl())
+      .then((reg) => {
+        void reg.update();
+        if (reg.waiting && hadController) setSwUpdateReady(true);
+        reg.addEventListener("updatefound", () => {
+          const installing = reg.installing;
+          installing?.addEventListener("statechange", () => {
+            if (installing.state === "activated" && hadController) {
+              setSwUpdateReady(true);
+            }
+          });
+        });
+      })
       .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      navigator.serviceWorker.removeEventListener(
+        "controllerchange",
+        onControllerChange
+      );
+    };
   }, []);
 
   // Backup safety on startup: ask the browser to keep IndexedDB data, restore
@@ -2020,6 +2050,20 @@ export default function ModernSPPUTerminalApp() {
           >
             <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
             <span>{integrityToast.message}</span>
+          </div>
+        )}
+
+        {/* SERVICE WORKER UPDATE NOTICE */}
+        {swUpdateReady && (
+          <div className="fixed bottom-6 left-6 z-50 px-4 py-3 rounded-xl shadow-sm border text-xs font-bold flex items-center gap-2 animate-fadeIn bg-brand-50 text-navy-800 border-brand-200 print:hidden">
+            <RefreshCw size={14} />
+            <span>Update available – reload</span>
+            <button
+              onClick={() => window.location.reload()}
+              className="ml-1 px-2 py-0.5 rounded-md bg-brand-700 hover:bg-brand-800 text-white text-[10px] font-black uppercase"
+            >
+              Reload
+            </button>
           </div>
         )}
 

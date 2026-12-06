@@ -6,7 +6,8 @@
  *   - Static assets (/_next/static, images): cache-first.
  * Bump CACHE_VERSION on every deploy that changes the shell.
  */
-const CACHE_VERSION = "sppu-ems-v1";
+const BUILD_ID = new URL(self.location.href).searchParams.get("v") || "dev";
+const CACHE_VERSION = `sppu-ems-${BUILD_ID}`;
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const OFFLINE_URL = "/";
