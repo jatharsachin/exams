@@ -5,7 +5,11 @@ import React, { useState, useMemo, useRef, useEffect, useCallback, useSyncExtern
 import {
   AlertTriangle,
   CheckCircle2,
+  LayoutDashboard,
+  Menu,
   RefreshCw,
+  Search,
+  Users,
 } from "lucide-react";
 
 import {
@@ -2171,7 +2175,7 @@ export default function ModernSPPUTerminalApp() {
 
       {/* 3. MAIN WORKFLOW CONTENT CANVAS */}
       <main
-        className={`transition-all duration-300 p-3 sm:p-5 lg:p-6 space-y-4 max-w-full overflow-x-hidden min-h-[calc(100vh-4rem)] ${
+        className={`transition-all duration-300 p-3 pb-16 sm:p-5 lg:p-6 md:pb-6 space-y-4 max-w-full overflow-x-hidden min-h-[calc(100vh-4rem)] ${
           sidebarOpen ? "lg:ml-72 ml-0" : "lg:ml-20 ml-0"
         }`}
       >
@@ -2984,6 +2988,43 @@ export default function ModernSPPUTerminalApp() {
         currentUserId={session.userId}
         onClose={() => setShowPinManager(false)}
       />
+
+      {/* Mobile quick bar (<768px): Today · Search · Attendance · More */}
+      <nav
+        aria-label="Quick navigation"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden print:hidden"
+      >
+        {[
+          { key: "dashboard" as const, label: "Today", icon: LayoutDashboard },
+          { key: "search" as const, label: "Search", icon: Search },
+          { key: "conduction-liveblocks" as const, label: "Attendance", icon: Users },
+          { key: "more" as const, label: "More", icon: Menu },
+        ].map((entry) => {
+          const active =
+            entry.key !== "search" && entry.key !== "more" && activeNavKey === entry.key;
+          const Icon = entry.icon;
+          return (
+            <button
+              key={entry.key}
+              type="button"
+              onClick={() => {
+                if (entry.key === "search") setPaletteOpen(true);
+                else if (entry.key === "more") setSidebarOpen(true);
+                else {
+                  setActiveNavKey(entry.key);
+                  window.scrollTo({ top: 0 });
+                }
+              }}
+              className={`flex flex-col items-center gap-0.5 px-2 py-2 text-[10px] font-bold ${
+                active ? "text-brand-700" : "text-slate-500"
+              }`}
+            >
+              <Icon size={16} />
+              {entry.label}
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Diagonal DEMO watermark on every printed page (print-only CSS) */}
       {installMode === "demo" && (
