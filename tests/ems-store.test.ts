@@ -66,6 +66,26 @@ describe("ems store - marks + results slice", () => {
   });
 });
 
+describe("ems store - registers slice", () => {
+  it("stores stationery, service and audit collections", () => {
+    const item = { id: "inv-1", itemType: "32P", description: "Main book", openingStock: 10, issuedToday: 1, used: 1, spoiled: 0, balanceStock: 9 };
+    const log = { id: "aud-1", timestamp: "2026-12-06T00:00:00.000Z", user: "Demo", role: "Administrator", action: "CREATE", entity: "students", summary: "x" };
+    useEmsStore.getState().setInventory([item]);
+    useEmsStore.getState().setGrievances([{ id: "g1" } as never]);
+    useEmsStore.getState().setRevaluations([{ id: "r1" } as never]);
+    useEmsStore.getState().setUnfairMeansCases([{ id: "u1" } as never]);
+    useEmsStore.getState().setAuditLogs([log as never]);
+    useEmsStore.getState().setIsInventorySaved(false);
+    const state = useEmsStore.getState();
+    expect(state.inventory).toEqual([item]);
+    expect(state.grievances).toHaveLength(1);
+    expect(state.revaluations).toHaveLength(1);
+    expect(state.unfairMeansCases).toHaveLength(1);
+    expect(state.auditLogs).toHaveLength(1);
+    expect(state.isInventorySaved).toBe(false);
+  });
+});
+
 describe("ems store - students slice", () => {
   beforeEach(() => useEmsStore.setState({ students: [] }));
 

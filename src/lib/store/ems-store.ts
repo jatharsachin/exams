@@ -11,10 +11,15 @@ import { create } from "zustand";
 import type { StudentCandidate } from "../seating-engine";
 import { SPPU_DEFAULT_REMUNERATION_RATES } from "../sample-data";
 import type {
+  AuditRecord,
   DutyAssignmentRecord,
+  ExamGrievanceRecord,
   ExamResultRecord,
+  InventoryRecord,
   PracticalMarkRecord,
   RemunerationRateMaster,
+  RevaluationRecord,
+  UnfairMeansCase,
 } from "../sample-data";
 
 /** React-style setter: a value or an updater function. */
@@ -64,7 +69,27 @@ interface MarksSlice {
   setIsMarksSaved: (value: boolean) => void;
 }
 
-export type EmsStore = StudentsSlice & SeatingSlice & DutiesSlice & MarksSlice;
+// --- Slice 5: stationery, services, audit --------------------------------
+interface RegistersSlice {
+  inventory: InventoryRecord[];
+  grievances: ExamGrievanceRecord[];
+  revaluations: RevaluationRecord[];
+  unfairMeansCases: UnfairMeansCase[];
+  auditLogs: AuditRecord[];
+  isInventorySaved: boolean;
+  setInventory: (updater: StateUpdater<InventoryRecord[]>) => void;
+  setGrievances: (updater: StateUpdater<ExamGrievanceRecord[]>) => void;
+  setRevaluations: (updater: StateUpdater<RevaluationRecord[]>) => void;
+  setUnfairMeansCases: (updater: StateUpdater<UnfairMeansCase[]>) => void;
+  setAuditLogs: (updater: StateUpdater<AuditRecord[]>) => void;
+  setIsInventorySaved: (value: boolean) => void;
+}
+
+export type EmsStore = StudentsSlice &
+  SeatingSlice &
+  DutiesSlice &
+  MarksSlice &
+  RegistersSlice;
 
 export const useEmsStore = create<EmsStore>((set) => ({
   students: [],
@@ -103,4 +128,24 @@ export const useEmsStore = create<EmsStore>((set) => ({
   setExamResults: (updater) =>
     set((state) => ({ examResults: applyUpdater(state.examResults, updater) })),
   setIsMarksSaved: (isMarksSaved) => set({ isMarksSaved }),
+
+  inventory: [],
+  grievances: [],
+  revaluations: [],
+  unfairMeansCases: [],
+  auditLogs: [],
+  isInventorySaved: true,
+  setInventory: (updater) =>
+    set((state) => ({ inventory: applyUpdater(state.inventory, updater) })),
+  setGrievances: (updater) =>
+    set((state) => ({ grievances: applyUpdater(state.grievances, updater) })),
+  setRevaluations: (updater) =>
+    set((state) => ({ revaluations: applyUpdater(state.revaluations, updater) })),
+  setUnfairMeansCases: (updater) =>
+    set((state) => ({
+      unfairMeansCases: applyUpdater(state.unfairMeansCases, updater),
+    })),
+  setAuditLogs: (updater) =>
+    set((state) => ({ auditLogs: applyUpdater(state.auditLogs, updater) })),
+  setIsInventorySaved: (isInventorySaved) => set({ isInventorySaved }),
 }));

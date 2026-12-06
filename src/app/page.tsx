@@ -266,7 +266,9 @@ export default function ModernSPPUTerminalApp() {
   const [classes, setClasses] = useState<MasterClass[]>([]);
   const [subjects, setSubjects] = useState<MasterSubject[]>([]);
   const [staff, setStaff] = useState<MasterStaff[]>([]);
-  const [inventory, setInventory] = useState<InventoryRecord[]>([]);
+  // Slice 5 of the Zustand migration: stationery, services and audit.
+  const inventory = useEmsStore((s) => s.inventory);
+  const setInventory = useEmsStore((s) => s.setInventory);
   // Slice 4 of the Zustand migration: marks + results.
   const practicalMarks = useEmsStore((s) => s.practicalMarks);
   const setPracticalMarks = useEmsStore((s) => s.setPracticalMarks);
@@ -290,12 +292,16 @@ export default function ModernSPPUTerminalApp() {
   const [examOrders, setExamOrders] = useState<ExamOrderRecord[]>([]);
   const [examCycles, setExamCycles] = useState<ExamCycle[]>([]);
   // Exam grievance register (15-day SLA) — wired in end-to-end (persist + backup)
-  const [grievances, setGrievances] = useState<ExamGrievanceRecord[]>([]);
+  const grievances = useEmsStore((s) => s.grievances);
+  const setGrievances = useEmsStore((s) => s.setGrievances);
   // Photocopy / revaluation + unfair means records (Savitribai Phule Pune University decides; we track)
-  const [revaluations, setRevaluations] = useState<RevaluationRecord[]>([]);
-  const [unfairMeansCases, setUnfairMeansCases] = useState<UnfairMeansCase[]>([]);
+  const revaluations = useEmsStore((s) => s.revaluations);
+  const setRevaluations = useEmsStore((s) => s.setRevaluations);
+  const unfairMeansCases = useEmsStore((s) => s.unfairMeansCases);
+  const setUnfairMeansCases = useEmsStore((s) => s.setUnfairMeansCases);
   // Audit trail — who changed what, when
-  const [auditLogs, setAuditLogs] = useState<AuditRecord[]>([]);
+  const auditLogs = useEmsStore((s) => s.auditLogs);
+  const setAuditLogs = useEmsStore((s) => s.setAuditLogs);
 
   // Sign-in session (PIN lock) — read from an EXTERNAL store so the server
   // and the client render the same tree (a useState initialiser caused a
@@ -441,7 +447,8 @@ export default function ModernSPPUTerminalApp() {
   const setIsMarksSaved = useEmsStore((s) => s.setIsMarksSaved);
   const isRosterSaved = useEmsStore((s) => s.isRosterSaved);
   const setIsRosterSaved = useEmsStore((s) => s.setIsRosterSaved);
-  const [isInventorySaved, setIsInventorySaved] = useState(true);
+  const isInventorySaved = useEmsStore((s) => s.isInventorySaved);
+  const setIsInventorySaved = useEmsStore((s) => s.setIsInventorySaved);
 
   // Toast Feedback State
   const [integrityToast, setIntegrityToast] = useState<{
