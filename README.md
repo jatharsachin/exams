@@ -1,4 +1,7 @@
 # SPPU Exam Management System (EMS)
+
+[![CI](https://github.com/jatharsachin/exams/actions/workflows/ci.yml/badge.svg)](https://github.com/jatharsachin/exams/actions/workflows/ci.yml)
+
 ### High-Density "Trade-Terminal" Architecture for Senior College Examinations
 **Trust:** Dnyaneshwar Gramonnati Mandal  
 **College:** Hon. Balasaheb Jadhav Arts, Commerce & Science College  
