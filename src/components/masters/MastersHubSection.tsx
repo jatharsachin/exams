@@ -15,9 +15,11 @@ import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Building2,
+  CalendarDays,
   FileText,
   GraduationCap,
   ListTree,
+  RotateCcw,
   Scale,
   ShieldCheck,
   Users,
@@ -32,9 +34,12 @@ import { useRepositoryQuery } from "@/data/hooks";
 import { useSessionCompleteness } from "@/data/use-masters";
 import MasterCrudTable from "./MasterCrudTable";
 import MasterPackPanel from "./MasterPackPanel";
+import RolloverWizard from "./RolloverWizard";
 import type { ActorProp } from "./MasterFormModal";
 import type { CustomFieldDef } from "@/data/custom-fields";
 import { COLLEGE_PROFILE } from "@/lib/sample-data";
+import { effectiveVersions } from "@/data/masters";
+import { todayIST } from "@/lib/date-utils";
 
 type HubTab = "A" | "B" | "C" | "D" | "E" | "F" | "G";
 
@@ -98,6 +103,89 @@ function useCustomFieldDefs(): CustomFieldDef[] {
   );
 }
 
+function EffectiveRateLookup() {
+  const [onDate, setOnDate] = useState(todayIST());
+  const page = useRepositoryQuery("rateCard", {
+    sort: { field: "effectiveFrom", direction: "desc" },
+    limit: 10_000,
+  });
+  const effective = useMemo(() => {
+    const versions = effectiveVersions(
+      (page?.rows ?? []) as unknown as Array<{ effectiveFrom: string; effectiveTo?: string | null }>,
+      onDate
+    );
+    const seen = new Set<string>();
+    const out: Array<Record<string, unknown>> = [];
+    for (const row of versions as unknown as Array<Record<string, unknown>>) {
+      const key = `${row.dutyType}|${row.unit}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(row);
+    }
+    return out;
+  }, [page, onDate]);
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <CalendarDays size={13} className="text-brand-700" />
+        <span className="text-[11px] font-black text-navy-900">Effective on</span>
+        <input
+          type="date"
+          value={onDate}
+          onChange={(e) => setOnDate(e.target.value)}
+          className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs"
+        />
+        <span className="text-[10px] text-slate-500">
+          the version in force on this date (old sessions keep theirs)
+        </span>
+      </div>
+      {effective.length === 0 ? (
+        <p className="text-[10px] text-slate-400">No rate is effective on {onDate}.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[10px]">
+            <thead className="text-slate-400 uppercase">
+              <tr>
+                <th className="py-1 pr-3">Duty</th>
+                <th className="py-1 pr-3">Unit</th>
+                <th className="py-1 pr-3 text-right">Amount</th>
+                <th className="py-1 pr-3">Verified</th>
+                <th className="py-1">Circular</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {effective.slice(0, 15).map((row) => (
+                <tr key={String(row.id)}>
+                  <td className="py-1 pr-3 font-bold text-slate-700">{String(row.dutyType ?? "—")}</td>
+                  <td className="py-1 pr-3">{String(row.unit ?? "—")}</td>
+                  <td className="py-1 pr-3 text-right font-mono">
+                    {new Intl.NumberFormat("en-IN", {
+                      style: "currency",
+                      currency: "INR",
+                      maximumFractionDigits: 2,
+                    }).format(Number(row.amount) || 0)}
+                  </td>
+                  <td className="py-1 pr-3">
+                    {row.verified ? (
+                      <span className="text-green-700 font-bold">Verified</span>
+                    ) : (
+                      <span className="text-red-600 font-bold">UNVERIFIED</span>
+                    )}
+                  </td>
+                  <td className="py-1 text-slate-500">
+                    {String(row.circularNo ?? "—")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function MastersHubSection({
   actor = { name: "Exam Clerk", role: "Exam Clerk" },
   sessionId,
@@ -111,6 +199,7 @@ export default function MastersHubSection({
   const [rulesEntity, setRulesEntity] = useState("rateCard");
   const [lookupList, setLookupList] = useState("");
   const [customTarget, setCustomTarget] = useState("student");
+  const [rolloverOpen, setRolloverOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const customFields = useCustomFieldDefs();
   const completeness = useSessionCompleteness(refreshKey);
@@ -147,19 +236,28 @@ export default function MastersHubSection({
             they used, so reprints never change.
           </p>
         </div>
-        <span
-          className={`px-2 py-1 rounded-lg border text-[10px] font-bold ${
-            completeness?.ok
-              ? "bg-green-50 text-green-700 border-green-200"
-              : "bg-amber-50 text-amber-700 border-amber-200"
-          }`}
-        >
-          {completeness === undefined
-            ? "Checking completeness…"
-            : completeness.ok
-              ? "Masters complete"
-              : `${completeness.missing.length} master item(s) missing`}
-        </span>
+        <div className="flex items-center gap-2">
+          <span
+            className={`px-2 py-1 rounded-lg border text-[10px] font-bold ${
+              completeness?.ok
+                ? "bg-green-50 text-green-700 border-green-200"
+                : "bg-amber-50 text-amber-700 border-amber-200"
+            }`}
+          >
+            {completeness === undefined
+              ? "Checking completeness…"
+              : completeness.ok
+                ? "Masters complete"
+                : `${completeness.missing.length} master item(s) missing`}
+          </span>
+          <button
+            type="button"
+            onClick={() => setRolloverOpen(true)}
+            className="px-2.5 py-1 rounded-lg border border-brand-200 text-brand-700 text-[10px] font-bold hover:bg-brand-50 flex items-center gap-1"
+          >
+            <RotateCcw size={12} /> Rollover
+          </button>
+        </div>
       </div>
 
       {completeness && !completeness.ok && (
@@ -302,6 +400,7 @@ export default function MastersHubSection({
                 active={rulesEntity}
                 onSelect={setRulesEntity}
               />
+              <EffectiveRateLookup />
               <p className="text-[10px] text-slate-500">
                 Effective-dated: a lookup for a date returns the version in force.
                 Old exam sessions keep the version they used. Mark a row{" "}
@@ -361,6 +460,13 @@ export default function MastersHubSection({
           {tab === "G" && <MasterPackPanel customFields={customFields} />}
         </div>
       </div>
+
+      {rolloverOpen && (
+        <RolloverWizard
+          onClose={() => setRolloverOpen(false)}
+          onApplied={bump}
+        />
+      )}
     </div>
   );
 }
