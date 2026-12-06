@@ -39,6 +39,9 @@ committed. If a task is reverted, note the reason on its line.
 ## Modules
 
 - [ ] M1 Masters (institution, years, sessions, programmes, patterns, subjects, heads of passing, staff, rooms, holidays)
+  - [x] M1a Domain schemas: academic year, exam session, programme, pattern, head of passing, holiday
+  - [ ] M1b Persistence + masters screen for the new collections
+  - [ ] M1c Subject syllabus Excel import
 - [ ] M2 Internal / Continuous Evaluation
 - [ ] M3 Exam Forms (inward, concessions)
 - [ ] M4 University Material (receipt, reconciliation, hall tickets, timetable)
@@ -75,3 +78,9 @@ committed. If a task is reverted, note the reason on its line.
 
 - Stack: Next.js 16, React 19, TS, Tailwind 4, IndexedDB (`src/lib/db`), Vitest, zustand, zod, date-fns.
 - Hard rules and workflow: see `AGENTS.md`.
+- 06/12/2026 14:16 IST: untracked `src/data/*` (Dexie/ULID repository layer) appeared from
+  another process writing in the same working tree. It was NOT deleted. Because of it,
+  `npx tsc --noEmit` and `npm run build` fail in the shared tree
+  (`src/data/dexie-driver.ts(101,51)`). My last commit was verified with an isolated
+  tsconfig excluding `src/data` (tsc 0) and `npx vitest run` (160/160). After the other
+  work is finished, re-run the full gate before continuing.
