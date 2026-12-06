@@ -3,6 +3,7 @@
 
 export * from "./common";
 export * from "./academic";
+export * from "./exam-cycle";
 export * from "./people";
 export * from "./facilities";
 export * from "./formats";
