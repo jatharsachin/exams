@@ -16,7 +16,17 @@
 
 import { notifySessionChanged } from "./session-store";
 
-export type UserRole = "ADMIN" | "CLERK" | "SUPERVISOR";
+export type UserRole =
+  | "PRINCIPAL"
+  | "CEO"
+  | "EXAM_CLERK"
+  | "HOD"
+  | "TEACHER"
+  | "SUPERVISOR"
+  | "ACCOUNTS"
+  // Legacy roles from older installs: still readable, never rewritten.
+  | "ADMIN"
+  | "CLERK";
 
 export interface UserRecord {
   id: string;
@@ -47,9 +57,15 @@ const LOCKOUT_MS = 5 * 60 * 1000;
 const PBKDF2_ITERATIONS = 100_000;
 
 export const ROLE_LABELS: Record<UserRole, string> = {
-  ADMIN: "Administrator",
-  CLERK: "Exam Clerk",
+  PRINCIPAL: "Principal",
+  CEO: "College Examination Officer (CEO)",
+  EXAM_CLERK: "Exam Clerk",
+  HOD: "Head of Department",
+  TEACHER: "Teacher",
   SUPERVISOR: "Junior Supervisor",
+  ACCOUNTS: "Accounts Officer",
+  ADMIN: "Administrator (legacy)",
+  CLERK: "Exam Clerk (legacy)",
 };
 
 // ---------------------------------------------------------------------------
@@ -162,8 +178,8 @@ function makeUser(
 /** Seeded accounts carry NO PIN: first sign-in forces one to be chosen. */
 export function defaultUsers(): UserRecord[] {
   return [
-    makeUser("u-admin", "admin", "Administrator", "ADMIN"),
-    makeUser("u-clerk", "clerk", "Exam Clerk", "CLERK"),
+    makeUser("u-admin", "admin", "Administrator", "CEO"),
+    makeUser("u-clerk", "clerk", "Exam Clerk", "EXAM_CLERK"),
     makeUser("u-sup", "supervisor", "Junior Supervisor", "SUPERVISOR"),
   ];
 }
@@ -393,20 +409,33 @@ export type Permission =
   | "attendance"
   | "financials"
   | "audit-clear"
-  | "orders";
+  | "orders"
+  | "marks-entry"
+  | "verify"
+  | "approve"
+  | "unlock"
+  | "results"
+  | "users";
 
 /**
- * Permission matrix. Supervisor can only take attendance and view seating /
- * reports; every destructive or financial action needs Clerk or Admin.
+ * Permission matrix across the exam-cell roles. Legacy ADMIN keeps full
+ * access so an existing install is never locked out; legacy CLERK maps to an
+ * exam clerk and SUPERVISOR stays attendance-only.
  */
 const PERMISSIONS: Record<Permission, UserRole[]> = {
-  masters: ["ADMIN", "CLERK"],
-  backup: ["ADMIN", "CLERK"],
-  delete: ["ADMIN", "CLERK"],
-  attendance: ["ADMIN", "CLERK", "SUPERVISOR"],
-  financials: ["ADMIN", "CLERK"],
-  "audit-clear": ["ADMIN"],
-  orders: ["ADMIN", "CLERK"],
+  masters: ["PRINCIPAL", "CEO", "EXAM_CLERK", "ADMIN", "CLERK"],
+  backup: ["PRINCIPAL", "CEO", "EXAM_CLERK", "ADMIN", "CLERK"],
+  delete: ["PRINCIPAL", "CEO", "ADMIN", "CLERK"],
+  attendance: ["PRINCIPAL", "CEO", "EXAM_CLERK", "SUPERVISOR", "ADMIN", "CLERK"],
+  financials: ["PRINCIPAL", "CEO", "ACCOUNTS", "ADMIN", "CLERK"],
+  "audit-clear": ["PRINCIPAL", "ADMIN"],
+  orders: ["PRINCIPAL", "CEO", "EXAM_CLERK", "ADMIN", "CLERK"],
+  "marks-entry": ["TEACHER", "HOD", "EXAM_CLERK", "ADMIN", "CLERK"],
+  verify: ["HOD", "PRINCIPAL", "CEO", "ADMIN"],
+  approve: ["PRINCIPAL", "CEO", "ADMIN"],
+  unlock: ["PRINCIPAL", "CEO", "ADMIN"],
+  results: ["PRINCIPAL", "CEO", "EXAM_CLERK", "ADMIN", "CLERK"],
+  users: ["PRINCIPAL", "CEO", "ADMIN"],
 };
 
 export function can(session: Session | null, permission: Permission): boolean {
