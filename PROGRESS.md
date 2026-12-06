@@ -18,7 +18,7 @@ committed. If a task is reverted, note the reason on its line.
 - [x] D8 Backup / restore at scale + integrity checker
 - [x] D9 Concurrency and safety (rev check, transactions, audit, recycle bin)
 - [x] D10 Multi-PC export/merge changes with conflict review
-- [x] D11 Rewire existing modules to repository + registry (persistence boundary; remaining screen-level dropdown rewiring tracked below)
+- [x] D11 Rewire existing modules to repository + registry (persistence boundary done; screen-level rewiring in follow-ups)
 - [x] D12 Documentation (ARCHITECTURE, MASTERS, README, OPERATOR_GUIDE)
 - [x] X1 Saved import profiles
 - [x] X2 Fuzzy name/PRN matching
@@ -26,6 +26,15 @@ committed. If a task is reverted, note the reason on its line.
 - [x] X4 Privacy (masking, export permissions, audit)
 - [x] X5 Training mode
 - [x] X6 Error log screen
+
+## Follow-ups after the data foundation
+
+- [ ] F1 Replace the remaining hardcoded dropdown arrays / rate tables in the
+  legacy section components with lookup + effective-dated master reads (the
+  Master Data Hub itself is fully registry-driven; default lists/rates can be
+  seeded from the hub).
+- [ ] F2 Move per-module reads from hydrated React state to repository live
+  queries (Zustand UI-only), module by module while building M1-M14.
 
 ## Architecture
 
