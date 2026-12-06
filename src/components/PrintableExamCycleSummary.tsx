@@ -34,7 +34,7 @@ export default function PrintableExamCycleSummary({
     ["Candidates", `${phase.candidates}`],
     ["Blocks required", `${phase.blocksRequired} (max 30 per block)`],
     ["Seats required", `${phase.seatsRequired}`],
-    ["Attendance marked", `${phase.attendancePct}% (${phase.presentCount} present, ${phase.absentCount} absent)`],
+    ["Attendance marked", `${phase.attendancePct}% (${phase.presentCount} present, ${phase.absentCount} absent, ${phase.notMarkedCount} not marked)`],
     ["Hall tickets collected", `${phase.hallTicketsCollected} (${phase.hallTicketsPct}%)`],
     ["Exam forms pending", `${phase.formsPending}`],
     ["Duty assignments", `${phase.dutiesAssigned} (blocks covered ${phase.blocksCovered}/${phase.blocksRequired})`],

@@ -70,7 +70,7 @@ export default function ClassWiseStudentsSection({
     prnNumber: "",
     studentName: "",
     subjectCodes: [] as string[],
-    attendance: "PRESENT" as "PRESENT" | "ABSENT" | "UNFAIR_MEANS",
+    attendance: "NOT_MARKED" as "NOT_MARKED" | "PRESENT" | "ABSENT" | "UNFAIR_MEANS",
     concessionType: "NONE" as "NONE" | "DIVYANG" | "MEDICAL",
     concessionNote: "",
   });
@@ -294,11 +294,12 @@ export default function ClassWiseStudentsSection({
       type: "select",
       required: true,
       options: [
+        { value: "NOT_MARKED", label: "– NOT MARKED (pending)" },
         { value: "PRESENT", label: "✓ PRESENT" },
         { value: "ABSENT", label: "✗ ABSENT" },
         { value: "UNFAIR_MEANS", label: "⚠️ UNFAIR MEANS" },
       ],
-      defaultValue: "PRESENT",
+      defaultValue: "NOT_MARKED",
     },
   ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -321,7 +322,7 @@ export default function ClassWiseStudentsSection({
         classCode: effectiveClassCode,
         subjectCode: data.subjectCode,
         subjectName: subName,
-        attendance: data.attendance || "PRESENT",
+        attendance: data.attendance || "NOT_MARKED",
       };
       onUpdateStudents([...students, newCand]);
     } else if (modalMode === "edit" && editingStudent) {
@@ -335,7 +336,7 @@ export default function ClassWiseStudentsSection({
                 studentName: safeUpper(data.studentName),
                 subjectCode: data.subjectCode,
                 subjectName: subName,
-                attendance: data.attendance || s.attendance || "PRESENT",
+                attendance: data.attendance || s.attendance || "NOT_MARKED",
               }
             : s
         )
@@ -353,7 +354,7 @@ export default function ClassWiseStudentsSection({
       prnNumber: "",
       studentName: "",
       subjectCodes: classSubjects.slice(0, 4).map((s) => s.subjectCode),
-      attendance: "PRESENT",
+      attendance: "NOT_MARKED",
       concessionType: "NONE",
       concessionNote: "",
     });
@@ -616,6 +617,7 @@ export default function ClassWiseStudentsSection({
                     onChange={(e) => setEnrollForm({ ...enrollForm, attendance: e.target.value as typeof enrollForm.attendance })}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-brand-600 text-xs text-navy-900 outline-none font-bold"
                   >
+                    <option value="NOT_MARKED">– NOT MARKED</option>
                     <option value="PRESENT">✓ PRESENT</option>
                     <option value="ABSENT">✗ ABSENT</option>
                     <option value="UNFAIR_MEANS">⚠️ UNFAIR MEANS</option>
@@ -965,11 +967,15 @@ export default function ClassWiseStudentsSection({
                           cand.attendance === "PRESENT"
                             ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : cand.attendance === "UNFAIR_MEANS"
-                            ? "bg-amber-950 text-amber-600 border border-amber-200"
-                            : "bg-rose-50 text-rose-700 border border-rose-200"
+                            ? "bg-amber-50 text-amber-700 border border-amber-200"
+                            : cand.attendance === "ABSENT"
+                            ? "bg-rose-50 text-rose-700 border border-rose-200"
+                            : "bg-slate-100 text-slate-500 border border-slate-200"
                         }`}
                       >
-                        {cand.attendance || "PRESENT"}
+                        {cand.attendance === "NOT_MARKED" || !cand.attendance
+                          ? "– NOT MARKED"
+                          : cand.attendance}
                       </span>
                     </td>
                   </tr>

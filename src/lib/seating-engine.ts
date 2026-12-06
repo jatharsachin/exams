@@ -1,5 +1,12 @@
 // src/lib/seating-engine.ts
 
+/** Attendance of a candidate. NOT_MARKED is the only default for new rows. */
+export type AttendanceStatus =
+  | "NOT_MARKED"
+  | "PRESENT"
+  | "ABSENT"
+  | "UNFAIR_MEANS";
+
 export interface StudentCandidate {
   registrationId: string;
   seatNumber: string;
@@ -9,7 +16,7 @@ export interface StudentCandidate {
   classCode?: string;
   subjectCode: string;
   subjectName: string;
-  attendance?: "PRESENT" | "ABSENT" | "UNFAIR_MEANS";
+  attendance?: AttendanceStatus;
   mainAnswerBookNum?: string;
   /** Distribution tracking for SPPU hall tickets (hallticketnew.unipune.ac.in) */
   hallTicketDistributed?: boolean;
@@ -44,7 +51,7 @@ export interface BenchSeat {
   classCode?: string;
   subjectCode: string;
   subjectName: string;
-  attendance: "PRESENT" | "ABSENT" | "UNFAIR_MEANS";
+  attendance: AttendanceStatus;
   mainAnswerBookNum?: string;
   /** Exam concession per SPPU Circular 446-2025 (shown on Supervisor Form 1) */
   concessionType?: "DIVYANG" | "MEDICAL";
@@ -157,7 +164,9 @@ export function generateSeatingArrangement(
     classCode: cand.classCode,
     subjectCode: cand.subjectCode,
     subjectName: cand.subjectName,
-    attendance: cand.attendance || "PRESENT",
+    // New/unset rows start as NOT_MARKED. An already recorded value is copied
+    // exactly as stored (never rewritten by seating generation).
+    attendance: cand.attendance ?? "NOT_MARKED",
     mainAnswerBookNum: cand.mainAnswerBookNum || "",
     concessionType: cand.concessionType,
     concessionNote: cand.concessionNote,

@@ -1643,11 +1643,12 @@ export default function ModernSPPUTerminalApp() {
       type: "select",
       required: true,
       options: [
+        { value: "NOT_MARKED", label: "– NOT MARKED (Attendance pending)" },
         { value: "PRESENT", label: "✓ PRESENT (Appeared for Exam)" },
         { value: "ABSENT", label: "✗ ABSENT (Candidate Not Appeared)" },
         { value: "UNFAIR_MEANS", label: "⚠️ UNFAIR MEANS (Malpractice Case)" },
       ],
-      defaultValue: "PRESENT",
+      defaultValue: "NOT_MARKED",
     },
     {
       key: "concessionType",
@@ -1696,7 +1697,7 @@ export default function ModernSPPUTerminalApp() {
         subjectCode: formData.subjectCode,
         subjectName: subName,
         registrationId: `reg-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-        attendance: formData.attendance || "PRESENT",
+        attendance: formData.attendance || "NOT_MARKED",
         concessionType:
           formData.concessionType && formData.concessionType !== "NONE"
             ? formData.concessionType
@@ -1736,7 +1737,7 @@ export default function ModernSPPUTerminalApp() {
               courseCode: formData.courseCode,
               subjectCode: formData.subjectCode,
               subjectName: subName,
-              attendance: formData.attendance || s.attendance || "PRESENT",
+              attendance: formData.attendance || s.attendance || "NOT_MARKED",
               concessionType:
                 formData.concessionType && formData.concessionType !== "NONE"
                   ? formData.concessionType

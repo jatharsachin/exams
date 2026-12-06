@@ -1,7 +1,7 @@
 // src/components/PrintableBlockReport.tsx
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Printer, X } from "lucide-react";
 import { GeneratedBlock } from "@/lib/seating-engine";
 import ReportLetterhead from "./ReportLetterhead";
@@ -29,6 +29,13 @@ export default function PrintableBlockReport({
   onClose,
   isInline = false,
 }: Props) {
+  const [warnPrint, setWarnPrint] = useState(false);
+  const presentCount = block.allocations.filter((a) => a.attendance === "PRESENT").length;
+  const absentCount = block.allocations.filter((a) => a.attendance === "ABSENT").length;
+  const notMarked = block.allocations.filter(
+    (a) => a.attendance === "NOT_MARKED" || !a.attendance
+  ).length;
+
   return (
     <div
       className={
@@ -50,13 +57,37 @@ export default function PrintableBlockReport({
             Official Junior Supervisor Report: Block #{block.blockNumber} (Room {block.roomNumber})
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => window.print()}
-              className="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
-            >
-              <Printer size={14} />
-              <span>Print Report (Ctrl+P)</span>
-            </button>
+            {warnPrint ? (
+              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900">
+                <span>
+                  {notMarked} candidate{notMarked === 1 ? "" : "s"} not marked. Print anyway?
+                </span>
+                <button
+                  autoFocus
+                  onClick={() => setWarnPrint(false)}
+                  className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    setWarnPrint(false);
+                    window.print();
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-amber-500 text-amber-950 hover:bg-amber-400 font-black"
+                >
+                  Print anyway
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => (notMarked > 0 ? setWarnPrint(true) : window.print())}
+                className="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
+              >
+                <Printer size={14} />
+                <span>Print Report (Ctrl+P)</span>
+              </button>
+            )}
             {onClose && (
               <>
                 <div className="h-6 w-px bg-gray-300 mx-0.5" />
@@ -164,8 +195,12 @@ export default function PrintableBlockReport({
                 <td className="border border-black p-1 text-center">
                   {alloc.attendance === "ABSENT" ? (
                     <span className="font-bold text-red-600">ABSENT</span>
+                  ) : alloc.attendance === "UNFAIR_MEANS" ? (
+                    <span className="font-bold text-amber-700">UFM</span>
+                  ) : alloc.attendance === "PRESENT" ? (
+                    <span className="font-bold text-green-700">PRESENT</span>
                   ) : (
-                    "______________"
+                    <span className="font-bold text-gray-500">– NOT MARKED</span>
                   )}
                 </td>
               </tr>
@@ -203,8 +238,9 @@ export default function PrintableBlockReport({
             <div>Total Answer Books Received: ________</div>
             <div>Total Answer Books Used: ________</div>
             <div>Unused / Returned Books: ________</div>
-            <div>Present Candidates: ________</div>
-            <div>Absent Candidates: ________</div>
+            <div>Present Candidates: {presentCount}</div>
+            <div>Absent Candidates: {absentCount}</div>
+            <div>Not Marked Candidates: {notMarked}</div>
             <div>Hollow-Craft Pasted: [ YES / NO ]</div>
             <div>Unfair Means / Malpractice: [ NONE / _____ ]</div>
           </div>

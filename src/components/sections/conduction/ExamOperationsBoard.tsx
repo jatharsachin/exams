@@ -53,7 +53,9 @@ export default function ExamOperationsBoard({
       blocks.map((b, idx) => {
         const present = b.allocations.filter((a) => a.attendance === "PRESENT").length;
         const absent = b.allocations.filter((a) => a.attendance === "ABSENT").length;
-        const unmarked = b.allocations.length - present - absent;
+        const unmarked = b.allocations.filter(
+          (a) => a.attendance !== "PRESENT" && a.attendance !== "ABSENT" && a.attendance !== "UNFAIR_MEANS"
+        ).length;
         const blockDuties = duties.filter(
           (d) =>
             d.assignedBlockNumber === b.blockNumber &&

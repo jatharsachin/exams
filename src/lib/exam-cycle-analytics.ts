@@ -37,6 +37,7 @@ export interface PhaseAnalytics {
   /** Attendance marked for the phase dates. */
   presentCount: number;
   absentCount: number;
+  notMarkedCount: number;
   attendancePct: number;
   /** Hall tickets distributed for these candidates. */
   hallTicketsCollected: number;
@@ -66,6 +67,7 @@ export interface CycleAnalytics {
     seats: number;
     present: number;
     absent: number;
+    notMarked: number;
     attendancePct: number;
     hallTicketsPct: number;
     formsPending: number;
@@ -112,6 +114,9 @@ export function computeCycleAnalytics(input: {
       (s) => s.attendance === "PRESENT"
     ).length;
     const absentCount = input.students.filter((s) => s.attendance === "ABSENT").length;
+    const notMarkedCount = input.students.filter(
+      (s) => s.attendance === "NOT_MARKED" || !s.attendance
+    ).length;
 
     const hallTicketsCollected = input.students.filter((s) => s.hallTicketDistributed)
       .length;
@@ -147,6 +152,8 @@ export function computeCycleAnalytics(input: {
     if (dutyCoveragePct(blocksRequired, blocksCovered) < 100)
       alerts.push("duty not covered for every block");
     if (absentCount > 0) alerts.push(`${absentCount} absent candidate(s)`);
+    if (notMarkedCount > 0)
+      alerts.push(`${notMarkedCount} candidate(s) attendance not marked`);
     if (status === "COMPLETED" && ordersIssued === 0)
       alerts.push("no principal's order issued for this phase");
 
@@ -162,6 +169,7 @@ export function computeCycleAnalytics(input: {
       seatsRequired,
       presentCount,
       absentCount,
+      notMarkedCount,
       attendancePct: attendancePct(
         candidateRows.length,
         presentCount
@@ -191,6 +199,7 @@ export function computeCycleAnalytics(input: {
       seats: acc.seats + p.seatsRequired,
       present: acc.present + p.presentCount,
       absent: acc.absent + p.absentCount,
+      notMarked: acc.notMarked + p.notMarkedCount,
       attendancePct: 0,
       hallTicketsPct: 0,
       formsPending: acc.formsPending + p.formsPending,
@@ -205,6 +214,7 @@ export function computeCycleAnalytics(input: {
       seats: 0,
       present: 0,
       absent: 0,
+      notMarked: 0,
       attendancePct: 0,
       hallTicketsPct: 0,
       formsPending: 0,
@@ -212,7 +222,7 @@ export function computeCycleAnalytics(input: {
       ordersIssued: 0,
     }
   );
-  const totalCandidates = totals.present + totals.absent;
+  const totalCandidates = totals.present + totals.absent + totals.notMarked;
   totals.attendancePct = attendancePct(totalCandidates, totals.present);
   totals.hallTicketsPct = totals.candidates
     ? Math.round((totals.candidates ? (totals.present + totals.absent) / totals.candidates : 0) * 100)

@@ -74,16 +74,36 @@ export default function LiveAttendanceSection({
 
   const activeBlock = blocks[selectedBlockIdx] || null;
 
-  // Calculate live block attendance stats
+  // Calculate live block attendance stats (all four states, no silent default)
   const blockStats = React.useMemo(() => {
-    if (!activeBlock) return { present: 0, absent: 0, total: 0 };
-    let p = 0;
-    let a = 0;
+    if (!activeBlock)
+      return { present: 0, absent: 0, notMarked: 0, unfair: 0, total: 0 };
+    let present = 0;
+    let absent = 0;
+    let notMarked = 0;
+    let unfair = 0;
     activeBlock.allocations.forEach((alloc) => {
-      if (alloc.attendance === "PRESENT") p++;
-      else a++;
+      switch (alloc.attendance) {
+        case "PRESENT":
+          present++;
+          break;
+        case "ABSENT":
+          absent++;
+          break;
+        case "UNFAIR_MEANS":
+          unfair++;
+          break;
+        default:
+          notMarked++;
+      }
     });
-    return { present: p, absent: a, total: activeBlock.allocations.length };
+    return {
+      present,
+      absent,
+      notMarked,
+      unfair,
+      total: activeBlock.allocations.length,
+    };
   }, [activeBlock]);
 
   const filteredCandidates = React.useMemo(() => {
@@ -291,6 +311,8 @@ export default function LiveAttendanceSection({
             { label: "Total Seated", value: blockStats.total, tone: "slate" },
             { label: "Present Candidates", value: blockStats.present, tone: "emerald" },
             { label: "Absent Candidates", value: blockStats.absent, tone: "rose" },
+            { label: "Not Marked", value: blockStats.notMarked, tone: "slate" },
+            { label: "Unfair Means", value: blockStats.unfair, tone: "amber" },
           ]}
         />
       )}

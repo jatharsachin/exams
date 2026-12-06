@@ -31,6 +31,7 @@ export default function PrintableCAPBundleSlip({
 }: Props) {
   const [scriptsPerBundle, setScriptsPerBundle] = useState<number>(25);
   const [activeBundleIdx, setActiveBundleIdx] = useState<number>(0);
+  const [warnPrint, setWarnPrint] = useState(false);
 
   // Standard Escape Key listener when modal
   useEffect(() => {
@@ -62,6 +63,9 @@ export default function PrintableCAPBundleSlip({
   const subjectAllocations = allAllocations.filter((a) => a.subjectCode === selectedSubject);
   const presentCandidates = subjectAllocations.filter((a) => a.attendance === "PRESENT");
   const absentCandidates = subjectAllocations.filter((a) => a.attendance === "ABSENT");
+  const notMarkedCandidates = subjectAllocations.filter(
+    (a) => a.attendance === "NOT_MARKED" || !a.attendance
+  );
 
   // Chunk present candidates into bundles of scriptsPerBundle
   const bundles: (typeof presentCandidates)[] = [];
@@ -158,12 +162,39 @@ export default function PrintableCAPBundleSlip({
             </button>
           </div>
 
-          <button
-            onClick={() => window.print()}
-            className="bg-emerald-600 hover:bg-emerald-700 text-navy-900 px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-md transition"
-          >
-            <Printer size={14} /> Print Bundle Slip
-          </button>
+          {warnPrint ? (
+            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900">
+              <span>
+                {notMarkedCandidates.length} candidate
+                {notMarkedCandidates.length === 1 ? "" : "s"} not marked. Print anyway?
+              </span>
+              <button
+                autoFocus
+                onClick={() => setWarnPrint(false)}
+                className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  setWarnPrint(false);
+                  window.print();
+                }}
+                className="px-2.5 py-1 rounded-lg bg-amber-500 text-amber-950 hover:bg-amber-400 font-black"
+              >
+                Print anyway
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() =>
+                notMarkedCandidates.length > 0 ? setWarnPrint(true) : window.print()
+              }
+              className="bg-emerald-600 hover:bg-emerald-700 text-navy-900 px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-md transition"
+            >
+              <Printer size={14} /> Print Bundle Slip
+            </button>
+          )}
 
           {onClose && (
             <button
@@ -239,10 +270,11 @@ export default function PrintableCAPBundleSlip({
               <span className="font-bold text-black">{subjectAllocations.length} Candidates</span>
             </div>
             <div className="flex justify-between">
-              <span className="font-bold text-gray-700">Present / Absent Count:</span>
+              <span className="font-bold text-gray-700">Present / Absent / Not Marked:</span>
               <span className="font-bold text-black">
                 <span className="text-emerald-700 font-bold">{presentCandidates.length} Present</span> |{""}
-                <span className="text-rose-700 font-bold">{absentCandidates.length} Absent</span>
+                <span className="text-rose-700 font-bold">{absentCandidates.length} Absent</span> |{""}
+                <span className="text-amber-700 font-bold">{notMarkedCandidates.length} Not Marked</span>
               </span>
             </div>
           </div>
@@ -297,6 +329,14 @@ export default function PrintableCAPBundleSlip({
               ? absentCandidates.map((a) => a.prnNumber).join(", ")
               : "NIL (100% Attendance Recorded)"}
           </div>
+          {notMarkedCandidates.length > 0 && (
+            <div className="mt-2 pt-2 border-t border-dashed border-amber-700 text-[11px] font-bold text-amber-800">
+              NOT MARKED (status pending, excluded from bundles):{" "}
+              <span className="font-mono">
+                {notMarkedCandidates.map((a) => a.prnNumber).join(", ")}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Formal Statutory Signatures */}
