@@ -204,12 +204,15 @@ export type FilterOp =
   | "gte"
   | "lt"
   | "lte"
-  | "in";
+  | "in"
+  /** Field is present and not empty (e.g. deletedAt for the recycle bin). */
+  | "exists";
 
 export interface QueryFilter {
   field: string;
   op?: FilterOp;
-  value: unknown;
+  /** Not needed by the `exists` operator. */
+  value?: unknown;
 }
 
 export interface QueryPlan {
@@ -307,6 +310,8 @@ export function matchesFilter(row: EntityRow, filter: QueryFilter): boolean {
       return Array.isArray(filter.value)
         ? filter.value.some((v) => String(v) === String(value))
         : false;
+    case "exists":
+      return value !== undefined && value !== null && value !== "";
     default:
       return false;
   }

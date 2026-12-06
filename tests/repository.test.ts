@@ -30,6 +30,11 @@ const catalog: Catalog = {
     indexes: ["code"],
     uniqueKeys: [["code"]],
   },
+  stock: {
+    name: "stock",
+    schema: z.object({ item: z.string(), qty: z.number() }),
+    indexes: ["item"],
+  },
   auditLog: {
     name: "auditLog",
     schema: z.looseObject({ id: z.string() }),
@@ -142,6 +147,11 @@ describe("soft delete and restore", () => {
     expect((await repo.get("student", row.id, { includeDeleted: true }))?.deletedAt).toBeTruthy();
     expect((await repo.query("student")).rows).toHaveLength(0);
     expect((await repo.query("student", { includeDeleted: true })).rows).toHaveLength(1);
+    const bin = await repo.query("student", {
+      includeDeleted: true,
+      filters: [{ field: "deletedAt", op: "exists" }],
+    });
+    expect(bin.rows.map((r) => r.id)).toEqual([row.id]);
 
     const deleted = await repo.get<Student>("student", row.id, { includeDeleted: true });
     expect(deleted?.rev).toBe(2);
@@ -186,6 +196,28 @@ describe("global audit", () => {
     ).rejects.toThrow("boom");
     expect(await repo.count("student")).toBe(0);
     expect(await repo.count("auditLog")).toBe(0);
+  });
+
+  it("commits or rolls back multi-table operations together", async () => {
+    const row = await repo.put<Student>("student", { prn: "1202100450", name: "A" });
+
+    await repo.transaction(["student", "stock"], async (tx) => {
+      await tx.update("student", row.id, { marks: 1 });
+      await tx.put("stock", { item: "AB-100", qty: 5 });
+    });
+    expect(await repo.count("stock")).toBe(1);
+
+    await expect(
+      repo.transaction(["student", "stock"], async (tx) => {
+        await tx.update("student", row.id, { marks: 2 });
+        await tx.put("stock", { item: "AB-101", qty: 5 });
+        throw new Error("stock mismatch");
+      })
+    ).rejects.toThrow("stock mismatch");
+
+    // Neither table kept the failed transaction.
+    expect(await repo.count("stock")).toBe(1);
+    expect((await repo.get<Student>("student", row.id))?.marks).toBe(1);
   });
 });
 
