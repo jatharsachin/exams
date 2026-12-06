@@ -2,71 +2,108 @@
 
 [![CI](https://github.com/jatharsachin/exams/actions/workflows/ci.yml/badge.svg)](https://github.com/jatharsachin/exams/actions/workflows/ci.yml)
 
-### High-Density "Trade-Terminal" Architecture for Senior College Examinations
-**Trust:** Dnyaneshwar Gramonnati Mandal  
-**College:** Hon. Balasaheb Jadhav Arts, Commerce & Science College  
-**Location:** Ale, Taluka Junnar, District Pune - 412411 (Estd. 1993, NAAC Accredited)  
-**Center Code:** `0234`  
-**PunCode:** `CAAP014250`  
-**Affiliated University:** Savitribai Phule Pune University (SPPU)
+Examination operations terminal for **Hon. Balasaheb Jadhav Arts, Commerce & Science College, Ale** (Center Code `0234`, PunCode `CAAP014250`), affiliated to Savitribai Phule Pune University.
+
+Next.js 16 · React 19 · TypeScript · Tailwind 4 · IndexedDB · Vitest
 
 ---
 
-## ⚡ Quick Start
+## Quick start (Windows, production)
 
-1. Double-click `Start_EMS.bat` or run:
-   ```bash
-   cd sppu-ems
-   npm run dev
-   ```
-2. Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+1. First time / after code changes: double-click **`Rebuild_EMS.bat`** (`npm install` + `npm run build`).
+2. Double-click **`Start_EMS.bat`** — it builds if `.next/BUILD_ID` is missing or any `src` file is newer, then runs `npm start` and opens http://localhost:3000.
+3. Sign in. **No default PIN is shipped** — the first sign-in sets your PIN.
+4. On a fresh database choose **Start with demo data** (training only) or **Start empty (real exam use)**.
 
----
+Development:
 
-## 🔗 SPPU Official Portals Integration
-
-The application integrates workflows from the official university portals:
-
-| Portal | Direct URL | College Workflow |
-| :--- | :--- | :--- |
-| **SPPU QPD Online** | `https://qpd.unipune.ac.in` | Encrypted university Question Paper Delivery System (QPDS) with CEO OTP tracking & high-speed duplication in strong room |
-| **SPPU Internal Marks** | `https://intmarks.unipune.ac.in` | Continuous assessment (15/30 marks) and practical viva (35/50 marks) export |
-| **SPPU Student Profile (SPS)** | `https://sps.unipune.ac.in` | Hall ticket list import, PRN verification, and exam form seat numbers |
-| **SPPU Central Exam Section** | `https://exam.unipune.ac.in` | Official circulars, standard CBCS timetables, and CAP center dispatch orders |
-| **B.J. College Official Website** | `http://www.bjcollegeale.com` | Institutional faculty, stream, and classroom profiles |
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # vitest
+npx tsc --noEmit
+npm run build
+```
 
 ---
 
-## 🏛️ System Modules
+## Student identity: PRN only
 
-1. **Seating & Conduction (Live Terminal):**
-   - **Anti-Collusion Bench Interleaving:** Automatically splits students into Stream A (Left position on bench) and Stream B (Right position on bench) with differing subject codes (e.g. `CS-351` side-by-side with `BC-301`).
-   - **View Toggle:** Switch between **Table View** (keyboard-first data entry) and **2D Benches** (physical classroom aisle and desk matrix).
-   - **Attendance & Barcode Logging:** Instant one-click toggle for `PRESENT` / `ABSENT` and inline input for 8-digit SPPU main answer sheet serial numbers.
-   - **Official Print Layout:** One-click generation of the SPPU **"Junior Supervisor's Report & Seating Attendance Sheet"** with college header, sign-off blocks, and deadstock account.
-   - **Central Notice Board Master Chart:** Printable porch notice board chart showing Seat Number ranges mapped to Block numbers and Halls.
+PRN is the only student identifier. The legacy `seatNumber` field still exists in the data shape for compatibility, but its value **is the PRN** — the app never invents or adds a separate seat number.
 
-2. **SPPU Data Sync (CSV/Excel Import Engine):**
-   - Direct drag-and-drop file upload for university Hall Ticket CSV/Excel.
-   - Auto-extracts `PRN`, `SEAT_NO`, `NAME`, `COURSE`, and `SUB_CODE`.
-   - Downloadable official **SPPU Excel Template (.xlsx)**.
+---
 
-3. **Master Section (Single Source of Truth):**
-   - **Courses:** B.A., B.Com., B.Sc., B.Sc. (Computer Science), BBA (CA) with CBCS 2019 Pattern mappings.
-   - **Classrooms:** Bench count & student capacity calculator ($Benches \times 2 = Total Seats$).
-   - **Subjects:** Mappings for Theory (70/28) and Practical (35/14) passing schemes with 5-digit SPPU QP Codes.
+## Modules (sidebar order)
 
-4. **Supervisor Management & Anti-Clash Roster:**
-   - 1-room-per-supervisor rule enforcement.
-   - Automatic reliever assignment per floor and cumulative duty tracking.
+**Overview**
+- **Executive Dashboard** — KPIs, Today strip, workflow cards, report launchers.
 
-5. **Internal & Practical Exam Module:**
-   - Continuous internal evaluation and practical viva marks entry.
-   - Dynamic auto-summing ($Internal + Practical = Total$).
-   - **"Export for SPPU Portal"** button generating `.xlsx` matching `intmarks.unipune.ac.in`.
+**Planning (Step 1)**
+- **SPPU Data & Records** — SPPU namelist import (merge/replace review), Paper Summary statement, Hall Ticket Distribution.
+- **Consolidated Timetable** — multi-course date/session timetable, bulk Excel import.
+- **Class-Wise Students** — class roster, enrollment, bulk subject assignment.
+- **Seating Arrangement** — anti-collusion interleaving, 30-per-block cap, same-paper bench warnings, capacity-shortfall alert.
 
-6. **Stationery & Deadstock Register:**
-   - Real-time audit tracking for 32-Page and 24-Page Main Books, Supplements, SPPU Barcode Stickers, and Black Hollow-Craft Security Stickers.
+**Conduction (Step 2)**
+- **Duty Roster & Orders** — supervisor allocation, relievers, duty orders.
+- **Live Block Attendance** — attendance register, rapid PRN entry, exam-day mode, answer-book serials.
+- **Strong Room & Deadstock** — answer book stock ledger, goods inward, handover, reconciliation.
 
-7. **SPPU QPDS Paper Delivery Register:**
-   - Tracks 5-digit university QPDS paper codes (e.g. `52401`, `61201`), strong room download time, CEO password release, printing count in college strong room, and handover to Junior Supervisors.
+**Evaluation & Marks (Step 3)**
+- **Internal Marks Ledger** — internal/practical marks with SPPU range clamping.
+- **SPPU Results** — university result import, pass %, reconciliation against registered candidates.
+
+**Reports & Analysis (Step 4)**
+- **Reports & Printables** — Form 1 (Jr. Supervisor report), CAP Form A bundle slip, notice board, remuneration bill, stock reconciliation, exam cycle summary.
+- **Exam Cycle Dashboard** — phase-wise MIS (papers, candidates, attendance, duties, stock, orders).
+- **Remuneration & Billing** — SPPU rate master, duty-wise bill, printable voucher.
+
+**Registers & Records (Step 5)**
+- **Exam Grievance** · **Photocopy & Revaluation** · **Unfair Means Cases** · **Audit Trail**
+
+**SPPU Quick Links** — external university portals (exam, hall ticket, results, intmarks, SPS).
+
+**Masters & Settings** (top-right gear) — College Profile, Departments, Courses, Classes, Subjects, Staff, Remuneration Rates, Classrooms, User PINs, backup folder, demo → live switch.
+
+### QPDS
+
+**Not implemented.** The QPDS question-paper delivery register described in older documentation does not exist in the current code. Only what is listed above is present.
+
+---
+
+## Where data lives
+
+- **IndexedDB** (`SPPU_EMS_DATABASE`) in this browser profile on this PC. No server, no cloud sync.
+- Demo/live mode is stored as `ems_mode` in localStorage; demo data is tracked in a manifest so switching to live removes only demo-created rows.
+- A 4 MB-capped localStorage fallback exists for browsers where IndexedDB is blocked. Above 4 MB the app refuses the fallback and shows a save-failure banner instead.
+
+## Backup routine (do this daily)
+
+1. Open **Settings (gear) → Auto-backup folder** once and choose a folder (Chromium browsers; the handle is stored in IndexedDB).
+2. The first successful save of each Asia/Kolkata day writes `ems-backup-YYYY-MM-DD.json` to that folder — or downloads it when no folder/permission is available.
+3. Only the newest 7 `ems-backup-YYYY-MM-DD.json` files are pruned; other files in the folder are never touched.
+4. The strip under the navbar shows backup age: green < 12 h, amber 12–24 h, red > 24 h. **Backup now** is always available; **Export Backup** in Settings downloads a full JSON immediately.
+5. Copy the folder to a pen drive / Google Drive regularly. A backup left only on the same PC is not a backup.
+
+## If the PC fails
+
+1. Install the project on a new PC (`Rebuild_EMS.bat`).
+2. Open the app, sign in (set a PIN on the fresh browser).
+3. **Settings → Restore Backup** and choose the latest `ems-backup-YYYY-MM-DD.json`.
+4. Check Masters → College Profile and the Dashboard counts.
+5. PIN accounts are local to the browser and are **not** in the database backup; re-set PINs as needed.
+
+## Known limits
+
+- Single-PC, single-browser data. Multi-user/server sync does not exist.
+- PIN lock is a local deterrent, not a server security boundary.
+- Folder auto-backup needs a Chromium browser (Chrome/Edge) and may ask to re-grant folder permission after a restart; otherwise backups download.
+- Service worker/offline shell works in production builds only.
+- Demo mode is for training; prints carry a DEMO watermark.
+- Windows launchers (`.bat`) only.
+
+## Project docs
+
+- `OPERATOR_GUIDE.md` — मराठी मार्गदर्शक (clerk-facing)
+- `PROGRESS_LOG.md` — phase-by-phase implementation log
+- `AGENTS.md` — repository rules for AI/code agents
