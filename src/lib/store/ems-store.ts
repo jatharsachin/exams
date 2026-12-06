@@ -9,6 +9,11 @@
 
 import { create } from "zustand";
 import type { StudentCandidate } from "../seating-engine";
+import { SPPU_DEFAULT_REMUNERATION_RATES } from "../sample-data";
+import type {
+  DutyAssignmentRecord,
+  RemunerationRateMaster,
+} from "../sample-data";
 
 /** React-style setter: a value or an updater function. */
 export type StateUpdater<T> = T | ((prev: T) => T);
@@ -37,7 +42,17 @@ interface SeatingSlice {
   setIsAttendanceSaved: (value: boolean) => void;
 }
 
-export type EmsStore = StudentsSlice & SeatingSlice;
+// --- Slice 3: duties + remuneration ---------------------------------------
+interface DutiesSlice {
+  dutyAssignments: DutyAssignmentRecord[];
+  remunerationRates: RemunerationRateMaster[];
+  isRosterSaved: boolean;
+  setDutyAssignments: (updater: StateUpdater<DutyAssignmentRecord[]>) => void;
+  setRemunerationRates: (updater: StateUpdater<RemunerationRateMaster[]>) => void;
+  setIsRosterSaved: (value: boolean) => void;
+}
+
+export type EmsStore = StudentsSlice & SeatingSlice & DutiesSlice;
 
 export const useEmsStore = create<EmsStore>((set) => ({
   students: [],
@@ -52,4 +67,17 @@ export const useEmsStore = create<EmsStore>((set) => ({
   setSeatLeftoverAlone: (seatLeftoverAlone) => set({ seatLeftoverAlone }),
   setIsLayoutSaved: (isLayoutSaved) => set({ isLayoutSaved }),
   setIsAttendanceSaved: (isAttendanceSaved) => set({ isAttendanceSaved }),
+
+  dutyAssignments: [],
+  remunerationRates: SPPU_DEFAULT_REMUNERATION_RATES,
+  isRosterSaved: true,
+  setDutyAssignments: (updater) =>
+    set((state) => ({
+      dutyAssignments: applyUpdater(state.dutyAssignments, updater),
+    })),
+  setRemunerationRates: (updater) =>
+    set((state) => ({
+      remunerationRates: applyUpdater(state.remunerationRates, updater),
+    })),
+  setIsRosterSaved: (isRosterSaved) => set({ isRosterSaved }),
 }));

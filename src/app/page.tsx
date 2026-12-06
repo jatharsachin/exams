@@ -268,10 +268,11 @@ export default function ModernSPPUTerminalApp() {
   const [staff, setStaff] = useState<MasterStaff[]>([]);
   const [inventory, setInventory] = useState<InventoryRecord[]>([]);
   const [practicalMarks, setPracticalMarks] = useState<PracticalMarkRecord[]>([]);
-  const [remunerationRates, setRemunerationRates] = useState<RemunerationRateMaster[]>(
-    SPPU_DEFAULT_REMUNERATION_RATES
-  );
-  const [dutyAssignments, setDutyAssignments] = useState<DutyAssignmentRecord[]>([]);
+  // Slice 3 of the Zustand migration: duties + remuneration.
+  const remunerationRates = useEmsStore((s) => s.remunerationRates);
+  const setRemunerationRates = useEmsStore((s) => s.setRemunerationRates);
+  const dutyAssignments = useEmsStore((s) => s.dutyAssignments);
+  const setDutyAssignments = useEmsStore((s) => s.setDutyAssignments);
   const [timetable, setTimetable] = useState<ExamScheduleEntry[]>([]);
   const [paperSummary, setPaperSummary] = useState<PaperSummaryRecord[]>([]);
   const [examResults, setExamResults] = useState<ExamResultRecord[]>([]);
@@ -434,7 +435,8 @@ export default function ModernSPPUTerminalApp() {
 
   // Save Status Flags for Visual Feedback
   const [isMarksSaved, setIsMarksSaved] = useState(true);
-  const [isRosterSaved, setIsRosterSaved] = useState(true);
+  const isRosterSaved = useEmsStore((s) => s.isRosterSaved);
+  const setIsRosterSaved = useEmsStore((s) => s.setIsRosterSaved);
   const [isInventorySaved, setIsInventorySaved] = useState(true);
 
   // Toast Feedback State

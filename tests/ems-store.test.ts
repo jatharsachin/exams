@@ -27,6 +27,20 @@ describe("ems store - attendance + seating slice", () => {
   });
 });
 
+describe("ems store - duties + remuneration slice", () => {
+  it("stores duty rows and rate rows with the same shape", () => {
+    const duty = { id: "d1", staffId: "s1", staffName: "Demo", role: "Junior Supervisor" } as never;
+    const rate = { role: "Junior Supervisor", sessionRate: 150 } as never;
+    useEmsStore.getState().setDutyAssignments([duty]);
+    useEmsStore.getState().setRemunerationRates([rate]);
+    useEmsStore.getState().setIsRosterSaved(false);
+    const state = useEmsStore.getState();
+    expect(state.dutyAssignments).toEqual([duty]);
+    expect(state.remunerationRates).toEqual([rate]);
+    expect(state.isRosterSaved).toBe(false);
+  });
+});
+
 describe("ems store - students slice", () => {
   beforeEach(() => useEmsStore.setState({ students: [] }));
 
