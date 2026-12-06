@@ -1,6 +1,8 @@
 // src/components/sections/services/RevaluationSection.tsx
 "use client";
 
+import { todayIST } from "@/lib/date-utils";
+
 /**
  * Photocopy & Revaluation RECORD register.
  *
@@ -49,7 +51,7 @@ const EMPTY: Partial<RevaluationRecord> = {
   formType: "BOTH",
   status: "INWARDED",
   amountPaid: 0,
-  inwardDate: new Date().toISOString().slice(0, 10),
+  inwardDate: todayIST(),
 };
 
 export default function RevaluationSection({
@@ -111,7 +113,7 @@ export default function RevaluationSection({
       formType: form.formType ?? "BOTH",
       formNumber: form.formNumber?.trim() || undefined,
       amountPaid: Number(form.amountPaid) || 0,
-      inwardDate: form.inwardDate || new Date().toISOString().slice(0, 10),
+      inwardDate: form.inwardDate || todayIST(),
       status: form.status ?? "INWARDED",
       resultDate: form.resultDate?.trim() || undefined,
       remarks: form.remarks?.trim() || undefined,
@@ -119,7 +121,7 @@ export default function RevaluationSection({
     onUpdateRecords(
       editingId ? records.map((r) => (r.id === editingId ? clean : r)) : [clean, ...records]
     );
-    setForm({ ...EMPTY, inwardDate: new Date().toISOString().slice(0, 10) });
+    setForm({ ...EMPTY, inwardDate: todayIST() });
     setEditingId(null);
     setShowForm(false);
     setError("");
@@ -192,7 +194,7 @@ export default function RevaluationSection({
             <button
               type="button"
               onClick={() => {
-                setForm({ ...EMPTY, inwardDate: new Date().toISOString().slice(0, 10) });
+                setForm({ ...EMPTY, inwardDate: todayIST() });
                 setEditingId(null);
                 setShowForm((v) => !v);
                 setError("");

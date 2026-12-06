@@ -1,6 +1,8 @@
 // src/components/sections/services/UnfairMeansSection.tsx
 "use client";
 
+import { todayIST } from "@/lib/date-utils";
+
 /**
  * Unfair Means (UM) case RECORD register.
  *
@@ -48,8 +50,8 @@ const EMPTY: Partial<UnfairMeansCase> = {
   nature: "COPYING",
   status: "REPORTED",
   slot: "MORNING (10:00 - 13:00)",
-  examDate: new Date().toISOString().slice(0, 10),
-  reportedDate: new Date().toISOString().slice(0, 10),
+  examDate: todayIST(),
+  reportedDate: todayIST(),
 };
 
 export default function UnfairMeansSection({
@@ -112,19 +114,19 @@ export default function UnfairMeansSection({
       studentName: safeUpper(form.studentName),
       subjectCode: form.subjectCode.trim(),
       blockNumber: form.blockNumber ? Number(form.blockNumber) : undefined,
-      examDate: form.examDate || new Date().toISOString().slice(0, 10),
+      examDate: form.examDate || todayIST(),
       slot: form.slot || "MORNING (10:00 - 13:00)",
       nature: form.nature ?? "COPYING",
       reportedBy: form.reportedBy.trim(),
       actionTaken: form.actionTaken?.trim() || "Paper seized and candidate reported",
       referenceNo: form.referenceNo.trim(),
-      reportedDate: form.reportedDate || new Date().toISOString().slice(0, 10),
+      reportedDate: form.reportedDate || todayIST(),
       status: form.status ?? "REPORTED",
     };
     onUpdateCases(
       editingId ? cases.map((c) => (c.id === editingId ? clean : c)) : [clean, ...cases]
     );
-    setForm({ ...EMPTY, examDate: new Date().toISOString().slice(0, 10), reportedDate: new Date().toISOString().slice(0, 10) });
+    setForm({ ...EMPTY, examDate: todayIST(), reportedDate: todayIST() });
     setEditingId(null);
     setShowForm(false);
     setError("");
@@ -201,7 +203,7 @@ export default function UnfairMeansSection({
             <button
               type="button"
               onClick={() => {
-                setForm({ ...EMPTY, examDate: new Date().toISOString().slice(0, 10), reportedDate: new Date().toISOString().slice(0, 10) });
+                setForm({ ...EMPTY, examDate: todayIST(), reportedDate: todayIST() });
                 setEditingId(null);
                 setShowForm((v) => !v);
                 setError("");

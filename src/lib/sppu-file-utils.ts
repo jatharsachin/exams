@@ -2,6 +2,7 @@
 import * as XLSX from "xlsx";
 import { StudentCandidate } from "./seating-engine";
 import { safeStr } from "./safe";
+import { todayIST } from "./date-utils";
 import {
   deduplicateCandidates,
   PaperSummaryRecord,
@@ -354,7 +355,7 @@ function normalizeExcelDate(raw: string): string {
   if (/^\d{5}(\.\d+)?$/.test(raw)) {
     const serial = parseFloat(raw);
     const ms = Date.UTC(1899, 11, 30) + Math.round(serial) * 86400000;
-    return new Date(ms).toISOString().slice(0, 10);
+    return todayIST(new Date(ms));
   }
   // yyyy-mm-dd / yyyy/mm/dd
   let m = raw.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
@@ -363,7 +364,7 @@ function normalizeExcelDate(raw: string): string {
   m = raw.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
   if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
   const parsed = Date.parse(raw);
-  if (!Number.isNaN(parsed)) return new Date(parsed).toISOString().slice(0, 10);
+  if (!Number.isNaN(parsed)) return todayIST(new Date(parsed));
   return "";
 }
 

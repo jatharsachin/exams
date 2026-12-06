@@ -1,6 +1,8 @@
 // src/components/sections/audit/StationeryAuditSection.tsx
 "use client";
 
+import { todayIST } from "@/lib/date-utils";
+
 import React, { useMemo, useState } from "react";
 import { reconcileStock } from "@/lib/stock-reconciliation";
 import PrintableStockReconciliation from "@/components/PrintableStockReconciliation";
@@ -68,7 +70,7 @@ const SOURCES = [
 ];
 
 const emptyReceipt: Partial<StockReceiptRecord> = {
-  receiptDate: new Date().toISOString().slice(0, 10),
+  receiptDate: todayIST(),
   itemType: ITEM_TYPES[0],
   quantity: 0,
   source: SOURCES[0],
@@ -77,7 +79,7 @@ const emptyReceipt: Partial<StockReceiptRecord> = {
 };
 
 const emptyIssue: Partial<StockIssueRecord> = {
-  issueDate: new Date().toISOString().slice(0, 10),
+  issueDate: todayIST(),
   itemType: ITEM_TYPES[0],
   quantity: 0,
   issuedToName: "",
@@ -155,7 +157,7 @@ export default function StationeryAuditSection({
     }
     const rec: StockReceiptRecord = {
       id: receiptForm.id ?? `rcp-${Date.now()}-${Math.floor(Math.random() * 999)}`,
-      receiptDate: receiptForm.receiptDate ?? new Date().toISOString().slice(0, 10),
+      receiptDate: receiptForm.receiptDate ?? todayIST(),
       itemType: receiptForm.itemType ?? ITEM_TYPES[0],
       quantity: Number(receiptForm.quantity),
       serialFrom: receiptForm.serialFrom?.trim(),
@@ -186,7 +188,7 @@ export default function StationeryAuditSection({
     }
     const rec: StockIssueRecord = {
       id: issueForm.id ?? `iss-${Date.now()}-${Math.floor(Math.random() * 999)}`,
-      issueDate: issueForm.issueDate ?? new Date().toISOString().slice(0, 10),
+      issueDate: issueForm.issueDate ?? todayIST(),
       examDate: issueForm.examDate ?? "",
       slot: issueForm.slot ?? "",
       itemType: issueForm.itemType ?? ITEM_TYPES[0],

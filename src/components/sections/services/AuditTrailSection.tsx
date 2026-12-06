@@ -1,6 +1,8 @@
 // src/components/sections/services/AuditTrailSection.tsx
 "use client";
 
+import { todayIST } from "@/lib/date-utils";
+
 /**
  * Audit trail — who changed what, when.
  *
@@ -69,7 +71,7 @@ export default function AuditTrailSection({ logs, onUpdateLogs, canClear = false
   }, [logs, search, actionFilter, entityFilter]);
 
   const todayCount = logs.filter(
-    (l) => l.timestamp.slice(0, 10) === new Date().toISOString().slice(0, 10)
+    (l) => todayIST(new Date(l.timestamp)) === todayIST()
   ).length;
 
   const exportCsv = () => {

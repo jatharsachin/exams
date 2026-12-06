@@ -1,3 +1,4 @@
+import { todayIST } from "../date-utils";
 // src/lib/db/validate.ts
 /**
  * Runtime validation for anything that enters the app from outside:
@@ -74,7 +75,7 @@ export function sanitizeDatabaseState(raw: unknown): DatabaseState {
       ? examSession
       : "WINTER_OCT_NOV") as DatabaseState["examSession"],
     slot: (VALID_SLOTS.includes(slot) ? slot : "MORNING (10:00 - 13:00)") as DatabaseState["slot"],
-    examDate: examDate || new Date().toISOString().slice(0, 10),
+    examDate: examDate || todayIST(),
     lastSavedAt: safeStr(src.lastSavedAt) || new Date().toISOString(),
     collegeProfile,
   } as DatabaseState;

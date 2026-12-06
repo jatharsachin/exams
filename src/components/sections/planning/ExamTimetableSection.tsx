@@ -1,6 +1,8 @@
 // src/components/sections/planning/ExamTimetableSection.tsx
 "use client";
 
+import { todayIST } from "@/lib/date-utils";
+
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   Calendar,
@@ -147,7 +149,7 @@ export default function ExamTimetableSection({
     if (period === "CUSTOM") {
       return { rangeFrom: custFrom || "ALL", rangeTo: custTo || "ALL" };
     }
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIST();
     if (period === "TODAY") {
       return { rangeFrom: today, rangeTo: today };
     }
@@ -157,8 +159,8 @@ export default function ExamTimetableSection({
         : (examDates[0] ?? today);
     const d = new Date(anchor + "T00:00:00");
     if (period === "MONTH") {
-      const from = new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10);
-      const to = new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().slice(0, 10);
+      const from = todayIST(new Date(d.getFullYear(), d.getMonth(), 1));
+      const to = todayIST(new Date(d.getFullYear(), d.getMonth() + 1, 0));
       return { rangeFrom: from, rangeTo: to };
     }
     // WEEK: Monday -> Sunday containing the anchor
@@ -168,8 +170,8 @@ export default function ExamTimetableSection({
     const sunday = new Date(monday);
     sunday.setDate(monday.getDate() + 6);
     return {
-      rangeFrom: monday.toISOString().slice(0, 10),
-      rangeTo: sunday.toISOString().slice(0, 10),
+      rangeFrom: todayIST(monday),
+      rangeTo: todayIST(sunday),
     };
   }, [period, custFrom, custTo, examDates]);
 
@@ -177,7 +179,7 @@ export default function ExamTimetableSection({
     period === "ALL"
       ? "All days"
       : period === "TODAY"
-        ? `Today ${formatDateDisplay(new Date().toISOString().slice(0, 10))}`
+        ? `Today ${formatDateDisplay(todayIST())}`
         : period === "WEEK"
         ? `Week ${formatDateDisplay(rangeFrom)} — ${formatDateDisplay(rangeTo)}`
         : period === "MONTH"

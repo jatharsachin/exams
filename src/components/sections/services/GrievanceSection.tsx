@@ -1,6 +1,8 @@
 // src/components/sections/services/GrievanceSection.tsx
 "use client";
 
+import { todayIST } from "@/lib/date-utils";
+
 import React, { useMemo, useState } from "react";
 import {
   MessageSquareWarning,
@@ -113,13 +115,13 @@ export default function GrievanceSection({
       year: form.year || "UG - FIRST YEAR",
       category: form.category ?? "MARKS_MISMATCH",
       description: form.description.trim(),
-      receivedDate: form.receivedDate || new Date().toISOString().slice(0, 10),
+      receivedDate: form.receivedDate || todayIST(),
       status: form.status ?? "OPEN",
       assignedTo: form.assignedTo?.trim(),
       resolutionNote: form.resolutionNote?.trim(),
       resolvedDate:
         form.status === "RESOLVED" || form.status === "REJECTED"
-          ? (form.resolvedDate || new Date().toISOString().slice(0, 10))
+          ? (form.resolvedDate || todayIST())
           : undefined,
     };
     onUpdateGrievances(
@@ -328,7 +330,7 @@ export default function GrievanceSection({
               </span>
               <input
                 type="date"
-                value={form.receivedDate ?? new Date().toISOString().slice(0, 10)}
+                value={form.receivedDate ?? todayIST()}
                 onChange={(e) => setForm({ ...form, receivedDate: e.target.value })}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-brand-600"
               />

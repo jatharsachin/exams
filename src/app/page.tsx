@@ -99,7 +99,7 @@ import {
   exportDatabaseBackup,
   importDatabaseBackup,
 } from "@/lib/storage-utils";
-import { toLocalIso } from "@/lib/date-utils";
+import { toLocalIso, todayIST } from "@/lib/date-utils";
 import {
   EmsMode,
   buildDemoManifest,
@@ -1281,7 +1281,7 @@ export default function ModernSPPUTerminalApp() {
   };
 
   const handleUpdateExamResults = (records: ExamResultRecord[]) => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIST();
     const stamped = records.map((r) => ({
       ...r,
       receivedDate: r.receivedDate || today,

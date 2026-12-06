@@ -1,6 +1,8 @@
 // src/components/sections/orders/PrincipalOrdersSection.tsx
 "use client";
 
+import { todayIST } from "@/lib/date-utils";
+
 import React, { useMemo, useState } from "react";
 import {
   ScrollText,
@@ -118,7 +120,7 @@ export default function PrincipalOrdersSection({
       id: `ord-${Date.now()}-${Math.floor(Math.random() * 999)}`,
       orderNo: nextOrderNumber(orders, academicYear, "BJCA", tag),
       orderType: "DUTY",
-      orderDate: new Date().toISOString().slice(0, 10),
+      orderDate: todayIST(),
       academicYear,
       sessionName,
       cycleId: cycle?.id,
@@ -202,7 +204,7 @@ export default function PrincipalOrdersSection({
           `${tag}-${roleTag(d.role)}`
         ),
         orderType: "DUTY",
-        orderDate: new Date().toISOString().slice(0, 10),
+        orderDate: todayIST(),
         academicYear,
         sessionName,
         cycleId: cycle.id,
@@ -371,7 +373,7 @@ export default function PrincipalOrdersSection({
         id: `ord-${Date.now()}-${type}`,
         orderNo: nextOrderNumber([...orders, ...created], academicYear, "BJCA", tag),
         orderType: type,
-        orderDate: new Date().toISOString().slice(0, 10),
+        orderDate: todayIST(),
         academicYear,
         sessionName,
         cycleId: cycle.id,

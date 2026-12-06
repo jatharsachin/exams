@@ -1,3 +1,4 @@
+import { todayIST } from "../date-utils";
 // src/lib/db/idb.ts
 /**
  * Low-level IndexedDB access for the ERP storage schema (db/schema.ts).
@@ -158,7 +159,7 @@ export async function readAllState(db: IDBDatabase): Promise<LoadedState | null>
     academicYear: (scalars?.academicYear ?? "2026-2027") as DatabaseState["academicYear"],
     examSession: (scalars?.examSession ?? "WINTER_OCT_NOV") as DatabaseState["examSession"],
     slot: (scalars?.slot ?? "MORNING (10:00 - 13:00)") as DatabaseState["slot"],
-    examDate: scalars?.examDate ?? new Date().toISOString().slice(0, 10),
+    examDate: scalars?.examDate ?? todayIST(),
     lastSavedAt: scalars?.lastSavedAt ?? "",
     collegeProfile: profile ?? undefined,
   } as DatabaseState;
