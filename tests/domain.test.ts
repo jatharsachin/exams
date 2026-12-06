@@ -4,6 +4,7 @@ import {
   AcademicYearSchema,
   DocumentSchema,
   HeadOfPassingSchema,
+  HolidaySchema,
   ProgrammeSchema,
   RateVersionSchema,
   RoomSchema,
@@ -14,6 +15,8 @@ import {
   amountInWordsINR,
   formatDateIN,
   formatINR,
+  holidaysBetween,
+  isHoliday,
   parseDateIN,
   rateVersionEffectiveOn,
   roomCapacity,
@@ -189,6 +192,16 @@ describe("people and facilities", () => {
         tags: ["exam"],
       }).success
     ).toBe(true);
+  });
+
+  it("tracks holidays by IST calendar date", () => {
+    const holidays = [
+      HolidaySchema.parse({ id: "h1", date: "2026-10-02", name: "Gandhi Jayanti", type: "PUBLIC" }),
+      HolidaySchema.parse({ id: "h2", date: "2026-10-20", name: "College day", type: "COLLEGE" }),
+    ];
+    expect(isHoliday(holidays, "2026-10-02")).toBe(true);
+    expect(isHoliday(holidays, "2026-10-03")).toBe(false);
+    expect(holidaysBetween(holidays, "2026-10-01", "2026-10-05").map((h) => h.id)).toEqual(["h1"]);
   });
 });
 

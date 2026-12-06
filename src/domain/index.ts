@@ -7,4 +7,5 @@ export * from "./exam-cycle";
 export * from "./approval";
 export * from "./people";
 export * from "./facilities";
+export * from "./calendar";
 export * from "./formats";
