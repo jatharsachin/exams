@@ -44,6 +44,20 @@ import {
 } from "./schema";
 
 const FALLBACK_KEY = "sppu_ems_fallback";
+/** localStorage fallback is only allowed for payloads up to 4 MB. */
+export const LOCAL_STORAGE_LIMIT_BYTES = 4 * 1024 * 1024;
+
+/** UTF-8 byte length of a serialised payload. */
+export function payloadByteLength(text: string): number {
+  return typeof TextEncoder !== "undefined"
+    ? new TextEncoder().encode(text).length
+    : text.length * 2;
+}
+
+/** False when the payload must NOT be written to the localStorage fallback. */
+export function payloadFitsLocalStorage(json: string): boolean {
+  return payloadByteLength(json) <= LOCAL_STORAGE_LIMIT_BYTES;
+}
 
 /** natural key -> stored row (per entity). Rebuilt on every load. */
 const snapshots = new Map<EntityField, EntitySnapshot>();
@@ -199,7 +213,7 @@ export function persistDatabaseState(state: DatabaseState): Promise<boolean> {
         throw err;
       }
     } catch (err) {
-      console.warn("IndexedDB save failed, using localStorage fallback", err);
+      console.warn("IndexedDB save failed; attempting localStorage fallback", err);
       return persistToLocalStorage(state);
     }
   });
@@ -208,7 +222,16 @@ export function persistDatabaseState(state: DatabaseState): Promise<boolean> {
 function persistToLocalStorage(state: DatabaseState): boolean {
   try {
     if (typeof window === "undefined") return false;
-    window.localStorage.setItem(FALLBACK_KEY, JSON.stringify(state));
+    const json = JSON.stringify(state);
+    // Never silently truncate or overwrite a good fallback with a payload the
+    // browser cannot hold: the caller shows the save-failure banner instead.
+    if (!payloadFitsLocalStorage(json)) {
+      console.warn(
+        `localStorage fallback refused: payload is ${Math.round(payloadByteLength(json) / 1048576)} MB (limit 4 MB)`
+      );
+      return false;
+    }
+    window.localStorage.setItem(FALLBACK_KEY, json);
     return true;
   } catch (e) {
     console.warn("Storage quota exceeded in localStorage fallback", e);

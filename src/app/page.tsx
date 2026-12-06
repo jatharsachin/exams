@@ -115,6 +115,7 @@ import {
 import FirstRunSetup from "@/components/FirstRunSetup";
 import DemoModeBanner from "@/components/DemoModeBanner";
 import SwitchToLiveModal from "@/components/SwitchToLiveModal";
+import SaveFailureBanner from "@/components/SaveFailureBanner";
 import UserPinManagerModal from "@/components/UserPinManagerModal";
 import BackupStatusStrip from "@/components/BackupStatusStrip";
 import {
@@ -581,6 +582,8 @@ export default function ModernSPPUTerminalApp() {
   const backupDirRef = useRef<FileSystemDirectoryHandle | null>(null);
   const autoBackupBusyRef = useRef(false);
   const [lastSaveOkAt, setLastSaveOkAt] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "failed">("saved");
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   /**
    * Seeds the fictional demo dataset AND records the natural keys of every
@@ -830,6 +833,10 @@ export default function ModernSPPUTerminalApp() {
 
   // Auto-Persist Helper (memoized so the debounced auto-save effect always sees fresh state)
   const triggerDatabaseSave = useCallback(async (): Promise<boolean> => {
+    setSaveStatus("saving");
+    let lastError = "Could not write to browser storage.";
+    // 3 attempts with backoff, then the persistent failure banner.
+    for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const ok = await persistDatabaseState({
         students,
@@ -861,12 +868,24 @@ export default function ModernSPPUTerminalApp() {
         examDate,
         lastSavedAt: new Date().toISOString(),
       });
-      if (ok) setLastSaveOkAt(new Date().toISOString());
-      return ok;
+      if (ok) {
+        setSaveStatus("saved");
+        setSaveError(null);
+        setLastSaveOkAt(new Date().toISOString());
+        return true;
+      }
+      lastError = "Browser storage refused the write (quota full or storage unavailable).";
     } catch (err) {
-      console.error("Error auto-saving state:", err);
-      return false;
+      lastError = err instanceof Error ? err.message : String(err);
+      console.error(`Error auto-saving state (attempt ${attempt + 1}/3):`, err);
     }
+    if (attempt < 2) {
+      await new Promise((resolve) => setTimeout(resolve, [500, 1500, 3000][attempt]));
+    }
+    }
+    setSaveStatus("failed");
+    setSaveError(lastError);
+    return false;
   }, [
     students,
     rooms,
@@ -1939,6 +1958,8 @@ export default function ModernSPPUTerminalApp() {
         onManagePins={
           session.role === "ADMIN" ? () => setShowPinManager(true) : undefined
         }
+        saveStatus={saveStatus}
+        lastSavedAt={lastSaveOkAt}
       />
 
       <BackupStatusStrip
@@ -1946,6 +1967,14 @@ export default function ModernSPPUTerminalApp() {
         folderName={backupFolderName}
         onBackupNow={() => void runBackup(true)}
       />
+
+      {saveStatus === "failed" && (
+        <SaveFailureBanner
+          message={saveError}
+          onRetry={() => void triggerDatabaseSave()}
+          onBackup={handleExportBackup}
+        />
+      )}
 
       {installMode === "demo" && (
         <DemoModeBanner onSwitchToLive={() => setShowSwitchLive(true)} />

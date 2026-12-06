@@ -63,6 +63,18 @@ interface TopNavbarProps {
   onChooseBackupFolder?: () => void;
   /** Admin-only: reset a forgotten user PIN. */
   onManagePins?: () => void;
+  /** Live save indicator for the navbar dot. */
+  saveStatus?: "saved" | "saving" | "failed";
+  lastSavedAt?: string | null;
+}
+
+function relativeSaved(iso: string | null | undefined, now: number): string {
+  if (!iso) return "Not saved yet";
+  const seconds = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 1000));
+  if (seconds < 60) return `Saved ${seconds}s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `Saved ${minutes}m ago`;
+  return `Saved ${Math.floor(minutes / 60)}h ago`;
 }
 
 export default function TopNavbar({
@@ -91,12 +103,21 @@ export default function TopNavbar({
   backupFolderName,
   onChooseBackupFolder,
   onManagePins,
+  saveStatus = "saved",
+  lastSavedAt,
   }: TopNavbarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const settingsMenuRef = useRef<HTMLDivElement>(null);
   const sessionMenuRef = useRef<HTMLDivElement>(null);
+
+  // Live save dot: re-renders every 10 s so "Saved 42s ago" stays truthful.
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNowTick(Date.now()), 10_000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -214,6 +235,33 @@ export default function TopNavbar({
 
       {/* 2. RIGHT: Universal Search, Session Selector, Year End, Notifications, Savitribai Phule Pune University Portal & Settings */}
       <div className="flex items-center gap-2.5">
+        {/* Save-status dot: Saved Xs ago / Saving / SAVE FAILED */}
+        <div
+          className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold whitespace-nowrap ${
+            saveStatus === "failed"
+              ? "bg-rose-50 text-rose-700 border-rose-200"
+              : saveStatus === "saving"
+              ? "bg-amber-50 text-amber-700 border-amber-200"
+              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+          }`}
+          title="Database save status"
+        >
+          <span
+            className={`h-2 w-2 rounded-full ${
+              saveStatus === "failed"
+                ? "bg-rose-500"
+                : saveStatus === "saving"
+                ? "bg-amber-500 animate-pulse"
+                : "bg-emerald-500"
+            }`}
+          />
+          {saveStatus === "failed"
+            ? "SAVE FAILED"
+            : saveStatus === "saving"
+            ? "Saving…"
+            : relativeSaved(lastSavedAt, nowTick)}
+        </div>
+
         {/* Universal Search Bar Pill with Ctrl+K shortcut */}
         <div className="relative hidden md:flex items-center">
           <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
@@ -527,8 +575,13 @@ export default function TopNavbar({
               <div className={`border-t pt-2 space-y-2 ${"border-slate-100"}`}>
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
                   <span>Database Operations</span>
-                  <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                    <ShieldCheck size={11} /> Saved
+                  <span
+                    className={`font-semibold flex items-center gap-1 ${
+                      saveStatus === "failed" ? "text-rose-700" : "text-emerald-700"
+                    }`}
+                  >
+                    <ShieldCheck size={11} />{" "}
+                    {saveStatus === "failed" ? "Save failed" : saveStatus === "saving" ? "Saving…" : "Saved"}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
