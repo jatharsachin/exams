@@ -93,3 +93,37 @@ committed. If a task is reverted, note the reason on its line.
   (`src/data/dexie-driver.ts(101,51)`). My last commit was verified with an isolated
   tsconfig excluding `src/data` (tsc 0) and `npx vitest run` (160/160). After the other
   work is finished, re-run the full gate before continuing.
+
+## Consolidation (06/12/2026)
+
+The shared tree is consolidated: the full gate is green
+(`npx tsc --noEmit` 0, `npx vitest run` 327+ passed, `npm run build` OK).
+The earlier note above is kept as history only.
+
+- [x] C1 Prompt overlap resolved; no conflict markers or duplicate modules left
+- [x] C2 Repository boundary enforced by `tests/architecture.test.ts`; browser
+  storage access moved out of `page.tsx` / `BackupIntegrityPanel`
+- [x] C3 Envelope on every entity, effective-dated verified masters, verified migration
+- [x] C4 Master Data Hub (A–N tabs, CRUD, import/export, diff, history, where-used,
+  deactivate) and the statutory rate gate on bill printing
+- [x] C5 Session lifecycle wired end-to-end (`src/data/cycle.ts` +
+  `SessionLifecyclePanel`), masters completeness gate on stage advance
+- [x] C6 Modules present and routed (see README module list)
+- [x] C7 Column chooser, saved filters, bulk select/export, mobile card table,
+  EN/मराठी label toggle
+- [x] C8 Safety features verified (first-run demo/live, training DB, persist, 7-day
+  backup, zip restore test, save-failure banner, PIN lockout/idle lock, privacy)
+- [x] C9 Perf harness runs (`npm run perf`), docs/PERF.md regenerated
+- [x] C10 CI + tests for migrations, repository, registry, masters, merge, seating,
+  duty fairness/no-own-subject, marks lock, remuneration rate versions, SGPA,
+  QP/AB balancing, Excel validation
+- [x] C11 README / Marathi operator guide / architecture, masters, data map, perf docs
+- [x] C12 Final verification and `CONSOLIDATION_REPORT.md`
+
+Still open (documented, not silently skipped):
+
+- [ ] F1 Legacy section dropdowns/rate tables still read hydrated state instead of
+  masters (the Master Data Hub itself is fully registry-driven)
+- [ ] F2 Legacy page still hydrates whole collections into React state; module-by-module
+  live-query rewiring is required for the 10k+ in-memory goal (paging, virtual tables,
+  chunked import and worker seating are already in place)

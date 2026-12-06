@@ -6,15 +6,15 @@ Budgets enforced at 10 000 students: first screen < 2000 ms, PRN lookup < 100 ms
 
 | Operation | 10,000 students | 25,000 students | 50,000 students |
 |---|---:|---:|---:|
-| Import (students + marks) | 3078.2 ms | 8952 ms | 23883.4 ms |
-| PRN lookup | 2 ms | 2.3 ms | 3.5 ms |
-| Name search | 9.2 ms | 5.1 ms | 6.5 ms |
-| First screen (50 rows) | 8.3 ms | 12.2 ms | 20.8 ms |
-| Seating generation | 49.4 ms | 150.8 ms | 245.7 ms |
-| Attendance bulk update | 30.4 ms | 49.5 ms | 57.5 ms |
-| Result analysis | 356.3 ms | 1526 ms | 4996.7 ms |
-| Backup export (NDJSON) | 409.2 ms | 1665.3 ms | 5678.6 ms |
-| Restore into new DB | 1072.5 ms | 5360.1 ms | 21580.7 ms |
+| Import (students + marks) | 2923.5 ms | 9208 ms | 22264.6 ms |
+| PRN lookup | 2 ms | 2.4 ms | 3.4 ms |
+| Name search | 8.9 ms | 4.8 ms | 7.4 ms |
+| First screen (50 rows) | 8.8 ms | 12.2 ms | 20.6 ms |
+| Seating generation | 47.7 ms | 119.7 ms | 240 ms |
+| Attendance bulk update | 22.9 ms | 34.7 ms | 51.3 ms |
+| Result analysis | 341.5 ms | 1380.8 ms | 5117.9 ms |
+| Backup export (NDJSON) | 398 ms | 1576.7 ms | 5410.6 ms |
+| Restore into new DB | 1060.1 ms | 4820.4 ms | 20646.8 ms |
 | Rows (students / marks) | 10,000 / 60,000 | 25,000 / 1,50,000 | 50,000 / 3,00,000 |
 
 The in-memory driver is the worst case for indexed queries (it scans); IndexedDB uses the registry indexes, so PRN lookups and prefix searches are faster in the browser. Seating, analysis and backup are pure computation and match the browser.

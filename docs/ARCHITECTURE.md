@@ -120,6 +120,34 @@ row marks the version applied. On any mismatch no marker is written, the old
 database stays active and the UI shows the red banner. The old database is
 only deleted by an explicit typed confirmation.
 
+## Exam session lifecycle
+
+The ten-stage SPPU cycle (`PLANNING → … → CLOSED`) is a pure state machine in
+`src/domain/exam-cycle.ts`. `src/data/cycle.ts` is its repository layer:
+
+- one plan per session is stored as an `appSetting` value (`examCycle:<id>`),
+  validated by `ExamCyclePlanSchema` on every read and written with the row's
+  `rev` (no stale overwrite),
+- advancing is blocked by open required checklist items **and** by
+  `sessionCompleteness()` (institution, letterhead, programmes, subjects,
+  lookups, staff, rooms, verified effective rates, templates),
+- the session row's `stage` is kept in step, and closing sets
+  `stage = CLOSED` + `closedAt`, which makes every mutating screen read-only,
+- every mutation is a repository write, so it lands in the audit log.
+
+The `SessionLifecyclePanel` on the Exam Cycle Dashboard drives it.
+
+## Enforced boundaries
+
+`tests/architecture.test.ts` scans `src/` and fails when:
+
+- Dexie is imported outside `src/data/`,
+- IndexedDB or localStorage is touched outside the storage owners
+  (`src/data`, the legacy `src/lib/db` driver, `src/lib/backup.ts` and the
+  local PIN lock in `src/lib/auth.ts`),
+- an app module imports the legacy persistence engine directly,
+- a sidebar entry points at a screen the app shell does not render.
+
 ## Backup / restore
 
 `src/data/backup-archive.ts` exports one NDJSON file per table into a single
