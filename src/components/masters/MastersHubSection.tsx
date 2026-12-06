@@ -35,13 +35,15 @@ import { useSessionCompleteness } from "@/data/use-masters";
 import MasterCrudTable from "./MasterCrudTable";
 import MasterPackPanel from "./MasterPackPanel";
 import RolloverWizard from "./RolloverWizard";
+import BackupIntegrityPanel from "./BackupIntegrityPanel";
+import MigrationScreen from "@/components/MigrationScreen";
 import type { ActorProp } from "./MasterFormModal";
 import type { CustomFieldDef } from "@/data/custom-fields";
 import { COLLEGE_PROFILE } from "@/lib/sample-data";
 import { effectiveVersions } from "@/data/masters";
 import { todayIST } from "@/lib/date-utils";
 
-type HubTab = "A" | "B" | "C" | "D" | "E" | "F" | "G";
+type HubTab = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I";
 
 const TABS: Array<{ key: HubTab; label: string; mode: string }> = [
   { key: "A", label: "A Institution", mode: "Institution" },
@@ -51,6 +53,8 @@ const TABS: Array<{ key: HubTab; label: string; mode: string }> = [
   { key: "E", label: "E Lookups", mode: "Dropdown lists" },
   { key: "F", label: "F Templates", mode: "Letters & orders" },
   { key: "G", label: "G Import/Export", mode: "Excel · Master Pack" },
+  { key: "H", label: "H Backup & Integrity", mode: "Backup · restore · integrity" },
+  { key: "I", label: "I Migration", mode: "Old database → new engine" },
 ];
 
 function EntityChips({
@@ -458,6 +462,8 @@ export default function MastersHubSection({
           )}
 
           {tab === "G" && <MasterPackPanel customFields={customFields} />}
+          {tab === "H" && <BackupIntegrityPanel />}
+          {tab === "I" && <MigrationScreen />}
         </div>
       </div>
 
