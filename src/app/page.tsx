@@ -267,7 +267,11 @@ export default function ModernSPPUTerminalApp() {
   const [subjects, setSubjects] = useState<MasterSubject[]>([]);
   const [staff, setStaff] = useState<MasterStaff[]>([]);
   const [inventory, setInventory] = useState<InventoryRecord[]>([]);
-  const [practicalMarks, setPracticalMarks] = useState<PracticalMarkRecord[]>([]);
+  // Slice 4 of the Zustand migration: marks + results.
+  const practicalMarks = useEmsStore((s) => s.practicalMarks);
+  const setPracticalMarks = useEmsStore((s) => s.setPracticalMarks);
+  const examResults = useEmsStore((s) => s.examResults);
+  const setExamResults = useEmsStore((s) => s.setExamResults);
   // Slice 3 of the Zustand migration: duties + remuneration.
   const remunerationRates = useEmsStore((s) => s.remunerationRates);
   const setRemunerationRates = useEmsStore((s) => s.setRemunerationRates);
@@ -275,7 +279,6 @@ export default function ModernSPPUTerminalApp() {
   const setDutyAssignments = useEmsStore((s) => s.setDutyAssignments);
   const [timetable, setTimetable] = useState<ExamScheduleEntry[]>([]);
   const [paperSummary, setPaperSummary] = useState<PaperSummaryRecord[]>([]);
-  const [examResults, setExamResults] = useState<ExamResultRecord[]>([]);
   // Editable college identity (Masters -> College Profile)
   const [collegeProfile, setCollegeProfile] = useState<CollegeProfile>({
     ...COLLEGE_PROFILE,
@@ -434,7 +437,8 @@ export default function ModernSPPUTerminalApp() {
   const [pendingFlush, setPendingFlush] = useState(false);
 
   // Save Status Flags for Visual Feedback
-  const [isMarksSaved, setIsMarksSaved] = useState(true);
+  const isMarksSaved = useEmsStore((s) => s.isMarksSaved);
+  const setIsMarksSaved = useEmsStore((s) => s.setIsMarksSaved);
   const isRosterSaved = useEmsStore((s) => s.isRosterSaved);
   const setIsRosterSaved = useEmsStore((s) => s.setIsRosterSaved);
   const [isInventorySaved, setIsInventorySaved] = useState(true);

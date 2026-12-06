@@ -12,6 +12,8 @@ import type { StudentCandidate } from "../seating-engine";
 import { SPPU_DEFAULT_REMUNERATION_RATES } from "../sample-data";
 import type {
   DutyAssignmentRecord,
+  ExamResultRecord,
+  PracticalMarkRecord,
   RemunerationRateMaster,
 } from "../sample-data";
 
@@ -52,7 +54,17 @@ interface DutiesSlice {
   setIsRosterSaved: (value: boolean) => void;
 }
 
-export type EmsStore = StudentsSlice & SeatingSlice & DutiesSlice;
+// --- Slice 4: marks + results ----------------------------------------------
+interface MarksSlice {
+  practicalMarks: PracticalMarkRecord[];
+  examResults: ExamResultRecord[];
+  isMarksSaved: boolean;
+  setPracticalMarks: (updater: StateUpdater<PracticalMarkRecord[]>) => void;
+  setExamResults: (updater: StateUpdater<ExamResultRecord[]>) => void;
+  setIsMarksSaved: (value: boolean) => void;
+}
+
+export type EmsStore = StudentsSlice & SeatingSlice & DutiesSlice & MarksSlice;
 
 export const useEmsStore = create<EmsStore>((set) => ({
   students: [],
@@ -80,4 +92,15 @@ export const useEmsStore = create<EmsStore>((set) => ({
       remunerationRates: applyUpdater(state.remunerationRates, updater),
     })),
   setIsRosterSaved: (isRosterSaved) => set({ isRosterSaved }),
+
+  practicalMarks: [],
+  examResults: [],
+  isMarksSaved: true,
+  setPracticalMarks: (updater) =>
+    set((state) => ({
+      practicalMarks: applyUpdater(state.practicalMarks, updater),
+    })),
+  setExamResults: (updater) =>
+    set((state) => ({ examResults: applyUpdater(state.examResults, updater) })),
+  setIsMarksSaved: (isMarksSaved) => set({ isMarksSaved }),
 }));

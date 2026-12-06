@@ -41,6 +41,31 @@ describe("ems store - duties + remuneration slice", () => {
   });
 });
 
+describe("ems store - marks + results slice", () => {
+  it("stores marks and results rows through value and updater setters", () => {
+    const mark = {
+      seatNo: "1",
+      prnNumber: "1",
+      studentName: "Demo Candidate",
+      batch: "B1",
+      subjectCode: "CS-351",
+      internalTest: 10,
+      practicalExam: 32,
+      total: 42,
+      isLocked: false,
+    };
+    const result = { prnNumber: "1", seatNumber: "1", studentName: "Demo", result: "PASS" } as never;
+    useEmsStore.getState().setPracticalMarks([mark]);
+    useEmsStore.getState().setPracticalMarks((prev) => [...prev, { ...mark, total: 40 }]);
+    useEmsStore.getState().setExamResults([result]);
+    useEmsStore.getState().setIsMarksSaved(false);
+    const state = useEmsStore.getState();
+    expect(state.practicalMarks).toHaveLength(2);
+    expect(state.examResults).toEqual([result]);
+    expect(state.isMarksSaved).toBe(false);
+  });
+});
+
 describe("ems store - students slice", () => {
   beforeEach(() => useEmsStore.setState({ students: [] }));
 
