@@ -454,6 +454,15 @@ export const AppSettingSchema = z.object({
   value: z.unknown(),
 });
 
+/** Remembered Excel column mapping per import source (X1). */
+export const ImportProfileSchema = z.object({
+  source: TextSchema,
+  headers: z.array(z.string()).default([]),
+  /** normalised header -> registry field key */
+  mapping: z.record(z.string(), z.string()).default({}),
+  lastUsedAt: z.string().optional(),
+});
+
 export const MigrationLogSchema = z.object({
   source: TextSchema,
   target: TextSchema,
@@ -1049,6 +1058,21 @@ register(
       F("durationMs", "Duration (ms)", "number"),
       F("message", "Message", "textarea"),
       F("at", "At", "datetime"),
+    ],
+  })
+);
+
+register(
+  entity("importProfile", "Import Profile", "आयात प्रोफाइल", ImportProfileSchema, {
+    group: "system",
+    labelField: "source",
+    indexes: ["source"],
+    uniqueKeys: [["source"]],
+    fields: [
+      F("source", "Source", "text", { required: true }),
+      F("headers", "Headers", "json"),
+      F("mapping", "Column mapping", "json"),
+      F("lastUsedAt", "Last used at", "datetime"),
     ],
   })
 );

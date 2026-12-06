@@ -20,7 +20,7 @@ committed. If a task is reverted, note the reason on its line.
 - [x] D10 Multi-PC export/merge changes with conflict review
 - [x] D11 Rewire existing modules to repository + registry (persistence boundary; remaining screen-level dropdown rewiring tracked below)
 - [x] D12 Documentation (ARCHITECTURE, MASTERS, README, OPERATOR_GUIDE)
-- [ ] X1 Saved import profiles
+- [x] X1 Saved import profiles
 - [ ] X2 Fuzzy name/PRN matching
 - [x] X3 Data quality dashboard
 - [x] X4 Privacy (masking, export permissions, audit)

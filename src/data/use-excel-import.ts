@@ -22,6 +22,7 @@ export interface ExcelImportState {
   fileName?: string;
   payloads?: Array<Record<string, unknown>>;
   unknownHeaders?: string[];
+  headers?: string[];
   errors?: Array<{ rowNumber: number; message: string }>;
   message?: string;
 }
@@ -93,6 +94,7 @@ export function useExcelImport() {
           fileName: message.fileName,
           payloads: message.payloads,
           unknownHeaders: message.unknownHeaders,
+          headers: message.headers,
           errors: message.errors,
           done: message.total,
           total: message.total,

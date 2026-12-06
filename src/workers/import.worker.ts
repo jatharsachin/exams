@@ -28,6 +28,7 @@ export type ImportWorkerResponse =
       fileName: string;
       payloads: Array<Record<string, unknown>>;
       unknownHeaders: string[];
+      headers: string[];
       errors: Array<{ rowNumber: number; message: string }>;
       total: number;
     }
@@ -50,6 +51,7 @@ self.onmessage = (event: MessageEvent<ImportWorkerRequest>) => {
 
       const entity = REGISTRY[request.entity];
       if (!entity) throw new Error(`Unknown entity ${request.entity}`);
+      const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))];
       const { payloads, unknownHeaders } = excelRowsToPayloads(rows, entity);
 
       const valid: Array<Record<string, unknown>> = [];
@@ -85,6 +87,7 @@ self.onmessage = (event: MessageEvent<ImportWorkerRequest>) => {
         fileName: request.fileName,
         payloads: valid,
         unknownHeaders,
+        headers,
         errors,
         total: payloads.length,
       });

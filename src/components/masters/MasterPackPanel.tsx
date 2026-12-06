@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useExcelImport } from "@/data/use-excel-import";
 import { getRepository } from "@/data";
-import { MASTER_ENTITIES, REGISTRY } from "@/data/registry";
+import { MASTER_ENTITIES, REGISTRY, importColumnMap } from "@/data/registry";
 import type { EntityRow, QueryPage } from "@/data/repository";import {
   buildMasterPack,
   diffMasterPack,
@@ -35,6 +35,13 @@ import type { EntityRow, QueryPage } from "@/data/repository";import {
 import type { CustomFieldDef } from "@/data/custom-fields";
 import { auditExport } from "@/lib/privacy";
 import type { ActorProp } from "./MasterFormModal";
+import {
+  diffHeaders,
+  loadImportProfile,
+  mappingFromHeaders,
+  saveImportProfile,
+  type HeaderDiff,
+} from "@/data/import-profiles";
 
 type Pending =
   | {
@@ -50,6 +57,8 @@ type Pending =
       diff: EntityDiff;
       payloads: Array<Record<string, unknown>>;
       unknownHeaders: string[];
+      headers: string[];
+      mapping: Record<string, string>;
     };
 
 async function readAll(entity: string): Promise<EntityRow[]> {
@@ -89,6 +98,7 @@ export default function MasterPackPanel({
   const [progress, setProgress] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [profileWarning, setProfileWarning] = useState<HeaderDiff | null>(null);
   const jsonInput = useRef<HTMLInputElement>(null);
   const excelInput = useRef<HTMLInputElement>(null);
   const excelImport = useExcelImport();
@@ -216,6 +226,12 @@ export default function MasterPackPanel({
         });
         diff.counts.invalid++;
       }
+      // X1: compare the columns with the remembered profile for this source.
+      const headers = state.headers ?? [];
+      const mapping = mappingFromHeaders(headers, importColumnMap(targetEntity));
+      const profile = await loadImportProfile(getRepository(), targetEntity);
+      const headerDiff = profile ? diffHeaders(profile.headers, headers) : null;
+      setProfileWarning(headerDiff?.changed ? headerDiff : null);
       setPending({
         kind: "excel",
         fileName: state.fileName ?? "import.xlsx",
@@ -223,6 +239,8 @@ export default function MasterPackPanel({
         diff,
         payloads,
         unknownHeaders: state.unknownHeaders ?? [],
+        headers,
+        mapping,
       });
     })();
   }, [excelImport.state, entity]);
@@ -233,7 +251,7 @@ export default function MasterPackPanel({
     setError(null);
     setProgress("Starting…");
     const repo = getRepository();
-    const actor = { name: "Exam Clerk", role: "Exam Clerk" };
+    const writeActor = actor ?? { name: "Exam Clerk", role: "Exam Clerk" };
     let applied = 0;
     let conflicts = 0;
     try {
@@ -262,7 +280,7 @@ export default function MasterPackPanel({
               await repo.put(
                 diff.entity,
                 { ...row.after, id: before.id },
-                { actor, expectedRev: before.rev }
+                { actor: writeActor, expectedRev: before.rev }
               );
               applied++;
             } catch {
@@ -282,7 +300,7 @@ export default function MasterPackPanel({
             pending.entity,
             fresh.map((r) => r.after),
             {
-              actor,
+              actor: writeActor,
               chunkSize: 500,
               onProgress: (n) => setProgress(`${pending.entity}: ${done + n}/${total}`),
             }
@@ -294,7 +312,7 @@ export default function MasterPackPanel({
           const before = row.before as EntityRow;
           try {
             await repo.update(pending.entity, before.id, row.after, {
-              actor,
+              actor: writeActor,
               expectedRev: before.rev,
             });
             applied++;
@@ -308,6 +326,19 @@ export default function MasterPackPanel({
       setMessage(
         `Applied ${applied} row(s)${conflicts ? ` · ${conflicts} stale row(s) rejected` : ""}.`
       );
+      if (pending.kind === "excel") {
+        // X1: remember this source's columns for the next session.
+        await saveImportProfile(
+          getRepository(),
+          {
+            source: pending.entity,
+            headers: pending.headers,
+            mapping: pending.mapping,
+          },
+          writeActor
+        );
+        setProfileWarning(null);
+      }
       setPending(null);
       excelImport.reset();
     } catch (err) {
@@ -448,6 +479,17 @@ export default function MasterPackPanel({
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-800 flex items-center gap-1.5">
           <AlertTriangle size={13} /> {error}
+        </div>
+      )}
+      {profileWarning && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800 flex items-start gap-1.5">
+          <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+          <span>
+            Columns changed since the last import of this source
+            {profileWarning.added.length > 0 && ` · added: ${profileWarning.added.join(", ")}`}
+            {profileWarning.removed.length > 0 && ` · removed: ${profileWarning.removed.join(", ")}`}
+            . Check the mapping before applying.
+          </span>
         </div>
       )}
       {progress && (
