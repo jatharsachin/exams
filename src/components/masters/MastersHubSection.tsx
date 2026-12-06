@@ -31,6 +31,8 @@ import {
   type RegisteredEntity,
 } from "@/data/registry";
 import { useRepositoryQuery } from "@/data/hooks";
+import { getRepository } from "@/data";
+import { seedDefaultMasters } from "@/data/seed-masters";
 import { useSessionCompleteness } from "@/data/use-masters";
 import MasterCrudTable from "./MasterCrudTable";
 import MasterPackPanel from "./MasterPackPanel";
@@ -208,6 +210,7 @@ export default function MastersHubSection({
   const [lookupList, setLookupList] = useState("");
   const [customTarget, setCustomTarget] = useState("student");
   const [rolloverOpen, setRolloverOpen] = useState(false);
+  const [seedMessage, setSeedMessage] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const customFields = useCustomFieldDefs();
   const completeness = useSessionCompleteness(refreshKey);
@@ -265,8 +268,33 @@ export default function MastersHubSection({
           >
             <RotateCcw size={12} /> Rollover
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              void seedDefaultMasters(getRepository(), actor).then((result) => {
+                setSeedMessage(
+                  result.skipped
+                    ? "Masters already have data — nothing was seeded."
+                    : `Seeded ${result.lookups} lookup values and ${result.rates} UNVERIFIED rates. Verify rates in D Rules & Rates.`
+                );
+                bump();
+              });
+            }}
+            className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 text-[10px] font-bold hover:bg-slate-50"
+          >
+            Seed defaults
+          </button>
         </div>
       </div>
+
+      {seedMessage && (
+        <div className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-[11px] text-brand-800 flex items-center justify-between">
+          <span>{seedMessage}</span>
+          <button type="button" onClick={() => setSeedMessage(null)} className="font-bold">
+            ×
+          </button>
+        </div>
+      )}
 
       {completeness && !completeness.ok && (
         <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3">

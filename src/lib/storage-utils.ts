@@ -2,11 +2,13 @@
 /**
  * Public storage API of the examination system.
  *
- * The implementation lives in `src/lib/db/`:
- *   - db/schema.ts  — one IndexedDB object store per collection + indexes
- *   - db/diff.ts    — incremental write planner (only changed rows are saved)
- *   - db/idb.ts     — open/upgrade/migrate + legacy (v1) blob migration
- *   - db/persist.ts — load/save/health/reset with a serialised write queue
+ * As of D11 the legacy `DatabaseState` is persisted THROUGH the repository
+ * layer (`src/data/legacy-state.ts`), not by talking to IndexedDB directly:
+ *   - first run: the old database is copied read-only into the new engine
+ *     (verified; on failure the old database stays active),
+ *   - every collection is stored as `legacy<Store>` rows with the standard
+ *     envelope, scalars/profile in `appSetting`,
+ *   - saves are incremental and removals are soft deletes.
  *
  * This module keeps the historical import path (`@/lib/storage-utils`)
  * working and adds the JSON backup helpers on top of it.
@@ -15,21 +17,126 @@
 import { DatabaseState } from "./db/schema";
 import { sanitizeDatabaseState, isValidBackupShape } from "./db/validate";
 import {
-  loadDatabaseState,
-  persistDatabaseState,
-  getDatabaseHealth,
-  resetDatabase,
+  loadDatabaseState as loadOldDatabaseState,
+  persistDatabaseState as persistOldDatabaseState,
+  getDatabaseHealth as getOldDatabaseHealth,
+  resetDatabase as resetOldDatabase,
   DatabaseHealth,
 } from "./db/persist";
+import { getRepository } from "@/data";
+import { isIndexedDbAvailable } from "@/data/dexie-driver";
+import {
+  legacyStateStats,
+  loadLegacyState,
+  resetLegacyState,
+  saveLegacyState,
+} from "@/data/legacy-state";
+import {
+  legacyDatabaseExists,
+  migrateLegacyDatabase,
+} from "@/data/legacy-idb";
 
 export type { DatabaseState };
-export {
-  loadDatabaseState,
-  persistDatabaseState,
-  getDatabaseHealth,
-  resetDatabase,
-};
 export type { DatabaseHealth };
+
+/** Fired when the old database could not be verified; the old one stays active. */
+export const MIGRATION_FAILURE_EVENT = "sppu:migration-failed";
+
+/**
+ * Loads the application state. On first run it migrates the old database into
+ * the new engine (verified). If verification fails the OLD database keeps
+ * being used and a failure event is fired for the red banner.
+ */
+export async function loadDatabaseState(): Promise<DatabaseState | null> {
+  if (typeof window === "undefined" || !isIndexedDbAvailable()) {
+    return loadOldDatabaseState();
+  }
+  const repo = getRepository();
+  const fromRepository = await loadLegacyState(repo);
+  if (fromRepository) return fromRepository;
+
+  if (await legacyDatabaseExists()) {
+    const report = await migrateLegacyDatabase({ repo, actor: "migration" });
+    if (report && !report.ok) {
+      window.dispatchEvent(
+        new CustomEvent(MIGRATION_FAILURE_EVENT, { detail: report })
+      );
+      return loadOldDatabaseState();
+    }
+    const migrated = await loadLegacyState(repo);
+    if (migrated) return migrated;
+  }
+  // Fresh install: start empty on the new engine (demo/live chooser seeds it).
+  return null;
+}
+
+/** Saves through the repository (incremental, soft deletes, audited). */
+export async function persistDatabaseState(
+  state: DatabaseState
+): Promise<boolean> {
+  if (typeof window === "undefined" || !isIndexedDbAvailable()) {
+    return persistOldDatabaseState(state);
+  }
+  try {
+    await saveLegacyState(getRepository(), state);
+    return true;
+  } catch (err) {
+    console.error("Repository save failed", err);
+    return false;
+  }
+}
+
+export async function getDatabaseHealth(
+  state?: DatabaseState
+): Promise<DatabaseHealth | null> {
+  if (typeof window !== "undefined" && isIndexedDbAvailable()) {
+    try {
+      const repo = getRepository();
+      const stores = await legacyStateStats(repo);
+      let quota: DatabaseHealth["quota"];
+      if (typeof navigator !== "undefined" && navigator.storage?.estimate) {
+        const est = await navigator.storage.estimate();
+        quota = {
+          usageMB: Math.round(((est.usage ?? 0) / 1048576) * 100) / 100,
+          quotaMB: Math.round(((est.quota ?? 0) / 1048576) * 100) / 100,
+        };
+      }
+      const scalars = await repo.get<EntityRowLike>("appSetting", "cfg:scalars");
+      return {
+        schemaVersion: 1,
+        stores,
+        totalRecords: stores
+          .filter((s) => s.store !== "config")
+          .reduce((sum, s) => sum + s.count, 0),
+        approxSizeMB: state
+          ? Math.round((JSON.stringify(state).length / 1048576) * 100) / 100
+          : 0,
+        quota,
+        lastSavedAt:
+          scalars && typeof scalars.value === "object" && scalars.value
+            ? String((scalars.value as Record<string, unknown>).lastSavedAt ?? "")
+            : undefined,
+      };
+    } catch {
+      /* fall through to the old database health */
+    }
+  }
+  return getOldDatabaseHealth(state);
+}
+
+interface EntityRowLike {
+  id: string;
+  value?: unknown;
+}
+
+/** Full reset after a backup (repository rows are soft-deleted). */
+export async function resetDatabase(): Promise<void> {
+  if (typeof window !== "undefined" && isIndexedDbAvailable()) {
+    await resetLegacyState(getRepository());
+    return;
+  }
+  return resetOldDatabase();
+}
 
 /**
  * Exports complete database to a downloadable JSON file.

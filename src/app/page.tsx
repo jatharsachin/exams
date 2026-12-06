@@ -101,7 +101,9 @@ import {
   loadDatabaseState,
   exportDatabaseBackup,
   importDatabaseBackup,
+  MIGRATION_FAILURE_EVENT,
 } from "@/lib/storage-utils";
+import { setLegacyStateActor } from "@/data/legacy-state";
 import { toLocalIso, todayIST } from "@/lib/date-utils";
 import { serviceWorkerUrl } from "@/lib/build-info";
 import { useEmsStore } from "@/lib/store/ems-store";
@@ -320,6 +322,23 @@ export default function ModernSPPUTerminalApp() {
   const session = useMemo(() => parseSession(sessionJson), [sessionJson]);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [swUpdateReady, setSwUpdateReady] = useState(false);
+  const [migrationFailure, setMigrationFailure] = useState<boolean>(false);
+
+  // A failed (unverified) migration keeps the OLD database active and raises
+  // the red banner. Nothing was modified in the old database.
+  useEffect(() => {
+    const handler = () => setMigrationFailure(true);
+    window.addEventListener(MIGRATION_FAILURE_EVENT, handler);
+    return () => window.removeEventListener(MIGRATION_FAILURE_EVENT, handler);
+  }, []);
+
+  // Repository writes are attributed to the signed-in operator.
+  useEffect(() => {
+    setLegacyStateActor({
+      name: session?.name ?? "Exam Clerk",
+      role: session ? ROLE_LABELS[session.role] : undefined,
+    });
+  }, [session]);
 
   // Print stamp — external store, refreshed at the exact moment printing
   // starts, so every printed report carries "Printed on <time> • <user>".
@@ -2161,6 +2180,30 @@ export default function ModernSPPUTerminalApp() {
               className="ml-1 px-2 py-0.5 rounded-md bg-brand-700 hover:bg-brand-800 text-white text-[10px] font-black uppercase"
             >
               Reload
+            </button>
+          </div>
+        )}
+
+        {/* MIGRATION FAILURE BANNER (old database kept active) */}
+        {migrationFailure && (
+          <div className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-[11px] text-red-800 flex items-start gap-2 print:hidden">
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+            <div className="min-w-0">
+              <p className="font-black">
+                Old data could not be verified in the new storage engine.
+              </p>
+              <p className="mt-0.5">
+                The old database is still active and was not modified or deleted.
+                Open <strong>Masters → Migration</strong> for the report, or keep
+                working on the old database.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMigrationFailure(false)}
+              className="ml-auto font-bold shrink-0"
+            >
+              ×
             </button>
           </div>
         )}

@@ -8,17 +8,17 @@ committed. If a task is reverted, note the reason on its line.
 ## Data foundation (priority — do before M1-M14)
 
 - [x] D0 Data map of every persisted collection (`docs/DATA_MAP.md`)
-- [ ] D1 Repository interface + Dexie driver
-- [ ] D2 Universal entity registry
-- [ ] D3 Standard record envelope + custom fields
-- [ ] D4 Safe migration from the old database + verification report
-- [ ] D5 Master Data Hub (Institution, Academic, People, Rules & Rates, Lookups, Templates, Import/Export)
-- [ ] D6 Master behaviour (effective dating, snapshots, where-used, history, rollover, completeness gate)
-- [ ] D7 Scale and performance (10k/25k/50k, virtual lists, Web Worker import, perf script)
-- [ ] D8 Backup / restore at scale + integrity checker
-- [ ] D9 Concurrency and safety (rev check, transactions, audit, recycle bin)
-- [ ] D10 Multi-PC export/merge changes with conflict review
-- [ ] D11 Rewire existing modules to repository + registry
+- [x] D1 Repository interface + Dexie driver
+- [x] D2 Universal entity registry
+- [x] D3 Standard record envelope + custom fields
+- [x] D4 Safe migration from the old database + verification report
+- [x] D5 Master Data Hub (Institution, Academic, People, Rules & Rates, Lookups, Templates, Import/Export)
+- [x] D6 Master behaviour (effective dating, snapshots, where-used, history, rollover, completeness gate)
+- [x] D7 Scale and performance (10k/25k/50k, virtual lists, Web Worker import, perf script)
+- [x] D8 Backup / restore at scale + integrity checker
+- [x] D9 Concurrency and safety (rev check, transactions, audit, recycle bin)
+- [x] D10 Multi-PC export/merge changes with conflict review
+- [x] D11 Rewire existing modules to repository + registry (persistence boundary; remaining screen-level dropdown rewiring tracked below)
 - [ ] D12 Documentation (ARCHITECTURE, MASTERS, README, OPERATOR_GUIDE)
 - [ ] X1 Saved import profiles
 - [ ] X2 Fuzzy name/PRN matching
