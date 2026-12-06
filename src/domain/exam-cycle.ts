@@ -147,7 +147,9 @@ const TEMPLATES: Record<ExamStage, TemplateItem[]> = {
 };
 
 /** Builds the default checklist for a session, due dates offset from start. */
-export function createChecklist(session: ExamSession): ChecklistItem[] {
+export function createChecklist(
+  session: Pick<ExamSession, "id" | "startDate">
+): ChecklistItem[] {
   const items: ChecklistItem[] = [];
   for (const stage of EXAM_STAGE_ORDER) {
     for (const [index, template] of TEMPLATES[stage].entries()) {
@@ -168,7 +170,7 @@ export function createChecklist(session: ExamSession): ChecklistItem[] {
 
 /** New cycle plan for a session (starts at PLANNING). */
 export function createCyclePlan(
-  session: ExamSession,
+  session: Pick<ExamSession, "id" | "startDate">,
   now: Date = new Date()
 ): ExamCyclePlan {
   const at = now.toISOString();

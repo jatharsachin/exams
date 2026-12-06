@@ -30,6 +30,7 @@ import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
 import { computeCycleAnalytics } from "@/lib/exam-cycle-analytics";
 import { deriveCyclesFromTimetable } from "@/lib/exam-order-utils";
 import PrintableExamCycleSummary from "@/components/PrintableExamCycleSummary";
+import SessionLifecyclePanel from "@/components/sections/reports/SessionLifecyclePanel";
 import {
   ScreenHeader,
   Toolbar,
@@ -178,6 +179,8 @@ export default function ExamCycleDashboard({
           ) : undefined
         }
       />
+
+      <SessionLifecyclePanel />
 
       <KpiStrip
         className="print:hidden"
