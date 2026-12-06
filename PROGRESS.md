@@ -25,7 +25,7 @@ committed. If a task is reverted, note the reason on its line.
 - [x] X3 Data quality dashboard
 - [x] X4 Privacy (masking, export permissions, audit)
 - [ ] X5 Training mode
-- [ ] X6 Error log screen
+- [x] X6 Error log screen
 
 ## Architecture
 

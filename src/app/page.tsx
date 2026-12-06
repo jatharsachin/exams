@@ -105,6 +105,7 @@ import {
 } from "@/lib/storage-utils";
 import { setLegacyStateActor } from "@/data/legacy-state";
 import { getRepository } from "@/data";
+import { installErrorLogging } from "@/data/error-log";
 import { toLocalIso, todayIST } from "@/lib/date-utils";
 import { serviceWorkerUrl } from "@/lib/build-info";
 import { useEmsStore } from "@/lib/store/ems-store";
@@ -324,6 +325,9 @@ export default function ModernSPPUTerminalApp() {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [swUpdateReady, setSwUpdateReady] = useState(false);
   const [migrationFailure, setMigrationFailure] = useState<boolean>(false);
+
+  // Global error capture for the support screen (X6).
+  useEffect(() => installErrorLogging(), []);
 
   // A failed (unverified) migration keeps the OLD database active and raises
   // the red banner. Nothing was modified in the old database.
