@@ -60,6 +60,35 @@ export interface RemunerationSummary {
   };
 }
 
+/** A rate that may carry the master's effective-dating fields. */
+export interface DatedRate extends RemunerationRateMaster {
+  effectiveFrom?: string;
+  effectiveTo?: string;
+  verified?: boolean;
+}
+
+/**
+ * Picks the rate version in force on `onDate` for one role:
+ * the latest `effectiveFrom <= onDate` whose `effectiveTo` has not passed.
+ * Falls back to an undated (legacy) rate when the table has no versions.
+ */
+export function resolveEffectiveRate<T extends DatedRate>(
+  rates: readonly T[],
+  roleCode: string,
+  onDate: string
+): T | undefined {
+  const forRole = rates.filter((r) => r.roleCode === roleCode);
+  const inForce = forRole
+    .filter(
+      (r) =>
+        !!r.effectiveFrom &&
+        r.effectiveFrom <= onDate &&
+        (!r.effectiveTo || onDate <= r.effectiveTo)
+    )
+    .sort((a, b) => String(b.effectiveFrom).localeCompare(String(a.effectiveFrom)));
+  return inForce[0] ?? forRole.find((r) => !r.effectiveFrom);
+}
+
 /** Resolves the examination role of a staff member. */
 function resolveRole(
   st: MasterStaff,
@@ -81,16 +110,13 @@ function resolveRole(
   }
 
   const designation = safeStr(st.designation);
-  const name = safeStr(st.fullName);
   if (designation.includes("Principal")) roleCode = "CENTER_INCHARGE";
   else if (designation.includes("CEO")) roleCode = "CEO";
-  else if (isExternal || name.includes("Shirole")) {
+  else if (isExternal) {
     roleCode = "SENIOR_SUPERVISOR_EXT";
-    isExternal = true;
     ta = 150;
     da = 150;
-  } else if (designation.includes("Associate") || name.includes("Shinde"))
-    roleCode = "SENIOR_SUPERVISOR_INT";
+  } else if (designation.includes("Associate")) roleCode = "SENIOR_SUPERVISOR_INT";
   else if (designation.includes("Clerk")) roleCode = "EXAM_CLERK";
   else if (designation.includes("Peon") || designation.includes("Waterman"))
     roleCode = "WATERMAN_PEON";
@@ -103,10 +129,19 @@ function resolveRole(
 export function computeStaffBills(
   staffList: readonly MasterStaff[],
   dutyAssignments: readonly DutyAssignmentRecord[],
-  remunerationRates: readonly RemunerationRateMaster[]
+  remunerationRates: readonly DatedRate[],
+  /** When given, the rate version effective on this date is used. */
+  onDate?: string
 ): StaffBillRow[] {
-  const rateMap = new Map<string, RemunerationRateMaster>();
-  remunerationRates.forEach((r) => rateMap.set(r.roleCode, r));
+  const rateMap = new Map<string, DatedRate>();
+  if (onDate) {
+    for (const roleCode of new Set(remunerationRates.map((r) => r.roleCode))) {
+      const rate = resolveEffectiveRate(remunerationRates, roleCode, onDate);
+      if (rate) rateMap.set(roleCode, rate);
+    }
+  } else {
+    remunerationRates.forEach((r) => rateMap.set(r.roleCode, r));
+  }
 
   return staffList.map((st) => {
     const duties = dutyAssignments.filter(
@@ -153,9 +188,10 @@ export function computeStaffBills(
 export function computeRemunerationSummary(
   staffList: readonly MasterStaff[],
   dutyAssignments: readonly DutyAssignmentRecord[],
-  remunerationRates: readonly RemunerationRateMaster[]
+  remunerationRates: readonly DatedRate[],
+  onDate?: string
 ): RemunerationSummary {
-  const rows = computeStaffBills(staffList, dutyAssignments, remunerationRates);
+  const rows = computeStaffBills(staffList, dutyAssignments, remunerationRates, onDate);
 
   const byCadre = { TEACHING: 0, NON_TEACHING: 0, ADMINISTRATIVE: 0 };
   const roleMap = new Map<string, RoleBreakdown>();

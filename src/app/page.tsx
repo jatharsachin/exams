@@ -106,8 +106,7 @@ import {
 import { setLegacyStateActor } from "@/data/legacy-state";
 import { getRepository, browserStorage } from "@/data";
 import { installErrorLogging } from "@/data/error-log";
-import { toLocalIso, todayIST } from "@/lib/date-utils";
-import { serviceWorkerUrl } from "@/lib/build-info";
+import { toLocalIso, todayIST } from "@/lib/date-utils";import { serviceWorkerUrl } from "@/lib/build-info";
 import { useEmsStore } from "@/lib/store/ems-store";
 import { useHeavyTask } from "@/data/use-heavy-task";
 import {
@@ -145,6 +144,7 @@ import {
   writeBackupToDirectory,
 } from "@/lib/backup";
 import { identityFromMaster, prnToSeat, seatToPrn } from "@/lib/data-service";
+import { findMark, patchUnlockedMark, toggleMarkLock } from "@/lib/marks-lock";
 import {
   createAuditRecord,
   trimAuditLog,
@@ -1511,15 +1511,19 @@ export default function ModernSPPUTerminalApp() {
     // Inline entry is also clamped to Savitribai Phule Pune University maxima (In-Sem 15, Practical 35).
     const max = field === "internalTest" ? 15 : 35;
     const safeVal = Math.min(Math.max(Number(val) || 0, 0), max);
+    if (findMark(practicalMarks, seatNo, subjectCode)?.isLocked) {
+      showToast(
+        "Marks are locked for SPPU upload. Unlock this paper before editing.",
+        "error"
+      );
+      return;
+    }
     setPracticalMarks((prev) =>
-      prev.map((m) => {
-        if (m.seatNo === seatNo && m.subjectCode === subjectCode) {
-          const updated = { ...m, [field]: safeVal };
-          updated.total = updated.internalTest + updated.practicalExam;
-          return updated;
-        }
-        return m;
-      })
+      patchUnlockedMark(prev, seatNo, subjectCode, (m) => {
+        const updated = { ...m, [field]: safeVal };
+        updated.total = updated.internalTest + updated.practicalExam;
+        return updated;
+      }).marks
     );
     setIsMarksSaved(false);
     logAudit(
@@ -1530,19 +1534,14 @@ export default function ModernSPPUTerminalApp() {
   };
 
   const handleToggleLock = (seatNo: string, subjectCode: string) => {
-    setPracticalMarks((prev) =>
-      prev.map((m) => {
-        if (m.seatNo === seatNo && m.subjectCode === subjectCode) {
-          return { ...m, isLocked: !m.isLocked };
-        }
-        return m;
-      })
-    );
+    const result = toggleMarkLock(practicalMarks, seatNo, subjectCode);
+    if (!result.found) return;
+    setPracticalMarks(result.marks);
     setIsMarksSaved(false);
     logAudit(
       "UPDATE",
       "practicalMarks",
-      `Mark lock toggled - ${seatNo} / ${subjectCode}`
+      `Mark lock ${result.locked ? "ON" : "OFF"} - ${seatNo} / ${subjectCode}`
     );
   };
 

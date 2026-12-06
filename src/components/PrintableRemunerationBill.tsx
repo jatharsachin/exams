@@ -109,12 +109,12 @@ export default function PrintableRemunerationBill({
           roleCode = "CENTER_INCHARGE";
         } else if (st.designation.includes("CEO")) {
           roleCode = "CEO";
-        } else if (isExternal || st.fullName.includes("Shirole")) {
+        } else if (isExternal) {
           roleCode = "SENIOR_SUPERVISOR_EXT";
           isExternal = true;
           ta = 150 * dutyCount;
           da = 150 * dutyCount;
-        } else if (st.designation.includes("Associate") || st.fullName.includes("Shinde")) {
+        } else if (st.designation.includes("Associate")) {
           roleCode = "SENIOR_SUPERVISOR_INT";
         } else if (st.designation.includes("Clerk")) {
           roleCode = "EXAM_CLERK";

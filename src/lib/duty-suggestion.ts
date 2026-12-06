@@ -38,6 +38,8 @@ export interface DutySuggestionPlan {
   reliever?: { staffId: string; staffName: string; reason: string };
   /** Blocks that could not be covered. */
   uncoveredBlocks: number[];
+  /** Blocks where every eligible person teaches one of the papers present. */
+  ownSubjectConflicts: number[];
   /** True when there is not enough staff for every block. */
   shortfall: boolean;
   message: string;
@@ -66,6 +68,7 @@ export function suggestDutyAllocation(
 
   const suggestions: DutySuggestion[] = [];
   const uncovered: number[] = [];
+  const ownSubjectConflicts: number[] = [];
   const load = { ...existingDutyCount };
 
   if (eligible.length === 0) {
@@ -74,6 +77,7 @@ export function suggestDutyAllocation(
       eligibleStaff: [],
       excluded,
       uncoveredBlocks: blocks.map((b) => b.blockNumber),
+      ownSubjectConflicts: [],
       shortfall: blocks.length > 0,
       message:
         blocks.length === 0
@@ -83,12 +87,30 @@ export function suggestDutyAllocation(
   }
 
   blocks.forEach((blk) => {
+    // No-own-subject rule: a supervisor should not invigilate a paper they
+    // teach. Fall back to the full pool (flagged for review) only when every
+    // eligible person teaches something in this block.
+    const blockSubjects = new Set(
+      blk.allocations
+        .map((a) => String(a.subjectCode ?? "").trim().toUpperCase())
+        .filter(Boolean)
+    );
+    const teachesHere = (person: MasterStaff) =>
+      (person.subjectCodes ?? []).some((code) =>
+        blockSubjects.has(code.trim().toUpperCase())
+      );
+    const preferred = eligible.filter((person) => !teachesHere(person));
+    const pool = preferred.length > 0 ? preferred : eligible;
+    if (preferred.length === 0 && blockSubjects.size > 0) {
+      ownSubjectConflicts.push(blk.blockNumber);
+    }
+
     // Fair share: the person carrying the fewest duties wins; ties broken by
     // employee code so the proposal is stable between runs.
-    let best = eligible[0];
-    let bestLoad = (load[best.id] ?? 0) * 1000 + countIndex(eligible, best);
-    for (const person of eligible) {
-      const score = (load[person.id] ?? 0) * 1000 + countIndex(eligible, person);
+    let best = pool[0];
+    let bestLoad = (load[best.id] ?? 0) * 1000 + countIndex(pool, best);
+    for (const person of pool) {
+      const score = (load[person.id] ?? 0) * 1000 + countIndex(pool, person);
       if (score < bestLoad) {
         best = person;
         bestLoad = score;
@@ -106,7 +128,10 @@ export function suggestDutyAllocation(
       department: safeStr(best.department),
       role: "JUNIOR_SUPERVISOR",
       totalDuties: load[best.id] ?? 1,
-      reason: "Fewest duties so far (fair share)",
+      reason:
+        preferred.length > 0
+          ? "Fewest duties so far (fair share; not their own subject)"
+          : "Fewest duties so far (fair share) — all staff teach a paper in this block, review manually",
     });
   });
 
@@ -141,7 +166,9 @@ export function suggestDutyAllocation(
   const shortfall = suggestions.length < blocks.length;
   const message = shortfall
     ? `Only ${suggestions.length} of ${blocks.length} blocks can be covered with the current staff — an external supervisor must be appointed for the rest.`
-    : `All ${suggestions.length} blocks covered with a fair share across ${eligible.length} faculty member(s).`;
+    : ownSubjectConflicts.length > 0
+      ? `All ${suggestions.length} blocks covered, but ${ownSubjectConflicts.length} block(s) have no supervisor free of their papers — review manually.`
+      : `All ${suggestions.length} blocks covered with a fair share across ${eligible.length} faculty member(s), avoiding own subjects.`;
 
   return {
     suggestions,
@@ -149,6 +176,7 @@ export function suggestDutyAllocation(
     excluded,
     reliever,
     uncoveredBlocks: uncovered,
+    ownSubjectConflicts,
     shortfall,
     message,
   };

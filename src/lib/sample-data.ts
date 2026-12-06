@@ -113,6 +113,8 @@ export interface MasterStaff {
   category?: "TEACHING" | "NON_TEACHING" | "ADMINISTRATIVE";
   isExternal?: boolean;
   collegeName?: string;
+  /** Subject codes this person teaches (used to avoid own-subject duty). */
+  subjectCodes?: string[];
 }
 
 export interface InventoryRecord {
