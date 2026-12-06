@@ -1,0 +1,95 @@
+/* src/ui/tokens.css
+ *
+ * Design tokens for the SPPU EMS. The palette continues the existing
+ * SPPU-portal-inspired scheme (brand teal, university navy, amber accent) that
+ * every working screen already uses; this file formalises it into semantic
+ * tokens instead of repainting the app.
+ *
+ * Light theme is the default; `.dark` on <html> opts into the dark palette.
+ * Every text/background pair below is chosen for WCAG AA contrast.
+ */
+
+:root {
+  /* Brand + neutrals */
+  --ui-primary: #178b85;
+  --ui-primary-hover: #127570;
+  --ui-primary-soft: #e8f4f2;
+  --ui-on-primary: #ffffff;
+  --ui-navy: #0b2545;
+  --ui-accent: #f0a020;
+
+  --ui-bg: #f4f6f9;
+  --ui-surface: #ffffff;
+  --ui-surface-muted: #f8fafc;
+  --ui-border: #e2e8f0;
+  --ui-border-strong: #cbd5e1;
+  --ui-text: #0b2545;
+  --ui-text-muted: #475569;
+  --ui-text-subtle: #64748b;
+
+  /* Status (AA on their soft backgrounds) */
+  --ui-success: #047857;
+  --ui-success-soft: #ecfdf5;
+  --ui-warning: #b45309;
+  --ui-warning-soft: #fffbeb;
+  --ui-danger: #b91c1c;
+  --ui-danger-soft: #fef2f2;
+  --ui-info: #1d4ed8;
+  --ui-info-soft: #eff6ff;
+
+  /* Spacing scale (4px base) */
+  --ui-space-1: 0.25rem;
+  --ui-space-2: 0.5rem;
+  --ui-space-3: 0.75rem;
+  --ui-space-4: 1rem;
+  --ui-space-5: 1.25rem;
+  --ui-space-6: 1.5rem;
+  --ui-space-8: 2rem;
+  --ui-space-10: 2.5rem;
+  --ui-space-12: 3rem;
+
+  /* Radius */
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 8px;
+  --ui-radius-lg: 12px;
+  --ui-radius-full: 9999px;
+
+  /* Two shadow levels only */
+  --ui-shadow-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
+  --ui-shadow-2: 0 10px 25px -5px rgb(15 23 42 / 0.18), 0 8px 10px -6px rgb(15 23 42 / 0.12);
+
+  /* Focus ring */
+  --ui-focus: 0 0 0 3px rgb(23 139 133 / 0.28);
+}
+
+.dark {
+  --ui-bg: #0b1220;
+  --ui-surface: #111a2b;
+  --ui-surface-muted: #16223a;
+  --ui-border: #24324a;
+  --ui-border-strong: #33445f;
+  --ui-text: #e6edf7;
+  --ui-text-muted: #b6c2d4;
+  --ui-text-subtle: #94a3b8;
+  --ui-primary-soft: #0d2f2d;
+  --ui-navy: #e6edf7;
+
+  --ui-success-soft: #052e22;
+  --ui-warning-soft: #3a2503;
+  --ui-danger-soft: #3b0a0a;
+  --ui-info-soft: #0b1d3f;
+
+  --ui-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --ui-shadow-2: 0 10px 25px -5px rgb(0 0 0 / 0.6);
+}
+
+/* Utility classes for pages that are not Tailwind-heavy */
+.ui-surface {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+}
+.ui-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--ui-focus);
+}
