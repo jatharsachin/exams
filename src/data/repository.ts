@@ -434,6 +434,15 @@ export interface Repository {
     rows: Array<Partial<T> & EnvelopeDraft>,
     options?: BulkWriteOptions
   ): Promise<BulkWriteResult>;
+  /**
+   * Writes rows preserving their envelope (createdAt, createdBy, rev, …).
+   * Used ONLY by migration and backup restore into a fresh database.
+   */
+  importRows(
+    entity: string,
+    rows: EntityRow[],
+    options?: BulkWriteOptions & { audit?: boolean }
+  ): Promise<BulkWriteResult>;
   update<T = EntityRow>(
     entity: string,
     id: string,
@@ -708,6 +717,64 @@ export class RepositoryCore implements Repository {
             options.audit?.summary ??
             `Bulk import ${entity}: ${chunk.length} row(s) (chunk ${start / chunkSize + 1})`,
         });
+      });
+      options.onProgress?.(Math.min(rows.length, start + chunk.length), rows.length);
+    }
+
+    return { inserted, updated, total: rows.length };
+  }
+
+  async importRows(
+    entity: string,
+    rows: EntityRow[],
+    options: BulkWriteOptions & { audit?: boolean } = {}
+  ): Promise<BulkWriteResult> {
+    const meta = this.meta(entity);
+    const chunkSize = Math.max(1, options.chunkSize ?? 500);
+    let inserted = 0;
+    let updated = 0;
+
+    for (let start = 0; start < rows.length; start += chunkSize) {
+      if (options.signal?.aborted) {
+        throw new RepositoryError("ABORTED", "Import cancelled");
+      }
+      const chunk = rows.slice(start, start + chunkSize);
+      await this.driver.transaction(this.scope([entity]), async () => {
+        const puts: RawPut[] = [];
+        for (const input of chunk) {
+          if (!input.id) {
+            throw new RepositoryError(
+              "VALIDATION",
+              `${entity}: imported row has no id`
+            );
+          }
+          this.validatePayload(meta, input);
+          const existing = await this.driver.read(entity, input.id);
+          const now = this.now();
+          const row: EntityRow = {
+            ...input,
+            createdAt: input.createdAt ?? now,
+            createdBy: input.createdBy ?? "migration",
+            updatedAt: input.updatedAt ?? now,
+            updatedBy: input.updatedBy ?? "migration",
+            rev: input.rev ?? 1,
+            deletedAt: input.deletedAt ?? null,
+            extra: input.extra ?? {},
+          };
+          puts.push({ id: row.id, row });
+          if (existing) updated++;
+          else inserted++;
+        }
+        await this.driver.write(entity, puts, []);
+        if (options.audit !== false) {
+          await this.writeAudit({
+            user: this.actorName(options),
+            role: options.actor?.role,
+            action: "MIGRATE",
+            entity,
+            summary: `Imported ${chunk.length} preserved row(s) into ${entity}`,
+          });
+        }
       });
       options.onProgress?.(Math.min(rows.length, start + chunk.length), rows.length);
     }

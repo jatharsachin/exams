@@ -457,9 +457,15 @@ export const MigrationLogSchema = z.object({
   at: z.string(),
 });
 
-export const AuditLogSchema = z.looseObject({
-  id: z.string(),
+/** Versioned migrations table: one row per applied schema/data migration. */
+export const SchemaMigrationSchema = z.object({
+  version: z.number().int().positive(),
+  appliedAt: z.string(),
+  checksum: z.string(),
+  description: z.string().default(""),
 });
+
+export const AuditLogSchema = z.looseObject({});
 
 // ---------------------------------------------------------------------------
 // Legacy collections (old database stores copied verbatim in D4)
@@ -1032,6 +1038,21 @@ register(
       F("durationMs", "Duration (ms)", "number"),
       F("message", "Message", "textarea"),
       F("at", "At", "datetime"),
+    ],
+  })
+);
+
+register(
+  entity("schemaMigration", "Schema Migration", "यंत्रणा स्थलांतर", SchemaMigrationSchema, {
+    group: "system",
+    labelField: "description",
+    indexes: ["version", "appliedAt"],
+    uniqueKeys: [["version"]],
+    fields: [
+      F("version", "Version", "number", { required: true }),
+      F("appliedAt", "Applied at", "datetime"),
+      F("checksum", "Checksum"),
+      F("description", "Description"),
     ],
   })
 );
