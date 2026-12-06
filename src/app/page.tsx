@@ -242,6 +242,8 @@ export default function ModernSPPUTerminalApp() {
   const [students, setStudents] = useState<StudentCandidate[]>([]);
   const [rooms, setRooms] = useState<ClassroomCapacity[]>(SAMPLE_ROOMS);
   const [selectedBlockIdx, setSelectedBlockIdx] = useState<number>(0);
+  // Seating option: never pair the same paper on one bench when a leftover remains.
+  const [seatLeftoverAlone, setSeatLeftoverAlone] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   // Global command palette (Ctrl+K) — searches every register the exam cell owns
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -1006,8 +1008,9 @@ export default function ModernSPPUTerminalApp() {
       // so a 40-50 seat hall is split into consecutive blocks.
       maxCandidatesPerBlock: 30,
       subjectCodes: isSeatingScoped ? sessionSubjectCodes : undefined,
+      seatLeftoverAlone,
     });
-  }, [scopedStudents, rooms, isSeatingScoped, sessionSubjectCodes]);
+  }, [scopedStudents, rooms, isSeatingScoped, sessionSubjectCodes, seatLeftoverAlone]);
 
   /**
    * The block the operator is working on. `safeBlockIdx` is used everywhere
@@ -1050,10 +1053,11 @@ export default function ModernSPPUTerminalApp() {
       out[date] = generateSeatingArrangement(scoped, rooms, 1, {
         maxCandidatesPerBlock: 30,
         subjectCodes: codes,
+        seatLeftoverAlone,
       }).blocks;
     });
     return out;
-  }, [timetable, students, rooms]);
+  }, [timetable, students, rooms, seatLeftoverAlone]);
 
 
   // CONFIRMATION-WRAPPED HANDLERS
@@ -2138,6 +2142,9 @@ export default function ModernSPPUTerminalApp() {
           <SeatingPlanningSection
             blocks={seatingResult.blocks}
             unallocated={seatingResult.unallocated}
+            warnings={seatingResult.warnings}
+            seatLeftoverAlone={seatLeftoverAlone}
+            onToggleSeatLeftoverAlone={setSeatLeftoverAlone}
             scopeLabel={
               isSeatingScoped
                 ? `${examDate} · ${slot} · ${sessionSubjectCodes.length} paper(s)`

@@ -68,6 +68,14 @@ export interface GeneratedBlock {
   subjectSummary: { subjectCode: string; count: number }[];
 }
 
+/** A bench where both seats carry the same paper (anti-collusion failure). */
+export interface SeatingWarning {
+  blockNumber: number;
+  benchNumber: number;
+  subjectCode: string;
+  seatNumbers: string[];
+}
+
 /**
  * Deterministic seating allocator with Anti-Collusion Interleaving.
  * Places different courses/subjects on Left and Right of each bench.
@@ -79,6 +87,9 @@ export interface GeneratedBlock {
  *    which keeps Form 1, the duty roster and remuneration bills correct.
  *  - `subjectCodes`: restrict allocation to the papers scheduled on a given
  *    exam date + slot, so a multi-day chart never mixes other days' papers.
+ *  - `seatLeftoverAlone`: when the only candidate left for the second seat of
+ *    a bench belongs to the same paper as the first seat, leave that seat
+ *    empty instead of pairing the same paper together.
  */
 export function generateSeatingArrangement(
   students: StudentCandidate[],
@@ -87,8 +98,9 @@ export function generateSeatingArrangement(
   options: {
     maxCandidatesPerBlock?: number;
     subjectCodes?: string[];
+    seatLeftoverAlone?: boolean;
   } = {}
-): { blocks: GeneratedBlock[]; unallocated: StudentCandidate[] } {
+): { blocks: GeneratedBlock[]; unallocated: StudentCandidate[]; warnings: SeatingWarning[] } {
   const maxPerBlock = Math.max(1, options.maxCandidatesPerBlock ?? 30);
   const scope = options.subjectCodes
     ? new Set(options.subjectCodes.map((c) => c.trim().toUpperCase()))
@@ -142,6 +154,16 @@ export function generateSeatingArrangement(
         rrIndex = (idx + 1) % pools.length;
         return candidate;
       }
+    }
+    return null;
+  };
+
+  /** Same choice as nextCandidate(), without advancing any cursor. */
+  const peekCandidate = (): StudentCandidate | null => {
+    if (pools.length === 0) return null;
+    for (let step = 0; step < pools.length; step++) {
+      const idx = (rrIndex + step) % pools.length;
+      if (cursors[idx] < pools[idx].length) return pools[idx][cursors[idx]];
     }
     return null;
   };
@@ -206,7 +228,17 @@ export function generateSeatingArrangement(
       // Position 1 (Left) then Position 2 (Right) — different subject when available
       const leftCand = nextCandidate();
       if (leftCand) allocations.push(toBenchSeat(leftCand, bench, 1));
-      const rightCand = nextCandidate();
+
+      // Optional: rather than pairing the same paper (anti-collusion failure),
+      // leave the right seat empty and carry the candidate to the next bench.
+      const peekedRight = peekCandidate();
+      const samePaperPair =
+        !!options.seatLeftoverAlone &&
+        !!leftCand &&
+        !!peekedRight &&
+        peekedRight.subjectCode.trim().toUpperCase() ===
+          leftCand.subjectCode.trim().toUpperCase();
+      const rightCand = samePaperPair ? null : nextCandidate();
       if (rightCand) allocations.push(toBenchSeat(rightCand, bench, 2));
 
       // SPPU block ceiling reached — close this block and open the next one
@@ -220,5 +252,32 @@ export function generateSeatingArrangement(
   pools.forEach((list, i) => {
     unallocated.push(...list.slice(cursors[i]));
   });
-  return { blocks: generatedBlocks, unallocated };
+
+  // Post-generation audit: a bench holding two candidates of the same paper
+  // defeats the anti-collusion interleaving and must be surfaced, not hidden.
+  const warnings: SeatingWarning[] = [];
+  for (const block of generatedBlocks) {
+    const byBench = new Map<number, BenchSeat[]>();
+    for (const alloc of block.allocations) {
+      const list = byBench.get(alloc.benchNumber) ?? [];
+      list.push(alloc);
+      byBench.set(alloc.benchNumber, list);
+    }
+    for (const [benchNumber, seats] of byBench) {
+      if (
+        seats.length === 2 &&
+        seats[0].subjectCode.trim().toUpperCase() ===
+          seats[1].subjectCode.trim().toUpperCase()
+      ) {
+        warnings.push({
+          blockNumber: block.blockNumber,
+          benchNumber,
+          subjectCode: seats[0].subjectCode,
+          seatNumbers: seats.map((s) => s.seatNumber),
+        });
+      }
+    }
+  }
+
+  return { blocks: generatedBlocks, unallocated, warnings };
 }

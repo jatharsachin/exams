@@ -14,7 +14,7 @@ import {
   AlertTriangle,
   Armchair,
 } from "lucide-react";
-import { GeneratedBlock, StudentCandidate } from "@/lib/seating-engine";
+import { GeneratedBlock, StudentCandidate, SeatingWarning } from "@/lib/seating-engine";
 import { SortIndicator } from "@/lib/table-sort";
 import { safeLower } from "@/lib/safe";
 import {
@@ -33,6 +33,11 @@ interface SeatingPlanningSectionProps {
    * vanish from every block, Form 1 and notice board.
    */
   unallocated?: StudentCandidate[];
+  /** Benches that ended up with the same paper on both seats. */
+  warnings?: SeatingWarning[];
+  /** Leave the right seat empty instead of pairing the same paper. */
+  seatLeftoverAlone?: boolean;
+  onToggleSeatLeftoverAlone?: (value: boolean) => void;
   /** Human-readable scope of this allocation, e.g. "23-10-2026 · MORNING · 3 papers" */
   scopeLabel?: string;
   scopedCandidateCount?: number;
@@ -51,6 +56,9 @@ interface SeatingPlanningSectionProps {
 export default function SeatingPlanningSection({
   blocks,
   unallocated = [],
+  warnings = [],
+  seatLeftoverAlone = false,
+  onToggleSeatLeftoverAlone,
   scopeLabel,
   scopedCandidateCount,
   totalCandidateCount,
@@ -209,6 +217,31 @@ export default function SeatingPlanningSection({
         </div>
       )}
 
+      {/* Same-paper bench warnings from the seating engine */}
+      {warnings.length > 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2 print:hidden">
+          <div className="flex items-center gap-2 text-xs font-black text-amber-900">
+            <AlertTriangle size={14} />
+            {warnings.length} bench(es) have the SAME paper on both seats
+          </div>
+          <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+            {warnings.slice(0, 80).map((w, i) => (
+              <span
+                key={`${w.blockNumber}-${w.benchNumber}-${i}`}
+                className="px-2 py-0.5 rounded bg-white border border-amber-300 text-[10px] font-mono font-bold text-amber-800"
+              >
+                Block #{w.blockNumber} · Bench {w.benchNumber} · {w.subjectCode} (
+                {w.seatNumbers.join(", ")})
+              </span>
+            ))}
+          </div>
+          <p className="text-[11px] text-amber-800">
+            Enable &quot;Seat leftovers alone&quot; to leave the second seat empty when only
+            the same paper remains.
+          </p>
+        </div>
+      )}
+
       {/* 1. CONTROL BAR — block + filters on the left, commands on the right */}
       <Toolbar
         className="print:hidden"
@@ -274,6 +307,15 @@ export default function SeatingPlanningSection({
                 <span>Print Block #{activeBlock.blockNumber}</span>
               </button>
             )}
+            <label className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] font-bold text-slate-600 cursor-pointer hover:bg-slate-50">
+              <input
+                type="checkbox"
+                checked={seatLeftoverAlone}
+                onChange={(e) => onToggleSeatLeftoverAlone?.(e.target.checked)}
+                className="accent-brand-700"
+              />
+              Seat leftovers alone
+            </label>
             <button type="button" onClick={onOpenCentralNotice} className={btn.ghost}>
               <FileText size={14} />
               <span>Notice Board</span>
