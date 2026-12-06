@@ -27,9 +27,11 @@ const counts = (over: Partial<WorkflowCounts> = {}): WorkflowCounts => ({
 });
 
 describe("navigation map", () => {
-  it("starts with the dashboard and keeps the lifecycle order", () => {
+  it("puts the Masters hub first and keeps the lifecycle order", () => {
     const keys = allNavKeys();
-    expect(keys[0]).toBe("dashboard");
+    // Masters is the first navigation group (data foundation before workflow).
+    expect(keys[0]).toBe("masters-hub");
+    expect(keys[1]).toBe("dashboard");
     // planning before conduction before evaluation before reports/support
     const order = keys.indexOf("sppu-data");
     expect(order).toBeLessThan(keys.indexOf("exam-orders"));

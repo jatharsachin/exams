@@ -94,6 +94,7 @@ import AuditTrailSection from "@/components/sections/services/AuditTrailSection"
 import ReportsHubSection from "@/components/sections/reports/ReportsHubSection";
 import ExamCycleDashboard from "@/components/sections/reports/ExamCycleDashboard";
 import GlobalSearch, { SearchRecord } from "@/components/GlobalSearch";
+import MastersHubSection from "@/components/masters/MastersHubSection";
 
 import {
   persistDatabaseState,
@@ -2114,6 +2115,18 @@ export default function ModernSPPUTerminalApp() {
               Reload
             </button>
           </div>
+        )}
+
+        {/* ====================================================================
+            MASTER DATA HUB (data foundation)
+        ==================================================================== */}
+        {activeNavKey === "masters-hub" && (
+          <MastersHubSection
+            actor={{
+              name: session?.name ?? "Exam Clerk",
+              role: session ? ROLE_LABELS[session.role] : "Exam Clerk",
+            }}
+          />
         )}
 
         {/* ====================================================================

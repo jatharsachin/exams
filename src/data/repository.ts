@@ -184,7 +184,10 @@ export class ValidationError extends RepositoryError {
     entity: string,
     public readonly issues: unknown
   ) {
-    super("VALIDATION", `${entity}: record failed validation`);
+    super(
+      "VALIDATION",
+      `${entity}: record failed validation — ${JSON.stringify(issues)}`
+    );
     this.name = "ValidationError";
   }
 }
@@ -481,16 +484,6 @@ export interface RepositoryOptions {
   auditEntity?: string;
   /** Injectable clock (tests). */
   now?: () => string;
-}
-
-const ENVELOPE_SET = new Set<string>(ENVELOPE_KEYS);
-
-function stripEnvelope<T extends Record<string, unknown>>(row: T): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(row)) {
-    if (!ENVELOPE_SET.has(key)) out[key] = value;
-  }
-  return out;
 }
 
 /** Parses a Dexie index string: "field" or "[a+b]". */
@@ -837,7 +830,13 @@ export class RepositoryCore implements Repository {
   }
 
   private validatePayload(meta: EntityMeta, row: Record<string, unknown>): Record<string, unknown> {
-    const payload = stripEnvelope(row);
+    // `id` is shared by the envelope and the domain schema (many domain
+    // schemas declare it), so it is kept for validation. Every other
+    // envelope field is stripped.
+    const payload = { ...row };
+    for (const key of ENVELOPE_KEYS) {
+      if (key !== "id") delete payload[key];
+    }
     const parsed = meta.schema.safeParse(payload);
     if (!parsed.success) throw new ValidationError(meta.name, parsed.error.issues);
     return parsed.data as Record<string, unknown>;
@@ -852,6 +851,7 @@ export class RepositoryCore implements Repository {
     const now = this.now();
     const actor = this.actorName(options);
     const inputId = typeof input.id === "string" && input.id ? input.id : undefined;
+    const id = inputId ?? ulid();
     const existing = inputId ? await this.driver.read(meta.name, inputId) : null;
 
     if (existing && existing.deletedAt && !options.allowDeleted) {
@@ -868,7 +868,7 @@ export class RepositoryCore implements Repository {
       throw new ConflictError(meta.name, existing.id, options.expectedRev, existing.rev, existing);
     }
 
-    const payload = this.validatePayload(meta, input);
+    const payload = this.validatePayload(meta, { ...input, id });
     const inputExtra = (input.extra as Record<string, unknown> | undefined) ?? {};
     const sessionId =
       options.sessionId !== undefined
@@ -891,7 +891,7 @@ export class RepositoryCore implements Repository {
         }
       : {
           ...payload,
-          id: inputId ?? ulid(),
+          id,
           createdAt: now,
           createdBy: actor,
           updatedAt: now,

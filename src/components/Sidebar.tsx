@@ -27,6 +27,7 @@ import {
   Lock,
   UserCheck,
   CalendarRange,
+  Database,
 } from "lucide-react";
 import { NAV_GROUPS, groupForKey, NavItemKey } from "@/lib/navigation";
 import { Session, ROLE_LABELS } from "@/lib/auth";
@@ -59,6 +60,7 @@ const ICONS: Record<string, React.ElementType> = {
   Lock,
   UserCheck,
   CalendarRange,
+  Database,
 };
 
 export const SIDEBAR_NAV_GROUPS = NAV_GROUPS.map((group) => ({
@@ -89,6 +91,7 @@ export default function Sidebar({
   onLock,
   }: SidebarProps) {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    masters: true,
     overview: true,
     setup: true,
     planning: true,

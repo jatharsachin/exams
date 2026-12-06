@@ -82,6 +82,8 @@ export interface RelationMeta {
   /** Field on the target that the value refers to (default "id"). */
   references?: string;
   onDelete?: "restrict" | "cascade" | "setNull";
+  /** The field holds an array of target values. */
+  many?: boolean;
 }
 
 export interface RegisteredEntity extends EntityMeta {
@@ -719,7 +721,10 @@ register(
     labelField: "title",
     indexes: ["code", "programmeCodes", "semester", "patternCode", "status"],
     uniqueKeys: [["code", "patternCode"]],
-    relations: [{ field: "departmentCode", target: "department", references: "code", onDelete: "restrict" }],
+    relations: [
+      { field: "departmentCode", target: "department", references: "code", onDelete: "restrict" },
+      { field: "programmeCodes", target: "programme", references: "code", many: true, onDelete: "restrict" },
+    ],
     importAliases: {
       code: ["Subject Code", "Paper Code", "विषय संकेत"],
       title: ["Subject Name", "Paper Name", "विषय"],

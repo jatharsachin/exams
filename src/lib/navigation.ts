@@ -19,6 +19,7 @@
  */
 
 export type NavItemKey =
+  | "masters-hub"
   | "dashboard"
   // Step 1 — Planning
   | "sppu-data"
@@ -76,6 +77,13 @@ export interface NavGroup {
 }
 
 export const NAV_GROUPS: NavGroup[] = [
+  {
+    id: "masters",
+    title: "Masters",
+    items: [
+      { key: "masters-hub", label: "Master Data Hub", icon: "Database" },
+    ],
+  },
   {
     id: "overview",
     title: "Overview",
