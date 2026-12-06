@@ -40,6 +40,7 @@ import RolloverWizard from "./RolloverWizard";
 import BackupIntegrityPanel from "./BackupIntegrityPanel";
 import RecycleBinPanel from "./RecycleBinPanel";
 import MergeChangesPanel from "./MergeChangesPanel";
+import DataQualityPanel from "./DataQualityPanel";
 import MigrationScreen from "@/components/MigrationScreen";
 import type { ActorProp } from "./MasterFormModal";
 import type { CustomFieldDef } from "@/data/custom-fields";
@@ -47,7 +48,7 @@ import { COLLEGE_PROFILE } from "@/lib/sample-data";
 import { effectiveVersions } from "@/data/masters";
 import { todayIST } from "@/lib/date-utils";
 
-type HubTab = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K";
+type HubTab = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L";
 
 const TABS: Array<{ key: HubTab; label: string; mode: string }> = [
   { key: "A", label: "A Institution", mode: "Institution" },
@@ -61,6 +62,7 @@ const TABS: Array<{ key: HubTab; label: string; mode: string }> = [
   { key: "I", label: "I Migration", mode: "Old database → new engine" },
   { key: "J", label: "J Recycle Bin", mode: "Restore soft-deleted records" },
   { key: "K", label: "K Sync & Merge", mode: "Two PCs, no server" },
+  { key: "L", label: "L Data Quality", mode: "Read-only checks" },
 ];
 
 function EntityChips({
@@ -498,6 +500,7 @@ export default function MastersHubSection({
           {tab === "I" && <MigrationScreen />}
           {tab === "J" && <RecycleBinPanel actor={actor} />}
           {tab === "K" && <MergeChangesPanel />}
+          {tab === "L" && <DataQualityPanel />}
         </div>
       </div>
 

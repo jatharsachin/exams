@@ -22,7 +22,7 @@ committed. If a task is reverted, note the reason on its line.
 - [x] D12 Documentation (ARCHITECTURE, MASTERS, README, OPERATOR_GUIDE)
 - [ ] X1 Saved import profiles
 - [ ] X2 Fuzzy name/PRN matching
-- [ ] X3 Data quality dashboard
+- [x] X3 Data quality dashboard
 - [ ] X4 Privacy (masking, export permissions, audit)
 - [ ] X5 Training mode
 - [ ] X6 Error log screen
