@@ -127,3 +127,44 @@ Still open (documented, not silently skipped):
 - [ ] F2 Legacy page still hydrates whole collections into React state; module-by-module
   live-query rewiring is required for the 10k+ in-memory goal (paging, virtual tables,
   chunked import and worker seating are already in place)
+
+## Features + UI
+
+Autonomous run started 06/12/2026. Resume from the first unticked item.
+Gate after each item: `npx tsc --noEmit && npx vitest run && npm run build`.
+
+- [x] G0 Gap audit → `docs/FEATURE_MATRIX.md`
+- [x] UI1 Shared design system in `src/ui` (tokens, 25 components)
+- [x] UI5 DataTable v2 core (virtualised, sticky, column chooser/reorder/resize,
+  saved views, bulk select, Excel export, row drawer, mobile cards, skeleton)
+- [x] UI2 Mobile quick navigation bar (Today · Search · Attendance · More)
+- [x] X6 In-app help (Marathi + English) for every sidebar screen, "?" shortcut
+- [x] Z1 `.gitignore` hardening + `docs/CLEANUP.md` (repo size measured, nothing
+  tracked that should not be; no orphan source files found)
+- [ ] UI2 Per-stage completion dots / pending badges in the sidebar
+- [ ] UI3 Role-aware Today workspace (circular deadlines, data-quality warnings)
+- [ ] UI6 Shared PrintLayout + tablet-optimised supervisor mode
+- [ ] UI7 Playwright e2e smoke at 360/768/1440 (dependency decision needed)
+- [ ] F0 First-run setup wizard through the masters
+- [ ] F1 Exam calendar screen + circular register
+- [ ] F2 Internal timetable generator, components/weightage, maker-checker UI,
+  re-test register, signed mark list, SPPU export profile
+- [ ] F3 Exam-forms inward register, fee reconciliation, concession inward
+- [ ] F4 Receipt register, three-way reconciliation + correction letter, signed
+  hall-ticket distribution
+- [ ] F5 Batch planner, examiner appointment, mark-list print, remuneration feed
+- [ ] F6 QP daily accounting screen, seal-opening certificate, key register
+- [ ] F7 Leave/exchange ledger, flying squad, late-entry enforcement, daily centre
+  report, hard day-close gate
+- [ ] F8 UFM candidate statement, witnesses, panchanama/forwarding print, full tracker
+- [ ] F9 Bundle packing workflow, CAP dispatch register, godown bill form
+- [ ] F10 TDS, NEFT advice, consolidated centre bill, payment status, in/out register
+- [ ] F11 Toppers/distribution, ATKT list, SGPA screen, grace hint, NAAC tables
+- [ ] F12 Marksheet register, correction flow, grievance SLA
+- [ ] X1 Student 360 drawer
+- [ ] X2 Staff 360 drawer
+- [ ] X3 Notifications centre with read/unread task links
+- [ ] X4 Message text generator (copy only)
+- [ ] X5 Reports Library completeness + recently printed
+- [ ] Z2 README / OPERATOR_GUIDE refresh for the new screens
+- [ ] Z3 Final gate incl. e2e (e2e not run yet)

@@ -108,8 +108,7 @@ import {
   MIGRATION_FAILURE_EVENT,
 } from "@/lib/storage-utils";
 import { setLegacyStateActor } from "@/data/legacy-state";
-import { assertRatesVerified } from "@/data/masters";
-import { getRepository, browserStorage } from "@/data";
+import { assertRatesVerified } from "@/data/masters";import { getRepository, browserStorage } from "@/data";
 import { installErrorLogging } from "@/data/error-log";
 import { toLocalIso, todayIST } from "@/lib/date-utils";import { serviceWorkerUrl } from "@/lib/build-info";
 import { useEmsStore } from "@/lib/store/ems-store";
@@ -162,6 +161,7 @@ import {
   ROLE_LABELS,
 } from "@/lib/auth";
 import LockScreen from "@/components/LockScreen";
+import HelpButton from "@/components/HelpButton";
 import ShortcutsGuideModal from "@/components/ShortcutsGuideModal";
 import { printFooterText } from "@/lib/print-utils";
 import {
@@ -2988,6 +2988,9 @@ export default function ModernSPPUTerminalApp() {
         currentUserId={session.userId}
         onClose={() => setShowPinManager(false)}
       />
+
+      {/* In-app help for the current screen (X6) */}
+      <HelpButton screenKey={activeNavKey} />
 
       {/* Mobile quick bar (<768px): Today · Search · Attendance · More */}
       <nav

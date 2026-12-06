@@ -36,6 +36,18 @@ yarn-error.log*
 # vercel
 .vercel
 
+# e2e / test artefacts
+/playwright-report
+/test-results
+/e2e/screens
+
+# logs
+*.log
+
+# opencode cache (skills under .opencode/skills are tracked on purpose)
+.opencode/cache/
+.opencode/logs/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

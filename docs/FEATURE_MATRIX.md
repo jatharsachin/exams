@@ -83,14 +83,14 @@ Status is evidence-based on the current tree, not on the wish list:
 | X3 | Notifications centre | partial | Topbar notification menu | No persisted read/unread task links |
 | X4 | Message text generator (copy only) | missing | — | — |
 | X5 | Reports Library for every register | partial | `ReportsHubSection.tsx` | Not every register, no recently printed |
-| X6 | In-app help (Marathi + English per screen) | missing | — | — |
-| UI1 | Design system in `src/ui` with tokens + components | partial | `ScreenKit.tsx`, `globals.css` | Shared kit exists; not in `src/ui`, several components missing |
-| UI2 | App shell grouped by cycle stage, completion dots, drawer/bottom bar | partial | `Sidebar.tsx`, `TopNavbar.tsx`, `navigation.ts` | Six groups, no per-stage dots/badges, no bottom bar |
+| X6 | In-app help (Marathi + English per screen) | exists | `src/lib/help-content.ts`, `src/components/HelpButton.tsx` | Covers every sidebar screen; "?" shortcut |
+| UI1 | Design system in `src/ui` with tokens + components | exists | `src/ui/*` | Keeps the existing SPPU-portal hue; all requested components present |
+| UI2 | App shell grouped by cycle stage, completion dots, drawer/bottom bar | partial | `Sidebar.tsx`, `TopNavbar.tsx`, `navigation.ts`, `page.tsx` | Mobile quick bar added; per-stage dots/badges pending |
 | UI3 | Role-aware Today workspace | partial | `TodayStrip.tsx`, `DashboardView.tsx` | Not role-aware, no circular deadlines/quality warnings |
 | UI4 | Cycle tracker page | exists | `SessionLifecyclePanel.tsx`, `ExamCycleDashboard.tsx` | Gate message is short |
-| UI5 | DataTable v2 (virtual, sticky, views, inline edit, drawer, Excel export) | partial | `MasterCrudTable.tsx`, `useVirtualRows.ts` | No column resize/reorder, row drawer, Excel export or saved views per user |
+| UI5 | DataTable v2 (virtual, sticky, views, inline edit, drawer, Excel export) | partial | `src/ui/data-table.tsx`, `MasterCrudTable.tsx` | Column chooser/resize/reorder/saved views/bulk/Excel/drawer/cards done; generic inline edit + paste pending |
 | UI6 | Specialised marks grid / supervisor mode / forms / print / feedback | partial | `InternalMarksSection.tsx`, `SupervisorDayMode.tsx`, print components | Supervisor mode not tablet-optimised; no shared PrintLayout |
-| UI7 | Playwright e2e smoke at 360/768/1440 | missing | — | Playwright not installed |
+| UI7 | Playwright e2e smoke at 360/768/1440 | missing | — | Playwright not installed (dependency decision pending) |
 
 ## Counts (before)
 
@@ -98,6 +98,11 @@ Status is evidence-based on the current tree, not on the wish list:
 - partial: 38
 - missing: 27
 
-## Counts (after)
+## Counts (after this run)
 
-Updated at the end of the run (see CONSOLIDATION or the final report).
+- exists: 19
+- partial: 37
+- missing: 26
+
+Only the rows actually implemented in this run changed (X6, UI1). Everything
+else is still tracked, not silently marked done.
