@@ -22,10 +22,13 @@ export {
   DEFAULT_DB_NAME,
   DEMO_DB_NAME,
   activeDatabaseName,
+  browserStorage,
+  deleteBrowserDatabase,
   enterTrainingMode,
   exitTrainingMode,
   isTrainingMode,
   setActiveDatabaseName,
+  setTrainingMode,
 } from "./database-name";
 
 export function getRepository(): Repository {

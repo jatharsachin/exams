@@ -33,6 +33,37 @@ function storageOrDefault(storage?: NameStorage): NameStorage | null {
   }
 }
 
+/**
+ * The browser storage used for installation flags (mode, demo manifest,
+ * training, restore pointer). App modules receive it from here instead of
+ * touching `window.localStorage` themselves.
+ */
+export function browserStorage(): NameStorage | null {
+  return storageOrDefault();
+}
+
+/**
+ * Deletes a browser database by name. Lives in the data layer so no UI
+ * component talks to IndexedDB directly.
+ */
+export function deleteBrowserDatabase(name: string): Promise<void> {
+  if (typeof indexedDB === "undefined") return Promise.resolve();
+  return new Promise((resolve) => {
+    const request = indexedDB.deleteDatabase(name);
+    request.onsuccess = () => resolve();
+    request.onerror = () => resolve();
+    request.onblocked = () => resolve();
+  });
+}
+
+/** Enters or leaves training mode on the browser storage, then reloads. */
+export function setTrainingMode(on: boolean): void {
+  const storage = storageOrDefault();
+  if (!storage) return;
+  if (on) enterTrainingMode(storage);
+  else exitTrainingMode(storage);
+}
+
 /** Pure resolution used by the app and the tests. */
 export function resolveActiveDatabase(options: {
   training?: boolean;

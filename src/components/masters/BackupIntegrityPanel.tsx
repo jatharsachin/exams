@@ -27,12 +27,12 @@ import {
 } from "lucide-react";
 import {
   activeDatabaseName,
-  enterTrainingMode,
-  exitTrainingMode,
+  deleteBrowserDatabase,
   getRepository,
   isTrainingMode,
   setActiveDatabaseName,
   setRepository,
+  setTrainingMode,
 } from "@/data";
 import { DexieDriver } from "@/data/dexie-driver";
 import { RepositoryCore, type Repository } from "@/data/repository";
@@ -95,15 +95,6 @@ async function writeArchiveToDirectory(
   for (const old of pickArchivesToDelete(names)) {
     await handle.removeEntry(old);
   }
-}
-
-function deleteDatabase(name: string): Promise<void> {
-  return new Promise((resolve) => {
-    const request = indexedDB.deleteDatabase(name);
-    request.onsuccess = () => resolve();
-    request.onerror = () => resolve();
-    request.onblocked = () => resolve();
-  });
 }
 
 export default function BackupIntegrityPanel() {
@@ -221,7 +212,7 @@ export default function BackupIntegrityPanel() {
           setProgress(p.message ?? `${p.phase} ${Math.round(p.done)}/${p.total}`),
       });
       if (!result.ok || !result.repository) {
-        await deleteDatabase(stagingName);
+        await deleteBrowserDatabase(stagingName);
         setError(result.errors.join("; ") || "Restore failed");
         return;
       }
@@ -239,7 +230,7 @@ export default function BackupIntegrityPanel() {
         "Restore verified. The app now points at the restored database; the old one was kept untouched."
       );
     } catch (err) {
-      await deleteDatabase(stagingName);
+      await deleteBrowserDatabase(stagingName);
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(null);
@@ -312,8 +303,7 @@ export default function BackupIntegrityPanel() {
         <button
           type="button"
           onClick={() => {
-            if (training) exitTrainingMode(window.localStorage);
-            else enterTrainingMode(window.localStorage);
+            setTrainingMode(!training);
             window.location.reload();
           }}
           className={`px-3 py-1.5 rounded-lg text-xs font-bold text-white ${

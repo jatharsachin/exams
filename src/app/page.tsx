@@ -104,7 +104,7 @@ import {
   MIGRATION_FAILURE_EVENT,
 } from "@/lib/storage-utils";
 import { setLegacyStateActor } from "@/data/legacy-state";
-import { getRepository } from "@/data";
+import { getRepository, browserStorage } from "@/data";
 import { installErrorLogging } from "@/data/error-log";
 import { toLocalIso, todayIST } from "@/lib/date-utils";
 import { serviceWorkerUrl } from "@/lib/build-info";
@@ -716,11 +716,13 @@ export default function ModernSPPUTerminalApp() {
     setDutyAssignments(seed.dutyAssignments);
     setTimetable(seed.examTimetable);
     setExamDate(seed.examTimetable[0]?.examDate || toLocalIso(new Date()));
-    writeDemoManifest(window.localStorage, buildDemoManifest(seed));
+    const storage = browserStorage();
+    if (storage) writeDemoManifest(storage, buildDemoManifest(seed));
   }, []);
 
   const chooseDemoMode = () => {
-    writeStoredMode(window.localStorage, "demo");
+    const storage = browserStorage();
+    if (storage) writeStoredMode(storage, "demo");
     setInstallMode("demo");
     applyDemoSeed();
     setBootState("ready");
@@ -729,7 +731,8 @@ export default function ModernSPPUTerminalApp() {
   };
 
   const chooseLiveMode = () => {
-    writeStoredMode(window.localStorage, "live");
+    const storage = browserStorage();
+    if (storage) writeStoredMode(storage, "live");
     setInstallMode("live");
     setBootState("ready");
     hasHydratedRef.current = true;
@@ -742,7 +745,8 @@ export default function ModernSPPUTerminalApp() {
    * removed (switching the flag is safer than guessing).
    */
   const handleSwitchToLive = () => {
-    const manifest = readDemoManifest(window.localStorage) ?? {};
+    const storage = browserStorage();
+    const manifest = (storage && readDemoManifest(storage)) ?? {};
     let removed = 0;
     const strip = <T,>(rows: T[], field: string): T[] => {
       const result = stripDemoRecords(rows, manifest[field]);
@@ -761,8 +765,10 @@ export default function ModernSPPUTerminalApp() {
     setDutyAssignments((prev) => strip(prev, "dutyAssignments"));
     setTimetable((prev) => strip(prev, "examTimetable"));
 
-    clearDemoManifest(window.localStorage);
-    writeStoredMode(window.localStorage, "live");
+    if (storage) {
+      clearDemoManifest(storage);
+      writeStoredMode(storage, "live");
+    }
     setInstallMode("live");
     setShowSwitchLive(false);
     setPendingFlush(true);
@@ -780,14 +786,15 @@ export default function ModernSPPUTerminalApp() {
       try {
         const saved = await loadDatabaseState();
         const existing = !!saved && hasStoredRecords(saved);
-        const storedMode = readStoredMode(window.localStorage);
+        const storage = browserStorage();
+        const storedMode = storage ? readStoredMode(storage) : null;
         const decision = decideBootMode(existing, storedMode);
 
         if (existing && saved) {
           // A database with records is NEVER sent through the chooser and is
           // never altered here. Legacy installs without a mode flag silently
           // continue as LIVE.
-          if (!storedMode) writeStoredMode(window.localStorage, "live");
+          if (!storedMode && storage) writeStoredMode(storage, "live");
           // Truthiness (not `.length`) so a deliberately EMPTIED collection stays empty
           // after reload.
           if (saved.departments) setDepartments(saved.departments);
@@ -2060,9 +2067,10 @@ export default function ModernSPPUTerminalApp() {
     return <FirstRunSetup onChooseDemo={chooseDemoMode} onChooseLive={chooseLiveMode} />;
   }
 
+  const installStorage = typeof window !== "undefined" ? browserStorage() : null;
   const demoManifest =
-    installMode === "demo" && typeof window !== "undefined"
-      ? readDemoManifest(window.localStorage)
+    installMode === "demo" && installStorage
+      ? readDemoManifest(installStorage)
       : null;
   const demoRecordCount = demoManifest
     ? Object.values(demoManifest).reduce((sum, keys) => sum + keys.length, 0)
