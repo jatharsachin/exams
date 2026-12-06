@@ -9,10 +9,12 @@ import {
   Save,
   Check,
   Sparkles,
+  Maximize2,
 } from "lucide-react";
-import { GeneratedBlock } from "@/lib/seating-engine";
+import { AttendanceStatus, GeneratedBlock } from "@/lib/seating-engine";
 import { DutyAssignmentRecord } from "@/lib/sample-data";
 import ExamOperationsBoard from "./ExamOperationsBoard";
+import SupervisorDayMode from "@/components/SupervisorDayMode";
 import { safeLower } from "@/lib/safe";
 import {
   ScreenHeader,
@@ -33,6 +35,8 @@ interface LiveAttendanceSectionProps {
   onMarkAllPresent?: (block: GeneratedBlock) => void;
   /** Rapid PRN entry: marks one candidate PRESENT by registration id. */
   onMarkRapidPresent?: (registrationId: string) => void;
+  /** Exam-day mode: sets one candidate's attendance status. */
+  onSetAttendance?: (registrationId: string, status: AttendanceStatus) => void;
   /** Duty roster of the live session (drives the operations board). */
   duties?: DutyAssignmentRecord[];
   examDate?: string;
@@ -53,6 +57,7 @@ export default function LiveAttendanceSection({
   isAttendanceSaved = true,
   onMarkAllPresent,
   onMarkRapidPresent,
+  onSetAttendance,
   duties = [],
   examDate = "",
   slot = "",
@@ -61,6 +66,7 @@ export default function LiveAttendanceSection({
   formsPending = 0,
 }: LiveAttendanceSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [dayMode, setDayMode] = useState(false);
   const [activeTab, setActiveTab] = useState<"board" | "register" | "summary">(
     "board"
   );
@@ -284,6 +290,17 @@ export default function LiveAttendanceSection({
             {activeBlock && (
               <button
                 type="button"
+                onClick={() => setDayMode(true)}
+                className={btn.accent}
+                title="Full-screen exam-day mode with large touch buttons"
+              >
+                <Maximize2 size={14} />
+                <span>Exam-Day Mode</span>
+              </button>
+            )}
+            {activeBlock && (
+              <button
+                type="button"
                 onClick={() => onPrintBlockReport(activeBlock)}
                 className={btn.secondary}
               >
@@ -414,6 +431,14 @@ export default function LiveAttendanceSection({
         </div>
       </div>
         </>
+      )}
+
+      {dayMode && (
+        <SupervisorDayMode
+          block={activeBlock}
+          onClose={() => setDayMode(false)}
+          onSetAttendance={onSetAttendance ?? (() => undefined)}
+        />
       )}
     </div>
   );

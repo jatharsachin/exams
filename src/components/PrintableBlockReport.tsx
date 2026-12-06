@@ -17,6 +17,8 @@ interface Props {
   supervisorName?: string;
   onClose?: () => void;
   isInline?: boolean;
+  /** Show the DEMO reminder in the pre-print checklist. */
+  isDemoMode?: boolean;
 }
 
 export default function PrintableBlockReport({
@@ -28,6 +30,7 @@ export default function PrintableBlockReport({
   supervisorName = "Junior Supervisor (on duty)",
   onClose,
   isInline = false,
+  isDemoMode = false,
 }: Props) {
   const [warnPrint, setWarnPrint] = useState(false);
   const presentCount = block.allocations.filter((a) => a.attendance === "PRESENT").length;
@@ -35,6 +38,7 @@ export default function PrintableBlockReport({
   const notMarked = block.allocations.filter(
     (a) => a.attendance === "NOT_MARKED" || !a.attendance
   ).length;
+  const missingBooks = block.allocations.filter((a) => !a.mainAnswerBookNum).length;
 
   return (
     <div
@@ -59,9 +63,14 @@ export default function PrintableBlockReport({
           <div className="flex items-center gap-2">
             {warnPrint ? (
               <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900">
-                <span>
-                  {notMarked} candidate{notMarked === 1 ? "" : "s"} not marked. Print anyway?
-                </span>
+                <div className="space-y-0.5 pr-2">
+                  <div className="text-[9px] font-black uppercase tracking-wider">
+                    Pre-print checklist
+                  </div>
+                  <div>• {notMarked} attendance not marked</div>
+                  <div>• {missingBooks} answer book number(s) missing</div>
+                  {isDemoMode && <div>• DEMO mode — not for official use</div>}
+                </div>
                 <button
                   autoFocus
                   onClick={() => setWarnPrint(false)}
@@ -81,7 +90,11 @@ export default function PrintableBlockReport({
               </div>
             ) : (
               <button
-                onClick={() => (notMarked > 0 ? setWarnPrint(true) : window.print())}
+                onClick={() =>
+                  notMarked > 0 || missingBooks > 0 || isDemoMode
+                    ? setWarnPrint(true)
+                    : window.print()
+                }
                 className="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
               >
                 <Printer size={14} />

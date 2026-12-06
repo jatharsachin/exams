@@ -272,6 +272,21 @@ textarea:focus {
   }
 }
 
+/* Sticky table headers inside scrollable registers (display only) */
+.overflow-x-auto table thead,
+.overflow-y-auto table thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+@media print {
+  .overflow-x-auto table thead,
+  .overflow-y-auto table thead {
+    position: static;
+  }
+}
+
 /* Never allow horizontal page scroll from oversized content */
 html,
 body {

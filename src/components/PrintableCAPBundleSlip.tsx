@@ -17,6 +17,8 @@ interface Props {
   collegeProfile?: CollegeProfile;
   onClose?: () => void;
   isInline?: boolean;
+  /** Show the DEMO reminder in the pre-print checklist. */
+  isDemoMode?: boolean;
 }
 
 export default function PrintableCAPBundleSlip({
@@ -28,6 +30,7 @@ export default function PrintableCAPBundleSlip({
   collegeProfile = COLLEGE_PROFILE,
   onClose,
   isInline = false,
+  isDemoMode = false,
 }: Props) {
   const [scriptsPerBundle, setScriptsPerBundle] = useState<number>(25);
   const [activeBundleIdx, setActiveBundleIdx] = useState<number>(0);
@@ -66,6 +69,7 @@ export default function PrintableCAPBundleSlip({
   const notMarkedCandidates = subjectAllocations.filter(
     (a) => a.attendance === "NOT_MARKED" || !a.attendance
   );
+  const missingBooks = subjectAllocations.filter((a) => !a.mainAnswerBookNum).length;
 
   // Chunk present candidates into bundles of scriptsPerBundle
   const bundles: (typeof presentCandidates)[] = [];
@@ -164,10 +168,14 @@ export default function PrintableCAPBundleSlip({
 
           {warnPrint ? (
             <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900">
-              <span>
-                {notMarkedCandidates.length} candidate
-                {notMarkedCandidates.length === 1 ? "" : "s"} not marked. Print anyway?
-              </span>
+              <div className="space-y-0.5 pr-2">
+                <div className="text-[9px] font-black uppercase tracking-wider">
+                  Pre-print checklist
+                </div>
+                <div>• {notMarkedCandidates.length} attendance not marked</div>
+                <div>• {missingBooks} answer book number(s) missing</div>
+                {isDemoMode && <div>• DEMO mode — not for official use</div>}
+              </div>
               <button
                 autoFocus
                 onClick={() => setWarnPrint(false)}
@@ -188,7 +196,9 @@ export default function PrintableCAPBundleSlip({
           ) : (
             <button
               onClick={() =>
-                notMarkedCandidates.length > 0 ? setWarnPrint(true) : window.print()
+                notMarkedCandidates.length > 0 || missingBooks > 0 || isDemoMode
+                  ? setWarnPrint(true)
+                  : window.print()
               }
               className="bg-emerald-600 hover:bg-emerald-700 text-navy-900 px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-md transition"
             >

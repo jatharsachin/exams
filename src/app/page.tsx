@@ -54,6 +54,7 @@ import {
   StudentCandidate,
   ClassroomCapacity,
   GeneratedBlock,
+  AttendanceStatus,
 } from "@/lib/seating-engine";
 
 import Sidebar, { NavItemKey } from "@/components/Sidebar";
@@ -121,7 +122,9 @@ import SwitchToLiveModal from "@/components/SwitchToLiveModal";
 import SaveFailureBanner from "@/components/SaveFailureBanner";
 import UserPinManagerModal from "@/components/UserPinManagerModal";
 import BackupStatusStrip from "@/components/BackupStatusStrip";
+import TodayStrip, { TodayTarget } from "@/components/TodayStrip";
 import {
+  backupAgeLevel,
   backupFileName,
   downloadBackupFile,
   ensureDirPermission,
@@ -594,10 +597,20 @@ export default function ModernSPPUTerminalApp() {
         setShowSeatFinderModal((prev) => !prev);
       }
 
-      // 5. "?" (Shift + /): open the shortcuts guide (outside text fields)
       const tag = (e.target as HTMLElement | null)?.tagName;
       const typing =
         tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable;
+
+      // 4. "/" : focus the universal search (or open the command palette)
+      if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        const input = document.getElementById("universal-search-input") as HTMLInputElement | null;
+        if (input) input.focus();
+        else setPaletteOpen(true);
+        return;
+      }
+
+      // 5. "?" (Shift + /): open the shortcuts guide (outside text fields)
       if (e.key === "?" && !typing && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         setShowShortcuts((prev) => !prev);
@@ -1329,6 +1342,21 @@ export default function ModernSPPUTerminalApp() {
       prev.map((s) => (s.registrationId === registrationId ? { ...s, attendance: "PRESENT" } : s))
     );
     setIsAttendanceSaved(false);
+  };
+
+  /** Exam-day mode: explicit PRESENT / ABSENT / UFM per candidate. */
+  const handleSetAttendance = (
+    registrationId: string,
+    status: AttendanceStatus
+  ) => {
+    setStudents((prev) =>
+      prev.map((s) =>
+        s.registrationId === registrationId ? { ...s, attendance: status } : s
+      )
+    );
+    setIsAttendanceSaved(false);
+    setIsLayoutSaved(false);
+    logAudit("UPDATE", "attendance", `Attendance ${status} for ${registrationId}`);
   };
 
   const handleUpdateExamResults = (records: ExamResultRecord[]) => {
@@ -2092,7 +2120,44 @@ export default function ModernSPPUTerminalApp() {
             EXECUTIVE DASHBOARD (MAIN HUB)
         ==================================================================== */}
         {activeNavKey === "dashboard" && (
-          <DashboardView
+          <>
+            <TodayStrip
+              examDate={examDate}
+              slot={slot}
+              papers={sessionSubjectCodes.length}
+              blocks={seatingResult.blocks.length}
+              expectedCandidates={scopedStudents.length}
+              attendanceNotMarked={
+                scopedStudents.filter(
+                  (s) => !s.attendance || s.attendance === "NOT_MARKED"
+                ).length
+              }
+              answerBooksPending={seatingResult.blocks
+                .flatMap((b) => b.allocations)
+                .filter((a) => !a.mainAnswerBookNum).length}
+              backupLevel={backupAgeLevel(lastBackupAt)}
+              onOpen={(target: TodayTarget) => {
+                switch (target) {
+                  case "papers":
+                    setActiveNavKey("planning-timetable");
+                    break;
+                  case "blocks":
+                    setActiveNavKey("planning-seating");
+                    break;
+                  case "candidates":
+                    setActiveNavKey("planning-class-students");
+                    break;
+                  case "attendance":
+                  case "answerbooks":
+                    setActiveNavKey("conduction-liveblocks");
+                    break;
+                  case "backup":
+                    void runBackup(true);
+                    break;
+                }
+              }}
+            />
+            <DashboardView
             students={students}
             rooms={rooms}
             blocks={seatingResult.blocks}
@@ -2117,6 +2182,7 @@ export default function ModernSPPUTerminalApp() {
               unseated: seatingResult.unallocated.length,
             }}
           />
+          </>
         )}
 
         {/* WORKFLOW CAPACITY SHORTFALL ALERT (NON-DASHBOARD VIEWS) */}
@@ -2292,6 +2358,7 @@ export default function ModernSPPUTerminalApp() {
             isAttendanceSaved={isAttendanceSaved}
             onMarkAllPresent={handleMarkBlockAttendanceAllPresent}
             onMarkRapidPresent={handleMarkRapidPresent}
+            onSetAttendance={handleSetAttendance}
             duties={dutyAssignments}
             examDate={examDate}
             slot={slot}
@@ -2337,6 +2404,7 @@ export default function ModernSPPUTerminalApp() {
                 slot={slot}
                 collegeProfile={collegeProfile}
                 isInline={true}
+                isDemoMode={installMode === "demo"}
               />
             ) : (
               <div className="p-8 text-center text-slate-500 text-xs">
@@ -2355,6 +2423,7 @@ export default function ModernSPPUTerminalApp() {
             slot={slot}
             collegeProfile={collegeProfile}
             isInline={true}
+            isDemoMode={installMode === "demo"}
           />
         )}
 
@@ -2691,6 +2760,7 @@ export default function ModernSPPUTerminalApp() {
           sessionName={sessionLabel}
           examDate={examDate}
           slot={slot}
+          isDemoMode={installMode === "demo"}
           onClose={() => setPrintBlock(null)}
         />
       )}
@@ -2715,6 +2785,7 @@ export default function ModernSPPUTerminalApp() {
           examDate={examDate}
           slot={slot}
           collegeProfile={collegeProfile}
+          isDemoMode={installMode === "demo"}
           onClose={() => setShowCAPBundleModal(false)}
         />
       )}
