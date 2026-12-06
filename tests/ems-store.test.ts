@@ -86,6 +86,27 @@ describe("ems store - registers slice", () => {
   });
 });
 
+describe("ems store - global audit", () => {
+  it("records who/when plus before/after snapshots", () => {
+    useEmsStore.setState({ auditLogs: [] });
+    useEmsStore.getState().appendAudit({
+      action: "UPDATE",
+      entity: "students",
+      summary: "Attendance changed",
+      entityId: "reg-1",
+      user: "Demo Clerk",
+      role: "Exam Clerk",
+      before: { attendance: "NOT_MARKED" },
+      after: { attendance: "PRESENT" },
+    });
+    const [entry] = useEmsStore.getState().auditLogs;
+    expect(entry.action).toBe("UPDATE");
+    expect(entry.user).toBe("Demo Clerk");
+    expect(entry.before).toEqual({ attendance: "NOT_MARKED" });
+    expect(entry.after).toEqual({ attendance: "PRESENT" });
+  });
+});
+
 describe("ems store - students slice", () => {
   beforeEach(() => useEmsStore.setState({ students: [] }));
 

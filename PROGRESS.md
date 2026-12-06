@@ -9,7 +9,7 @@ committed. If a task is reverted, note the reason on its line.
 
 - [x] A1 AGENTS.md rules + workflow (<40 lines)
 - [ ] A2 Domain model (`src/domain`, zod schemas)
-- [ ] A3 Zustand stores per module + selectors + global audit log
+- [x] A3 Zustand stores per module + selectors + global audit log
 - [ ] A4 Exam cycle state machine + checklist + close/lock
 - [ ] A5 Roles, maker-checker workflow, unlock reasons
 - [ ] A6 Safety layer (demo/live, persist, auto-backup, save status, PIN, production launcher)

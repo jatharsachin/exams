@@ -952,6 +952,9 @@ export interface AuditRecord {
   entityId?: string;
   /** Human summary, e.g. "Candidate Shinde Aditya (PRN 1202100450)". */
   summary: string;
+  /** Optional snapshot of the changed record before/after (global audit). */
+  before?: unknown;
+  after?: unknown;
 }
 
 /** Built-in demonstrator profile (single-operator build). */

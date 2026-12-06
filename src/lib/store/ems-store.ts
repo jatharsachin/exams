@@ -10,6 +10,7 @@
 import { create } from "zustand";
 import type { StudentCandidate } from "../seating-engine";
 import { SPPU_DEFAULT_REMUNERATION_RATES } from "../sample-data";
+import { AuditAction, createAuditRecord, trimAuditLog } from "../audit-utils";
 import type {
   AuditRecord,
   DutyAssignmentRecord,
@@ -83,6 +84,17 @@ interface RegistersSlice {
   setUnfairMeansCases: (updater: StateUpdater<UnfairMeansCase[]>) => void;
   setAuditLogs: (updater: StateUpdater<AuditRecord[]>) => void;
   setIsInventorySaved: (value: boolean) => void;
+  /** Global audit: appends who/when plus optional before/after snapshots. */
+  appendAudit: (input: {
+    action: AuditAction;
+    entity: string;
+    summary: string;
+    entityId?: string;
+    user?: string;
+    role?: string;
+    before?: unknown;
+    after?: unknown;
+  }) => void;
 }
 
 export type EmsStore = StudentsSlice &
@@ -148,4 +160,23 @@ export const useEmsStore = create<EmsStore>((set) => ({
   setAuditLogs: (updater) =>
     set((state) => ({ auditLogs: applyUpdater(state.auditLogs, updater) })),
   setIsInventorySaved: (isInventorySaved) => set({ isInventorySaved }),
+  appendAudit: (input) =>
+    set((state) => ({
+      auditLogs: trimAuditLog([createAuditRecord(input), ...state.auditLogs]),
+    })),
 }));
+
+// ---------------------------------------------------------------------------
+// Selectors (components subscribe to exactly what they need)
+// ---------------------------------------------------------------------------
+
+export const selectStudents = (s: EmsStore) => s.students;
+export const selectDutyAssignments = (s: EmsStore) => s.dutyAssignments;
+export const selectRemunerationRates = (s: EmsStore) => s.remunerationRates;
+export const selectPracticalMarks = (s: EmsStore) => s.practicalMarks;
+export const selectExamResults = (s: EmsStore) => s.examResults;
+export const selectInventory = (s: EmsStore) => s.inventory;
+export const selectGrievances = (s: EmsStore) => s.grievances;
+export const selectRevaluations = (s: EmsStore) => s.revaluations;
+export const selectUnfairMeansCases = (s: EmsStore) => s.unfairMeansCases;
+export const selectAuditLogs = (s: EmsStore) => s.auditLogs;

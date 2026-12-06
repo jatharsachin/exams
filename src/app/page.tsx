@@ -305,6 +305,7 @@ export default function ModernSPPUTerminalApp() {
   // Audit trail — who changed what, when
   const auditLogs = useEmsStore((s) => s.auditLogs);
   const setAuditLogs = useEmsStore((s) => s.setAuditLogs);
+  const appendAudit = useEmsStore((s) => s.appendAudit);
 
   // Sign-in session (PIN lock) — read from an EXTERNAL store so the server
   // and the client render the same tree (a useState initialiser caused a
@@ -404,21 +405,20 @@ export default function ModernSPPUTerminalApp() {
     action: AuditAction,
     entity: string,
     summary: string,
-    entityId?: string
+    entityId?: string,
+    before?: unknown,
+    after?: unknown
   ) => {
-    setAuditLogs((prev) =>
-      trimAuditLog([
-        createAuditRecord({
-          action,
-          entity,
-          summary,
-          entityId,
-          user: session?.name,
-          role: session ? ROLE_LABELS[session.role] : undefined,
-        }),
-        ...prev,
-      ])
-    );
+    appendAudit({
+      action,
+      entity,
+      summary,
+      entityId,
+      user: session?.name,
+      role: session ? ROLE_LABELS[session.role] : undefined,
+      before,
+      after,
+    });
   };
 
   /**

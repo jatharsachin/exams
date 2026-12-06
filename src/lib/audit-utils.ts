@@ -66,6 +66,9 @@ export function createAuditRecord(input: {
   user?: string;
   role?: string;
   timestamp?: string;
+  /** Snapshot of the record before/after the change (global audit log). */
+  before?: unknown;
+  after?: unknown;
 }): AuditRecord {
   seq += 1;
   return {
@@ -77,6 +80,8 @@ export function createAuditRecord(input: {
     entity: input.entity,
     entityId: input.entityId,
     summary: input.summary,
+    before: input.before,
+    after: input.after,
   };
 }
 
@@ -105,6 +110,7 @@ export function formatAuditTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
     day: "2-digit",
     month: "short",
     year: "numeric",
