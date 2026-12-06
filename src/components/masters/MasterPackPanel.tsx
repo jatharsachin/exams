@@ -10,7 +10,7 @@
  * with their expected rev, so a stale file is rejected per row.
  */
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import {
   AlertTriangle,
@@ -20,13 +20,14 @@ import {
   FileSpreadsheet,
   Loader2,
   Upload,
+  X,
 } from "lucide-react";
+import { useExcelImport } from "@/data/use-excel-import";
 import { getRepository } from "@/data";
 import { MASTER_ENTITIES, REGISTRY } from "@/data/registry";
 import type { EntityRow, QueryPage } from "@/data/repository";import {
   buildMasterPack,
   diffMasterPack,
-  excelRowsToPayloads,
   validateMasterPack,
   type EntityDiff,
   type MasterPack,
@@ -86,6 +87,8 @@ export default function MasterPackPanel({
   const [error, setError] = useState<string | null>(null);
   const jsonInput = useRef<HTMLInputElement>(null);
   const excelInput = useRef<HTMLInputElement>(null);
+  const excelImport = useExcelImport();
+  const processedToken = useRef(0);
 
   const meta = REGISTRY[entity];
   const packEntities = useMemo(
@@ -162,24 +165,49 @@ export default function MasterPackPanel({
     setPending({ kind: "json", fileName: file.name, pack: parsed.pack, diffs });
   };
 
-  const handleExcelFile = async (file: File) => {
+  const handleExcelFile = (file: File) => {
     setError(null);
     setMessage(null);
     if (!meta) return;
-    const buffer = await file.arrayBuffer();
-    const workbook = XLSX.read(buffer, { type: "array" });
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: undefined });
-    const { payloads, unknownHeaders } = excelRowsToPayloads(rows, meta, customFields);
-    const existing = await readAll(entity);
-    const diff = diffMasterPack(existing, payloads, {
-      name: entity,
-      schema: meta.schema,
-      indexes: meta.indexes,
-      uniqueKeys: meta.uniqueKeys,
-    });
-    setPending({ kind: "excel", fileName: file.name, entity, diff, payloads, unknownHeaders });
+    excelImport.start(file, entity);
   };
+
+  // When the worker finishes, run the diff on the main thread (registry access
+  // only, no heavy parsing) and open the preview.
+  useEffect(() => {
+    const state = excelImport.state;
+    if (state.status !== "done" || state.token === processedToken.current) return;
+    processedToken.current = state.token;
+    const targetEntity = state.entity ?? entity;
+    const targetMeta = REGISTRY[targetEntity];
+    const payloads = state.payloads ?? [];
+    void (async () => {
+      const existing = await readAll(targetEntity);
+      const diff = diffMasterPack(existing, payloads, {
+        name: targetEntity,
+        schema: targetMeta.schema,
+        indexes: targetMeta.indexes,
+        uniqueKeys: targetMeta.uniqueKeys,
+      });
+      for (const err of state.errors ?? []) {
+        diff.rows.push({
+          key: `row ${err.rowNumber}`,
+          status: "invalid",
+          errors: [err.message],
+          after: {},
+        });
+        diff.counts.invalid++;
+      }
+      setPending({
+        kind: "excel",
+        fileName: state.fileName ?? "import.xlsx",
+        entity: targetEntity,
+        diff,
+        payloads,
+        unknownHeaders: state.unknownHeaders ?? [],
+      });
+    })();
+  }, [excelImport.state, entity]);
 
   const apply = async () => {
     if (!pending) return;
@@ -263,6 +291,7 @@ export default function MasterPackPanel({
         `Applied ${applied} row(s)${conflicts ? ` · ${conflicts} stale row(s) rejected` : ""}.`
       );
       setPending(null);
+      excelImport.reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -409,6 +438,51 @@ export default function MasterPackPanel({
         </div>
       )}
 
+      {excelImport.state.status === "working" && (
+        <div className="rounded-lg border border-brand-200 bg-brand-50/60 px-3 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] text-brand-900">
+            <span className="flex items-center gap-1.5">
+              <Loader2 size={13} className="animate-spin" />
+              {excelImport.state.phase === "parse"
+                ? `Parsing ${excelImport.state.fileName ?? "Excel"} in worker…`
+                : `Validating rows ${excelImport.state.done.toLocaleString("en-IN")} / ${excelImport.state.total.toLocaleString("en-IN")}`}
+            </span>
+            <button
+              type="button"
+              onClick={excelImport.cancel}
+              className="px-2 py-0.5 rounded border border-brand-300 text-[10px] font-bold flex items-center gap-1"
+            >
+              <X size={10} /> Cancel
+            </button>
+          </div>
+          {excelImport.state.phase === "validate" && excelImport.state.total > 0 && (
+            <div className="h-1.5 rounded-full bg-white overflow-hidden">
+              <div
+                className="h-full bg-brand-700"
+                style={{
+                  width: `${Math.round((excelImport.state.done / excelImport.state.total) * 100)}%`,
+                }}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {excelImport.state.status === "cancelled" && (
+        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 flex items-center justify-between">
+          Excel import cancelled.
+          <button type="button" onClick={excelImport.reset} className="font-bold">
+            ×
+          </button>
+        </div>
+      )}
+
+      {excelImport.state.status === "error" && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-800 flex items-center gap-1.5">
+          <AlertTriangle size={13} /> {excelImport.state.message}
+        </div>
+      )}
+
       {pending && (
         <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
           <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
@@ -419,7 +493,10 @@ export default function MasterPackPanel({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setPending(null)}
+                onClick={() => {
+                  setPending(null);
+                  excelImport.reset();
+                }}
                 className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600"
               >
                 Cancel

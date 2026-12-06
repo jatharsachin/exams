@@ -105,6 +105,7 @@ import {
 import { toLocalIso, todayIST } from "@/lib/date-utils";
 import { serviceWorkerUrl } from "@/lib/build-info";
 import { useEmsStore } from "@/lib/store/ems-store";
+import { useHeavyTask } from "@/data/use-heavy-task";
 import {
   EmsMode,
   buildDemoManifest,
@@ -1064,10 +1065,46 @@ export default function ModernSPPUTerminalApp() {
   }, [students, isSeatingScoped, sessionSubjectCodes]);
 
   // Seating Engine Calculation (Anti-Collusion Interleaving)
-  const seatingResult = useMemo(() => {
+  //
+  // At scale (D7) the allocation runs in a Web Worker with progress so the UI
+  // never freezes; small sessions keep the synchronous engine (instant, no
+  // worker round-trip). On worker failure we fall back to the in-page engine.
+  const isHeavySession = scopedStudents.length > 5000;
+  const heavySeating = useHeavyTask<ReturnType<typeof generateSeatingArrangement>>();
+  const runHeavySeating = heavySeating.run;
+  const cancelHeavySeating = heavySeating.cancel;
+
+  useEffect(() => {
+    if (!isHeavySession) {
+      cancelHeavySeating();
+      return;
+    }
+    runHeavySeating("seating", {
+      students: scopedStudents,
+      rooms,
+      startBlockNumber: 1,
+      options: {
+        maxCandidatesPerBlock: 30,
+        subjectCodes: isSeatingScoped ? sessionSubjectCodes : undefined,
+        seatLeftoverAlone,
+      },
+    });
+  }, [
+    isHeavySession,
+    scopedStudents,
+    rooms,
+    isSeatingScoped,
+    sessionSubjectCodes,
+    seatLeftoverAlone,
+    runHeavySeating,
+    cancelHeavySeating,
+  ]);
+
+  const syncSeating = useMemo(() => {
+    if (isHeavySession && heavySeating.status !== "error") {
+      return { blocks: [], unallocated: [], warnings: [] };
+    }
     // Third argument is startBlockNumber — blocks must be numbered from 1.
-    // (It previously received the block-size divisor 30, so every printed
-    // Form 1 / notice board read "Block #30, #31, ...".)
     return generateSeatingArrangement(scopedStudents, rooms, 1, {
       // Savitribai Phule Pune University allots max 30 candidates per block (1 junior supervisor per 30),
       // so a 40-50 seat hall is split into consecutive blocks.
@@ -1075,7 +1112,18 @@ export default function ModernSPPUTerminalApp() {
       subjectCodes: isSeatingScoped ? sessionSubjectCodes : undefined,
       seatLeftoverAlone,
     });
-  }, [scopedStudents, rooms, isSeatingScoped, sessionSubjectCodes, seatLeftoverAlone]);
+  }, [
+    scopedStudents,
+    rooms,
+    isSeatingScoped,
+    sessionSubjectCodes,
+    seatLeftoverAlone,
+    isHeavySession,
+    heavySeating.status,
+  ]);
+
+  const seatingResult =
+    isHeavySession && heavySeating.result ? heavySeating.result : syncSeating;
 
   /**
    * The block the operator is working on. `safeBlockIdx` is used everywhere
@@ -2114,6 +2162,20 @@ export default function ModernSPPUTerminalApp() {
             >
               Reload
             </button>
+          </div>
+        )}
+
+        {/* BACKGROUND HEAVY COMPUTATION (D7) */}
+        {isHeavySession && heavySeating.status === "running" && (
+          <div className="px-3 py-1.5 rounded-lg bg-brand-50 border border-brand-200 text-[11px] font-bold text-brand-800 flex items-center gap-2 print:hidden">
+            <RefreshCw size={12} className="animate-spin" />
+            Computing seating for {scopedStudents.length.toLocaleString("en-IN")} candidates in the background… {heavySeating.progress}%
+          </div>
+        )}
+        {isHeavySession && heavySeating.status === "error" && (
+          <div className="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-[11px] font-bold text-red-800 flex items-center gap-2 print:hidden">
+            <AlertTriangle size={12} />
+            Background seating failed ({heavySeating.error}) — using the in-page engine.
           </div>
         )}
 

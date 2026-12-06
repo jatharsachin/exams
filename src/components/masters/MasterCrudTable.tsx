@@ -37,8 +37,11 @@ import {
 } from "@/data/masters";
 import MasterFormModal, { type ActorProp } from "./MasterFormModal";
 import type { CustomFieldDef } from "@/data/custom-fields";
+import { useVirtualRows } from "@/components/ui/useVirtualRows";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 200;
+const ROW_HEIGHT = 34;
+const VIEWPORT_HEIGHT = 420;
 
 function formatCell(field: FieldMeta | undefined, value: unknown): string {
   if (value === undefined || value === null || value === "") return "—";
@@ -145,6 +148,11 @@ export default function MasterCrudTable({
 
   const page = useRepositoryQuery(entity.name, queryOptions);
   const rows = page?.rows ?? [];
+  const virtual = useVirtualRows({
+    count: rows.length,
+    rowHeight: ROW_HEIGHT,
+    viewportHeight: VIEWPORT_HEIGHT,
+  });
 
   const columns = useMemo(() => {
     const keys = entity.printColumns?.length
@@ -274,9 +282,13 @@ export default function MasterCrudTable({
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto overflow-y-auto"
+          style={{ maxHeight: VIEWPORT_HEIGHT + 42 }}
+          onScroll={virtual.onScroll}
+        >
           <table className="w-full text-left">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
               <tr>
                 {columns.map((col) => (
                   <th key={col.key} className="px-3 py-2 text-[10px] font-black uppercase tracking-wide text-slate-500">
@@ -300,10 +312,15 @@ export default function MasterCrudTable({
                   </td>
                 </tr>
               )}
-              {rows.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50/60">
+              {virtual.topPad > 0 && (
+                <tr style={{ height: virtual.topPad }} aria-hidden>
+                  <td colSpan={columns.length + 1} />
+                </tr>
+              )}
+              {rows.slice(virtual.start, virtual.end).map((row) => (
+                <tr key={row.id} className="hover:bg-slate-50/60" style={{ height: ROW_HEIGHT }}>
                   {columns.map((col) => (
-                    <td key={col.key} className="px-3 py-1.5 text-[11px] text-slate-700">
+                    <td key={col.key} className="px-3 py-1.5 text-[11px] text-slate-700 whitespace-nowrap overflow-hidden max-w-[260px] text-ellipsis">
                       {formatCell(col, row[col.key])}
                     </td>
                   ))}
@@ -338,6 +355,11 @@ export default function MasterCrudTable({
                   </td>
                 </tr>
               ))}
+              {virtual.bottomPad > 0 && (
+                <tr style={{ height: virtual.bottomPad }} aria-hidden>
+                  <td colSpan={columns.length + 1} />
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
