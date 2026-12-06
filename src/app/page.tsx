@@ -115,6 +115,21 @@ import {
 import FirstRunSetup from "@/components/FirstRunSetup";
 import DemoModeBanner from "@/components/DemoModeBanner";
 import SwitchToLiveModal from "@/components/SwitchToLiveModal";
+import BackupStatusStrip from "@/components/BackupStatusStrip";
+import {
+  backupFileName,
+  downloadBackupFile,
+  ensureDirPermission,
+  getLastBackupAt,
+  pickBackupDirectory,
+  readBackupDirHandle,
+  requestPersistentStorage,
+  serializeBackup,
+  setLastBackupAt,
+  shouldAutoBackup,
+  storeBackupDirHandle,
+  writeBackupToDirectory,
+} from "@/lib/backup";
 import { identityFromMaster, prnToSeat, seatToPrn } from "@/lib/data-service";
 import {
   createAuditRecord,
@@ -310,6 +325,18 @@ export default function ModernSPPUTerminalApp() {
       .register("/sw.js")
       .then((reg) => reg.update())
       .catch(() => undefined);
+  }, []);
+
+  // Backup safety on startup: ask the browser to keep IndexedDB data, restore
+  // the last-backup time and the previously chosen backup folder.
+  useEffect(() => {
+    void requestPersistentStorage();
+    setLastBackupAtState(getLastBackupAt());
+    void readBackupDirHandle().then((handle) => {
+      if (!handle) return;
+      backupDirRef.current = handle;
+      setBackupFolderName(handle.name);
+    });
   }, []);
 
   /**
@@ -545,6 +572,13 @@ export default function ModernSPPUTerminalApp() {
   );
   const [installMode, setInstallMode] = useState<EmsMode | null>(null);
   const [showSwitchLive, setShowSwitchLive] = useState(false);
+
+  // Backup safety state (see src/lib/backup.ts)
+  const [lastBackupAt, setLastBackupAtState] = useState<string | null>(null);
+  const [backupFolderName, setBackupFolderName] = useState<string | null>(null);
+  const backupDirRef = useRef<FileSystemDirectoryHandle | null>(null);
+  const autoBackupBusyRef = useRef(false);
+  const [lastSaveOkAt, setLastSaveOkAt] = useState<string | null>(null);
 
   /**
    * Seeds the fictional demo dataset AND records the natural keys of every
@@ -795,7 +829,7 @@ export default function ModernSPPUTerminalApp() {
   // Auto-Persist Helper (memoized so the debounced auto-save effect always sees fresh state)
   const triggerDatabaseSave = useCallback(async () => {
     try {
-      await persistDatabaseState({
+      const ok = await persistDatabaseState({
         students,
         rooms,
         departments,
@@ -825,6 +859,7 @@ export default function ModernSPPUTerminalApp() {
         examDate,
         lastSavedAt: new Date().toISOString(),
       });
+      if (ok) setLastSaveOkAt(new Date().toISOString());
     } catch (err) {
       console.error("Error auto-saving state:", err);
     }
@@ -1343,8 +1378,10 @@ export default function ModernSPPUTerminalApp() {
 
 
   // Backup & Restore
-  const handleExportBackup = () => {
-    exportDatabaseBackup({
+  // One pure snapshot reused by manual export and daily auto-backup. It only
+  // reads state; nothing here mutates a stored record.
+  const backupSnapshot = useMemo(
+    () => ({
       students,
       rooms,
       departments,
@@ -1359,19 +1396,125 @@ export default function ModernSPPUTerminalApp() {
       examTimetable: timetable,
       paperSummary,
       examResults,
-        collegeProfile,
-        examOrders,
-        examCycles,
-        grievances,
-        revaluations,
-        unfairMeansCases,
-        auditLogs,
+      collegeProfile,
+      examOrders,
+      examCycles,
+      grievances,
+      revaluations,
+      unfairMeansCases,
+      auditLogs,
       stockReceipts,
       stockIssues,
       academicYear,
       examSession,
       slot,
       examDate,
+    }),
+    [
+      students,
+      rooms,
+      departments,
+      courses,
+      classes,
+      subjects,
+      staff,
+      inventory,
+      practicalMarks,
+      remunerationRates,
+      dutyAssignments,
+      timetable,
+      paperSummary,
+      examResults,
+      collegeProfile,
+      examOrders,
+      examCycles,
+      grievances,
+      revaluations,
+      unfairMeansCases,
+      auditLogs,
+      stockReceipts,
+      stockIssues,
+      academicYear,
+      examSession,
+      slot,
+      examDate,
+    ]
+  );
+
+  const markBackupTaken = useCallback(() => {
+    const now = new Date().toISOString();
+    setLastBackupAt(now);
+    setLastBackupAtState(now);
+  }, []);
+
+  /**
+   * Writes today's backup (ems-backup-YYYY-MM-DD.json) to the chosen folder,
+   * or downloads it when no folder/permission is available. Manual runs may
+   * ask for folder permission; the automatic run never prompts.
+   */
+  const runBackup = useCallback(
+    async (manual: boolean) => {
+      const json = serializeBackup({
+        ...backupSnapshot,
+        lastSavedAt: new Date().toISOString(),
+      });
+      const filename = backupFileName();
+      const dir = backupDirRef.current;
+
+      if (dir) {
+        const permission = await ensureDirPermission(dir, manual);
+        if (permission === "granted") {
+          try {
+            await writeBackupToDirectory(dir, filename, json);
+            markBackupTaken();
+            showToast(`Backup saved to ${dir.name}\\${filename}`, "success");
+            return;
+          } catch (err) {
+            console.warn("Folder backup failed; falling back to download", err);
+          }
+        }
+      }
+
+      downloadBackupFile(json, filename);
+      markBackupTaken();
+      showToast(
+        manual ? `Backup downloaded: ${filename}` : `Daily backup downloaded: ${filename}`,
+        manual ? "success" : "info"
+      );
+    },
+    [backupSnapshot, markBackupTaken, showToast]
+  );
+
+  // Daily auto-backup: runs after the first successful save of a new
+  // Asia/Kolkata day. The busy ref prevents two saves racing the same backup.
+  useEffect(() => {
+    if (!lastSaveOkAt) return;
+    if (!shouldAutoBackup(lastBackupAt, new Date(lastSaveOkAt))) return;
+    if (autoBackupBusyRef.current) return;
+    autoBackupBusyRef.current = true;
+    void runBackup(false).finally(() => {
+      autoBackupBusyRef.current = false;
+    });
+  }, [lastSaveOkAt, lastBackupAt, runBackup]);
+
+  const handleChooseBackupFolder = async () => {
+    const dir = await pickBackupDirectory();
+    if (!dir) {
+      showToast(
+        "No folder chosen (or this browser does not support folder backups) — backups will download.",
+        "info"
+      );
+      return;
+    }
+    backupDirRef.current = dir;
+    setBackupFolderName(dir.name);
+    await storeBackupDirHandle(dir);
+    showToast(`Auto-backup folder set: ${dir.name}`, "success");
+  };
+
+  const handleExportBackup = () => {
+    exportDatabaseBackup({
+      ...backupSnapshot,
       lastSavedAt: new Date().toISOString(),
     });
     showToast("Database backup downloaded successfully", "success");
@@ -1762,6 +1905,14 @@ export default function ModernSPPUTerminalApp() {
         isSaved={isLayoutSaved}
         installMode={installMode}
         onSwitchToLive={() => setShowSwitchLive(true)}
+        backupFolderName={backupFolderName}
+        onChooseBackupFolder={() => void handleChooseBackupFolder()}
+      />
+
+      <BackupStatusStrip
+        lastBackupAt={lastBackupAt}
+        folderName={backupFolderName}
+        onBackupNow={() => void runBackup(true)}
       />
 
       {installMode === "demo" && (

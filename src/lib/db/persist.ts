@@ -157,7 +157,8 @@ function toScalars(state: DatabaseState): ConfigScalars {
  * previous save (or since the last load) — safe to call on every autosave.
  */
 export function persistDatabaseState(state: DatabaseState): Promise<boolean> {
-  state.lastSavedAt = new Date().toISOString();
+  // Never mutate the caller's state (export/backup snapshots may share it).
+  const stamped: DatabaseState = { ...state, lastSavedAt: new Date().toISOString() };
   return enqueue(async () => {
     if (!isIdbAvailable()) return persistToLocalStorage(state);
     try {
@@ -170,7 +171,7 @@ export function persistDatabaseState(state: DatabaseState): Promise<boolean> {
       if (stores.length === 0) {
         // Nothing entity-side changed — still refresh scalars/config.
         const tx = db.transaction(CONFIG_STORE, "readwrite");
-        tx.objectStore(CONFIG_STORE).put(toScalars(state), CONFIG_SCALARS);
+        tx.objectStore(CONFIG_STORE).put(toScalars(stamped), CONFIG_SCALARS);
         if (state.collegeProfile) {
           tx.objectStore(CONFIG_STORE).put(state.collegeProfile, CONFIG_PROFILE);
         }
@@ -186,7 +187,7 @@ export function persistDatabaseState(state: DatabaseState): Promise<boolean> {
         for (const put of puts) store(put.store).put(put.row, put.key);
         for (const del of deletes) store(del.store).delete(del.key);
         const config = store(CONFIG_STORE);
-        config.put(toScalars(state), CONFIG_SCALARS);
+        config.put(toScalars(stamped), CONFIG_SCALARS);
         if (state.collegeProfile) config.put(state.collegeProfile, CONFIG_PROFILE);
         await txDone(tx);
         db.close();

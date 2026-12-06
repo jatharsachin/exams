@@ -204,6 +204,27 @@ export async function writeSchemaMarker(
   await txDone(tx);
 }
 
+/** Writes a singleton into the config store (e.g. the backup folder handle). */
+export async function writeConfigRecord(
+  db: IDBDatabase,
+  key: string,
+  value: unknown
+): Promise<void> {
+  const tx = db.transaction(CONFIG_STORE, "readwrite");
+  tx.objectStore(CONFIG_STORE).put(value, key);
+  await txDone(tx);
+}
+
+/** Removes a singleton from the config store. */
+export async function deleteConfigRecord(
+  db: IDBDatabase,
+  key: string
+): Promise<void> {
+  const tx = db.transaction(CONFIG_STORE, "readwrite");
+  tx.objectStore(CONFIG_STORE).delete(key);
+  await txDone(tx);
+}
+
 /** Per-store row counts + bytes on disk — powers the Database health panel. */
 export interface StoreStats {
   store: string;

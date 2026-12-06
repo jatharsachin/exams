@@ -19,6 +19,7 @@ import {
   Menu,
   Keyboard,
   AlertTriangle,
+  FolderCog,
 } from "lucide-react";
 import { NavItemKey, SIDEBAR_NAV_GROUPS } from "./Sidebar";
 import {
@@ -56,6 +57,9 @@ interface TopNavbarProps {
   /** Installation mode: demo shows the live-mode switch in Settings. */
   installMode?: "demo" | "live" | null;
   onSwitchToLive?: () => void;
+  /** Auto-backup folder (File System Access API). */
+  backupFolderName?: string | null;
+  onChooseBackupFolder?: () => void;
 }
 
 export default function TopNavbar({
@@ -81,6 +85,8 @@ export default function TopNavbar({
   onNavigateDashboard,
   installMode,
   onSwitchToLive,
+  backupFolderName,
+  onChooseBackupFolder,
   }: TopNavbarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
@@ -536,6 +542,24 @@ export default function TopNavbar({
                     </button>
                   )}
                 </div>
+                {onChooseBackupFolder && (
+                  <button
+                    onClick={() => {
+                      setSettingsOpen(false);
+                      onChooseBackupFolder();
+                    }}
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                    title="Choose the folder used for daily auto-backup (File System Access API)"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <FolderCog size={13} className="text-slate-400" />
+                      Auto-backup folder
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-500 truncate max-w-[110px]">
+                      {backupFolderName || "Downloads"}
+                    </span>
+                  </button>
+                )}
               </div>
 
               {/* Single Source of Truth / Dedup Confirmation */}

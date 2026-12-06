@@ -66,3 +66,21 @@ export function formatDdMmYyyy(iso: string): string {
   if (parts.length !== 3) return iso;
   return `${parts[2]}.${parts[1]}.${parts[0]}`;
 }
+
+/**
+ * Today's calendar date in India (Asia/Kolkata) as YYYY-MM-DD.
+ *
+ * Never derive a date from `toISOString()`: between 00:00 and 05:30 IST the UTC
+ * date is still yesterday. Explicit part formatting keeps the result
+ * YYYY-MM-DD regardless of the browser's locale.
+ */
+export function todayIST(date: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
