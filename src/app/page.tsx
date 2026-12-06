@@ -115,6 +115,7 @@ import {
 import FirstRunSetup from "@/components/FirstRunSetup";
 import DemoModeBanner from "@/components/DemoModeBanner";
 import SwitchToLiveModal from "@/components/SwitchToLiveModal";
+import UserPinManagerModal from "@/components/UserPinManagerModal";
 import BackupStatusStrip from "@/components/BackupStatusStrip";
 import {
   backupFileName,
@@ -452,6 +453,7 @@ export default function ModernSPPUTerminalApp() {
   const [printBlock, setPrintBlock] = useState<GeneratedBlock | null>(null);
   const [showCentralNotice, setShowCentralNotice] = useState<boolean>(false);
   const [showMasterSettings, setShowMasterSettings] = useState<boolean>(false);
+  const [showPinManager, setShowPinManager] = useState<boolean>(false);
   const [showCAPBundleModal, setShowCAPBundleModal] = useState<boolean>(false);
   const [showRemunerationModal, setShowRemunerationModal] = useState<boolean>(false);
   const [showSeatFinderModal, setShowSeatFinderModal] = useState<boolean>(false);
@@ -827,7 +829,7 @@ export default function ModernSPPUTerminalApp() {
   };
 
   // Auto-Persist Helper (memoized so the debounced auto-save effect always sees fresh state)
-  const triggerDatabaseSave = useCallback(async () => {
+  const triggerDatabaseSave = useCallback(async (): Promise<boolean> => {
     try {
       const ok = await persistDatabaseState({
         students,
@@ -860,8 +862,10 @@ export default function ModernSPPUTerminalApp() {
         lastSavedAt: new Date().toISOString(),
       });
       if (ok) setLastSaveOkAt(new Date().toISOString());
+      return ok;
     } catch (err) {
       console.error("Error auto-saving state:", err);
+      return false;
     }
   }, [
     students,
@@ -926,6 +930,30 @@ export default function ModernSPPUTerminalApp() {
     window.addEventListener("keydown", handleSaveKey);
     return () => window.removeEventListener("keydown", handleSaveKey);
   }, [triggerDatabaseSave]);
+
+  // Idle auto-lock (10 minutes): flush the pending save FIRST, so unsaved work
+  // is never lost when the lock screen replaces the app.
+  useEffect(() => {
+    if (!session) return;
+    const IDLE_MS = 10 * 60 * 1000;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const lock = async () => {
+      const saved = await triggerDatabaseSave();
+      if (saved) signOut();
+      else showToast("Auto-lock paused: save failed. Retry the save first.", "error");
+    };
+    const arm = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => void lock(), IDLE_MS);
+    };
+    const events = ["mousedown", "mousemove", "keydown", "touchstart", "scroll"];
+    events.forEach((event) => window.addEventListener(event, arm));
+    arm();
+    return () => {
+      if (timer) clearTimeout(timer);
+      events.forEach((event) => window.removeEventListener(event, arm));
+    };
+  }, [session, triggerDatabaseSave, showToast]);
 
   // Papers scheduled on the currently selected exam date + slot. Seating, duty
   // roster, Form 1 and the notice board all follow this scope, so a multi-day
@@ -1908,6 +1936,9 @@ export default function ModernSPPUTerminalApp() {
         onSwitchToLive={() => setShowSwitchLive(true)}
         backupFolderName={backupFolderName}
         onChooseBackupFolder={() => void handleChooseBackupFolder()}
+        onManagePins={
+          session.role === "ADMIN" ? () => setShowPinManager(true) : undefined
+        }
       />
 
       <BackupStatusStrip
@@ -2626,6 +2657,13 @@ export default function ModernSPPUTerminalApp() {
         hasManifest={!!demoManifest}
         onConfirm={handleSwitchToLive}
         onCancel={() => setShowSwitchLive(false)}
+      />
+
+      {/* Administrator: reset a forgotten PIN */}
+      <UserPinManagerModal
+        isOpen={showPinManager}
+        currentUserId={session.userId}
+        onClose={() => setShowPinManager(false)}
       />
 
       {/* Diagonal DEMO watermark on every printed page (print-only CSS) */}

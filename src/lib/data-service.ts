@@ -198,7 +198,7 @@ export function staffIdentityFromMaster(
   };
 }
 
-/** "FAC-014 — Dr. B. K. Shinde (Associate Professor)" dropdown entries. */
+/** "FAC-014 — Faculty Name (Associate Professor)" dropdown entries. */
 export function staffOptions(staff: readonly MasterStaff[]): string[] {
   return staff
     .map((s) => `${s.employeeCode} — ${s.fullName} (${s.designation})`)

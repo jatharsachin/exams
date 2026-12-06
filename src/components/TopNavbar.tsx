@@ -20,6 +20,7 @@ import {
   Keyboard,
   AlertTriangle,
   FolderCog,
+  KeyRound,
 } from "lucide-react";
 import { NavItemKey, SIDEBAR_NAV_GROUPS } from "./Sidebar";
 import {
@@ -60,6 +61,8 @@ interface TopNavbarProps {
   /** Auto-backup folder (File System Access API). */
   backupFolderName?: string | null;
   onChooseBackupFolder?: () => void;
+  /** Admin-only: reset a forgotten user PIN. */
+  onManagePins?: () => void;
 }
 
 export default function TopNavbar({
@@ -87,6 +90,7 @@ export default function TopNavbar({
   onSwitchToLive,
   backupFolderName,
   onChooseBackupFolder,
+  onManagePins,
   }: TopNavbarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
@@ -420,6 +424,21 @@ export default function TopNavbar({
                   </div>
                   <ChevronRight size={13} className={"text-amber-700"} />
                 </button>
+                {onManagePins && (
+                  <button
+                    onClick={() => {
+                      setSettingsOpen(false);
+                      onManagePins();
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-xs font-semibold border bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                  >
+                    <div className="flex items-center gap-2">
+                      <KeyRound size={14} className={"text-slate-500"} />
+                      <span>User PINs (reset)</span>
+                    </div>
+                    <ChevronRight size={13} className={"text-slate-500"} />
+                  </button>
+                )}
                 {installMode === "demo" && (
                   <button
                     onClick={() => {

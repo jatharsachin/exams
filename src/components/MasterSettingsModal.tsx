@@ -1949,7 +1949,7 @@ export default function MasterSettingsModal({
                         <label className="text-xs font-bold text-slate-800">Head of Department (HOD)</label>
                         <input
                           type="text"
-                          placeholder="e.g. Dr. R. B. Sonawane"
+                          placeholder="e.g. HOD Name"
                           value={deptForm.hodName}
                           onChange={(e) => setDeptForm({ ...deptForm, hodName: e.target.value })}
                           className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-medium"
@@ -2078,7 +2078,7 @@ export default function MasterSettingsModal({
                         <label className="text-xs font-bold text-slate-800">Full Name</label>
                         <input
                           type="text"
-                          placeholder="e.g. Prof. S. V. Gadhe"
+                          placeholder="e.g. Faculty Name"
                           value={staffForm.fullName}
                           onChange={(e) => setStaffForm({ ...staffForm, fullName: e.target.value })}
                           className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-medium"

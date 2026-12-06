@@ -206,10 +206,10 @@ export default function SupervisorRosterSection({
     const ext = staff.find((s) => s.isExternal) || {
       id: "st-ext-def",
       employeeCode: "EXT-801",
-      fullName: "Dr. V. M. Shirole",
+      fullName: "Demo External Supervisor",
       department: "Savitribai Phule Pune University University Appointee",
       collegeName: "ACS College, Narayangaon",
-      phone: "9422501234",
+      phone: "9000000000",
       dutyCount: 1,
       isAvailable: true,
       designation: "External Senior Supervisor",
@@ -306,7 +306,7 @@ export default function SupervisorRosterSection({
     const peons = staff.filter((s) => s.category === "NON_TEACHING" && (s.designation.includes("Peon") || s.designation.includes("Waterman")));
     const sweepers = staff.filter((s) => s.category === "NON_TEACHING" && s.designation.includes("Sweeper"));
 
-    const clk = clerks[0] || { id: "clk-1", employeeCode: "NT-101", fullName: "Shri. S. M. Rahane", department: "Exam Section", designation: "Senior Clerk", phone: "9822000000", dutyCount: 1, isAvailable: true };
+    const clk = clerks[0] || { id: "clk-1", employeeCode: "NT-101", fullName: "Demo Clerk 1", department: "Exam Section", designation: "Senior Clerk", phone: "9000000000", dutyCount: 1, isAvailable: true };
     newDuties.push({
       id: `duty-auto-clk-${Date.now()}`,
       examDate,
@@ -319,7 +319,7 @@ export default function SupervisorRosterSection({
       attendanceStatus: "REPORTED",
     });
 
-    const peon = peons[0] || { id: "peon-1", employeeCode: "NT-201", fullName: "Shri. D. B. Jadhav", department: "Support Staff", designation: "Peon", phone: "9822000001", dutyCount: 1, isAvailable: true };
+    const peon = peons[0] || { id: "peon-1", employeeCode: "NT-201", fullName: "Demo Peon 1", department: "Support Staff", designation: "Peon", phone: "9000000000", dutyCount: 1, isAvailable: true };
     newDuties.push({
       id: `duty-auto-peon-${Date.now()}`,
       examDate,
@@ -332,7 +332,7 @@ export default function SupervisorRosterSection({
       attendanceStatus: "REPORTED",
     });
 
-    const swp = sweepers[0] || { id: "swp-1", employeeCode: "NT-301", fullName: "Smt. S. P. Kamble", department: "Housekeeping", designation: "Sweeper", phone: "9822000002", dutyCount: 1, isAvailable: true };
+    const swp = sweepers[0] || { id: "swp-1", employeeCode: "NT-301", fullName: "Demo Housekeeping 1", department: "Housekeeping", designation: "Sweeper", phone: "9000000000", dutyCount: 1, isAvailable: true };
     newDuties.push({
       id: `duty-auto-swp-${Date.now()}`,
       examDate,

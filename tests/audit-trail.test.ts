@@ -11,7 +11,7 @@ import {
   formatAuditTime,
   AUDIT_LOG_CAP,
 } from "@/lib/audit-utils";
-import { AuditRecord } from "@/lib/sample-data";
+import { AUDIT_USER, AuditRecord } from "@/lib/sample-data";
 
 const mk = (i: number, over: Partial<AuditRecord> = {}): AuditRecord => ({
   id: `aud-${i}`,
@@ -32,7 +32,7 @@ describe("audit record creation", () => {
       entityId: "reg-1",
       summary: "Candidate Shinde Aditya (PRN 1202100450)",
     });
-    expect(rec.user).toBe("Smt. Asha Bhosale");
+    expect(rec.user).toBe(AUDIT_USER);
     expect(rec.role).toBe("Exam Clerk");
     expect(rec.action).toBe("CREATE");
     expect(rec.entity).toBe("students");

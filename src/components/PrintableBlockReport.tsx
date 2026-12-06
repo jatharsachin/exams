@@ -25,7 +25,7 @@ export default function PrintableBlockReport({
   examDate,
   slot,
   collegeProfile = COLLEGE_PROFILE,
-  supervisorName = "Prof. S. V. Gadhe",
+  supervisorName = "Junior Supervisor (on duty)",
   onClose,
   isInline = false,
 }: Props) {

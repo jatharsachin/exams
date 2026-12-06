@@ -43,17 +43,18 @@ const asSession = (role: Session["role"]): Session => ({
 });
 
 describe("PIN hashing", () => {
-  it("is deterministic and salt-sensitive", () => {
-    expect(hashPin("1234", "salt-u-admin")).toBe(hashPin("1234", "salt-u-admin"));
-    expect(hashPin("1234", "salt-u-admin")).not.toBe(hashPin("1234", "salt-u-clerk"));
-    expect(hashPin("1234", "salt-u-admin")).not.toBe(hashPin("9999", "salt-u-admin"));
+  it("is deterministic and salt-sensitive", async () => {
+    const base = (await hashPin("1234", "salt-u-admin")).hash;
+    expect((await hashPin("1234", "salt-u-admin")).hash).toBe(base);
+    expect((await hashPin("1234", "salt-u-clerk")).hash).not.toBe(base);
+    expect((await hashPin("9999", "salt-u-admin")).hash).not.toBe(base);
   });
 
-  it("default users verify against their documented PINs", () => {
+  it("ships accounts without a default PIN (first login forces setup)", () => {
     const users = defaultUsers();
     const admin = users.find((u) => u.username === "admin")!;
-    expect(hashPin("1234", admin.salt)).toBe(admin.pinHash);
-    expect(hashPin("wrong", admin.salt)).not.toBe(admin.pinHash);
+    expect(admin.pinHash).toBe("");
+    expect(admin.mustChangePin).toBe(true);
   });
 });
 

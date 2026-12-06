@@ -358,7 +358,7 @@ export default function GrievanceSection({
                 type="text"
                 value={form.assignedTo ?? ""}
                 onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
-                placeholder="e.g. Exam Cell / Smt. Asha Bhosale"
+                placeholder="e.g. Exam Cell / Clerk Name"
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-brand-600"
               />
             </label>
