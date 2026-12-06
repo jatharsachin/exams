@@ -495,7 +495,7 @@ export default function MastersHubSection({
             />
           )}
 
-          {tab === "G" && <MasterPackPanel customFields={customFields} />}
+          {tab === "G" && <MasterPackPanel customFields={customFields} actor={actor} />}
           {tab === "H" && <BackupIntegrityPanel />}
           {tab === "I" && <MigrationScreen />}
           {tab === "J" && <RecycleBinPanel actor={actor} />}

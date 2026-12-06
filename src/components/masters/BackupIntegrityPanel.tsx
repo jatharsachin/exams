@@ -169,6 +169,13 @@ export default function BackupIntegrityPanel() {
       }
       setLastBackupAt(new Date().toISOString());
       setLastBackupAtState(new Date().toISOString());
+      await getRepository().writeAudit({
+        user: "Exam Clerk",
+        role: "Exam Clerk",
+        action: "EXPORT",
+        entity: "backup",
+        summary: `Backup archive exported (${result.manifest.totalRows.toLocaleString("en-IN")} rows)`,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -215,6 +222,13 @@ export default function BackupIntegrityPanel() {
       }
       setActiveDatabaseName(stagingName);
       setRepository(result.repository);
+      await result.repository.writeAudit({
+        user: "Exam Clerk",
+        role: "Exam Clerk",
+        action: "RESTORE",
+        entity: "backup",
+        summary: `Restored backup ${fileName ?? ""} into a new database`,
+      });
       setRestoredDb(stagingName);
       setMessage(
         "Restore verified. The app now points at the restored database; the old one was kept untouched."

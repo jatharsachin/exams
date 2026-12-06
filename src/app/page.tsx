@@ -104,6 +104,7 @@ import {
   MIGRATION_FAILURE_EVENT,
 } from "@/lib/storage-utils";
 import { setLegacyStateActor } from "@/data/legacy-state";
+import { getRepository } from "@/data";
 import { toLocalIso, todayIST } from "@/lib/date-utils";
 import { serviceWorkerUrl } from "@/lib/build-info";
 import { useEmsStore } from "@/lib/store/ems-store";
@@ -359,6 +360,14 @@ export default function ModernSPPUTerminalApp() {
           : `${session.name} (${roleLabel})`
         : undefined;
       setPrintStamp(printFooterText(now, who));
+      // Privacy (X4): every print is audited.
+      void getRepository().writeAudit({
+        user: session?.name ?? "Guest",
+        role: session ? ROLE_LABELS[session.role] : undefined,
+        action: "EXPORT",
+        entity: "print",
+        summary: `Printed ${activeNavKey}`,
+      });
       // Keep the DOM in sync as well: browsers can snapshot the page before
       // React re-renders.
       const el = document.getElementById("print-timestamp");
@@ -366,7 +375,7 @@ export default function ModernSPPUTerminalApp() {
     };
     window.addEventListener("beforeprint", stamp);
     return () => window.removeEventListener("beforeprint", stamp);
-  }, [session]);
+  }, [session, activeNavKey]);
 
   // PWA: register the offline service worker (production builds only).
   // The cache version comes from the build stamp in the registration URL, so

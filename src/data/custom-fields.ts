@@ -10,6 +10,7 @@
 
 import type { EntityRow } from "./repository";
 import type { FieldMeta, FieldType } from "./registry";
+import { isForbiddenCustomFieldKey } from "@/domain/sensitive";
 
 export interface CustomFieldDef {
   id: string;
@@ -68,6 +69,13 @@ export function validateCustomValues(
   const errors: CustomFieldError[] = [];
   for (const def of defs) {
     if (!def.active) continue;
+    if (isForbiddenCustomFieldKey(def.key)) {
+      errors.push({
+        key: def.key,
+        message: `${def.labelEn} cannot be stored: Aadhaar / UIDAI numbers are not kept in this system`,
+      });
+      continue;
+    }
     const value = values[def.key];
     if (def.required && isEmpty(value)) {
       errors.push({ key: def.key, message: `${def.labelEn} is required` });

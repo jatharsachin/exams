@@ -38,13 +38,20 @@ import {
 import MasterFormModal, { type ActorProp } from "./MasterFormModal";
 import type { CustomFieldDef } from "@/data/custom-fields";
 import { useVirtualRows } from "@/components/ui/useVirtualRows";
+import { canViewFullContact, maskEmail, maskMobile } from "@/lib/privacy";
 
 const PAGE_SIZE = 200;
 const ROW_HEIGHT = 34;
 const VIEWPORT_HEIGHT = 420;
 
-function formatCell(field: FieldMeta | undefined, value: unknown): string {
+function formatCell(
+  field: FieldMeta | undefined,
+  value: unknown,
+  maskContact = false
+): string {
   if (value === undefined || value === null || value === "") return "—";
+  if (maskContact && field?.type === "mobile") return maskMobile(value);
+  if (maskContact && field?.type === "email") return maskEmail(value);
   if (field?.display === "date" || field?.type === "date") {
     const text = String(value);
     const [y, m, d] = text.slice(0, 10).split("-");
@@ -148,6 +155,7 @@ export default function MasterCrudTable({
 
   const page = useRepositoryQuery(entity.name, queryOptions);
   const rows = page?.rows ?? [];
+  const maskContact = !canViewFullContact(actor?.role);
   const virtual = useVirtualRows({
     count: rows.length,
     rowHeight: ROW_HEIGHT,
@@ -321,7 +329,7 @@ export default function MasterCrudTable({
                 <tr key={row.id} className="hover:bg-slate-50/60" style={{ height: ROW_HEIGHT }}>
                   {columns.map((col) => (
                     <td key={col.key} className="px-3 py-1.5 text-[11px] text-slate-700 whitespace-nowrap overflow-hidden max-w-[260px] text-ellipsis">
-                      {formatCell(col, row[col.key])}
+                      {formatCell(col, row[col.key], maskContact)}
                     </td>
                   ))}
                   <td className="px-3 py-1.5 text-right whitespace-nowrap">

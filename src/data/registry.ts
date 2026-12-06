@@ -29,6 +29,7 @@ import {
   PanSchema,
   TextSchema,
 } from "@/domain/common";
+import { isForbiddenCustomFieldKey } from "@/domain/sensitive";
 
 // ---------------------------------------------------------------------------
 // Field metadata
@@ -428,20 +429,25 @@ export const TemplateSchema = z.object({
   status: z.enum(["ACTIVE", "INACTIVE"]).default("ACTIVE"),
 });
 
-export const CustomFieldSchema = z.object({
-  entity: TextSchema,
-  key: z
-    .string()
-    .trim()
-    .regex(/^[a-zA-Z][a-zA-Z0-9_]*$/, "key must be alphanumeric"),
-  labelEn: TextSchema,
-  labelMr: z.string().trim().default(""),
-  type: z.enum(["text", "number", "date", "dropdown"]),
-  options: z.array(z.string()).default([]),
-  required: z.boolean().default(false),
-  active: z.boolean().default(true),
-  sortOrder: z.number().int().default(0),
-});
+export const CustomFieldSchema = z
+  .object({
+    entity: TextSchema,
+    key: z
+      .string()
+      .trim()
+      .regex(/^[a-zA-Z][a-zA-Z0-9_]*$/, "key must be alphanumeric"),
+    labelEn: TextSchema,
+    labelMr: z.string().trim().default(""),
+    type: z.enum(["text", "number", "date", "dropdown"]),
+    options: z.array(z.string()).default([]),
+    required: z.boolean().default(false),
+    active: z.boolean().default(true),
+    sortOrder: z.number().int().default(0),
+  })
+  .refine(
+    (field) => !isForbiddenCustomFieldKey(field.key),
+    "Aadhaar / UIDAI numbers must not be stored in this system"
+  );
 
 export const AppSettingSchema = z.object({
   key: TextSchema,

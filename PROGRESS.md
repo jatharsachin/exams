@@ -23,7 +23,7 @@ committed. If a task is reverted, note the reason on its line.
 - [ ] X1 Saved import profiles
 - [ ] X2 Fuzzy name/PRN matching
 - [x] X3 Data quality dashboard
-- [ ] X4 Privacy (masking, export permissions, audit)
+- [x] X4 Privacy (masking, export permissions, audit)
 - [ ] X5 Training mode
 - [ ] X6 Error log screen
 

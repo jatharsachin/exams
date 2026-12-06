@@ -33,6 +33,8 @@ import type { EntityRow, QueryPage } from "@/data/repository";import {
   type MasterPack,
 } from "@/data/master-pack";
 import type { CustomFieldDef } from "@/data/custom-fields";
+import { auditExport } from "@/lib/privacy";
+import type { ActorProp } from "./MasterFormModal";
 
 type Pending =
   | {
@@ -76,8 +78,10 @@ function downloadJson(name: string, value: unknown): void {
 
 export default function MasterPackPanel({
   customFields = [],
+  actor,
 }: {
   customFields?: CustomFieldDef[];
+  actor?: ActorProp;
 }) {
   const [entity, setEntity] = useState("student");
   const [pending, setPending] = useState<Pending | null>(null);
@@ -116,6 +120,12 @@ export default function MasterPackPanel({
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, meta.label.en.slice(0, 30));
       XLSX.writeFile(wb, `${entity}-master-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      await auditExport(getRepository(), actor, {
+        kind: "masterPack",
+        entity,
+        format: "excel",
+        count: rows.length,
+      });
       setMessage(`Exported ${rows.length} ${meta.label.en} row(s) to Excel.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -132,6 +142,14 @@ export default function MasterPackPanel({
       for (const name of packEntities) entities[name] = await readAll(name);
       const pack = buildMasterPack(entities);
       downloadJson(`sppu-master-pack-${new Date().toISOString().slice(0, 10)}.json`, pack);
+      await auditExport(getRepository(), actor, {
+        kind: "masterPack",
+        entity: "all",
+        format: "json-master-pack",
+        count: pack.entities
+          ? Object.values(pack.entities).reduce((sum, rows) => sum + rows.length, 0)
+          : 0,
+      });
       setMessage("Full Master Pack exported.");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

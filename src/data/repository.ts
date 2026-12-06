@@ -475,6 +475,10 @@ export interface Repository {
     since: string,
     entities?: string[]
   ): Promise<Record<string, EntityRow[]>>;
+  /** Appends an audit entry (used by exports, prints and system actions). */
+  writeAudit(
+    entry: Omit<AuditEntry, "id" | "timestamp"> & { timestamp?: string }
+  ): Promise<AuditEntry>;
   close(): void;
 }
 
