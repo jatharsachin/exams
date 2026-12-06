@@ -102,6 +102,7 @@ import {
 } from "@/lib/storage-utils";
 import { toLocalIso, todayIST } from "@/lib/date-utils";
 import { serviceWorkerUrl } from "@/lib/build-info";
+import { useEmsStore } from "@/lib/store/ems-store";
 import {
   EmsMode,
   buildDemoManifest,
@@ -241,7 +242,9 @@ export default function ModernSPPUTerminalApp() {
 
   // Candidates & Seating State. No sample data in the defaults: LIVE mode
   // starts empty, and DEMO mode seeds explicitly through applyDemoSeed().
-  const [students, setStudents] = useState<StudentCandidate[]>([]);
+  // Slice 1 of the Zustand migration: students live in the store.
+  const students = useEmsStore((s) => s.students);
+  const setStudents = useEmsStore((s) => s.setStudents);
   const [rooms, setRooms] = useState<ClassroomCapacity[]>(SAMPLE_ROOMS);
   const [selectedBlockIdx, setSelectedBlockIdx] = useState<number>(0);
   // Seating option: never pair the same paper on one bench when a leftover remains.
