@@ -13,6 +13,20 @@ const candidate = (registrationId: string): StudentCandidate => ({
   subjectName: "Operating Systems",
 });
 
+describe("ems store - attendance + seating slice", () => {
+  it("updates seating selection and save flags", () => {
+    useEmsStore.getState().setSelectedBlockIdx(3);
+    useEmsStore.getState().setSeatLeftoverAlone(true);
+    useEmsStore.getState().setIsLayoutSaved(false);
+    useEmsStore.getState().setIsAttendanceSaved(false);
+    const state = useEmsStore.getState();
+    expect(state.selectedBlockIdx).toBe(3);
+    expect(state.seatLeftoverAlone).toBe(true);
+    expect(state.isLayoutSaved).toBe(false);
+    expect(state.isAttendanceSaved).toBe(false);
+  });
+});
+
 describe("ems store - students slice", () => {
   beforeEach(() => useEmsStore.setState({ students: [] }));
 

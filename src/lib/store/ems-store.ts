@@ -25,10 +25,31 @@ interface StudentsSlice {
   setStudents: (updater: StateUpdater<StudentCandidate[]>) => void;
 }
 
-export type EmsStore = StudentsSlice;
+// --- Slice 2: attendance + seating ----------------------------------------
+interface SeatingSlice {
+  selectedBlockIdx: number;
+  seatLeftoverAlone: boolean;
+  isLayoutSaved: boolean;
+  isAttendanceSaved: boolean;
+  setSelectedBlockIdx: (idx: number) => void;
+  setSeatLeftoverAlone: (value: boolean) => void;
+  setIsLayoutSaved: (value: boolean) => void;
+  setIsAttendanceSaved: (value: boolean) => void;
+}
+
+export type EmsStore = StudentsSlice & SeatingSlice;
 
 export const useEmsStore = create<EmsStore>((set) => ({
   students: [],
   setStudents: (updater) =>
     set((state) => ({ students: applyUpdater(state.students, updater) })),
+
+  selectedBlockIdx: 0,
+  seatLeftoverAlone: false,
+  isLayoutSaved: true,
+  isAttendanceSaved: true,
+  setSelectedBlockIdx: (selectedBlockIdx) => set({ selectedBlockIdx }),
+  setSeatLeftoverAlone: (seatLeftoverAlone) => set({ seatLeftoverAlone }),
+  setIsLayoutSaved: (isLayoutSaved) => set({ isLayoutSaved }),
+  setIsAttendanceSaved: (isAttendanceSaved) => set({ isAttendanceSaved }),
 }));

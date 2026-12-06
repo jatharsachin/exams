@@ -242,13 +242,19 @@ export default function ModernSPPUTerminalApp() {
 
   // Candidates & Seating State. No sample data in the defaults: LIVE mode
   // starts empty, and DEMO mode seeds explicitly through applyDemoSeed().
-  // Slice 1 of the Zustand migration: students live in the store.
+  // Slices 1-2 of the Zustand migration: students, seating and attendance flags.
   const students = useEmsStore((s) => s.students);
   const setStudents = useEmsStore((s) => s.setStudents);
   const [rooms, setRooms] = useState<ClassroomCapacity[]>(SAMPLE_ROOMS);
-  const [selectedBlockIdx, setSelectedBlockIdx] = useState<number>(0);
+  const selectedBlockIdx = useEmsStore((s) => s.selectedBlockIdx);
+  const setSelectedBlockIdx = useEmsStore((s) => s.setSelectedBlockIdx);
   // Seating option: never pair the same paper on one bench when a leftover remains.
-  const [seatLeftoverAlone, setSeatLeftoverAlone] = useState(false);
+  const seatLeftoverAlone = useEmsStore((s) => s.seatLeftoverAlone);
+  const setSeatLeftoverAlone = useEmsStore((s) => s.setSeatLeftoverAlone);
+  const isLayoutSaved = useEmsStore((s) => s.isLayoutSaved);
+  const setIsLayoutSaved = useEmsStore((s) => s.setIsLayoutSaved);
+  const isAttendanceSaved = useEmsStore((s) => s.isAttendanceSaved);
+  const setIsAttendanceSaved = useEmsStore((s) => s.setIsAttendanceSaved);
   const [searchQuery, setSearchQuery] = useState("");
   // Global command palette (Ctrl+K) — searches every register the exam cell owns
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -427,7 +433,6 @@ export default function ModernSPPUTerminalApp() {
   const [pendingFlush, setPendingFlush] = useState(false);
 
   // Save Status Flags for Visual Feedback
-  const [isLayoutSaved, setIsLayoutSaved] = useState(true);  const [isAttendanceSaved, setIsAttendanceSaved] = useState(true);
   const [isMarksSaved, setIsMarksSaved] = useState(true);
   const [isRosterSaved, setIsRosterSaved] = useState(true);
   const [isInventorySaved, setIsInventorySaved] = useState(true);
